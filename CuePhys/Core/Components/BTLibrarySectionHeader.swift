@@ -4,20 +4,22 @@ import SwiftUI
 struct BTLibrarySectionHeader<Leading: View>: View {
     let title: String
     var caption: String? = nil
+    var stableTitle: String? = nil
+    var wrapsCaption = false
     @ViewBuilder var leading: () -> Leading
 
     var body: some View {
         HStack(spacing: Spacing.sm) {
             leading()
-            Text(title)
-                .font(.btTitle2)
-                .foregroundStyle(.btText)
-            if let caption {
-                Text(caption)
-                    .font(.btCaption)
-                    .foregroundStyle(.btTextSecondary)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
+            if wrapsCaption {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: Spacing.sm) { labels }
+                        .fixedSize(horizontal: true, vertical: true)
+                    VStack(alignment: .leading, spacing: Spacing.xs) { labels }
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            } else {
+                labels
             }
             Spacer(minLength: 0)
         }
@@ -25,7 +27,19 @@ struct BTLibrarySectionHeader<Leading: View>: View {
         .padding(.vertical, Spacing.sm)
         .background(.btBG)
         .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("librarySectionHeader_\(title)")
+        .accessibilityIdentifier("librarySectionHeader_\(stableTitle ?? title)")
+    }
+
+    @ViewBuilder private var labels: some View {
+        Text(title)
+            .font(.btTitle2)
+            .foregroundStyle(.btText)
+        if let caption {
+            Text(caption)
+                .font(.btCaption)
+                .foregroundStyle(.btTextSecondary)
+                .lineLimit(wrapsCaption ? nil : 1)
+        }
     }
 }
 

@@ -264,6 +264,8 @@ final class V29W5CognitiveToolSessionTests: XCTestCase {
 
         XCTAssertEqual(session.kind, TrainingSessionKind.tool)
         XCTAssertEqual(session.note, "每日清台")
+        XCTAssertEqual(session.sourceKind, ToolUsageEntry.sourceKind)
+        XCTAssertEqual(session.sourceId, ToolUsageEntry.dailyClearance.rawValue)
         XCTAssertEqual(session.totalDurationMinutes, 1)
         XCTAssertTrue(session.drillEntries.isEmpty)
         XCTAssertFalse(TrainingSessionKind.countsTowardGoal(session.kind))

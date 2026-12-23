@@ -329,6 +329,7 @@ private final class TrainingReadRefreshSignal: @unchecked Sendable {
             let cognitive: Bool
             if case .cognitive = request.purpose { cognitive = true } else { cognitive = false }
             try await requireReady(access, cognitive: cognitive)
+            if case .statistics = request.purpose { try await requireReady(access, cognitive: true) }
             let value = try await analyticsCache.value(for: request, revision: revision) {
                 let scope = request.scope
                 switch request.purpose {
@@ -337,7 +338,7 @@ private final class TrainingReadRefreshSignal: @unchecked Sendable {
                         generation: revision, scope: scope, start: start, previousStart: previousStart,
                         range: range, mapping: mapping)
                     let strings = result.categoryScores.reduce(0) { $0 + $1.units.reduce(0) { $0 + $1.utf8.count * 2 + 64 } }
-                    return .init(value: .statistics(result), cost: 4096 + strings
+                    return .init(value: .statistics(result), cost: 4096 + strings + result.insights.cacheCost
                         + (result.categoryScores.count + result.categoryComparisons.count + result.durationBars.count) * 512)
                 case .monthlyOverview(let start, let end):
                     let result = try await TrainingAnalyticsRead.monthly(store: access.store, lease: access.lease,

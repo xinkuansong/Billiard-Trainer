@@ -2,7 +2,7 @@ import Foundation
 import SwiftData
 import SwiftUI
 
-/// 「打/解」分区与动作库试打的 4 个产品入口（契约 §5.3 的 `kind="tool"` 来源）。
+/// 「打/解」分区与动作库试打的 5 个产品入口（契约 §5.3 的 `kind="tool"` 来源）。
 enum ToolUsageEntry: String, CaseIterable {
     /// 走位编排台（非试打变体）。
     case freePosition
@@ -14,6 +14,19 @@ enum ToolUsageEntry: String, CaseIterable {
     case planThree
     /// 动作库试打（编排台的试打变体）。
     case drillTryout
+
+    static let sourceKind = "toolUsage"
+
+    func title(in language: CueLanguage) -> String {
+        guard language != .simplified else { return displayNameZh }
+        switch self {
+        case .freePosition: return language.text(.practiceHomeComposer)
+        case .freePlay: return language.text(.freePracticeTitle)
+        case .dailyClearance: return language.text(.homeRunout)
+        case .planThree: return language.text(.proBenefitPlanThree)
+        case .drillTryout: return language.text(.historyDrillTryout)
+        }
+    }
 
     var displayNameZh: String {
         switch self {
@@ -61,6 +74,8 @@ enum ToolUsageTracker {
         let session = TrainingSession(kind: TrainingSessionKind.tool, ownerKey: ownerKey)
         session.date = start
         session.note = entry.displayNameZh
+        session.sourceKind = ToolUsageEntry.sourceKind
+        session.sourceId = entry.rawValue
         session.totalDurationMinutes = max(1, Int((seconds / 60).rounded()))
         // ⛔ 到此为止：不建 DrillEntry、不写 made/target、不写 planId。
 

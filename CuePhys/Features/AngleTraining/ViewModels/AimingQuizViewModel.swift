@@ -288,11 +288,10 @@ final class AimingQuizViewModel: TeachingCameraHost {
         }
     }
 
-    /// Transition: showingResult → observing (close modal, advance to next question).
+    /// Only installing a new question changes the index and returns to observing.
     func advanceToNext() {
         guard phase == .showingResult, canAdvance else { return }
-        questionIndex = run.firstAnswers.count
-        phase = .observing
+        guard !testFinished else { return }
         nextQuestion()
     }
 

@@ -44,7 +44,10 @@ enum TrainingGoalMetrics {
     static func progress(_ sessions: [TrainingSession], at now: Date, calendar: Calendar, weeklyGoalDays: Int,
                          evaluation: TrainingContentEvaluation = .init()) -> Progress {
         let weekDays: Int
-        if let weekStart = calendar.dateInterval(of: .weekOfYear, for: now)?.start {
+        // 与首页的训练周一致。保留用户时区，月统计仍用原日历。
+        var trainingWeek = calendar
+        trainingWeek.firstWeekday = 2
+        if let weekStart = trainingWeek.dateInterval(of: .weekOfYear, for: now)?.start {
             weekDays = evaluation.measure("goalWeekDays", inputs: sessions.count) {
                 daysTrained(sessions, since: weekStart, calendar: calendar)
             }
@@ -113,9 +116,8 @@ struct TrainingGoalView: View {
     @Query private var sessions: [TrainingSession]
     @Environment(\.calendar) private var calendar
     @EnvironmentObject private var authState: AuthState
-    @State private var reminderError: String?
-    @State private var isUpdatingReminder = false
-    @State private var reminderAuthorization: TrainingReminderAuthorization = .notDetermined
+    @State private var goalNotice: ProfileNotice?
+    @Environment(\.cueLanguage) private var language
     #if DEBUG
     @Environment(\.trainingDerivedWorkProbe) private var workProbe
     #endif
@@ -141,16 +143,16 @@ struct TrainingGoalView: View {
                 .padding(.bottom, Spacing.xxxl)
             }
         }
-        .navigationTitle("训练目标")
+        .navigationTitle(language.text(.profileGoals))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .tabBar)
-        .alert("无法开启提醒", isPresented: Binding(
-            get: { reminderError != nil },
-            set: { if !$0 { reminderError = nil } }
-        )) {
-            Button("知道了", role: .cancel) { reminderError = nil }
-        } message: {
-            Text(reminderError ?? "请在系统设置中允许 \(AppMetadata.displayName) 发送通知。")
+        .alert(language.text(.saveFailed), isPresented: Binding(
+            get: { goalNotice != nil },
+            set: { if !$0 { goalNotice = nil } }
+        ), presenting: goalNotice) { _ in
+            Button(language.text(.summaryDismiss), role: .cancel) {}
+        } message: { notice in
+            Text(language.text(notice.detail)).accessibilityIdentifier("trainingGoal.error")
         }
     }
 
@@ -181,20 +183,20 @@ struct TrainingGoalView: View {
                     Text("\(progress.daysTrainedThisWeek)")
                         .font(.btStatNumber)
                         .foregroundStyle(.btPrimary)
-                    Text("/ \(profile.weeklyGoalDays) 天")
+                    Text("/ " + language.homeDays(profile.weeklyGoalDays))
                         .font(.btCaption)
-                        .foregroundStyle(.btTextSecondary)
+                        .foregroundStyle(.btTextAnnotation)
                 }
             }
 
-            HStack(spacing: Spacing.xxl) {
+            HStack(spacing: Spacing.lg) {
                 VStack(spacing: 2) {
                     Text("\(progress.daysTrainedThisWeek) / \(profile.weeklyGoalDays)")
                         .font(.btHeadline)
                         .foregroundStyle(.btText)
-                    Text("本周训练")
+                    Text(language.text(.homeWeekly))
                         .font(.btCaption)
-                        .foregroundStyle(.btTextSecondary)
+                        .foregroundStyle(.btTextAnnotation)
                 }
 
                 Divider().frame(height: 32)
@@ -203,9 +205,10 @@ struct TrainingGoalView: View {
                     Text(progress.monthlyRateText)
                         .font(.btHeadline)
                         .foregroundStyle(.btSuccess)
-                    Text("本月达成率")
+                    Text(language.text(.goalMonthlyRate))
+                        .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                         .font(.btCaption)
-                        .foregroundStyle(.btTextSecondary)
+                        .foregroundStyle(.btTextAnnotation)
                 }
             }
         }
@@ -220,20 +223,20 @@ struct TrainingGoalView: View {
 
     private var weeklyGoalSection: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
-            Text("每周训练天数")
+            Text(language.text(.goalDaysPerWeek))
                 .font(.btSubheadlineMedium)
-                .foregroundStyle(.btTextSecondary)
+                .foregroundStyle(.btTextAnnotation)
                 .padding(.leading, Spacing.xs)
 
             VStack(spacing: 0) {
                 ForEach(1...7, id: \.self) { days in
                     Button {
                         Task<Void, Never> {
-                            await profile.setWeeklyGoalDays(days, authState: authState)
+                            goalNotice = await profile.setWeeklyGoalDays(days, authState: authState)
                         }
                     } label: {
                         HStack {
-                            Text("\(days) 天")
+                            Text(language.homeDays(days))
                                 .font(.btBody)
                                 .foregroundStyle(.btText)
 
@@ -247,6 +250,8 @@ struct TrainingGoalView: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier("trainingGoal.days." + String(days))
+                    .accessibilityAddTraits(profile.weeklyGoalDays == days ? .isSelected : [])
 
                     if days < 7 {
                         Divider().padding(.leading, Spacing.lg)
@@ -265,13 +270,14 @@ struct TrainingGoalView: View {
             TrainingReminderView()
         } label: {
             HStack {
-                Label("训练提醒", systemImage: "bell")
+                Label(language.text(.homeReminder), systemImage: "bell")
                 Spacer()
-                Text(prefs.reminderEnabled ? "已开启" : "未开启").foregroundStyle(.btTextSecondary)
+                Text(prefs.reminderEnabled ? language.text(.goalRemindersOn) : language.text(.goalRemindersOff)).foregroundStyle(.btTextAnnotation)
                 Image(systemName: "chevron.right").foregroundStyle(.btTextSecondary)
             }.font(.btBody).padding(Spacing.lg).background(Color.btBGSecondary)
                 .clipShape(RoundedRectangle(cornerRadius: BTRadius.md))
         }.buttonStyle(.plain)
+        .accessibilityIdentifier("trainingGoal.reminder")
     }
 
 }

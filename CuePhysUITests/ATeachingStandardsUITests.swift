@@ -1325,7 +1325,9 @@ final class PalettePlacementUITests: XCTestCase {
             args += ["-deeplink." + (route == "planthree" ? "planThree" : route)]
             if route == "planthree" { args += ["-planThree.twoBall"] }
         } else { args += ["-dailyInteraction.sharedPage=" + route] }
-        app = XCUIApplication.launchClean(extraArgs: args)
+        // Another test may have left this page on a complete, locked break rack.
+        app = XCUIApplication.launchClean(extraArgs: args,
+            environment: ["BOARD_MEMORY_TEST_DOMAIN": evidenceRun + "-" + route])
         XCTAssertTrue(item("table.scene").waitForExistence(timeout: 45))
         if ["composer", "shot"].contains(route) {
             // This projection test computes a drop inside a 2D table. Explicitly
@@ -1345,17 +1347,19 @@ final class PalettePlacementUITests: XCTestCase {
         }
     }
     private func drag(_ suffix: String = "drop", nearRail: Bool = false) throws {
-        let key = try XCTUnwrap((1...15).map { "_\($0)" }.first {
-            let e = item("paletteBall_" + $0)
-            return e.exists && e.isEnabled && (e.value as? String) == "未在桌上"
-        })
-        let palette = item("paletteBall_" + key); ready(palette)
         let table = item("table.scene")
+        // A menu dismissal or a camera transition can keep all slots disabled briefly.
+        // Choose a genuinely absent number, then wait for that specific button to unlock.
+        let occupied = try XCTUnwrap(probe()["balls"] as? [[String: Any]]).compactMap { $0["key"] as? String }
+        let key = try XCTUnwrap((1...15).map { "_\($0)" }.first { !occupied.contains($0) })
+        let palette = app.buttons["paletteBall_" + key].firstMatch
+        ready(palette)
         let p = try probe()
         let rect = try XCTUnwrap(p["displayedTable"] as? [Double])
         let window = app.windows.firstMatch.coordinate(withNormalizedOffset: .zero)
         let end = window.withOffset(CGVector(dx: rect[0] + (rect[2] - rect[0]) * (nearRail ? 0.015 : 0.62), dy: rect[1] + (rect[3] - rect[1]) * 0.65))
         try snap(suffix + "-start")
+        XCTAssertEqual(palette.value as? String, "未在桌上", page)
         let started = Date().timeIntervalSince1970
         palette.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.2, thenDragTo: end, withVelocity: 150, thenHoldForDuration: 1.5)
         let finished = Date().timeIntervalSince1970
@@ -1395,8 +1399,12 @@ final class PalettePlacementUITests: XCTestCase {
     /// Palette geometry regression is independent of the role-notice UI contract.
     func testAllPagePalettePlacements() throws {
         phase = "after"
+        continueAfterFailure = true
         for route in ["planthree", "angleDynamic", "composer", "bank", "diamond", "silu", "separation", "cushion", "shot", "batch"] {
-            launch(route); try drag()
+            XCTContext.runActivity(named: route) { _ in
+                launch(route)
+                do { try drag() } catch { XCTFail("\(route) placement failed: \(error)") }
+            }
         }
     }
     func testProjectionAndExtraction() throws {
@@ -1475,4 +1483,487 @@ final class PalettePlacementUITests: XCTestCase {
             XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: item("planthree.status"))], timeout: 6), .completed)
         }
     }
+}
+
+// F3. Run the same real routes under each app language. Keep the original
+// assertion vocabulary, storage keys and the fixed two-ball fixture intact.
+extension RemainingTeachingAdoptionUITests {
+    func testPlanningLanguageHans() throws { try exercisePlanningLanguage("zh-Hans") }
+    func testPlanningLanguageHant() throws { try exercisePlanningLanguage("zh-Hant") }
+    func testPlanningLanguageEnglish() throws { try exercisePlanningLanguage("en") }
+
+    private struct PlanningCopy {
+        let code: String
+        func text(_ hans: String, _ hant: String, _ en: String) -> String {
+            code == "en" ? en : code == "zh-Hant" ? hant : hans
+        }
+        var shoot: String { text("击球", "擊球", "Shoot") }
+        var help: String { text("操作说明", "操作說明", "How to use") }
+        var solution: String { text("解", "解", "Solution") }
+        var retry: String { text("重打", "重打", "Retry shot") }
+    }
+
+    private func planningEvidence(_ copy: PlanningCopy, _ page: String, _ stage: String) {
+        let name = "language-" + page + "-" + stage + "-" + copy.code
+        let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        picture.name = name
+        picture.lifetime = .keepAlways
+        add(picture)
+        let tree = XCTAttachment(string: app.debugDescription)
+        tree.name = name + "-tree"
+        tree.lifetime = .keepAlways
+        add(tree)
+    }
+
+    private func planningWait(_ item: XCUIElement, _ predicate: NSPredicate, _ seconds: TimeInterval = 8) {
+        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: item)
+        XCTAssertEqual(XCTWaiter.wait(for: [expectation], timeout: seconds), .completed,
+                       "Expected \(predicate) on \(item)")
+    }
+
+    private func planningNotice(_ copy: PlanningCopy, _ page: String, _ stage: String, _ content: String) {
+        let status = element(page + ".status")
+        planningWait(status, NSPredicate(format: "exists == true AND label CONTAINS %@", content), 35)
+        planningEvidence(copy, page, stage)
+    }
+
+    private func exercisePlanningLanguage(_ code: String) throws {
+        let copy = PlanningCopy(code: code)
+        for page in ["planthree", "silu"] {
+            launch(page, extraArgs: ["-app.language.v1", code, "-auth.deviceGuestID", UUID().uuidString,
+                                    "-dailyLayout.probe", "-" + page + ".informationLearned", "YES"])
+            let plan = page == "planthree"
+            XCTAssertEqual(element(page + ".template").label, plan
+                ? copy.text("打一走二想三", "打一走二想三", "Three-Ball Planning")
+                : copy.text("走位求解", "走位求解", "Position Solver"))
+            openMore(page)
+            let camera = app.buttons[page + ".cameraMode"]
+            ready(camera)
+            if camera.value as? String != "2D" { camera.tap() }
+            XCTAssertEqual(camera.value as? String, "2D")
+            if !plan {
+                let side = revealMenuItem("silu.sideSpin")
+                XCTAssertEqual(side.label, copy.text("允许左右塞", "允許加左右塞", "Allow sidespin"))
+                let basic = revealMenuItem("silu.basicOnly")
+                XCTAssertEqual(basic.label, copy.text("仅基础走位（≤1库）", "僅限基本走位（最多碰 1 庫）",
+                                                      "Basic position play only (at most 1 rail)"))
+                planningEvidence(copy, page, "settings")
+            }
+            let help = revealMenuItem(page + ".help")
+            XCTAssertEqual(help.label, copy.help)
+            help.tap()
+            XCTAssertTrue(element("planning.help").waitForExistence(timeout: 8))
+            let heading = plan ? copy.text("摆球与求解", "擺球與求解", "Layout and solutions")
+                               : copy.text("约束工具", "限制條件工具", "Constraint tools")
+            XCTAssertTrue(app.staticTexts[heading].waitForExistence(timeout: 5))
+            let close = app.buttons["planning.close"]
+            XCTAssertEqual(close.label, copy.text("关闭", "關閉", "Close"))
+            planningEvidence(copy, page, "help")
+            close.tap()
+            XCTAssertTrue(close.waitForNonExistence(timeout: 6))
+            XCTAssertEqual(app.buttons[page + ".replay"].label, copy.text("回放", "重播", "Replay"))
+            if plan { try checkPlanningChoices(copy) }
+            else { try checkPlanningTools(copy) }
+        }
+    }
+
+    private func assertPlanningSolution(_ copy: PlanningCopy, _ page: String) throws {
+        let next = app.buttons["solver.nextSolution"]
+        let pattern = copy.text("解1/[1-9][0-9]*", "解 1/[1-9][0-9]*", "Solution 1 of [1-9][0-9]*")
+        planningWait(next, NSPredicate(format: "exists == true AND label MATCHES %@", pattern), 90)
+        let strike = app.buttons[page + ".strike"]
+        ready(strike)
+        XCTAssertEqual(strike.label, copy.shoot)
+        let state = try XCTUnwrap(element(page + ".layoutState").value as? String)
+        XCTAssertTrue(state.contains("index=0 ") && state.contains("adjusted=false "), state)
+        let count = try XCTUnwrap(state.split(separator: " ").first(where: { $0.hasPrefix("solutions=") }))
+        let total = try XCTUnwrap(Int(count.dropFirst("solutions=".count)))
+        XCTAssertGreaterThan(total, 0)
+        XCTAssertEqual(next.label, copy.text("解1/\(total)", "解 1/\(total)", "Solution 1 of \(total)"))
+        XCTAssertEqual(next.isEnabled, total > 1)
+        planningEvidence(copy, page, "solved")
+    }
+
+    private func checkPlanningChoices(_ copy: PlanningCopy) throws {
+        let page = "planthree"
+        try assertPlanningSolution(copy, page)
+        let first = app.buttons["paletteBall__1"]
+        let second = app.buttons["paletteBall__2"]
+        XCTAssertEqual(first.value as? String, copy.text("当前击打球，右上角袋", "目前要打的球，右上角袋",
+                                                        "Current ball, top right corner pocket"))
+        XCTAssertEqual(second.value as? String, copy.text("下一颗目标球，右下角袋", "下一顆目標球，右下角袋",
+                                                         "Next object ball, bottom right corner pocket"))
+        let back = app.buttons["planthree.undo"]
+        XCTAssertEqual(back.label, copy.text("上一步", "上一步", "Previous step"))
+        back.tap()
+        let strike = app.buttons["planthree.strike"]
+        ready(strike)
+        XCTAssertEqual(second.value as? String, copy.text("下一颗目标球，袋口未选择", "下一顆目標球，尚未選袋",
+                                                         "Next object ball, No pocket selected"))
+        XCTAssertEqual(app.buttons["solver.nextSolution"].label, copy.solution)
+        strike.tap()
+        planningNotice(copy, page, "missing", copy.text("请选择第二颗球的袋口", "請為第二顆球選袋", "Choose a pocket for the second ball"))
+        XCTAssertTrue(element("planthree.status").waitForNonExistence(timeout: 8))
+        XCTAssertFalse(app.buttons["planthree.replay"].isEnabled)
+    }
+
+    private func checkPlanningTools(_ copy: PlanningCopy) throws {
+        let page = "silu"
+        let strike = app.buttons["silu.strike"]
+        let undo = app.buttons["silu.undo"]
+        XCTAssertFalse(strike.isEnabled)
+        XCTAssertEqual(undo.label, copy.retry)
+        let tool = app.buttons["silu.tool"]
+        ready(tool)
+        tool.tap()
+        let area = app.buttons["silu.tool.region"]
+        let finish = app.buttons["silu.tool.restPoint"]
+        let via = app.buttons["silu.tool.passPoint"]
+        ready(area)
+        XCTAssertEqual(area.label, copy.text("落区", "停球區", "Finish area"))
+        XCTAssertEqual(finish.label, copy.text("落点", "停球點", "Finish point"))
+        XCTAssertEqual(via.label, copy.text("过点", "通過點", "Via point"))
+        XCTAssertLessThan(area.frame.minY, finish.frame.minY)
+        XCTAssertLessThan(finish.frame.minY, via.frame.minY)
+        XCTAssertTrue(via.isHittable)
+        planningEvidence(copy, page, "tools")
+        via.tap()
+        XCTAssertTrue(via.waitForNonExistence(timeout: 5))
+        let viaName = copy.text("过点", "通過點", "Via point")
+        planningWait(tool, NSPredicate(format: "label == %@", viaName))
+        tool.tap()
+        ready(via)
+        XCTAssertEqual(via.value as? String, copy.text("已选", "已選取", "Selected"))
+        finish.tap()
+        planningWait(tool, NSPredicate(format: "label == %@", copy.text("落点", "停球點", "Finish point")))
+        XCTAssertTrue(finish.waitForNonExistence(timeout: 5))
+        prepareSolution(page)
+        try assertPlanningSolution(copy, page)
+        XCTAssertTrue((element("silu.layoutState").value as? String ?? "").contains("constraint=true"))
+        let replay = app.buttons["silu.replay"]
+        XCTAssertFalse(replay.isEnabled)
+        strike.tap()
+        ready(replay)
+        // On a cleared table the placement hint owns the notice slot. Compare
+        // the actual palette and controls, independent of transient feedback.
+        let first = app.buttons["paletteBall__1"]
+        let after = try XCTUnwrap(first.value as? String)
+        XCTAssertEqual(after, copy.text("未在桌上", "不在球檯上", "Off the table"))
+        replay.tap()
+        ready(undo, timeout: 60)
+        XCTAssertEqual(first.value as? String, after)
+        XCTAssertTrue(replay.isEnabled)
+        planningEvidence(copy, page, "replayed")
+        undo.tap()
+        ready(strike)
+        XCTAssertEqual(first.value as? String, copy.text("在桌上", "在球檯上", "On the table"))
+        XCTAssertFalse(replay.isEnabled)
+        let clear = app.buttons["silu.clearConstraint"]
+        ready(clear)
+        XCTAssertEqual(clear.label, copy.text("清除", "清除", "Clear"))
+        clear.tap()
+        planningWait(strike, NSPredicate(format: "enabled == false"))
+        XCTAssertEqual(app.buttons["solver.nextSolution"].label, copy.solution)
+        XCTAssertTrue((element("silu.layoutState").value as? String ?? "").contains("constraint=false"))
+        planningEvidence(copy, page, "cleared")
+    }
+}
+
+// A5. Isolate the saved table as well as the account. Use the native solver,
+// the actual More menu and the unmodified layout probe for identity checks.
+extension RemainingTeachingAdoptionUITests {
+    func testSolverLanguageHans() throws { try exerciseSolverLanguage("zh-Hans") }
+    func testSolverLanguageHant() throws { try exerciseSolverLanguage("zh-Hant") }
+    func testSolverLanguageEnglish() throws { try exerciseSolverLanguage("en") }
+
+    private func exerciseSolverLanguage(_ code: String) throws {
+        let copy = PlanningCopy(code: code)
+        for (page, route) in [("bankshot", "bank"), ("reflection", "diamond")] {
+            let bank = route == "bank"
+            app?.terminate()
+            XCUIDevice.shared.orientation = .landscapeLeft
+            app = XCUIApplication.launchClean(extraArgs: [
+                "-forcePremium", "-v50.inMemoryStore", "-auth.deviceGuestID", UUID().uuidString,
+                "-dailyInteraction.sharedPage=" + route, "-dailyLayout.probe", "-app.language.v1", code
+            ], environment: ["BOARD_MEMORY_TEST_DOMAIN": UUID().uuidString])
+            let template = element(page + ".template")
+            XCTAssertTrue(template.waitForExistence(timeout: 45))
+            XCTAssertEqual(template.label, bank
+                ? copy.text("翻袋", "目標球碰庫入袋", "Bank Shots")
+                : copy.text("颗星解球", "母球碰庫解球", "Diamond System Kicks"))
+            let mode = app.buttons["solver.mode"], strike = app.buttons[page + ".strike"]
+            let state = element(page + ".layoutState")
+            ready(strike)
+            XCTAssertEqual(strike.label, copy.shoot)
+            XCTAssertEqual(mode.label, copy.text("切换自由", "切換到自由瞄準", "Switch to free aim"))
+            XCTAssertEqual(mode.value as? String, copy.text("求解", "求解", "Solve"))
+            XCTAssertFalse(element("solver.status").exists)
+            let solve = try XCTUnwrap(state.value as? String)
+            let next = app.buttons["solver.nextSolution"]
+            let count = try XCTUnwrap(solve.split(separator: " ").first { $0.hasPrefix("solutions=") })
+            let total = try XCTUnwrap(Int(count.dropFirst("solutions=".count)))
+            XCTAssertGreaterThan(total, 0)
+            XCTAssertTrue(solve.contains(" index=0 "), solve)
+            XCTAssertEqual(next.label, copy.text("解1/\(total)", "解 1/\(total)", "Solution 1 of \(total)"))
+            XCTAssertEqual(next.isEnabled, total > 1)
+            let identity = try XCTUnwrap(solve.components(separatedBy: " mode=").first)
+            XCTAssertTrue(identity.hasPrefix("target=_8 pocket="))
+            if bank { XCTAssertTrue((0..<6).contains(Int(identity.dropFirst("target=_8 pocket=".count)) ?? -1)) }
+            else { XCTAssertEqual(identity, "target=_8 pocket=-1") }
+            XCTAssertTrue(solve.contains(" mode=solve cushions=-1 "))
+            XCTAssertTrue(solve.contains(" status=解 "))
+            planningEvidence(copy, page, "solved")
+            try checkSolverRails(copy, page, state)
+            openMore(page)
+            let info = revealMenuItem("solver.info")
+            XCTAssertEqual(info.label, copy.text("原理说明", "原理說明", "How it works"))
+            info.tap()
+            let done = app.buttons["solver.info.done"]
+            ready(done)
+            XCTAssertEqual(done.label, copy.text("完成", "完成", "Done"))
+            XCTAssertTrue(app.staticTexts[copy.text("这是什么", "這是什麼", "Overview")].exists)
+            let heading = bank
+                ? copy.text("翻袋原理", "灌球原理", "How bank shots work")
+                : copy.text("颗星解球原理", "球檯刻度與解球", "Kicks and the diamonds")
+            XCTAssertTrue(app.navigationBars[heading].waitForExistence(timeout: 5))
+            planningEvidence(copy, page, "principle")
+            done.tap()
+            planningWait(mode, NSPredicate { _, _ in mode.isHittable })
+            mode.tap()
+            planningWait(state, NSPredicate(format: "value BEGINSWITH %@", identity + " mode=free "))
+            XCTAssertEqual(mode.label, copy.text("切换求解", "切換到求解模式", "Switch to Solve"))
+            XCTAssertEqual(mode.value as? String, copy.text("自由", "自由瞄準", "Free aim"))
+            XCTAssertEqual(app.buttons["solver.undo"].label, copy.retry)
+            XCTAssertEqual(app.buttons["solver.replay"].label, copy.text("回放", "重播", "Replay"))
+            let status = element("solver.status")
+            XCTAssertTrue(status.waitForExistence(timeout: 10))
+            let raw = try XCTUnwrap((state.value as? String)?.components(separatedBy: " status=").last)
+            if raw.hasPrefix("首碰 ") {
+                XCTAssertTrue(status.label.hasPrefix(copy.text("首碰 ", "先碰 ", "First contact with the ")))
+                let angle = try XCTUnwrap(raw.components(separatedBy: "切角 ").last?.split(separator: "°").first)
+                XCTAssertTrue(status.label.contains(String(angle) + "°"))
+            } else {
+                XCTAssertTrue(raw.hasPrefix("空杆"))
+                XCTAssertTrue(status.label.hasPrefix(copy.text("空杆", "目前瞄不到球", "No ball in line.")))
+            }
+            planningEvidence(copy, page, "free")
+            openMore(page)
+            let restore = revealMenuItem("solver.restore")
+            XCTAssertEqual(restore.label, copy.text("恢复球形", "還原球位", "Restore layout"))
+            ready(restore)
+            restore.tap()
+            planningWait(mode, NSPredicate { _, _ in mode.isHittable })
+            XCTAssertTrue((state.value as? String ?? "").hasPrefix(identity + " mode=free "))
+            mode.tap()
+            planningWait(state, NSPredicate(format: "value BEGINSWITH %@", identity + " mode=solve cushions=-1 "))
+        }
+    }
+
+    private func checkSolverRails(_ copy: PlanningCopy, _ page: String, _ state: XCUIElement) throws {
+        let rails = element("solver.cushions")
+        let auto = copy.text("自动，全部库数", "自動，搜尋所有可用的碰庫次數", "Auto, all rail counts")
+        XCTAssertEqual(rails.label, copy.text("求解库数", "求解的碰庫次數", "Rail count for the solver"))
+        XCTAssertEqual(rails.value as? String, auto)
+        rails.tap()
+        let one = copy.text("1库", "1 庫", "1 rail")
+        let choice = app.buttons[one]
+        ready(choice)
+        XCTAssertTrue(app.buttons[copy.text("2库", "2 庫", "2 rails")].exists)
+        XCTAssertTrue(app.buttons[copy.text("3库", "3 庫", "3 rails")].exists)
+        planningEvidence(copy, page, "rails")
+        choice.tap()
+        planningWait(rails, NSPredicate(format: "value == %@", one))
+        XCTAssertTrue((state.value as? String ?? "").contains(" cushions=1 "))
+        planningWait(rails, NSPredicate { _, _ in rails.isHittable })
+        rails.tap()
+        let reset = app.buttons[copy.text("自动", "自動", "Auto")]
+        ready(reset)
+        reset.tap()
+        planningWait(rails, NSPredicate(format: "value == %@", auto))
+        XCTAssertTrue((state.value as? String ?? "").contains(" cushions=-1 "))
+    }
+}
+
+// A4. Use the real production pages, without parameter-changing UI hooks.
+extension RemainingTeachingAdoptionUITests {
+    func testAtlasLanguageHans() throws { try exerciseAtlasLanguage("zh-Hans") }
+    func testAtlasLanguageHant() throws { try exerciseAtlasLanguage("zh-Hant") }
+    func testAtlasLanguageEnglish() throws { try exerciseAtlasLanguage("en") }
+
+    func testAtlasSpeedHans() throws { try exerciseAtlasSpeed("zh-Hans") }
+    func testAtlasSpeedHant() throws { try exerciseAtlasSpeed("zh-Hant") }
+    func testAtlasSpeedEnglish() throws { try exerciseAtlasSpeed("en") }
+
+    private func openAtlas(_ route: String, page: String, copy: PlanningCopy) -> XCUIElement {
+        let sidespin = route == "cushion"
+        app?.terminate()
+        XCUIDevice.shared.orientation = .landscapeLeft
+        app = XCUIApplication.launchClean(extraArgs: [
+            "-forcePremium", "-v50.inMemoryStore", "-auth.deviceGuestID", UUID().uuidString,
+            "-dailyInteraction.sharedPage=" + route, "-dailyLayout.probe", "-app.language.v1", copy.code
+        ], environment: ["BOARD_MEMORY_TEST_DOMAIN": UUID().uuidString])
+        let template = element(page + ".template")
+        XCTAssertTrue(template.waitForExistence(timeout: 40))
+        XCTAssertEqual(template.label, sidespin
+            ? copy.text("加塞吃库图谱", "側旋碰庫圖譜", "Sidespin off a rail")
+            : copy.text("分离角图谱", "分離角圖譜", "Separation angle chart"))
+        let state = element(page + ".layoutState")
+        let solved = NSPredicate(format: "value CONTAINS 'computing=false target=_8 '")
+        planningWait(state, solved, 25)
+        return state
+    }
+
+    private func exerciseAtlasSpeed(_ code: String) throws {
+        let copy = PlanningCopy(code: code)
+        for (route, page) in [("separation", "separationAngleAtlas"), ("cushion", "cushionEnglishAtlas")] {
+            let state = openAtlas(route, page: page, copy: copy)
+            let power = element("shotStage.powerBar")
+            let angle = element(page + ".metrics")
+            let initial = try XCTUnwrap(state.value as? String)
+            let cut = angle.label
+            XCTAssertTrue(cut.contains(copy.text("切角", "切角", "Cut angle")))
+            XCTAssertTrue(cut.contains("°"))
+            XCTAssertTrue(power.isHittable)
+            XCTAssertEqual(power.value as? String, "2.00")
+            let speedLabel = copy.text("杆速", "球桿速度", "Cue speed")
+            let stableParts = ["target=", "pocket=", "tracks=", "spinY="]
+            func identity(_ raw: String) -> [Substring] {
+                raw.split(separator: " ").filter { field in stableParts.contains { field.hasPrefix($0) } }
+            }
+            func readSpeed(_ raw: String) throws -> Double {
+                let token = try XCTUnwrap(raw.split(separator: " ").first { $0.hasPrefix("velocity=") })
+                return try XCTUnwrap(Double(token.dropFirst("velocity=".count)))
+            }
+            var previous = try readSpeed(initial)
+            XCTAssertEqual(previous, 2, accuracy: 0.001)
+            XCTAssertEqual(power.label, speedLabel)
+            planningEvidence(copy, page, "speed-initial")
+            for (stage, delta) in [("speed-up", CGFloat(-32)), ("speed-down", CGFloat(20))] {
+                let start = power.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.6))
+                start.press(forDuration: 0.1, thenDragTo: start.withOffset(.init(dx: 0, dy: delta)),
+                            withVelocity: XCUIGestureVelocity(rawValue: 24), thenHoldForDuration: 0.2)
+                planningWait(state, NSPredicate(format: "value CONTAINS 'computing=false target=_8 '"), 25)
+                let current = try XCTUnwrap(state.value as? String)
+                let speed = try readSpeed(current)
+                if delta < 0 { XCTAssertGreaterThan(speed, previous) }
+                else { XCTAssertLessThan(speed, previous) }
+                XCTAssertEqual(power.value as? String, String(format: "%.2f", speed))
+                XCTAssertEqual(power.label, speedLabel)
+                XCTAssertEqual(identity(current), identity(initial))
+                XCTAssertEqual(angle.label, cut)
+                XCTAssertEqual(element(page + ".trackCount").label, "8/8")
+                XCTAssertFalse(element(page + ".status").exists)
+                planningEvidence(copy, page, stage)
+                previous = speed
+            }
+        }
+    }
+
+    private func exerciseAtlasLanguage(_ code: String) throws {
+        let copy = PlanningCopy(code: code)
+        for (route, page) in [("separation", "separationAngleAtlas"), ("cushion", "cushionEnglishAtlas")] {
+            let sidespin = route == "cushion"
+            let state = openAtlas(route, page: page, copy: copy)
+            let all = try XCTUnwrap(state.value as? String)
+            XCTAssertTrue(all.contains(" tracks=0,1,2,3,4,5,6,7"))
+            let angle = element(page + ".metrics")
+            XCTAssertTrue(angle.label.contains(copy.text("切角", "切角", "Cut angle")))
+            XCTAssertTrue(angle.label.contains("°"))
+            let count = element(page + ".trackCount")
+            XCTAssertEqual(count.label, "8/8")
+            let selected = copy.text("已选", "已選取", "Selected")
+            let unselected = copy.text("未选", "未選取", "Not selected")
+            let legend = (0..<8).map { app.buttons[page + ".spinLegend.\($0)"] }
+            for (i, button) in legend.enumerated() {
+                XCTAssertEqual(button.label, sidespin
+                    ? copy.text("左右塞第\(i + 1)档", "左右塞第 \(i + 1) 段", "Sidespin setting \(i + 1)")
+                    : copy.text("高低杆第\(i + 1)档", "打點高度第 \(i + 1) 段", "Tip height setting \(i + 1)"))
+                XCTAssertEqual(button.value as? String, selected)
+                XCTAssertTrue(button.isHittable)
+                if i > 0 { XCTAssertGreaterThanOrEqual(button.frame.minY, legend[i - 1].frame.maxY) }
+            }
+            planningEvidence(copy, page, "eight")
+            for button in legend.prefix(7) {
+                button.tap()
+                XCTAssertEqual(button.value as? String, unselected)
+            }
+            legend[7].tap()
+            XCTAssertEqual(legend[7].value as? String, selected)
+            XCTAssertEqual(count.label, "1/8")
+            XCTAssertEqual(state.value as? String, all.replacingOccurrences(of: "tracks=0,1,2,3,4,5,6,7", with: "tracks=7"))
+            planningEvidence(copy, page, "last")
+            try checkAtlasRails(copy, page, all)
+            let ball = app.buttons["paletteBall__8"]
+            ready(ball)
+            ball.tap()
+            let hint = element("palette.placementHint")
+            XCTAssertTrue(hint.waitForExistence(timeout: 5))
+            XCTAssertEqual(hint.label, copy.text("点击球库中的球，或将球拖到桌上。", "點一下球庫裡的球，或把球拖到球檯上。", "Tap a ball in the tray or drag it onto the table."))
+            planningEvidence(copy, page, "place")
+            planningWait(state, NSPredicate(format: "value CONTAINS 'computing=false target=none '"))
+            XCTAssertTrue(angle.label.contains("—"))
+            XCTAssertEqual(app.buttons[page + ".cushions"].value as? String,
+                           copy.text("无碰库，显示完整轨迹", "沒有碰庫，顯示完整軌跡。", "No rail contact. Full path shown."))
+            ball.tap()
+            planningWait(state, NSPredicate(format: "value CONTAINS 'computing=false target=_8 '"), 25)
+            XCTAssertEqual(count.label, "1/8")
+            XCTAssertEqual(legend[7].value as? String, selected)
+            XCTAssertFalse(hint.exists)
+        }
+    }
+
+    private func checkAtlasRails(_ copy: PlanningCopy, _ page: String, _ all: String) throws {
+        let maximumToken = try XCTUnwrap(all.split(separator: " ").first { $0.hasPrefix("maxRails=") })
+        let maximum = try XCTUnwrap(Int(maximumToken.dropFirst("maxRails=".count)))
+        XCTAssertGreaterThanOrEqual(maximum, 1)
+        let menu = app.buttons[page + ".cushions"]
+        XCTAssertEqual(menu.label, copy.text("轨迹库数", "軌跡碰庫次數", "Rails shown"))
+        XCTAssertEqual(menu.value as? String, copy.text("1库", "1 庫", "1 rail"))
+        menu.tap()
+        XCTAssertTrue(element(page + ".cushions.menu").waitForExistence(timeout: 5))
+        for n in 1...4 {
+            let option = app.buttons[page + ".cushions.\(n)"]
+            XCTAssertEqual(option.label, copy.text("\(n)库", "\(n) 庫", n == 1 ? "1 rail" : "\(n) rails"))
+            XCTAssertEqual(option.isEnabled, n <= maximum)
+            XCTAssertEqual(option.value as? String, n == 1
+                ? copy.text("已选", "已選取", "Selected")
+                : copy.text("未选", "未選取", "Not selected"))
+        }
+        planningEvidence(copy, page, "rails")
+        app.buttons[page + ".cushions.1"].tap()
+        planningWait(menu, NSPredicate { _, _ in menu.isHittable })
+    }
+}
+
+final class BallPaletteStateUITests: XCTestCase {
+    private func capture(_ label: String) {
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = "palette-" + label
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    private func checkPhoto(_ route: String) {
+        continueAfterFailure = false
+        XCUIDevice.shared.orientation = .portrait
+        let app = XCUIApplication.launchClean(extraArgs: ["-forcePremium", "-v50.inMemoryStore",
+            "-dailyInteraction.sharedPage=" + route, "-extract.confirmDemo"])
+        defer { app.terminate() }
+        let ball = app.descendants(matching: .any)["paletteBall__1"].firstMatch
+        XCTAssertTrue(ball.waitForExistence(timeout: 30))
+        XCTAssertEqual(ball.value as? String, "未在桌上")
+        ball.tap()
+        XCTAssertEqual(ball.value as? String, "在桌上")
+        capture(route + "-placed")
+        app.buttons["重新标记"].tap()
+        let marked = app.descendants(matching: .any)["extraction.markSlot._3"].firstMatch
+        XCTAssertTrue(marked.waitForExistence(timeout: 8))
+        marked.tap()
+        capture(route + "-selected")
+        app.buttons["下一步"].tap()
+        XCTAssertTrue(ball.waitForExistence(timeout: 15))
+        capture(route + "-confirm")
+    }
+    func testPhotoPalette() { checkPhoto("extract") }
+    func testBatchPhotoPalette() { checkPhoto("batchExtract") }
 }

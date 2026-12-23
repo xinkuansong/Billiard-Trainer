@@ -44,7 +44,9 @@ struct BTDrillCategoryIcon: View {
             }
         }
         .frame(width: size, height: size)
-        .accessibilityLabel(category.nameZh)
+        // This category mark accompanies a text label. Never expose a second,
+        // hard-coded name from the Canvas, including during chart transitions.
+        .accessibilityHidden(true)
     }
 
     // MARK: - Shared Parameters

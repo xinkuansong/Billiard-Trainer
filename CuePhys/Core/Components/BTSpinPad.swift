@@ -9,6 +9,7 @@ import SwiftUI
 ///
 /// 与 `ShotSimulationView` 内的私有打点盘同源；抽出供走位编排器/训练页复用。
 struct BTSpinPad: View {
+    @Environment(\.cueLanguage) private var language
     @Binding var spinX: Double
     @Binding var spinY: Double
     /// 只读展示（序列演示）：仍按真实比例画打点，但不接受拖动改值。
@@ -101,9 +102,9 @@ struct BTSpinPad: View {
             }
             .contentShape(Rectangle())
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("打点盘")
-            .accessibilityValue(SpinDisplay.readout(spinX: spinX, spinY: spinY))
-            .accessibilityHint(isReadOnly ? "只读打点" : "轻点选位，拖动时先移开手指再调整；灰色区域不可选")
+            .accessibilityLabel(language.text(.tableTipPad))
+            .accessibilityValue(SpinDisplay.readout(spinX: spinX, spinY: spinY, words: language.tipWords))
+            .accessibilityHint(isReadOnly ? language.text(.tableTipReadOnly) : language.text(.tableTipHint))
             .gesture(
                 isReadOnly ? nil : DragGesture(minimumDistance: 0)
                     .updating($dragIsActive) { _, active, _ in active = true }
@@ -420,6 +421,7 @@ enum SpinPadLayout {
 /// 长按连发。背景宽 = `tableWidth`（击球区内框屏宽，左右贴库边内侧）；白盘见 `SpinPadLayout`。
 /// 关闭：无右上 ✕（CL-疑4）；点盘外任意处关闭由 `BTSpinPadOverlay` 捕获层承担。
 struct BTSpinPadCard: View {
+    @Environment(\.cueLanguage) private var language
     @Binding var spinX: Double
     @Binding var spinY: Double
     /// 击球区内框屏幕宽度（`playingRect.width`）；卡片背景与此等宽。
@@ -489,14 +491,14 @@ struct BTSpinPadCard: View {
 
     private var fixedContent: some View {
         VStack(spacing: 0) {
-            BTHoldRepeatButton(icon: "chevron.up", accessibility: "高杆增加 1%") { nudge(.up) }
+            BTHoldRepeatButton(icon: "chevron.up", accessibility: language.text(.tableTipHigher)) { nudge(.up) }
                 .disabled(!allowsVerticalAdjustment)
             HStack(spacing: 0) {
                 if locksSideSpin {
                     Color.clear.frame(width: SpinPadLayout.keyHit, height: SpinPadLayout.keyHit)
                         .accessibilityHidden(true)
                 } else {
-                    BTHoldRepeatButton(icon: "chevron.left", accessibility: "左塞增加 1%") { nudge(.left) }
+                    BTHoldRepeatButton(icon: "chevron.left", accessibility: language.text(.tableTipLeft)) { nudge(.left) }
                         .disabled(!allowsSideAdjustment)
                 }
                 BTSpinPad(spinX: $spinX, spinY: $spinY, locksSideSpin: locksSideSpin,
@@ -508,23 +510,23 @@ struct BTSpinPadCard: View {
                     Color.clear.frame(width: SpinPadLayout.keyHit, height: SpinPadLayout.keyHit)
                         .accessibilityHidden(true)
                 } else {
-                    BTHoldRepeatButton(icon: "chevron.right", accessibility: "右塞增加 1%") { nudge(.right) }
+                    BTHoldRepeatButton(icon: "chevron.right", accessibility: language.text(.tableTipRight)) { nudge(.right) }
                         .disabled(!allowsSideAdjustment)
                 }
             }
             HStack(spacing: 0) {
-                Text((!isReadOnly && !(strikeAccess?.isAvailable(spinX:spinX,spinY:spinY) ?? true)) ? "当前打点受限" : SpinDisplay.readout(spinX: spinX, spinY: spinY))
+                Text((!isReadOnly && !(strikeAccess?.isAvailable(spinX:spinX,spinY:spinY) ?? true)) ? language.text(.tableTipLimited) : SpinDisplay.readout(spinX: spinX, spinY: spinY, words: language.tipWords))
                     .font(.btCaption.bold())
                     .foregroundStyle(HUDStyle.valueAdjustable)
                     .monospacedDigit()
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
-                BTHoldRepeatButton(icon: "chevron.down", accessibility: "低杆增加 1%") { nudge(.down) }
+                BTHoldRepeatButton(icon: "chevron.down", accessibility: language.text(.tableTipLower)) { nudge(.down) }
                     .disabled(!allowsVerticalAdjustment)
                 Button {
                     resetSpin()
                 } label: {
-                    Text("回中")
+                    Text(language.text(.tableTipCenter))
                         .font(.btCaption.weight(.semibold))
                         .foregroundStyle(.white)
                         .padding(.horizontal, Spacing.md)
@@ -545,13 +547,13 @@ struct BTSpinPadCard: View {
                     .frame(width: padDiameter, height: padDiameter)
             } else {
                 VStack(spacing: SpinPadLayout.crossGap) {
-                    BTHoldRepeatButton(icon: "chevron.up", accessibility: "高杆增加 1%") {
+                    BTHoldRepeatButton(icon: "chevron.up", accessibility: language.text(.tableTipHigher)) {
                         nudge(.up)
                     }.disabled(!allowsVerticalAdjustment)
                     HStack(spacing: SpinPadLayout.crossGap) {
                         Spacer(minLength: 0)
                         if !locksSideSpin {
-                            BTHoldRepeatButton(icon: "chevron.left", accessibility: "左塞增加 1%") {
+                            BTHoldRepeatButton(icon: "chevron.left", accessibility: language.text(.tableTipLeft)) {
                                 nudge(.left)
                             }.disabled(!allowsSideAdjustment)
                         }
@@ -559,13 +561,13 @@ struct BTSpinPadCard: View {
                                   strikeAccess: strikeAccess, discOpacity: discOpacity, onSpinChange: onSpinChange)
                             .frame(width: padDiameter, height: padDiameter)
                         if !locksSideSpin {
-                            BTHoldRepeatButton(icon: "chevron.right", accessibility: "右塞增加 1%") {
+                            BTHoldRepeatButton(icon: "chevron.right", accessibility: language.text(.tableTipRight)) {
                                 nudge(.right)
                             }.disabled(!allowsSideAdjustment)
                         }
                         Spacer(minLength: 0)
                     }
-                    BTHoldRepeatButton(icon: "chevron.down", accessibility: "低杆增加 1%") {
+                    BTHoldRepeatButton(icon: "chevron.down", accessibility: language.text(.tableTipLower)) {
                         nudge(.down)
                     }.disabled(!allowsVerticalAdjustment)
                 }
@@ -573,7 +575,7 @@ struct BTSpinPadCard: View {
 
             HStack(spacing: Spacing.md) {
                 // 打点 = 可调量值 → 金（金管数值，T-P18-45）。
-                Text((!isReadOnly && !(strikeAccess?.isAvailable(spinX:spinX,spinY:spinY) ?? true)) ? "当前打点受限" : SpinDisplay.readout(spinX: spinX, spinY: spinY))
+                Text((!isReadOnly && !(strikeAccess?.isAvailable(spinX:spinX,spinY:spinY) ?? true)) ? language.text(.tableTipLimited) : SpinDisplay.readout(spinX: spinX, spinY: spinY, words: language.tipWords))
                     .font(.system(size: 12, weight: .bold, design: .rounded))
                     .foregroundStyle(HUDStyle.valueAdjustable)
                     .monospacedDigit()
@@ -581,7 +583,7 @@ struct BTSpinPadCard: View {
                     Button {
                         resetSpin()
                     } label: {
-                        Text("回中")
+                        Text(language.text(.tableTipCenter))
                             .font(.system(size: 12, weight: .semibold, design: .rounded))
                             .foregroundStyle(.white)
                             .padding(.horizontal, Spacing.md)
@@ -629,6 +631,7 @@ struct BTSpinPadCard: View {
 /// 调用方放进球桌 ZStack，传入 `proxy.playingRect.width` 与 `proxy.spinPadBottomPadding`
 /// （宽/底均贴击球区内框，非外框）。
 struct BTSpinPadOverlay: View {
+    @Environment(\.cueLanguage) private var language
     @Binding var spinX: Double
     @Binding var spinY: Double
     /// 击球区内框屏幕宽度；卡片背景与此等宽（左右贴库边内侧）。
@@ -665,7 +668,7 @@ struct BTSpinPadOverlay: View {
                     DragGesture(minimumDistance: 0)
                         .onEnded { _ in onClose() }
                 )
-                .accessibilityLabel("关闭打点")
+                .accessibilityLabel(language.text(.tableTipClose))
                 .accessibilityAddTraits(.isButton)
                 .accessibilityAction { onClose() }
 
@@ -791,16 +794,20 @@ enum PocketDisplay {
     }
 
     /// Internal indices/IDs remain unchanged; only the user-facing direction changes.
-    static func name(index: Int, orientation: Orientation) -> String {
-        let names = orientation == .portrait
-            ? ["左下角袋", "左上角袋", "右下角袋", "右上角袋", "左中袋", "右中袋"]
-            : ["左上角袋", "右上角袋", "左下角袋", "右下角袋", "上中袋", "下中袋"]
-        return names.indices.contains(index) ? names[index] : "—"
+    static func name(index: Int, orientation: Orientation, language: CueLanguage = .simplified) -> String {
+        nameKey(index: index, orientation: orientation).map { language.text($0) } ?? "—"
     }
 
-    /// schema Pocket ID → 中文短名。
-    static func name(id: String, orientation: Orientation) -> String {
-        ShotIntent.pocketIndex(for: id).map { name(index: $0, orientation: orientation) } ?? "—"
+    static func nameKey(index: Int, orientation: Orientation) -> CueLanguage.Key? {
+        let names: [CueLanguage.Key] = orientation == .portrait
+            ? [.scenePocketBottomLeft, .scenePocketTopLeft, .scenePocketBottomRight, .scenePocketTopRight, .scenePocketLeft, .scenePocketRight]
+            : [.scenePocketTopLeft, .scenePocketTopRight, .scenePocketBottomLeft, .scenePocketBottomRight, .scenePocketTop, .scenePocketBottom]
+        return names.indices.contains(index) ? names[index] : nil
+    }
+
+    /// The existing ID-to-index mapping remains the source of truth.
+    static func name(id: String, orientation: Orientation, language: CueLanguage = .simplified) -> String {
+        ShotIntent.pocketIndex(for: id).map { name(index: $0, orientation: orientation, language: language) } ?? "—"
     }
 }
 

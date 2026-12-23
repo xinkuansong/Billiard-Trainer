@@ -6,6 +6,67 @@ import XCTest
 #endif
 
 final class ControlLayoutStoreTests: XCTestCase {
+    @MainActor func testLegacyDailyLayoutWithMeasuredBottomInsetUsesFullWindowCoordinates() throws {
+        let disk = MemoryStorage(), legacy = MemoryStorage(), old = ControlLayoutStore(storage: legacy)
+        let id = UUID(), field = address(.replay, .offset, .twoD)
+        try old.saveAs(id: id, name: "旧版 A", page: .dailyClearance, edits: [field: .offset(-3)],
+                       incorporating: [field], expectedRevision: 0)
+        let original = try XCTUnwrap(legacy.data)
+        let store = FreeControlLayoutStore(storage: disk, legacyStorage: legacy)
+        let window = FreeControlWindow(width: 874, height: 402)
+        let page = CGRect(x: 0, y: 0, width: 874, height: 382)
+        let undo = CGRect(x: 72, y: 289, width: 44, height: 44)
+        let replay = CGRect(x: 72, y: 337, width: 44, height: 44)
+        let controls: [String: FreeControlLegacyMeasurements.Control] = [
+            "shot.undo": .init(frame: undo, group: .replay),
+            "shot.replay": .init(frame: replay, group: .replay)
+        ]
+        let native = ControlLayoutPlacement.Viewport(bounds: CGRect(x: 0, y: 0, width: 874, height: 402),
+                                                      host: page, top: 0, bottom: 20)
+        var input = ControlLayoutPlacement.Input(page: page,
+            leading: CGRect(x: 50, y: 44, width: 100, height: 338),
+            trailing: CGRect(x: 724, y: 44, width: 100, height: 338),
+            defaults: [.replay: undo.union(replay)])
+        func recover(_ input: ControlLayoutPlacement.Input) throws -> FreeControlLegacyConverter.Conversion {
+            try store.recoverLegacyDraft(id, page: .dailyClearance, mode: .twoD, domain: .phoneLandscape,
+                                         input: input, controls: controls, window: window)
+        }
+        let changes: [(inout ControlLayoutPlacement.Viewport) -> Void] = [
+            { $0.bottom = 0 }, { $0.bottom = 19 }, { $0.top = 3 }, { $0.host.origin.y = 1 },
+            { $0.host.size.height -= 2 }, { $0.bounds.size.width -= 4 }, { $0.bottom = .nan }
+        ]
+        for change in changes {
+            var sample = native
+            change(&sample)
+            input.phoneViewport = sample
+            let rejected = try recover(input)
+            XCTAssertTrue(rejected.values.isEmpty)
+            guard case .rotation? = rejected.reason else { return XCTFail("Unverified geometry accepted") }
+        }
+        input.phoneViewport = nil
+        XCTAssertTrue(try recover(input).values.isEmpty)
+        input.phoneViewport = native
+        XCTAssertFalse(input.matchesWindow(window, for: .freePlay, domain: .phoneLandscape))
+        XCTAssertFalse(input.matchesWindow(window, for: .dailyClearance, domain: .padLandscape))
+        var blocked = input
+        blocked.obstacles = [undo]
+        XCTAssertTrue(try recover(blocked).values.isEmpty)
+        let draft = try recover(input)
+        XCTAssertNil(draft.pending)
+        XCTAssertEqual(try XCTUnwrap(draft.values["shot.undo"]).y, 308.0 / 402, accuracy: 1e-8)
+        XCTAssertEqual(try XCTUnwrap(draft.values["shot.replay"]).y, 356.0 / 402, accuracy: 1e-8)
+        XCTAssertNil(disk.data)
+        for _ in 0..<2 {
+            try store.migrateMeasuredPage(page: .dailyClearance, pageTitle: "每日清台", mode: .twoD,
+                                          domain: .phoneLandscape, input: input, controls: controls, window: window)
+            XCTAssertEqual(store.values(page: .dailyClearance, mode: .twoD), draft.values)
+            XCTAssertEqual(store.archive.templates.count, 1)
+            XCTAssertEqual(store.archive.templates.first?.sourceWindow, window)
+            XCTAssertEqual(legacy.data, original)
+        }
+        XCTAssertTrue(legacy.backups.contains(original))
+    }
+
     @MainActor func testLegacyRecoveryCreatesMeasuredDraftWithoutChangingEitherArchive() throws {
         let disk = MemoryStorage(), legacy = MemoryStorage(), old = ControlLayoutStore(storage: legacy), id = UUID()
         let field = address(.replay)
@@ -150,7 +211,7 @@ final class ControlLayoutStoreTests: XCTestCase {
         }
         XCTAssertTrue(FreeControlCatalog.ids(page: .angleDynamic, mode: .twoD).isEmpty)
         XCTAssertEqual(FreeControlCatalog.ids(page: .angleDynamic, mode: .threeD),
-            ["camera.thirdPerson", "camera.firstPerson", "camera.temporaryTopDown"])
+            ["camera.thirdPerson", "camera.firstPerson", "camera.temporaryTopDown", "camera.pocketPreview"])
         XCTAssertEqual(FreeControlCatalog.ids(page: .separationAngleAtlas, mode: .twoD).count, 11)
         XCTAssertTrue(store.values(page: .cushionEnglishAtlas, mode: .threeD).isEmpty)
     }

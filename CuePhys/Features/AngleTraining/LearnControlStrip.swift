@@ -12,6 +12,7 @@ enum LearnControlStrip {
     /// 切角 θ：标签「切角 θ」+ monospaced 读数 + Slider。
     /// 默认范围对齐现网 `5…75`、`step 1`。
     struct Theta: View {
+        @Environment(\.cueLanguage) private var language
         static let defaultRange: ClosedRange<Double> = 5...75
         static let defaultStep: Double = 1
 
@@ -25,13 +26,15 @@ enum LearnControlStrip {
         var body: some View {
             VStack(alignment: .leading, spacing: Spacing.md) {
                 LearnControlStrip.ReadoutRow(
-                    label: "切角 θ",
+                    label: "\(language.text(.dynamicCut)) θ",
                     value: "\(Int(cutAngleDeg.rounded()))°",
                     labelEmphasis: .primary,
                     valueSize: 16
                 )
                 Slider(value: $cutAngleDeg, in: range, step: step)
                     .tint(.btPrimary)
+                    .accessibilityLabel(language.text(.dynamicCut))
+                    .accessibilityValue("\(Int(cutAngleDeg.rounded()))°")
                     .accessibilityIdentifier(accessibilityIdentifier ?? "learnControlStrip.thetaSlider")
                 if let caption, !caption.isEmpty {
                     Text(caption)
@@ -55,6 +58,7 @@ enum LearnControlStrip {
     /// - `spinYTier` 使用教学三档枚举（与瞄准修正同口径），仍以 Binding 接入。
     /// - `spinXRange` / `spinXDisabled` 由调用方按打滑极限等语义提供。
     struct LiveAxes: View {
+        @Environment(\.cueLanguage) private var language
         @Binding var velocity: Double
         @Binding var spinYTier: AimingCorrectionMath.SpinYTier
         @Binding var spinX: Double
@@ -66,7 +70,7 @@ enum LearnControlStrip {
         var spinXDisabled: Bool = false
         /// 自定义左右塞读数；`nil` 时用内置中塞/左塞/右塞格式。
         var spinXReadout: String? = nil
-        var title: String = "实况参数"
+        var title: String? = nil
         var footer: String? = nil
         var velocityAccessibilityIdentifier: String? = nil
         var spinYAccessibilityIdentifier: String? = nil
@@ -74,28 +78,30 @@ enum LearnControlStrip {
 
         var body: some View {
             VStack(alignment: .leading, spacing: Spacing.md) {
-                Text(title)
+                Text(title ?? language.text(.adjustLive))
                     .font(.btSubheadlineMedium)
                     .foregroundStyle(.btText)
 
                 LearnControlStrip.ReadoutRow(
-                    label: "力度",
+                    label: language.text(.libraryPower),
                     value: String(format: "%.1f m/s", velocity),
                     labelEmphasis: .secondary,
                     valueSize: 14
                 )
                 Slider(value: $velocity, in: velocityRange, step: velocityStep)
                     .tint(.btPrimary)
+                    .accessibilityLabel(language.text(.libraryPower))
+                    .accessibilityValue(String(format: "%.1f m/s", velocity))
                     .accessibilityIdentifier(
                         velocityAccessibilityIdentifier ?? "learnControlStrip.velocitySlider"
                     )
 
-                Text("高低杆")
+                Text(language.text(.adjustHeight))
                     .font(.btCaption)
                     .foregroundStyle(.btText)
-                Picker("高低杆", selection: $spinYTier) {
+                Picker(language.text(.adjustHeight), selection: $spinYTier) {
                     ForEach(AimingCorrectionMath.SpinYTier.allCases) { tier in
-                        Text(tier.label).tag(tier)
+                        Text(tier.adjustmentLabel(in: language)).tag(tier)
                     }
                 }
                 .pickerStyle(.segmented)
@@ -104,14 +110,16 @@ enum LearnControlStrip {
                 )
 
                 LearnControlStrip.ReadoutRow(
-                    label: "左右塞",
-                    value: spinXReadout ?? Self.defaultSpinXReadout(spinX),
+                    label: language.text(.adjustSide),
+                    value: spinXReadout ?? Self.defaultSpinXReadout(spinX, in: language),
                     labelEmphasis: .secondary,
                     valueSize: 14
                 )
                 Slider(value: $spinX, in: spinXRange, step: spinXStep)
                     .tint(.btPrimary)
                     .disabled(spinXDisabled)
+                    .accessibilityLabel(language.text(.adjustSide))
+                    .accessibilityValue(spinXReadout ?? Self.defaultSpinXReadout(spinX, in: language))
                     .accessibilityIdentifier(
                         spinXAccessibilityIdentifier ?? "learnControlStrip.spinXSlider"
                     )
@@ -131,9 +139,9 @@ enum LearnControlStrip {
         }
 
         /// 对齐 `AimingCorrectionView.spinXReadout`。
-        static func defaultSpinXReadout(_ spinX: Double) -> String {
-            if abs(spinX) < 0.005 { return "中塞 0" }
-            let side = spinX > 0 ? "左塞" : "右塞"
+        static func defaultSpinXReadout(_ spinX: Double, in language: CueLanguage = .simplified) -> String {
+            if abs(spinX) < 0.005 { return language.text(.adjustNone) }
+            let side = language.text(spinX > 0 ? .sceneTipLeft : .sceneTipRight)
             return String(format: "%@ %+.2f", side, spinX)
         }
     }
@@ -209,3 +217,13 @@ enum LearnControlStrip {
     return Host()
 }
 #endif
+
+extension AimingCorrectionMath.SpinYTier {
+    func adjustmentLabel(in language: CueLanguage) -> String {
+        switch self {
+        case .low: language.text(.sceneTipLow)
+        case .mid: language.text(.sceneTipCenter)
+        case .high: language.text(.sceneTipHigh)
+        }
+    }
+}

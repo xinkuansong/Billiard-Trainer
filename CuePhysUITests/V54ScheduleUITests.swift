@@ -32,38 +32,7 @@ final class V54ScheduleUITests: XCTestCase {
             }, object: nil)], timeout: 10), .completed, "The actual iPad window must be landscape")
             XCTAssertGreaterThan(window.frame.width, window.frame.height)
         }
-        let more = app.buttons["trainingHome.moreMenu"].firstMatch
-        XCTAssertTrue(more.waitForExistence(timeout: 15))
-        XCTAssertTrue(more.isHittable)
-        let moreFrame = more.frame
-        XCTAssertFalse(moreFrame.isEmpty)
-        XCTAssertTrue(app.windows.firstMatch.frame.contains(moreFrame), "The visible more button must be inside the app window")
-        // This native button can report hitPoint {-1,-1} despite a visible frame.
-        more.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-        let help = app.buttons["使用帮助"].firstMatch
-        XCTAssertTrue(help.waitForExistence(timeout: 5))
-        help.tap()
-        XCTAssertTrue(app.navigationBars["使用帮助"].waitForExistence(timeout: 8))
-        let questionTitle = "怎样安排今天的训练？"
-        let questionButton = app.buttons[questionTitle].firstMatch
-        if questionButton.exists {
-            XCTAssertTrue(questionButton.isHittable)
-            questionButton.tap()
-        } else {
-            // iOS 17 exposes DisclosureGroup as a text row plus its own collapsed button.
-            // Resolve that exact row; never tap an unrelated disclosure elsewhere in the list.
-            let row = app.cells.containing(.staticText, identifier: questionTitle).firstMatch
-            XCTAssertTrue(row.waitForExistence(timeout: 5))
-            let disclosure = row.buttons["collapsed"].firstMatch
-            XCTAssertTrue(disclosure.waitForExistence(timeout: 5))
-            XCTAssertTrue(disclosure.isHittable)
-            disclosure.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-        }
-        let browse = app.buttons["浏览训练计划"].firstMatch
-        XCTAssertTrue(browse.waitForExistence(timeout: 5))
-        XCTAssertTrue(browse.isHittable)
-        browse.tap()
-        XCTAssertTrue(app.navigationBars["训练计划"].waitForExistence(timeout: 15))
+        openPlansFromTrainingHelp()
 
         let card = app.buttons["planList.template.edit.11111111-2222-3333-4444-555555555555"]
         for _ in 0..<14 {
@@ -85,7 +54,7 @@ final class V54ScheduleUITests: XCTestCase {
         app.navigationBars["训练计划"].buttons.firstMatch.tap()
         XCTAssertTrue(app.navigationBars["使用帮助"].waitForExistence(timeout: 8))
         app.navigationBars["使用帮助"].buttons.firstMatch.tap()
-        XCTAssertTrue(more.waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["trainingHome.moreMenu"].firstMatch.waitForExistence(timeout: 8))
         app.switchTab(.profile)
         let goal = app.staticTexts["训练目标"].firstMatch
         for _ in 0..<6 {
@@ -559,10 +528,44 @@ final class V54ScheduleUITests: XCTestCase {
         XCTAssertEqual(official.frame.minY, headerY, accuracy: 2)
     }
 
+    private func openPlansFromTrainingHelp() {
+        let more = app.buttons["trainingHome.moreMenu"].firstMatch
+        XCTAssertTrue(more.waitForExistence(timeout: 15))
+        XCTAssertTrue(more.isHittable)
+        let moreFrame = more.frame
+        XCTAssertFalse(moreFrame.isEmpty)
+        XCTAssertTrue(app.windows.firstMatch.frame.contains(moreFrame), "The visible more button must be inside the app window")
+        // This native button can report hitPoint {-1,-1} despite a visible frame.
+        more.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        let help = app.buttons["使用帮助"].firstMatch
+        XCTAssertTrue(help.waitForExistence(timeout: 5))
+        help.tap()
+        XCTAssertTrue(app.navigationBars["使用帮助"].waitForExistence(timeout: 8))
+        let questionTitle = "怎样安排今天的训练？"
+        app.openScheduleQuestion(questionTitle)
+        let browse = app.buttons["浏览训练计划"].firstMatch
+        XCTAssertTrue(browse.waitForExistence(timeout: 5))
+        XCTAssertTrue(browse.isHittable)
+        browse.tap()
+        XCTAssertTrue(app.navigationBars["训练计划"].waitForExistence(timeout: 15))
+    }
+
     func testTemplateCardColumnsAndCount() throws {
+        try checkTemplateCards([("trainingHome", 1), ("trainingHome", 2), ("trainingHome", 3), ("trainingHome", 4),
+                                ("trainingHome", 6), ("trainingHome", 7), ("trainingHome", 9), ("planList", 8)])
+    }
+
+    func testPlanListTemplateBackStack() throws {
+        try checkTemplateCards([("trainingHome", 1), ("planList", 8)])
+        app.navigationBars["训练计划"].buttons.firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["使用帮助"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["浏览训练计划"].waitForExistence(timeout: 5))
+    }
+
+    private func checkTemplateCards(_ fixtures: [(String, Int)]) throws {
         var actionAreaHeight: CGFloat?
         var reservedStatusOffset: CGFloat?
-        for (origin, count) in [("trainingHome", 1), ("trainingHome", 2), ("trainingHome", 3), ("trainingHome", 4), ("trainingHome", 6), ("trainingHome", 7), ("trainingHome", 9), ("planList", 8)] {
+        for (origin, count) in fixtures {
             launch(["-v54.todayState=templateCard", "-v54.templateCount=\(count)"])
             XCTAssertTrue(app.buttons["我的模版"].firstMatch.waitForExistence(timeout: 15))
             if origin == "trainingHome" {
@@ -577,8 +580,7 @@ final class V54ScheduleUITests: XCTestCase {
                 XCTAssertTrue(shelf.isHittable, "模版切换按钮未进入可视区：\(shelf.frame)")
                 shelf.tap()
             } else {
-                app.buttons["好友"].tap()
-                XCTAssertTrue(app.navigationBars["训练计划"].waitForExistence(timeout: 8))
+                openPlansFromTrainingHelp()
             }
             let identifier = "\(origin).template.edit.11111111-2222-3333-4444-555555555555"
             let card = app.buttons[identifier]
@@ -596,10 +598,20 @@ final class V54ScheduleUITests: XCTestCase {
             XCTAssertEqual(cover.frame.width, cover.frame.height, accuracy: 1, "封面必须保持正方形")
             let title = app.buttons["\(identifier).title"]
             XCTAssertTrue(title.exists)
-            XCTAssertEqual(title.frame.minY, cover.frame.minY, accuracy: 1, "模版名字与方形封面顶边对齐")
+            XCTAssertEqual(title.frame.maxY - 24, cover.frame.minY, accuracy: 1, "标题可见行与封面顶边对齐")
             let first = app.staticTexts["\(identifier).action.0"]
             XCTAssertTrue(first.exists)
-            XCTAssertLessThanOrEqual(first.frame.minY - title.frame.minY, 25, "首行动作必须紧接标题，不能被菜单撑出一行空白")
+            let menu = app.buttons["\(origin).template.menu.11111111-2222-3333-4444-555555555555"]
+            XCTAssertTrue(menu.exists)
+            // Hit targets extend into the top padding. The visible title
+            // and menu remain a 24pt row, immediately above the first drill.
+            XCTAssertEqual(title.frame.height, 44, accuracy: 1)
+            XCTAssertGreaterThanOrEqual(menu.frame.height, 44)
+            XCTAssertGreaterThanOrEqual(menu.frame.width, 44)
+            XCTAssertFalse(title.frame.intersects(menu.frame))
+            XCTAssertEqual(first.frame.minY, title.frame.maxY, accuracy: 1, "首行动作紧接标题按钮")
+            XCTAssertLessThanOrEqual(first.frame.minY - cover.frame.minY, 25, "不得恢复 44 点的视觉标题空行")
+            XCTAssertLessThanOrEqual(menu.frame.maxY, first.frame.minY + 1)
             let status = app.descendants(matching: .any)["\(identifier).status"].firstMatch
             XCTAssertTrue(status.exists)
             let statusOffset = status.frame.minY - first.frame.minY
@@ -641,10 +653,18 @@ final class V54ScheduleUITests: XCTestCase {
                 XCTAssertGreaterThanOrEqual(create.frame.height, 44)
                 XCTAssertEqual(create.frame.midX, app.windows.firstMatch.frame.midX, accuracy: 1)
             }
+            let tree = XCTAttachment(string: app.debugDescription)
+            tree.name = "template-\(origin)-\(count)-tree"
+            tree.lifetime = .keepAlways
+            add(tree)
             try capture("template-\(origin)-\(count)")
             card.tap()
-            XCTAssertTrue(app.navigationBars["编辑模版"].waitForExistence(timeout: 8))
-            app.navigationBars.buttons.firstMatch.tap()
+            let editor = app.navigationBars["编辑模版"]
+            XCTAssertTrue(editor.waitForExistence(timeout: 8))
+            editor.buttons.firstMatch.tap()
+            if origin == "planList" {
+                XCTAssertTrue(app.navigationBars["训练计划"].waitForExistence(timeout: 8))
+            }
             XCTAssertTrue(card.waitForExistence(timeout: 8))
             XCTAssertTrue(card.label.contains("已练 3 次"), "浏览编辑页不新增训练次数")
             if count == 1 {
@@ -663,8 +683,7 @@ final class V54ScheduleUITests: XCTestCase {
             if origin == "trainingHome" {
                 app.buttons["我的模版"].firstMatch.tap()
             } else {
-                app.buttons["好友"].tap()
-                XCTAssertTrue(app.navigationBars["训练计划"].waitForExistence(timeout: 8))
+                openPlansFromTrainingHelp()
             }
             let body = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "\(origin).template.edit.")).firstMatch
             for _ in 0..<12 {
@@ -1021,6 +1040,21 @@ final class V57HomeSupplementUITests: XCTestCase {
 
     override func setUpWithError() throws {
         continueAfterFailure = false
+    }
+
+    func testFreeTrainingFloatsOverScrollablePlans() throws {
+        launch("empty")
+        let free = app.buttons["trainingHome.freeTraining"]
+        XCTAssertTrue(free.waitForExistence(timeout: 15))
+        let plans = app.scrollViews.containing(.button, identifier: "planPoster-plan_beginner").firstMatch
+        XCTAssertTrue(plans.waitForExistence(timeout: 8))
+        capture("home-free-first")
+        XCTAssertGreaterThanOrEqual(plans.frame.maxY, free.frame.maxY)
+        try revealCompleteCard(app.buttons["planPoster-plan_fullskill"])
+        capture("home-free-last")
+        free.tap()
+        let picker = app.buttons["drillPicker.done"].firstMatch
+        XCTAssertTrue(picker.waitForExistence(timeout: 8) || app.buttons["添加训练动作"].firstMatch.exists)
     }
 
     func testCompletedBadgeAndLastPlanAreFullyReachable() throws {
@@ -1534,5 +1568,114 @@ final class ProBadgeEntitlementUITests: XCTestCase {
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
             try screenshot.pngRepresentation.write(to: directory.appendingPathComponent("pro-\(stateName)-\(page).png"))
         } catch { XCTFail("Screenshot write failed: \(error)") }
+    }
+}
+
+
+extension XCUIApplication {
+    /// A native disclosure can expose either a single named button or a cell
+    /// with a tappable label and a non-hittable system status indicator.
+    func openScheduleQuestion(_ title: String, file: StaticString = #filePath, line: UInt = #line) {
+        let button = buttons[title].firstMatch
+        if button.exists && button.isHittable {
+            button.tap()
+            return
+        }
+        let row = cells.containing(.staticText, identifier: title).firstMatch
+        let label = row.staticTexts[title].firstMatch
+        guard label.waitForExistence(timeout: 5), row.frame.intersects(label.frame) else {
+            return XCTFail("Missing schedule question: " + title, file: file, line: line)
+        }
+        let snapshot = XCTAttachment(string: row.debugDescription)
+        snapshot.name = "schedule-question-row"
+        snapshot.lifetime = .keepAlways
+        XCTContext.runActivity(named: "Schedule question") { $0.add(snapshot) }
+        if label.isHittable {
+            label.tap()
+        } else if row.isHittable {
+            row.tap()
+        } else {
+            XCTFail("Schedule question cannot be tapped: " + title, file: file, line: line)
+        }
+    }
+}
+
+extension V54ScheduleUITests {
+    @MainActor
+    func testRatesTutorialReturnsToScoredPausedSet() {
+        XCUIDevice.shared.orientation = .portrait
+        let session = XCUIApplication.launchClean(extraArgs: [
+            "-app.language.v1", "zh-Hans", "-v54.forceLight", "-v50.inMemoryStore",
+            "-forcePremium", "-v54.todayState=single", "-languagePilot.lesson", "-profile.fixtureOffline"
+        ], environment: ["CUEPHYS_ACCOUNT_FIXTURE_ID": "rates-" + UUID().uuidString])
+        app = session
+        defer { session.terminate() }
+
+        func record(_ name: String) {
+            let image = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            let tree = XCTAttachment(string: session.debugDescription)
+            image.name = name
+            tree.name = name + "-tree"
+            for item in [image, tree] {
+                item.lifetime = .keepAlways
+                add(item)
+            }
+        }
+        let lesson = "trainingHome.scheduleItem.plan_beginner.stage03.lesson01"
+        XCTAssertTrue(session.buttons["trainingHome.startTraining"].firstMatch.waitForExistence(timeout: 15))
+        for id in [lesson, lesson + ".start"] {
+            let control = session.buttons[id].firstMatch
+            XCTAssertTrue(control.waitForExistence(timeout: 10))
+            revealTodayRow(control)
+            control.tap()
+        }
+        let drill = session.buttons.matching(NSPredicate(format: "label CONTAINS %@", "0/105")).firstMatch
+        XCTAssertTrue(drill.waitForExistence(timeout: 10))
+        XCTAssertTrue(drill.label.contains("定杆停点"))
+        drill.tap()
+        let progress = session.staticTexts["activeTrainingSetProgress"].firstMatch
+        XCTAssertTrue(progress.waitForExistence(timeout: 10))
+        let timer = session.buttons["activeTraining.timerToggle"].firstMatch
+        XCTAssertEqual(timer.label, "暂停计时")
+        timer.tap()
+        let made = session.textFields["杆1进球"].firstMatch
+        XCTAssertTrue(made.waitForExistence(timeout: 8))
+        made.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        let digit = session.buttons["setNumberKeyboard.2"].firstMatch
+        XCTAssertTrue(digit.waitForExistence(timeout: 5))
+        digit.tap()
+        // Move focus instead of confirming the set and advancing to the next one.
+        let note = session.textViews["drillNote.editor"].firstMatch
+        XCTAssertTrue(note.waitForExistence(timeout: 5))
+        note.tap()
+        let dismiss = session.buttons["drillNote.dismissKeyboard"].firstMatch
+        XCTAssertTrue(dismiss.waitForExistence(timeout: 5))
+        dismiss.tap()
+        XCTAssertTrue(digit.waitForNonExistence(timeout: 5))
+
+        let guide = session.buttons["training.tutorial.open"].firstMatch
+        func verifyDraft() {
+            XCTAssertTrue(guide.waitForExistence(timeout: 8))
+            XCTAssertTrue(guide.isHittable)
+            XCTAssertEqual(guide.label, "定杆停点, 0/7 组, 2/105 球")
+            XCTAssertEqual(progress.label, "第 1/7 杆")
+            XCTAssertEqual(timer.label, "继续计时")
+            XCTAssertEqual(made.value as? String, "2")
+            XCTAssertEqual(session.textFields["杆1总球"].firstMatch.value as? String, "15")
+        }
+        verifyDraft()
+        record("rates-guide-before")
+        guide.tap()
+        let close = session.buttons["training.tutorial.close"].firstMatch
+        XCTAssertTrue(close.waitForExistence(timeout: 10))
+        XCTAssertTrue(session.navigationBars["定杆停点"].firstMatch.waitForExistence(timeout: 5))
+        let paragraphs = session.staticTexts.matching(identifier: "tutorialSection_技术原理")
+        XCTAssertTrue(paragraphs.firstMatch.waitForExistence(timeout: 5))
+        XCTAssertGreaterThan(paragraphs.count, 1)
+        record("rates-guide-article")
+        close.tap()
+        XCTAssertTrue(close.waitForNonExistence(timeout: 8))
+        verifyDraft()
+        record("rates-guide-return")
     }
 }

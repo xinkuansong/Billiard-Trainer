@@ -29,7 +29,23 @@ final class DrillSceneController: ObservableObject {
         case .finished: return language.text(.replayFinished)
         }
     }
-    @Published private(set) var playbackMessage: String?
+    private struct StoppedShot {
+        let number: Int
+        let key: CueLanguage.Key
+        let originalReason: String
+    }
+    @Published private var stoppedShot: StoppedShot?
+    var playbackMessage: String? { playbackMessage(in: .simplified) }
+
+    func playbackMessage(in language: CueLanguage) -> String? {
+        guard let stoppedShot else { return nil }
+        // Preserve the original solver detail in Chinese. Never pass a raw diagnostic
+        // through a translated sentence or infer a category by parsing its text.
+        if language == .simplified {
+            return "第 \(stoppedShot.number) 杆已停止：\(stoppedShot.originalReason)。可重新回放或切换球形。"
+        }
+        return language.countText(stoppedShot.key, stoppedShot.number)
+    }
     private var shotView: SequenceSceneTransition.Address?
     private var completed = false
 
@@ -151,7 +167,7 @@ final class DrillSceneController: ObservableObject {
         cancelScheduledPlayback()
         scene.isPaused = false
         completed = false
-        playbackMessage = nil
+        stoppedShot = nil
         playbackPhase = .idle
         shotView = nil
         playbackState = .idle
@@ -360,7 +376,7 @@ final class DrillSceneController: ObservableObject {
         cancelScheduledPlayback()
         scene.isPaused = false
         completed = false
-        playbackMessage = nil
+        stoppedShot = nil
         if cameraMode == .perspective3D, scene.cameraRig?.observesCloth == true {
             _ = enterShotView(animated: true)
         }
@@ -425,11 +441,11 @@ final class DrillSceneController: ObservableObject {
         step.before = currentBoard()
         updateOverlay(shot: step.shot)
         guard step.before.onTable[PositionPlayBall.cueKey] != nil else {
-            stopUnavailableShot(reason: "母球已离台")
+            stopUnavailableShot(.replayStoppedCue, reason: "母球已离台")
             return
         }
         guard step.shot.isFree || step.before.onTable[step.shot.targetKey] != nil else {
-            stopUnavailableShot(reason: "目标球已离台")
+            stopUnavailableShot(.replayStoppedObject, reason: "目标球已离台")
             return
         }
 
@@ -439,7 +455,7 @@ final class DrillSceneController: ObservableObject {
               let cueNode = scene.allBallNodes[PositionPlayBall.cueKey], !cueNode.isHidden
         else {
             let reason = solved?.infeasibleReason ?? ""
-            stopUnavailableShot(reason: reason.isEmpty ? "当前球位无法接续" : reason)
+            stopUnavailableShot(.replayStoppedBoard, reason: reason.isEmpty ? "当前球位无法接续" : reason)
             return
         }
 
@@ -477,13 +493,13 @@ final class DrillSceneController: ObservableObject {
         }
     }
 
-    private func stopUnavailableShot(reason: String) {
+    private func stopUnavailableShot(_ key: CueLanguage.Key, reason: String) {
         playbackGeneration += 1
         cancelScheduledPlayback()
         freezeCamera()
         playbackPhase = .finished
         playbackState = .idle
-        playbackMessage = "第 \(stepIndex + 1) 杆已停止：\(reason)。可重新回放或切换球形。"
+        stoppedShot = StoppedShot(number: stepIndex + 1, key: key, originalReason: reason)
         showOverlay = false
         hidePlanDecorations()
         scene.hideCueStick()
@@ -864,13 +880,23 @@ final class DrillSceneController: ObservableObject {
     }
 }
 
+extension CueLanguage {
+    func replayFrameReadout(_ sample: String) -> (text: String, label: String) {
+        #if DEBUG
+        let language = presentationLanguage(requiring: sample == "FPS · 静止"
+            ? [.replayRate, .sceneIdleFPS] : [.replayRate])
+        #else
+        let language = self
+        #endif
+        let value = language.sceneFrameText(sample)
+        return (value, language.libraryTitle(.replayRate, value))
+    }
+}
+
 /// 详情页 live USDZ 2D 顶视球桌（2:1）+ 回放按钮 + 播放期 HUD。
 /// 「上手试打」入口在详情底栏（DR-057），台面不再叠主色胶囊以免与内容争抢。
 struct DrillSceneView: View {
-    @Environment(\.cueLanguage) private var interfaceLanguage
-    private var language: CueLanguage {
-        preferencePage == .drillRecordPreview ? interfaceLanguage : .simplified
-    }
+    @Environment(\.cueLanguage) private var language
     @Environment(\.scenePhase) private var scenePhase
     let drill: DrillContent
     let preferencePage: TablePreferencePage
@@ -952,7 +978,8 @@ struct DrillSceneView: View {
                 .accessibilityIdentifier("drillScene.renderViewport")
                 .overlay(alignment: .topTrailing) {
                     if controller.cameraMode == .perspective3D {
-                        Text(fpsReadout.text)
+                        let rate = language.replayFrameReadout(fpsReadout.text)
+                        Text(rate.text)
                             .font(.btCaption2)
                             .monospacedDigit()
                             .fixedSize()
@@ -963,7 +990,7 @@ struct DrillSceneView: View {
                             .environment(\.colorScheme, .dark)
                             .padding(Spacing.sm)
                             .allowsHitTesting(false)
-                            .accessibilityLabel("渲染帧率，" + fpsReadout.text)
+                            .accessibilityLabel(rate.label)
                             .accessibilityIdentifier("table.renderFPS")
                     }
                 }
@@ -1025,7 +1052,7 @@ struct DrillSceneView: View {
                 hudBar
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
-            if let message = controller.playbackMessage {
+            if let message = controller.playbackMessage(in: language) {
                 Text(message)
                     .font(.btFootnote)
                     .foregroundStyle(Color.btTextSecondary)
@@ -1122,13 +1149,14 @@ struct DrillSceneView: View {
     /// 球形切换胶囊组：选中项主色底、其余深底白字，样式与播放钮同一深色蒙层语言。
     private var formationSwitcher: some View {
         HStack(spacing: Spacing.xs) {
-            ForEach(controller.availableFormations) { formation in
+            ForEach(Array(controller.availableFormations.enumerated()), id: \.element.id) { index, formation in
+                let name = language.countText(.planDetailLayout, index + 1)
                 let selected = formation.token == controller.currentToken
                 Button {
                     controller.switchFormation(token: formation.token)
                 } label: {
                     // 序号制展示名（「球形N」），不透出内容生产期的任意原始名。
-                    Text(formation.displayName)
+                    Text(name)
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(selected ? Color.white : Color.white.opacity(0.85))
                         .padding(.horizontal, Spacing.sm)
@@ -1137,9 +1165,11 @@ struct DrillSceneView: View {
                             selected ? Color.btPrimary.opacity(0.9) : Color.btTablePocket.opacity(0.55)
                         )
                         .clipShape(Capsule())
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(BTPressableStyle.capsule)
-                .accessibilityLabel(selected ? "当前球形：\(formation.displayName)" : "切换到\(formation.displayName)")
+                .accessibilityLabel(language.libraryTitle(selected ? .libraryCurrentLayout : .librarySwitchLayout, name))
                 .accessibilityIdentifier("formationSwitchChip_\(formation.token)")
             }
         }
@@ -1152,7 +1182,7 @@ struct DrillSceneView: View {
         if let data = controller.overlayData {
             BTShotHUDBar(
                 spinX: data.spinX, spinY: data.spinY, velocity: data.velocity,
-                k: Self.hudScale, powerBarWidth: nil, fixedWidth: false
+                k: Self.hudScale, powerBarWidth: nil, fixedWidth: false, language: language
             )
             .frame(maxWidth: .infinity)
             .background(Color.btTablePocket.opacity(0.86))

@@ -1,4 +1,5 @@
 import Foundation
+import OSLog
 import AuthenticationServices
 import CuePhysWeChat
 
@@ -36,9 +37,10 @@ struct MobileAuthRequest: Encodable {
 }
 
 enum AccountIdentityError: LocalizedError {
-    case unregistered, conflict
+    case unregistered, conflict, ageConfirmationRequired
     var errorDescription: String? {
         switch self {
+        case .ageConfirmationRequired: return CueLanguage.current.text(.loginAgeRequired)
         case .unregistered: return "此登录方式尚未关联 CuePhys 账号"
         case .conflict: return "此登录方式已有绑定。请使用原登录方式，两个账号的训练记录都会保留。"
         }
@@ -78,13 +80,15 @@ final class AuthService: NSObject, ObservableObject {
             }
         } onCancel: {
             Task { @MainActor in
-                if self.controller === active { active.cancel() }
+                guard self.controller === active, self.pending != nil else { return }
+                self.finish(active, .failure(CancellationError()))
+                active.cancel()
             }
         }
     }
 
     func signIn(_ method: MobileLoginMethod, create: Bool, age14Confirmed: Bool, state: AuthState) async throws -> AppUser {
-        guard age14Confirmed, !state.localTrainingOnly else { throw AppError.authFailed(AuthState.localTrainingMessage) }
+        guard age14Confirmed, state.canStartLogin else { throw AppError.authFailed(AuthState.localTrainingMessage) }
         #if DEBUG && targetEnvironment(simulator)
         if method == .apple && ProcessInfo.processInfo.arguments.contains("-syncRepair.loginSheet") {
             return AppUser(id: "sync-repair-user", provider: .apple, displayName: "同步测试球友")
@@ -92,18 +96,25 @@ final class AuthService: NSObject, ObservableObject {
         #endif
         guard AppConfig.hasSecureAccountEndpoint else { throw AppError.networkError("账号授权需要 HTTPS 服务") }
         let generation = state.sessionGeneration
+        let log = Logger(subsystem: "com.youbilliards.cuephys", category: "Auth")
+        if method == .apple { AccountDiagnostics.record("apple-start") }
+        else { AccountDiagnostics.record("wechat-start") }
+        log.info("Login authorization started, provider=\(method.rawValue, privacy: .public)")
         var body = try await authorization(method)
+        AccountDiagnostics.record("authorization-returned")
         try Task.checkCancellation()
         guard generation == state.sessionGeneration else { throw CancellationError() }
-        guard !state.localTrainingOnly else { throw AppError.authFailed(AuthState.localTrainingMessage) }
+        guard state.canStartLogin else { throw AppError.authFailed(AuthState.localTrainingMessage) }
         body.age14Confirmed = true
         body.createIfMissing = create
+        AccountDiagnostics.record("exchange-start")
         let response = try await BackendSyncService.shared.login(method, body: body)
         try Task.checkCancellation()
         guard generation == state.sessionGeneration else { throw CancellationError() }
         let user = AppUser(dto: response.user)
-        guard !AuthState.requiresLocalTraining(birthday: user.birthDate), !state.localTrainingOnly else {
-            state.chooseLocalTrainingForAge()
+        let underage = AuthState.requiresLocalTraining(birthday: user.birthDate)
+        guard !underage, state.canStartLogin else {
+            state.chooseLocalTrainingForAge(underageBirthday: underage)
             throw AppError.authFailed(AuthState.localTrainingMessage)
         }
         guard APIClient.hasAgeDeclaration(response.refreshToken) else { throw AppError.authFailed("账号服务尚未更新，请稍后再试") }
@@ -114,6 +125,8 @@ final class AuthService: NSObject, ObservableObject {
             KeychainService.clearAll()
             throw AppError.authFailed("无法保存登录状态，请重试")
         }
+        AccountDiagnostics.record("credentials-accepted")
+        log.info("Login credentials accepted")
         return user
     }
 
@@ -169,4 +182,63 @@ private final class ApplePresentationAnchor: NSObject, ASAuthorizationController
     let window: UIWindow
     init(window: UIWindow) { self.window = window }
     func presentationAnchor(for controller: ASAuthorizationController) -> ASPresentationAnchor { window }
+}
+
+/// Presentation only. Never retain the response body, credentials or third-party error text.
+struct MobileAccountNotice {
+    enum Operation { case signIn, link }
+    let key: CueLanguage.Key
+    // These two AppError cases are authored locally by the account client. Keep
+    // their original simplified diagnostics until each has a typed reason.
+    private var localDetail: String?
+
+    init?(_ error: Error, operation: Operation) {
+        let fallback: CueLanguage.Key = operation == .signIn ? .loginFailed : .accountLinkFailed
+        switch error {
+        case is CancellationError:
+            return nil
+        case let network as URLError:
+            switch network.code {
+            case .cancelled: return nil
+            case .notConnectedToInternet: key = .accountOffline
+            case .timedOut: key = .accountTimeout
+            default: key = .accountConnectionFailed
+            }
+        case let wechat as WeChatClient.Failure:
+            switch wechat {
+            case .unavailable: key = .accountWeChatUnavailable
+            case .notInstalled: key = .accountWeChatInstall
+            case .busy: key = .accountWeChatBusy
+            case .expired: key = .accountWeChatTimeout
+            case .denied: key = .accountWeChatDenied
+            @unknown default: key = fallback
+            }
+        case AccountIdentityError.ageConfirmationRequired:
+            key = operation == .signIn ? .loginAgeRequired : fallback
+        case AccountIdentityError.conflict:
+            key = .accountLinkConflict
+        case AccountIdentityError.unregistered:
+            // LoginView handles the registration choice before reaching this initializer.
+            key = operation == .signIn ? .loginUnlinked : fallback
+        case AppError.authRequired:
+            key = .accountSignInAgain
+        case AppError.serverError(let status, _):
+            // An identity provider can reject authorization even on the first sign-in.
+            // A bare 401 does not establish that the current app session expired.
+            key = (500...599).contains(status) ? .accountServiceUnavailable : fallback
+        case AppError.networkError(let text):
+            localDetail = text
+            key = .accountConnectionFailed
+        case AppError.authFailed(let text):
+            localDetail = text
+            key = fallback
+        default:
+            key = fallback
+        }
+    }
+
+    func text(in language: CueLanguage) -> String {
+        if language == .simplified, let localDetail, !localDetail.isEmpty { return localDetail }
+        return language.text(key)
+    }
 }

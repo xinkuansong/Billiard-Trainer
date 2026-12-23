@@ -49,6 +49,7 @@ struct BTTrainingEntryIcon: View {
 ///
 /// 在 ~25pt 单色模板下保持可读：三颗球之间留缝、球杆与球堆之间留缝，避免糊成一团。
 struct BTTrainingIcon: View {
+    @Environment(\.cueLanguage) private var language
 
     var size: CGFloat = 28
     var filled: Bool = true
@@ -112,7 +113,7 @@ struct BTTrainingIcon: View {
             ctx.fill(cue, with: .color(cueColor))
         }
         .frame(width: size, height: size)
-        .accessibilityLabel("训练")
+        .accessibilityLabel(language.text(.trainShort))
     }
 }
 

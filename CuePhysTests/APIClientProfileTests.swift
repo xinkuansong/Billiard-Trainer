@@ -9,6 +9,7 @@ final class APIClientProfileTests: XCTestCase {
             let headers: [String: String]
             let data: Data
             var beforeResponse: (() -> Void)? = nil
+            var failure: URLError.Code? = nil
         }
 
         private static let lock = NSLock()
@@ -63,6 +64,10 @@ final class APIClientProfileTests: XCTestCase {
             Self.observedBody = body
             Self.lock.unlock()
 
+            if let failure = current?.failure {
+                client?.urlProtocol(self, didFailWithError: URLError(failure))
+                return
+            }
             guard let current,
                   let response = HTTPURLResponse(
                     url: request.url!,
@@ -191,6 +196,50 @@ final class APIClientProfileTests: XCTestCase {
         tokenStore = nil
         notificationCenter = nil
         super.tearDown()
+    }
+
+    func testInteractiveLoginWaitsForConnectivityAndNeverReplaysInterruptedCodes() async throws {
+        let configuration = APIClient.loginConfiguration()
+        XCTAssertTrue(configuration.waitsForConnectivity)
+        XCTAssertEqual(configuration.timeoutIntervalForResource, 30)
+        configuration.protocolClasses = [StubURLProtocol.self]
+        let session = URLSession(configuration: configuration)
+        defer { session.invalidateAndCancel() }
+        let api = APIClient(baseURL: URL(string: "https://unit.test")!, session: session,
+                            loginSession: session, tokenStore: tokenStore, notificationCenter: notificationCenter)
+        tokenStore.save("existing", for: .accessToken)
+        for path in ["/auth/login-apple", "/auth/login-wechat"] {
+            let endpoint = Endpoint(.post, path, body: ["code": "fixture"])
+            for code in [URLError.Code.cancelled, .timedOut, .notConnectedToInternet, .networkConnectionLost] {
+                StubURLProtocol.configure(.init(statusCode: 0, headers: [:], data: Data(), failure: code))
+                do {
+                    _ = try await api.requestData(endpoint)
+                    XCTFail("An interrupted exchange must not sign in")
+                } catch {
+                    XCTAssertEqual((error as? URLError)?.code, code == .cancelled ? .networkConnectionLost : code)
+                }
+                XCTAssertEqual(StubURLProtocol.requestsSnapshot().count, 1)
+                XCTAssertNil(StubURLProtocol.requestSnapshot()?.value(forHTTPHeaderField: "Authorization"))
+                XCTAssertEqual(tokenStore.load(.accessToken), "existing")
+            }
+            StubURLProtocol.configure(.init(statusCode: 200, headers: [:], data: Data("{}".utf8)))
+            let fresh = try await api.requestData(Endpoint(.post, path, body: ["code": "fresh"]))
+            XCTAssertEqual(fresh, Data("{}".utf8))
+            XCTAssertEqual(StubURLProtocol.requestsSnapshot().count, 1)
+        }
+    }
+
+    func testCancelledLoginNeverSubmitsAuthorizationCode() async {
+        StubURLProtocol.configure(.init(statusCode: 200, headers: [:], data: Data()))
+        let task = Task { [client] in
+            withUnsafeCurrentTask { $0?.cancel() }
+            do {
+                _ = try await client?.requestData(Endpoint(.post, "/auth/login-apple"))
+                XCTFail("A cancelled authorization must not sign in")
+            } catch { XCTAssertTrue(error is CancellationError) }
+        }
+        await task.value
+        XCTAssertTrue(StubURLProtocol.requestsSnapshot().isEmpty)
     }
 
     private func syncPage(_ range: Range<Int>, next: String?) throws -> Data {
@@ -420,6 +469,316 @@ final class APIClientProfileTests: XCTestCase {
         } catch is CancellationError { XCTAssertNil(StubURLProtocol.requestSnapshot()) }
     }
 
+    func testIdentityCodesSurviveOmittedOrNullMessage() async throws {
+        tokenStore.save(accountToken("original"), for: .accessToken)
+        tokenStore.save("original-refresh", for: .refreshToken)
+        for extra in ["", #","message":null"#, #","message":"""#, #","message":{"text":"说明"}"#] {
+            for link in [false, true] {
+                let code = link ? "IDENTITY_CONFLICT" : "IDENTITY_NOT_REGISTERED"
+                let data = Data("{\"code\":\"\(code)\"\(extra)}".utf8)
+                StubURLProtocol.configure(.init(statusCode: 409, headers: [:], data: data))
+                let endpoint = Endpoint(.post, link ? "/auth/bind-apple" : "/auth/login-wechat",
+                                        body: MobileAuthRequest(code: "fixture", createIfMissing: false),
+                                        expectedAccountID: link ? "original" : nil)
+                do {
+                    _ = try await client.requestData(endpoint)
+                    XCTFail("Expected a typed identity outcome")
+                } catch AccountIdentityError.conflict {
+                    XCTAssertTrue(link)
+                } catch AccountIdentityError.unregistered {
+                    XCTAssertFalse(link)
+                }
+                XCTAssertEqual(StubURLProtocol.requestsSnapshot().count, 1)
+                XCTAssertEqual(tokenStore.load(.refreshToken), "original-refresh")
+                XCTAssertEqual(tokenStore.load(.accessToken), accountToken("original"))
+            }
+        }
+    }
+
+    func testIdentityConflictsRequireTheRightOperation() async throws {
+        tokenStore.save(accountToken("original"), for: .accessToken)
+        tokenStore.save("original-refresh", for: .refreshToken)
+        let unknown = "IDENTITY_NOT_REGISTERED"
+        let conflict = "IDENTITY_CONFLICT"
+        let cases: [(Endpoint, String)] = [
+            (Endpoint(.post, "/auth/login-apple"), conflict),
+            (Endpoint(.post, "/auth/bind-wechat", expectedAccountID: "original"), unknown),
+            (Endpoint(.get, "/auth/login-wechat"), unknown),
+            (Endpoint(.put, "/user/profile"), conflict),
+            (Endpoint(.put, "/user/profile"), unknown)
+        ]
+        for (endpoint, code) in cases {
+            let data = try JSONEncoder().encode(["code": code, "message": "服务端样例"])
+            StubURLProtocol.configure(.init(statusCode: 409, headers: [:], data: data))
+            do {
+                _ = try await client.requestData(endpoint)
+                XCTFail("Unrelated conflict accepted")
+            } catch AppError.serverError(409, _) {
+                XCTAssertEqual(StubURLProtocol.requestsSnapshot().count, 1)
+                XCTAssertEqual(tokenStore.load(.accessToken), accountToken("original"))
+                XCTAssertEqual(tokenStore.load(.refreshToken), "original-refresh")
+            }
+        }
+    }
+
+    func testLoginAgeDeclarationUsesOnlyTheCodeAndDoesNotReplay() async throws {
+        XCTAssertTrue(tokenStore.save(accountToken("original"), for: .accessToken))
+        XCTAssertTrue(tokenStore.save("original-refresh", for: .refreshToken))
+        for path in ["/auth/login-apple", "/auth/login-wechat"] {
+            for extra in ["", #","message":null"#, #","message":"""#, #","message":"服务端样例""#, #","message":42"#] {
+                let data = Data("{\"code\":\"AGE_CONFIRMATION_REQUIRED\"\(extra)}".utf8)
+                StubURLProtocol.configure(.init(statusCode: 403, headers: [:], data: data))
+                do {
+                    _ = try await client.requestData(Endpoint(.post, path))
+                    XCTFail("Expected a missing declaration")
+                } catch let error as AccountIdentityError {
+                    guard case .ageConfirmationRequired = error else { return XCTFail("Wrong identity outcome") }
+                    let notice = try XCTUnwrap(MobileAccountNotice(error, operation: .signIn))
+                    XCTAssertEqual(notice.key, .loginAgeRequired)
+                    XCTAssertEqual(MobileAccountNotice(error, operation: .link)?.key, .accountLinkFailed)
+                    for language in CueLanguage.allCases {
+                        let text = notice.text(in: language)
+                        XCTAssertTrue(text.contains("14"))
+                        XCTAssertFalse(text.contains("服务端样例"))
+                    }
+                    #if DEBUG
+                    XCTAssertTrue(notice.text(in: .traditional).contains("14 歲"))
+                    XCTAssertTrue(notice.text(in: .english).contains("14 or older"))
+                    #endif
+                }
+                XCTAssertEqual(StubURLProtocol.requestsSnapshot().count, 1)
+                XCTAssertNil(StubURLProtocol.requestSnapshot()?.value(forHTTPHeaderField: "Authorization"))
+                XCTAssertEqual(tokenStore.load(.refreshToken), "original-refresh")
+                XCTAssertEqual(tokenStore.load(.accessToken), accountToken("original"))
+            }
+        }
+    }
+
+    func testAgeDeclarationRequiresMatchingMethodPathStatusAndCode() async throws {
+        XCTAssertTrue(tokenStore.save(accountToken("original"), for: .accessToken))
+        let login = Endpoint(.post, "/auth/login-apple")
+        let age = "AGE_CONFIRMATION_REQUIRED"
+        let cases: [(Endpoint, Int, String?)] = [
+            (login, 403, nil), (login, 403, "FUTURE"), (login, 403, "IDENTITY_CONFLICT"),
+            (login, 403, "IDENTITY_NOT_REGISTERED"), (login, 409, age), (login, 401, age),
+            (Endpoint(.get, "/auth/login-wechat"), 403, age),
+            (Endpoint(.post, "/auth/bind-apple", expectedAccountID: "original"), 403, age),
+            (Endpoint(.post, "/auth/bind-wechat", expectedAccountID: "original"), 403, age),
+            (Endpoint(.put, "/user/profile"), 403, age)
+        ]
+        for (endpoint, status, code) in cases {
+            let message = "请先确认已满 14 周岁"
+            var fields = ["message": message]
+            fields["code"] = code
+            let data = try JSONEncoder().encode(fields)
+            StubURLProtocol.configure(.init(statusCode: status, headers: [:], data: data))
+            do {
+                _ = try await client.requestData(endpoint)
+                XCTFail("Unexpected success")
+            } catch AppError.serverError(let received, let detail) {
+                XCTAssertEqual(received, status)
+                XCTAssertEqual(detail, message)
+                let error = AppError.serverError(statusCode: received, message: detail)
+                let notice = try XCTUnwrap(MobileAccountNotice(error, operation: .signIn))
+                XCTAssertEqual(notice.key, .loginFailed)
+                XCTAssertEqual(MobileAccountNotice(error, operation: .link)?.key, .accountLinkFailed)
+                for language in CueLanguage.allCases {
+                    XCTAssertFalse(notice.text(in: language).contains(message))
+                }
+            }
+            XCTAssertEqual(StubURLProtocol.requestsSnapshot().count, 1)
+            XCTAssertEqual(tokenStore.load(.accessToken), accountToken("original"))
+        }
+    }
+
+    func testLoginUnknown401AndTransportFailuresKeepTheSessionAndUseSignInNotices() async throws {
+        let service = BackendSyncService(api: client)
+        tokenStore.save(accountToken("existing"), for: .accessToken)
+        tokenStore.save("current-refresh", for: .refreshToken)
+        let cases: [(StubURLProtocol.Stub, CueLanguage.Key)] = [
+            (.init(statusCode: 401, headers: [:], data: Data(#"{"code":"FUTURE","message":""}"#.utf8)), .loginFailed),
+            (.init(statusCode: 401, headers: [:], data: Data(#"{"code":"FUTURE","message":null}"#.utf8)), .loginFailed),
+            (.init(statusCode: 401, headers: [:], data: Data()), .loginFailed),
+            (.init(statusCode: 0, headers: [:], data: Data(), failure: .notConnectedToInternet), .accountOffline),
+            (.init(statusCode: 0, headers: [:], data: Data(), failure: .timedOut), .accountTimeout)
+        ]
+        let observer = notificationCenter.addObserver(forName: .authSessionInvalidated, object: nil, queue: nil) { _ in
+            XCTFail("A sign-in failure does not prove session expiry")
+        }
+        defer { notificationCenter.removeObserver(observer) }
+        for (stub, key) in cases {
+            StubURLProtocol.configure(stub)
+            do {
+                _ = try await service.login(.wechat, body: MobileAuthRequest(code: "fixture", createIfMissing: false))
+                XCTFail("A failed sign-in must not create an account")
+            } catch {
+                if let failure = stub.failure {
+                    XCTAssertEqual((error as? URLError)?.code, failure)
+                } else {
+                    guard case AppError.serverError(401, _) = error else { return XCTFail("Expected login rejection") }
+                }
+                let notice = try XCTUnwrap(MobileAccountNotice(error, operation: .signIn))
+                XCTAssertEqual(notice.key, key)
+                for language in CueLanguage.available {
+                    XCTAssertEqual(notice.text(in: language), language.text(key))
+                    XCTAssertNotEqual(notice.text(in: language), language.text(.accountSignInAgain))
+                }
+            }
+            let requests = StubURLProtocol.requestsSnapshot()
+            XCTAssertEqual(requests.map { $0.url?.path }, ["/auth/login-wechat"])
+            XCTAssertNil(requests.first?.value(forHTTPHeaderField: "Authorization"))
+            XCTAssertEqual(tokenStore.load(.accessToken), accountToken("existing"))
+            XCTAssertEqual(tokenStore.load(.refreshToken), "current-refresh")
+        }
+    }
+
+    func testAvatarUploadAfterRefreshKeepsJPEGAndDistinguishesRetryFailures() async throws {
+        let service = BackendSyncService(api: client)
+        let jpeg = Data([0xFF, 0xD8, 0x41, 0xFF, 0xD9])
+        let unknown = Data(#"{"code":"FUTURE","message":"服务端样例"}"#.utf8)
+        let cases: [(StubURLProtocol.Stub, CueLanguage.Key?)] = [
+            (.init(statusCode: 401, headers: [:], data: unknown), .profileRetry),
+            (.init(statusCode: 413, headers: [:], data: Data()), .avatarTooLarge),
+            (.init(statusCode: 415, headers: [:], data: unknown), .avatarInvalidImage),
+            (.init(statusCode: 408, headers: [:], data: unknown), .accountTimeout),
+            (.init(statusCode: 504, headers: [:], data: unknown), .accountTimeout),
+            (.init(statusCode: 503, headers: [:], data: unknown), .accountServiceUnavailable),
+            (.init(statusCode: 0, headers: [:], data: Data(), failure: .notConnectedToInternet), .accountOffline),
+            (.init(statusCode: 0, headers: [:], data: Data(), failure: .timedOut), .accountTimeout),
+            (.init(statusCode: 0, headers: [:], data: Data(), failure: .cancelled), nil)
+        ]
+        let observer = notificationCenter.addObserver(forName: .authSessionInvalidated, object: nil, queue: nil) { _ in
+            XCTFail("An avatar retry failure does not prove session expiry")
+        }
+        defer { notificationCenter.removeObserver(observer) }
+        for (index, pair) in cases.enumerated() {
+            let (retry, reason) = pair
+            // Each starting credential must enter the refresh gate independently.
+            tokenStore.save("original-access", for: .accessToken)
+            tokenStore.save("original-\(index)", for: .refreshToken)
+            StubURLProtocol.configure([
+                .init(statusCode: 401, headers: [:], data: Data()),
+                .init(statusCode: 200, headers: [:],
+                      data: Data(#"{"accessToken":"fresh-access","refreshToken":"fresh-refresh"}"#.utf8)),
+                retry
+            ])
+            do {
+                _ = try await service.uploadAvatar(jpeg)
+                XCTFail("A failed retry must not report upload success")
+            } catch {
+                if let failure = retry.failure {
+                    XCTAssertEqual((error as? URLError)?.code, failure)
+                } else if case AppError.serverError(let status, _) = error {
+                    XCTAssertEqual(status, retry.statusCode)
+                } else {
+                    XCTFail("Expected the retry response, case \(index)")
+                }
+                let actual = ProfileNotice(.avatarSaveFailed, error: error)
+                XCTAssertEqual(actual, reason.map { ProfileNotice(.avatarSaveFailed, $0) })
+                if let actual {
+                    for language in CueLanguage.available {
+                        let text = language.text(actual.detail)
+                        XCTAssertFalse(text.isEmpty || text.contains("服务端样例"))
+                        XCTAssertNotEqual(text, language.text(.accountSignInAgain))
+                    }
+                }
+            }
+            let requests = StubURLProtocol.requestsSnapshot()
+            XCTAssertEqual(requests.map { $0.url?.path }, ["/user/avatar", "/auth/refresh", "/user/avatar"])
+            for request in requests {
+                XCTAssertEqual(request.cachePolicy, .reloadIgnoringLocalCacheData)
+                XCTAssertEqual(request.value(forHTTPHeaderField: "Cache-Control"), "no-store")
+            }
+            let request = try XCTUnwrap(requests.last)
+            XCTAssertEqual(request.httpMethod, "PUT")
+            XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer fresh-access")
+            XCTAssertEqual(request.value(forHTTPHeaderField: "Content-Type"), "image/jpeg")
+            XCTAssertEqual(StubURLProtocol.bodySnapshot(), jpeg)
+            XCTAssertEqual(tokenStore.load(.refreshToken), "fresh-refresh")
+        }
+    }
+
+    func testAvatarRefreshDenialRequiresSignInWithoutReplayingUpload() async throws {
+        tokenStore.save("expired-refresh", for: .refreshToken)
+        StubURLProtocol.configure([
+            .init(statusCode: 401, headers: [:], data: Data()),
+            .init(statusCode: 403, headers: [:], data: Data(#"{"code":"AGE_CONFIRMATION_REQUIRED"}"#.utf8))
+        ])
+        let invalidated = expectation(description: "Only the mock session expires")
+        let observer = notificationCenter.addObserver(forName: .authSessionInvalidated, object: nil, queue: nil) { _ in
+            invalidated.fulfill()
+        }
+        defer { notificationCenter.removeObserver(observer) }
+        do {
+            _ = try await BackendSyncService(api: client).uploadAvatar(Data([0xFF, 0xD8, 0xFF, 0xD9]))
+            XCTFail("A rejected refresh must not retry the upload")
+        } catch {
+            if case AppError.authRequired = error {
+                XCTAssertEqual(ProfileNotice(.avatarSaveFailed, error: error),
+                               ProfileNotice(.avatarSaveFailed, .accountSignInAgain))
+            } else {
+                XCTFail("Expected confirmed expiry")
+            }
+        }
+        XCTAssertEqual(StubURLProtocol.requestsSnapshot().map { $0.url?.path }, ["/user/avatar", "/auth/refresh"])
+        await fulfillment(of: [invalidated], timeout: 1)
+    }
+
+    func testProfileTransportPreservesNetworkReasonsWithoutChangingSync() async throws {
+        for path in ["/user/profile", "/user/avatar", "/sync/pull"] {
+            for code in [URLError.Code.notConnectedToInternet, .timedOut, .cancelled] {
+                StubURLProtocol.configure(.init(statusCode: 0, headers: [:], data: Data(), failure: code))
+                do {
+                    _ = try await client.requestData(Endpoint(.get, path))
+                    XCTFail("Expected transport failure")
+                } catch let error as URLError {
+                    XCTAssertNotEqual(path, "/sync/pull")
+                    XCTAssertEqual(error.code, code)
+                } catch AppError.networkError {
+                    XCTAssertEqual(path, "/sync/pull")
+                }
+                XCTAssertEqual(StubURLProtocol.requestsSnapshot().count, 1)
+            }
+        }
+    }
+
+    func testUnknownIdentityResponseKeepsTransportDetailsOutOfTheNotice() async throws {
+        for (status, json) in [(409, #"{"code":"FUTURE","message":"服务端样例"}"#),
+                               (503, #"{"code":"IDENTITY_CONFLICT","message":"服务端样例"}"#)] {
+            StubURLProtocol.configure(.init(statusCode: status, headers: [:], data: Data(json.utf8)))
+            do {
+                _ = try await client.requestData(Endpoint(.post, "/auth/login-apple"))
+                XCTFail("Unexpected success")
+            } catch AppError.serverError(let received, let message) {
+                XCTAssertEqual(received, status)
+                XCTAssertEqual(message, "服务端样例")
+                let error = AppError.serverError(statusCode: received, message: message)
+                let notice = try XCTUnwrap(MobileAccountNotice(error, operation: .signIn))
+                XCTAssertEqual(notice.key, status == 503 ? .accountServiceUnavailable : .loginFailed)
+                for language in CueLanguage.allCases {
+                    XCTAssertFalse(notice.text(in: language).contains(message))
+                }
+            }
+        }
+    }
+
+    func testAccountNoticeUsesOperationAndCurrentLanguage() throws {
+        XCTAssertNil(MobileAccountNotice(CancellationError(), operation: .signIn))
+        XCTAssertNil(MobileAccountNotice(URLError(.cancelled), operation: .link))
+        XCTAssertEqual(MobileAccountNotice(URLError(.timedOut), operation: .link)?.key, .accountTimeout)
+        XCTAssertEqual(MobileAccountNotice(URLError(.notConnectedToInternet), operation: .signIn)?.key, .accountOffline)
+        XCTAssertEqual(MobileAccountNotice(AppError.authRequired, operation: .link)?.key, .accountSignInAgain)
+        let unknown = AppError.serverError(statusCode: 401, message: "")
+        XCTAssertEqual(MobileAccountNotice(unknown, operation: .signIn)?.key, .loginFailed)
+        XCTAssertEqual(MobileAccountNotice(unknown, operation: .link)?.key, .accountLinkFailed)
+        let conflict = try XCTUnwrap(MobileAccountNotice(AccountIdentityError.conflict, operation: .link))
+        XCTAssertTrue(conflict.text(in: .simplified).contains("训练记录"))
+        #if DEBUG
+        XCTAssertTrue(conflict.text(in: .traditional).contains("訓練紀錄"))
+        XCTAssertTrue(conflict.text(in: .english).contains("training records"))
+        #endif
+    }
+
     func testBindingConflictLeavesSessionIntact() async throws {
         tokenStore.save(accountToken("original"), for: .accessToken)
         tokenStore.save("original-refresh", for: .refreshToken)
@@ -490,6 +849,17 @@ final class APIClientProfileTests: XCTestCase {
         } catch is CancellationError { XCTAssertEqual(StubURLProtocol.requestSnapshot()?.url?.path, "/auth/refresh") }
         catch { XCTFail("Unexpected error: \(error)") }
     }
+    func testAccountReadsIgnoreCachedResponsesEvenWithoutAnExpectedAccountID() async throws {
+        for endpoint in [Endpoint(.get, "/user/avatar", query: [.init(name: "v", value: "1")]),
+                         Endpoint(.get, "/user/profile")] {
+            StubURLProtocol.configure(.init(statusCode: 200, headers: [:], data: Data([1])))
+            _ = try await client.requestData(endpoint)
+            let request = try XCTUnwrap(StubURLProtocol.requestSnapshot())
+            XCTAssertEqual(request.cachePolicy, .reloadIgnoringLocalCacheData)
+            XCTAssertEqual(request.value(forHTTPHeaderField: "Cache-Control"), "no-store")
+        }
+    }
+
     func testJSON2xxDecodesProfile() async throws {
         StubURLProtocol.configure(.init(
             statusCode: 200,
@@ -798,5 +1168,38 @@ final class WeChatCallbackRoutingTests: XCTestCase {
         unrelated.webpageURL = base
         XCTAssertFalse(router.handle(activity: unrelated))
         XCTAssertEqual(calls, 0)
+    }
+}
+
+extension APIClientProfileTests {
+    // Replay the profile/refresh HTTP sequence measured in sessionAge.test.js.
+    static func returningMemberBackend(refreshStatus: Int?, userID: String) -> BackendSyncService {
+        let tokens = TestTokenStore()
+        _ = tokens.save("old-access", for: .accessToken)
+        _ = tokens.save("old-refresh", for: .refreshToken)
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [StubURLProtocol.self]
+        let api = APIClient(baseURL: URL(string: "https://unit.test")!, session: URLSession(configuration: config),
+                            tokenStore: tokens, notificationCenter: NotificationCenter())
+        let unauthorized = StubURLProtocol.Stub(statusCode: 401, headers: [:], data: Data())
+        if refreshStatus == 200 {
+            StubURLProtocol.configure([
+                unauthorized,
+                .init(statusCode: 200, headers: [:],
+                      data: Data(#"{"accessToken":"new-access","refreshToken":"new-refresh"}"#.utf8)),
+                .init(statusCode: 200, headers: [:],
+                      data: Data(#"{"id":"\#(userID)","provider":"apple"}"#.utf8))
+            ])
+        } else if refreshStatus == 401 {
+            StubURLProtocol.configure([unauthorized, unauthorized])
+        } else {
+            precondition(refreshStatus == nil)
+            StubURLProtocol.configure(.init(statusCode: 0, headers: [:], data: Data(), failure: .notConnectedToInternet))
+        }
+        return BackendSyncService(api: api)
+    }
+
+    static var returningMemberPaths: [String] {
+        StubURLProtocol.requestsSnapshot().compactMap { $0.url?.path }
     }
 }

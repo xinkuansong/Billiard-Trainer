@@ -157,6 +157,80 @@ final class CustomPlanBuilderViewModelTests: XCTestCase {
 
     // MARK: - Save
 
+    func testRetryAfterSchedulingFailureKeepsOneTemplateAndOneSchedule() throws {
+        let vm = CustomPlanBuilderViewModel(access: domainAccess)
+        vm.name = "原名 / My drill"
+        vm.drillItems = [makeItem(name: "旧名字", rounds: 2)]
+        let id = try XCTUnwrap(vm.saveForScheduling(context: context))
+        let read = ModelContext(container)
+        let original = try XCTUnwrap(try read.fetch(FetchDescriptor<CustomPlan>()).first)
+        let unavailable = ProContentAccess(decision: { _ in .allowed }, drillRequirement: { _ in nil })
+        XCTAssertThrowsError(try TodayTrainingScheduleService(context: read, access: unavailable).addTemplate(original)) {
+            XCTAssertEqual($0 as? ProContentAccess.Failure, .unavailable)
+        }
+        XCTAssertEqual(try read.fetchCount(FetchDescriptor<TodayScheduleItem>()), 0)
+        vm.name = "修改过的名字 / My drill"
+        XCTAssertEqual(vm.saveForScheduling(context: context), id)
+        let retry = ModelContext(container)
+        let plans = try retry.fetch(FetchDescriptor<CustomPlan>())
+        XCTAssertEqual(plans.count, 1)
+        let plan = try XCTUnwrap(plans.first)
+        XCTAssertEqual(plan.id, id)
+        XCTAssertEqual(plan.name, vm.name)
+        XCTAssertEqual(plan.drills.first?.drillNameZh, "旧名字")
+        XCTAssertEqual(plan.drills.first?.roundsPerFormation, 2)
+        let schedule = TodayTrainingScheduleService(context: retry, access: domainAccess)
+        guard case let .added(added) = try schedule.addTemplate(plan),
+              case let .alreadyPresent(same) = try schedule.addTemplate(plan) else {
+            return XCTFail("A repeated add should reuse the unfinished schedule.")
+        }
+        XCTAssertEqual(added.id, same.id)
+        XCTAssertEqual(try retry.fetchCount(FetchDescriptor<TodayScheduleItem>()), 1)
+    }
+
+    func testStaleEditorDoesNotResurrectDeletedTemplateOnFirstScheduleOrRetry() throws {
+        let plan = CustomPlan(name: "用户原文 · {count}", sessionsPerWeek: 1,
+                              ownerKey: CurrentOwnerContext.shared.ownerKey)
+        let drill = CustomPlanDrill(drillId: "drill_c010", drillNameZh: "旧版定杆", roundsPerFormation: 2, order: 0)
+        context.insert(plan)
+        context.insert(drill)
+        plan.drills = [drill]
+        try context.save()
+        let vm = CustomPlanBuilderViewModel(editingPlanId: plan.id, access: domainAccess)
+        vm.loadExistingPlan(context: context)
+        XCTAssertTrue(vm.canSave)
+        let other = ModelContext(container)
+        let removed = try XCTUnwrap(try other.fetch(FetchDescriptor<CustomPlan>()).first)
+        other.deleteTrainingModel(removed)
+        try other.saveTrainingChanges()
+        XCTAssertEqual(try ModelContext(container).fetchCount(FetchDescriptor<CustomPlan>()), 0)
+
+        XCTAssertNil(vm.saveForScheduling(context: context))
+        XCTAssertEqual(vm.saveError, .access(.unavailable))
+        XCTAssertNil(vm.save(context: context))
+        XCTAssertEqual(vm.saveError, .access(.unavailable))
+        XCTAssertEqual(vm.name, "用户原文 · {count}")
+        XCTAssertEqual(vm.drillItems.first?.nameZh, "旧版定杆")
+        XCTAssertEqual(vm.drillItems.first?.rounds, 2)
+        let fresh = ModelContext(container)
+        XCTAssertEqual(try fresh.fetchCount(FetchDescriptor<CustomPlan>()), 0)
+        XCTAssertEqual(try fresh.fetchCount(FetchDescriptor<TodayScheduleItem>()), 0)
+    }
+
+    func testRetryDoesNotRecreateDeletedTemplate() throws {
+        let vm = CustomPlanBuilderViewModel(access: domainAccess)
+        vm.name = "仅保存一次"
+        vm.drillItems = [makeItem()]
+        XCTAssertNotNil(vm.saveForScheduling(context: context))
+        let edit = ModelContext(container)
+        let plan = try XCTUnwrap(try edit.fetch(FetchDescriptor<CustomPlan>()).first)
+        edit.deleteTrainingModel(plan)
+        try edit.saveTrainingChanges()
+        XCTAssertNil(vm.save(context: context))
+        XCTAssertEqual(vm.saveError, .access(.unavailable))
+        XCTAssertEqual(try ModelContext(container).fetchCount(FetchDescriptor<CustomPlan>()), 0)
+    }
+
     func test_save_creates_customPlan() {
         let vm = CustomPlanBuilderViewModel(access: domainAccess)
         vm.name = "My Plan"

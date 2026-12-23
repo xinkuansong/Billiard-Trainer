@@ -6,6 +6,7 @@ import SwiftUI
 /// 业务页按显式作用域独立记忆；未接入的内容工具保留旧偏好来源。
 /// 位置约定：球桌区域**右上角** overlay（不与顶部 HUD、右缘仪表柱冲突）。
 struct BTTrajectoryDetailChip: View {
+    @Environment(\.cueLanguage) private var language
     @ObservedObject private var prefs = UserPreferences.shared
     @ObservedObject private var tablePreferences = TablePreferencesStore.shared
     var preferencePage: TablePreferencePage? = nil
@@ -25,7 +26,7 @@ struct BTTrajectoryDetailChip: View {
             HStack(spacing: 4) {
                 Image(systemName: detail.systemImage)
                     .font(.system(size: 11, weight: .semibold))
-                Text(detail.label)
+                Text(detail.tableLabel(in: language)).fixedSize(horizontal: false, vertical: true)
                     .font(HUDStyle.labelFont)
             }
             .foregroundStyle(HUDStyle.chipTextUnselected)
@@ -36,8 +37,8 @@ struct BTTrajectoryDetailChip: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(BTPressableStyle.capsule)
-        .accessibilityLabel("轨迹标注档位")
-        .accessibilityValue(detail.label)
+        .accessibilityLabel(language.text(.tablePathLabels))
+        .accessibilityValue(detail.tableLabel(in: language))
     }
 }
 
@@ -45,5 +46,15 @@ struct BTTrajectoryDetailChip: View {
     ZStack {
         Color.black
         BTTrajectoryDetailChip(onChange: {})
+    }
+}
+
+extension TrajectoryDetail {
+    func tableLabel(in language: CueLanguage) -> String {
+        switch self {
+        case .full: language.text(.settingsAllPaths)
+        case .core: language.text(.settingsBothPaths)
+        case .minimal: language.text(.settingsAimLine)
+        }
     }
 }

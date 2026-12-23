@@ -1176,7 +1176,21 @@ final class SpatialPracticeBreakTests:XCTestCase {
             XCTAssertEqual(vm.onTableKeys.count,count+1)
             XCTAssertEqual(vm.draggableBalls.count,1)
             XCTAssertEqual(vm.input.speed,BreakFlowRunner.defaultBreakVelocity)
-            XCTAssertEqual(vm.input.elevation,Double(CueStick.minElevationRadians)*180 / .pi,accuracy:1e-8)
+            let requested=Double(CueStick.minElevationRadians)*180 / .pi
+            var access=try XCTUnwrap(vm.scene.cueStrikeAccess(aim:vm.input.aim))
+            func clears(_ radians:Float)->Bool {
+                access.fixedElevation=radians
+                return access.isAvailable(spinX:vm.input.spinX,spinY:vm.input.spinY)
+            }
+            if clears(CueStick.minElevationRadians) {
+                XCTAssertEqual(vm.input.elevation,requested,accuracy:1e-8)
+            } else {
+                // The requested angle is preserved while the stick rises just enough to clear the rail.
+                XCTAssertEqual(try XCTUnwrap(vm.input.preferredElevation),requested,accuracy:1e-8)
+                XCTAssertGreaterThan(vm.input.elevation,requested)
+                XCTAssertTrue(clears(vm.input.radians))
+                XCTAssertFalse(clears(Float((vm.input.elevation-0.01) * .pi / 180)))
+            }
             XCTAssertFalse(vm.input.valid,"Ordinary practice must still reject 10 m/s")
             XCTAssertTrue(vm.canStrike)
             let shot=try await waitForPreview(vm)

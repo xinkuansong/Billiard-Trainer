@@ -1,5 +1,6 @@
 import SceneKit
 import UIKit
+import CoreImage
 
 /// 学练教学插图「真台化」共享设施（T-P18-46，设计稿 §3.1 / §5-5）。
 ///
@@ -62,7 +63,10 @@ enum TableFigureRenderer {
     static let cacheCapacity = 8
     static let cacheByteBudget = 24 * 1024 * 1024
     private static var costs: [String: Int] = [:]
-    static func resetCache() { cache.removeAll(); recent.removeAll(); costs.removeAll() }
+    static func resetCache() {
+        for task in pendingFelt.values { task.cancel() }
+        cache.removeAll(); recent.removeAll(); costs.removeAll()
+    }
 
     /// A fabric-only swatch at the loupe's physical scale. Sample away from the
     /// centre spot; this is a material backdrop, not a second view of the board.
@@ -89,6 +93,24 @@ enum TableFigureRenderer {
                          recipe: TableRenderRecipe = .plainLegacy,
                          clothColor: ClothColor = .green,
                          roomStyle: RoomStyle = .selected) -> Backdrop? {
+        let key = cacheKey(orientation: orientation, aspect: aspect, closeup: closeup,
+                            heightPoints: heightPoints, scale: scale, recipe: recipe,
+                            clothColor: clothColor, roomStyle: roomStyle)
+        if let hit = cached(key) { return hit }
+        guard let value = render(orientation: orientation, aspect: aspect, closeup: closeup,
+                            heightPoints: heightPoints, scale: scale, recipe: recipe,
+                            clothColor: clothColor, roomStyle: roomStyle, fabricOnly: false) else { return nil }
+        return store(value, for: key)
+    }
+
+    private static func cacheKey(orientation: Backdrop.Orientation,
+                         aspect: CGFloat,
+                         closeup: (center: CGPoint, halfHeight: CGFloat)?,
+                         heightPoints: CGFloat,
+                         scale: CGFloat,
+                         recipe: TableRenderRecipe,
+                         clothColor: ClothColor,
+                         roomStyle: RoomStyle) -> String {
         // aspect 量化进缓存键，避免同页多卡因浮点微差重复渲。
         var key = "\(orientation.rawValue)-\(String(format: "%.2f", aspect))"
         if let closeup {
@@ -97,17 +119,64 @@ enum TableFigureRenderer {
         }
         key += "-\(heightPoints)-\(scale)"
         key += "-\(recipe.rawValue)-\(clothColor.rawValue)-\(roomStyle.rawValue)"
+        return key
+    }
+
+    private static func cached(_ key: String) -> Backdrop? {
         if let hit = cache[key] {
             recent.removeAll { $0 == key }; recent.append(key)
             return hit
         }
 
+        return nil
+    }
+
+    private static var pendingFelt: [String: Task<UIImage?, Never>] = [:]
+
+    static func prepareCloseupFelt(clothColor: ClothColor, roomStyle: RoomStyle) async -> UIImage? {
+        let crop = (center: CGPoint(x: 0, y: CGFloat(AngleSceneCalculator.innerWidth) / 4),
+                    halfHeight: CGFloat(AngleSceneCalculator.ballRadius) * AimCloseupBuilder.halfWorldMultiple)
+        let diameter = BTAimCloseupHUD.defaultDiameter
+        let key = cacheKey(orientation: .portrait, aspect: 1, closeup: crop,
+                            heightPoints: diameter, scale: 3, recipe: .liveReference,
+                            clothColor: clothColor, roomStyle: roomStyle)
+        if let hit = cached(key) { return hit.image }
+        if let pending = pendingFelt[key] { return await pending.value }
+
+        // SwiftUI can replace the overlay during navigation. A cancelled
+        // subscriber must not start another render or discard a valid swatch.
+        let task = Task { @MainActor () -> UIImage? in
+            defer { pendingFelt[key] = nil }
+            guard !Task.isCancelled else { return nil }
+            let image = await TableResourceCache.shared.sampleFelt {
+                render(orientation: .portrait, aspect: 1, closeup: crop,
+                       heightPoints: diameter, scale: 3, recipe: .liveReference,
+                       clothColor: clothColor, roomStyle: roomStyle, fabricOnly: true)?.image
+            }
+            guard let image, !Task.isCancelled else { return nil }
+            if let hit = cached(key) { return hit.image }
+            return store(Backdrop(image: image, orientation: .portrait, orthoScale: crop.halfHeight,
+                                  aspect: 1, center: crop.center), for: key).image
+        }
+        pendingFelt[key] = task
+        return await task.value
+    }
+
+    nonisolated private static func render(orientation: Backdrop.Orientation,
+                         aspect: CGFloat,
+                         closeup: (center: CGPoint, halfHeight: CGFloat)?,
+                         heightPoints: CGFloat,
+                         scale: CGFloat,
+                         recipe: TableRenderRecipe,
+                         clothColor: ClothColor,
+                         roomStyle: RoomStyle, fabricOnly: Bool) -> Backdrop? {
         guard let device = MTLCreateSystemDefaultDevice() else { return nil }
 
         let scene = AngleTrainingScene()
         // Existing teaching cards keep their historical default. The live loupe
         // explicitly opts into the same materials and exposure as playing pages.
-        scene.setupScene(recipe: recipe, roomStyle: roomStyle)
+        if fabricOnly { scene.setupFeltSample(room: roomStyle) }
+        else { scene.setupScene(recipe: recipe, roomStyle: roomStyle) }
         guard scene.applyClothColor(clothColor) else { return nil }
         guard scene.cameraNode != nil, let rig = scene.cameraRig else { return nil }
         scene.background.contents = UIColor.black
@@ -145,11 +214,25 @@ enum TableFigureRenderer {
         let image = renderer.snapshot(atTime: 0, with: pixel,
                                       antialiasingMode: .multisampling4X)
 
-        let backdrop = Backdrop(image: image,
-                                orientation: orientation,
+        let backdrop = Backdrop(image: image, orientation: orientation,
                                 orthoScale: CGFloat(rig.topDownOrthographicScale),
-                                aspect: aspect,
-                                center: center)
+                                aspect: aspect, center: center)
+        // These plain snapshots never run the live material finish. Keep the
+        // original exposure and use the same projection as the diagram overlay.
+        guard recipe == .plainLegacy, clothColor == .green, let cg = image.cgImage else { return backdrop }
+        let x = CGFloat(AngleSceneCalculator.innerLength) / 2
+        let z = CGFloat(AngleSceneCalculator.innerWidth) / 2
+        let a = backdrop.imagePoint(x: -x, z: -z)
+        let b = backdrop.imagePoint(x: x, z: z)
+        let w = CGFloat(cg.width), h = CGFloat(cg.height)
+        let bed = CGRect(x: min(a.x, b.x) * w, y: (1 - max(a.y, b.y)) * h,
+                         width: abs(b.x - a.x) * w, height: abs(b.y - a.y) * h)
+        return Backdrop(image: ClassicGreenIllustration.render(image, bed: bed),
+                        orientation: orientation, orthoScale: backdrop.orthoScale, aspect: aspect, center: center)
+    }
+
+    private static func store(_ backdrop: Backdrop, for key: String) -> Backdrop {
+        let image = backdrop.image
         let bytes = image.cgImage.map { $0.bytesPerRow * $0.height } ?? 0
         if bytes <= cacheByteBudget {
             cache[key] = backdrop; costs[key] = bytes; recent.append(key)
@@ -158,5 +241,62 @@ enum TableFigureRenderer {
             }
         }
         return backdrop
+    }
+}
+
+/// Shared by fixed tutorial plates and empty teaching backdrops. The caller
+/// supplies the bed in Core Image coordinates, before overlaying marks and balls.
+enum ClassicGreenIllustration {
+    private static let space = CGColorSpace(name: CGColorSpace.linearSRGB)!
+    private static let context = CIContext(options: [.workingColorSpace: space, .cacheIntermediates: false])
+    private static let dimension = 32
+
+    // Restrict the gain to the original felt gamut. In particular, the six ball
+    // is much bluer than the cloth. Interpolation feathers the edge of the key.
+    private static let transform: Data = {
+        var values = [SIMD4<Float>]()
+        values.reserveCapacity(dimension * dimension * dimension)
+        let gain = MobileReferenceLighting.classicGreenBedGain
+        for b in 0..<dimension {
+            for g in 0..<dimension {
+                for r in 0..<dimension {
+                    var rgb = SIMD3<Float>(Float(r), Float(g), Float(b)) / Float(dimension - 1)
+                    if (4...12).contains(g), r <= 1, b <= 1 {
+                        rgb *= gain
+                    }
+                    values.append(SIMD4(rgb, 1))
+                }
+            }
+        }
+        return values.withUnsafeBytes { Data($0) }
+    }()
+
+    static func render(_ image: UIImage) -> UIImage {
+        guard let cg = image.cgImage, image.imageOrientation == .up,
+              cg.width == 1440, cg.height == 2560 || cg.height == 2720 else { return image }
+        // Bed in the 1440 × 2560 scene, excluding cushions, pockets and footer.
+        let bed = CGRect(x: 176, y: cg.height - 2352, width: 1088, height: 2144)
+        return render(image, bed: bed)
+    }
+
+    static func render(_ image: UIImage, bed: CGRect, projectedBed: UIImage? = nil) -> UIImage {
+        guard let cg = image.cgImage else { return image }
+        let source = CIImage(cgImage: cg)
+        let crop = bed.intersection(source.extent)
+        guard !crop.isEmpty else { return image }
+        let felt = source.cropped(to: crop).applyingFilter("CIColorCube", parameters: [
+            "inputCubeDimension": dimension, "inputCubeData": transform
+        ])
+        var output = felt.composited(over: source)
+        if let projectedBed {
+            guard let mask = projectedBed.cgImage, mask.width == cg.width, mask.height == cg.height else { return image }
+            output = output.applyingFilter("CIBlendWithMask", parameters: [
+                kCIInputBackgroundImageKey: source, kCIInputMaskImageKey: CIImage(cgImage: mask)
+            ])
+        }
+        guard let result = context.createCGImage(output, from: source.extent,
+                                                  format: .RGBA8, colorSpace: CGColorSpace(name: CGColorSpace.sRGB),
+                                                  deferred: true) else { return image }
+        return UIImage(cgImage: result, scale: image.scale, orientation: image.imageOrientation)
     }
 }

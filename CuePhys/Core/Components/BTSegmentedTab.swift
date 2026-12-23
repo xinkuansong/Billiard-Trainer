@@ -14,8 +14,18 @@ struct BTSegmentedTab<T: Hashable>: View {
 
     @Namespace private var underline
 
+    private func tabLabel(_ tab: T) -> some View {
+        HStack(spacing: Spacing.xs) {
+            if let systemImage {
+                Image(systemName: systemImage(tab))
+                    .accessibilityHidden(true)
+            }
+            Text(label(tab))
+        }
+    }
+
     var body: some View {
-        HStack(alignment: .top, spacing: 24) {
+        HStack(alignment: .top, spacing: proBadgeState == nil ? 24 : Spacing.sm) {
             ForEach(tabs, id: \.self) { tab in
                 let isActive = tab == selected
                 let badgeState = proBadgeState?(tab)
@@ -26,12 +36,17 @@ struct BTSegmentedTab<T: Hashable>: View {
                 } label: {
                     VStack(spacing: 6) {
                         HStack(alignment: .top, spacing: Spacing.sm) {
-                            HStack(spacing: Spacing.xs) {
-                                if let systemImage {
-                                    Image(systemName: systemImage(tab))
-                                        .accessibilityHidden(true)
+                            Group {
+                                if badgeState != nil {
+                                    // Preserve the full name next to PRO. The decorative
+                                    // symbol can yield when the text needs more room.
+                                    ViewThatFits(in: .horizontal) {
+                                        tabLabel(tab).fixedSize(horizontal: true, vertical: false)
+                                        Text(label(tab))
+                                    }
+                                } else {
+                                    tabLabel(tab)
                                 }
-                                Text(label(tab))
                             }
                             .font(.btCallout)
                             .fontWeight(.medium)
@@ -56,6 +71,8 @@ struct BTSegmentedTab<T: Hashable>: View {
                                 .frame(height: 2)
                         }
                     }
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(label(tab))

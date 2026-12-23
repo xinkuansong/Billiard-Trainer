@@ -54,6 +54,16 @@ final class ShotAudioTests: XCTestCase {
             let samples = try XCTUnwrap(buffer.floatChannelData)[0]
             let peak = (0..<Int(buffer.frameLength)).map { abs(samples[$0]) }.max() ?? 0
             XCTAssertGreaterThan(peak, 0, "Bundled \(kind) must contain audio")
+            // Keep the impact and the original voice duration, with a silent end after the fade.
+            let fadeEnds: [ShotSoundKind: Double] = [.cueStrike: 0.200, .ballHit: 0.125, .pocket: 0.245]
+            if let end = fadeEnds[kind] {
+                let firstSilent = Int(ceil(end * buffer.format.sampleRate))
+                let frames = Int(buffer.frameLength)
+                XCTAssertGreaterThan(frames, firstSilent)
+                if frames > firstSilent {
+                    XCTAssertTrue((firstSilent..<frames).allSatisfy { samples[$0] == 0 }, "\(kind) tail")
+                }
+            }
         }
         XCTAssertNil(ShotSoundBank.resourceURL(name: "missing-sound-" + UUID().uuidString))
     }
@@ -137,9 +147,15 @@ final class ShotAudioTests: XCTestCase {
                 XCTAssertTrue(samples[frame].isFinite)
                 peak = max(peak, abs(samples[frame]))
             }
-            // The accepted 0.25-peak samples receive the app-wide +6 dB target gain.
-            XCTAssertGreaterThan(peak, 0.49)
-            XCTAssertLessThan(peak, 0.51)
+            // The softer audition uses separate EQ curves and a 2.4 dB RMS reduction.
+            let expected: (peak: Float, rms: Float)
+            switch control {
+            case .aim: expected = (0.369, 0.0400)
+            case .power: expected = (0.333, 0.0325)
+            }
+            let energy = (0..<frames).reduce(Float.zero) { $0 + samples[$1] * samples[$1] }
+            XCTAssertEqual(peak, expected.peak, accuracy: 0.002)
+            XCTAssertEqual(sqrt(energy / Float(frames)), expected.rms, accuracy: 0.0005)
             XCTAssertEqual(samples[0], 0)
             XCTAssertEqual(samples[frames - 1], 0)
             signatures.append(Array(UnsafeBufferPointer(start: samples, count: 128)))

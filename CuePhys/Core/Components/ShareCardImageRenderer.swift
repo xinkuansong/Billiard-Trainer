@@ -23,13 +23,15 @@ enum ShareCardImageRenderer {
         theme: ShareCardTheme,
         fontChoice: ShareCardFont = .system,
         hideSuccessRate: Bool = false,
+        language: CueLanguage = .simplified,
         scale: CGFloat
     ) -> UIImage? {
         let content = BTShareCard(
             session: session,
             theme: theme,
             fontChoice: fontChoice,
-            hideSuccessRate: hideSuccessRate
+            hideSuccessRate: hideSuccessRate,
+            language: language
         )
         .frame(width: cardWidth)
         .fixedSize(horizontal: false, vertical: true)
@@ -45,13 +47,15 @@ enum ShareCardImageRenderer {
         session: TrainingSessionSummary,
         theme: ShareCardTheme,
         fontChoice: ShareCardFont = .system,
-        hideSuccessRate: Bool = false
+        hideSuccessRate: Bool = false,
+        language: CueLanguage = .simplified
     ) -> UIImage? {
         render(
             session: session,
             theme: theme,
             fontChoice: fontChoice,
             hideSuccessRate: hideSuccessRate,
+            language: language,
             scale: UIScreen.main.scale
         )
     }

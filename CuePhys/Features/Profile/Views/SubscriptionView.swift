@@ -15,58 +15,94 @@ enum ProBenefits {
         let items: [Item]
     }
 
-    // Follow the app's tab order, then each page's card order.
-    static let groups: [Group] = [
-        .init(id: "training", title: "训练", items: [
-            .init(id: "daily", title: "每日清台不限局数", subtitle: "从每天免费 1 局变为不限局数，随时再开一局。"),
-            .init(id: "plans", title: "官方进阶计划", subtitle: "围绕准度、杆法与走位，按计划安排专项练习。")
-        ]),
-        .init(id: "library", title: "动作库", items: [
-            .init(id: "drills", title: "进阶动作与配套精讲", subtitle: "解锁 Pro 动作与配套精讲，理解练习要点与走位思路。")
-        ]),
-        .init(id: "accuracy", title: "练习 · 准度",
-              detail: "准度、走位与进阶专项练习，免费版每项每天 \(TrainingProject.ordinaryFreeDailyLimit) 题，多球走位每天 \(TrainingProject.multiBall.freeDailyLimit) 局。Pro 不限题数或局数，也可选择持续练习。支持 2D 和 3D 的项目，两种视角均可免费体验。",
-              items: [
-            .init(id: "aiming", title: "准度专项不限题数", subtitle: "角度练习、瞄准点练习、准度练习，从判断切角到实际击球检验进袋。")
-        ]),
-        .init(id: "control", title: "练习 · 控球", items: [
-            .init(id: "atlases", title: "分离角图谱与加塞吃库图谱", subtitle: "调整母球打点，对比分离角与加塞吃库后的出射方向，观察母球路线的变化。")
-        ]),
-        .init(id: "position", title: "练习 · 走位", items: [
-            .init(id: "position", title: "走位规划工具", subtitle: "用「\(TablePreferencePage.silu.layoutTitle)」指定落位要求并求解击球方案，用「\(TablePreferencePage.planThree.layoutTitle)」规划当前进球与后续走位。"),
-            .init(id: "positionPractice", title: "走位专项不限题数与局数", subtitle: "分离角练习、两球走位、三球走位、多球走位，从单杆控制到连续衔接。"),
-            .init(id: "snake", title: "蛇彩练习", subtitle: "解锁蛇彩练习，按指定顺序连续进球，练习衔接下一杆。"),
-            .init(id: "photo", title: "拍照建球形", subtitle: "将球桌照片转成可继续编辑和推演的球形。")
-        ]),
-        .init(id: "advanced", title: "练习 · 进阶", items: [
-            .init(id: "bank", title: "翻袋与颗星解球", subtitle: "用「\(TablePreferencePage.bankShot.layoutTitle)」查看目标球碰库入袋的路线与瞄准点，用「\(TablePreferencePage.diamondSystem.layoutTitle)」结合刻度与公式理解吃库线路。"),
-            .init(id: "advancedPractice", title: "进阶专项不限题数", subtitle: "翻袋、解球、扎杆、跳球、K球与防守练习，逐项练习复杂球形的处理。")
-        ]),
-        .init(id: "records", title: "记录", items: [
-            .init(id: "history", title: "完整历史记录与心得", subtitle: "从免费版最近 \(HistoryAccessController.freeDaysLimit) 天扩展到全部历史，回看更早的训练详情与心得。"),
-            .init(id: "statistics", title: "训练统计与趋势", subtitle: "查看训练统计与趋势，回顾长期练习的积累。")
-        ])
-    ]
+    static let groups: [Group] = groups(in: .simplified)
+
+    #if DEBUG
+    // Keep tool names and quantities in the same language as the surrounding copy.
+    private static let requiredKeys: [CueLanguage.Key] = CueLanguage.Key.allCases.filter {
+        $0.rawValue.hasPrefix("proBenefit")
+    } + [.training, .drills, .history, .homeDaysOne, .homeDaysOther]
+    #endif
+
+    static func groups(in requested: CueLanguage) -> [Group] {
+        #if DEBUG
+        let language = requested.presentationLanguage(requiring: requiredKeys)
+        #else
+        let language = CueLanguage.simplified
+        #endif
+        func pageTitle(_ page: TablePreferencePage, _ key: CueLanguage.Key) -> String {
+            language == .simplified ? page.layoutTitle : language.text(key)
+        }
+
+        let questions = TrainingProject.ordinaryFreeDailyLimit
+        let racks = TrainingProject.multiBall.freeDailyLimit
+        let terms = language.text(.proBenefitPracticeTerms)
+            .replacingOccurrences(of: "{questions}", with: language.countText(
+                questions == 1 ? .proBenefitQuestionOne : .proBenefitQuestionMany, questions))
+            .replacingOccurrences(of: "{racks}", with: language.countText(
+                racks == 1 ? .proBenefitRackOne : .proBenefitRackMany, racks))
+        let position = language.text(.proBenefitPositionDetail)
+            .replacingOccurrences(of: "{solver}", with: pageTitle(.silu, .proBenefitSolver))
+            .replacingOccurrences(of: "{plan}", with: pageTitle(.planThree, .proBenefitPlanThree))
+        let bank = language.text(.proBenefitBankDetail)
+            .replacingOccurrences(of: "{bank}", with: pageTitle(.bankShot, .proBenefitBankTool))
+            .replacingOccurrences(of: "{diamond}", with: pageTitle(.diamondSystem, .proBenefitDiamondTool))
+        let history = language.text(.proBenefitHistoryDetail)
+            .replacingOccurrences(of: "{days}", with: language.homeDays(HistoryAccessController.freeDaysLimit))
+
+        // Follow the app's tab order, then each page's card order.
+        return [
+            .init(id: "training", title: language.text(.training), items: [
+                .init(id: "daily", title: language.text(.proBenefitDaily), subtitle: language.text(.proBenefitDailyDetail)),
+                .init(id: "plans", title: language.text(.proBenefitPlans), subtitle: language.text(.proBenefitPlansDetail))
+            ]),
+            .init(id: "library", title: language.text(.drills), items: [
+                .init(id: "drills", title: language.text(.proBenefitDrills), subtitle: language.text(.proBenefitDrillsDetail))
+            ]),
+            .init(id: "accuracy", title: language.text(.proBenefitGroupAccuracy), detail: terms, items: [
+                .init(id: "aiming", title: language.text(.proBenefitAiming), subtitle: language.text(.proBenefitAimingDetail))
+            ]),
+            .init(id: "control", title: language.text(.proBenefitGroupControl), items: [
+                .init(id: "atlases", title: language.text(.proBenefitAtlases), subtitle: language.text(.proBenefitAtlasesDetail))
+            ]),
+            .init(id: "position", title: language.text(.proBenefitGroupPosition), items: [
+                .init(id: "position", title: language.text(.proBenefitPosition), subtitle: position),
+                .init(id: "positionPractice", title: language.text(.proBenefitPositionPractice), subtitle: language.text(.proBenefitPositionPracticeDetail)),
+                .init(id: "snake", title: language.text(.proBenefitSnake), subtitle: language.text(.proBenefitSnakeDetail)),
+                .init(id: "photo", title: language.text(.proBenefitPhoto), subtitle: language.text(.proBenefitPhotoDetail))
+            ]),
+            .init(id: "advanced", title: language.text(.proBenefitGroupAdvanced), items: [
+                .init(id: "bank", title: language.text(.proBenefitBank), subtitle: bank),
+                .init(id: "advancedPractice", title: language.text(.proBenefitAdvancedPractice), subtitle: language.text(.proBenefitAdvancedPracticeDetail))
+            ]),
+            .init(id: "records", title: language.text(.history), items: [
+                .init(id: "history", title: language.text(.proBenefitHistory), subtitle: history),
+                .init(id: "statistics", title: language.text(.proBenefitStatistics), subtitle: language.text(.proBenefitStatisticsDetail))
+            ])
+        ]
+    }
 
     static var premium: [Item] { groups.flatMap(\.items) }
 }
 
 /// Shared editorial presentation for the purchase and membership-status pages.
 struct ProBenefitsSections: View {
+    @Environment(\.cueLanguage) private var language
     let isUnlocked: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xxxl) {
             VStack(alignment: .leading, spacing: Spacing.sm) {
-                Text("Pro 专属权益")
+                Text(language.text(.proBenefitHeading))
                     .font(.btProSection)
                     .foregroundStyle(Color("introLabWhite"))
                     .accessibilityAddTraits(.isHeader)
-                Text(isUnlocked ? "以下进阶内容与工具已解锁" : "解锁进阶内容与工具，让练习与回顾更完整")
+                Text(language.text(isUnlocked ? .proBenefitActive : .proBenefitOffer))
                     .font(.btProBody)
                     .foregroundStyle(Color("introLabMuted"))
             }
-            ForEach(ProBenefits.groups) { group in
+            .fixedSize(horizontal: false, vertical: true)
+            ForEach(ProBenefits.groups(in: language)) { group in
                 section(group)
             }
         }
@@ -96,7 +132,7 @@ struct ProBenefitsSections: View {
                     Text(item.subtitle).font(.btProBody)
                         .foregroundStyle(Color("introLabMuted"))
                         .lineSpacing(Spacing.xs)
-                    Text(isUnlocked ? "PRO · 已解锁" : "PRO")
+                    Text(isUnlocked ? language.text(.proBenefitUnlocked) : "PRO")
                         .font(.btProCaption)
                         .foregroundStyle(Color.btPremiumOnDark)
                 }
@@ -113,87 +149,61 @@ struct ProBenefitsSections: View {
     }
 }
 
-struct ProBrandHero: View {
-    let title: String
-    let detail: String
-
-    var body: some View {
-        VStack(spacing: Spacing.lg) {
-            Image("BrandLogoMark").resizable().scaledToFit()
-                .frame(width: 88, height: 88).accessibilityHidden(true)
-            VStack(spacing: Spacing.sm) {
-                Text(title).font(.btProTitle).foregroundStyle(Color("introLabWhite"))
-                    .accessibilityAddTraits(.isHeader)
-                Text("让每一杆，都更有把握。")
-                    .font(.btProHeadline).foregroundStyle(Color.btOverviewDays)
-            }
-            Text(detail).font(.btProBody).foregroundStyle(Color("introLabMuted"))
-        }
-        .multilineTextAlignment(.center)
-        .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, Spacing.xxl)
-    }
-}
-
 struct ProBrandButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        BTProUnlockButtonStyle(font: .btProHeadline, minHeight: 56)
-            .makeBody(configuration: configuration)
-            // Subscription pages retain their always-dark brand background.
-            .environment(\.colorScheme, .dark)
+        configuration.label.font(.btProHeadline).foregroundStyle(CueBrand.deep)
+            .padding(.horizontal, 12).frame(maxWidth: .infinity, minHeight: 56)
+            .background(CueBrand.champagne, in: Capsule())
+            .opacity(configuration.isPressed ? 0.78 : 1)
     }
 }
 
 struct SubscriptionView: View {
     var initialProductID: String? = nil
     var handlesAccountConsent = false
+    @Environment(\.cueLanguage) private var language
     @EnvironmentObject private var subscriptionManager: SubscriptionManager
     @EnvironmentObject private var authState: AuthState
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var selectedProductID: String?
     @State private var showRestoreAlert = false
-    @State private var restoreMessage = ""
+    @State private var restoreMessage: CueLanguage.Key = .proMissing
     @State private var showPurchaseErrorAlert = false
     @State private var showLogin = false
     @State private var pendingLoginUser: AppUser?
 
-    @State private var purchaseMessage = ""
+    @State private var purchaseMessage: CueLanguage.Key = .proFailed
 
     var body: some View {
-        VStack(spacing: 0) {
+        ProOffer(status: false, unlocked: subscriptionManager.isPremium,
+                 subtitle: showsGuestRestrictions ? language.text(.loginAgeLocal) :
+                    language.text(.offerUnlocks)) {
             topBar
-            ScrollView {
-                VStack(alignment: .leading, spacing: Spacing.xl) {
-                    heroSection
-                    pricingSection
-                    featuresList
-                    legalSection
-                    #if DEBUG && targetEnvironment(simulator)
-                    simulatorUnlockSection
-                    #endif
+        } account: {
+            pricingSection
+            legalSection
+            #if DEBUG && targetEnvironment(simulator)
+            simulatorUnlockSection
+            #endif
+        } footer: {
+            VStack(spacing: 9) {
+                subscribeButton
+                if !showsGuestRestrictions, let selectedProduct,
+                   subscriptionManager.canPurchase(productID: selectedProduct.id) {
+                    Text(language.text(.offerNoRenewal))
+                        .font(.caption).foregroundStyle(CueBrand.paper.opacity(0.75))
                 }
-                .padding(.horizontal, Spacing.xxl)
-                .padding(.bottom, Spacing.xxl)
-                .frame(maxWidth: 600)
-                .frame(maxWidth: .infinity)
             }
-            .accessibilityIdentifier("subscription.scroll")
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            subscribeButton
-                .padding(.horizontal, Spacing.xxl)
-                .padding(.vertical, Spacing.md)
-                .frame(maxWidth: 600)
-                .frame(maxWidth: .infinity)
-                .background(Color("introLabBackground"))
-        }
-        .background { IntroBackground() }
         .environment(\.colorScheme, .dark)
         .preferredColorScheme(.dark)
         .tint(Color.btOverviewDays)
         .task {
             if selectedProductID == nil { selectedProductID = initialProductID }
+            if authState.hasLocalAccount {
+                await subscriptionManager.checkEntitlements(coalescing: true, verifyLifetime: true)
+            }
             await subscriptionManager.loadProducts()
             selectAvailableProduct()
         }
@@ -211,16 +221,26 @@ struct SubscriptionView: View {
             LoginView(onAuthenticated: { pendingLoginUser = $0 })
         }
         .modifier(AccountConsentAlerts(isActive: handlesAccountConsent))
-        .alert("恢复购买", isPresented: $showRestoreAlert) {
-            Button("确定") {}
-        } message: {
-            Text(restoreMessage)
+        .onChange(of: subscriptionManager.purchasedProductIDs) { _, ids in
+            if showRestoreAlert, restoreMessage == .proRestoreUnresolved || restoreMessage == .proMissing,
+               ids.contains(StoreKitService.lifetimeID) { showRestoreAlert = false }
         }
-        .alert("购买状态", isPresented: $showPurchaseErrorAlert) {
-            Button("确定") {}
+        .alert(language.text(.proRestore), isPresented: $showRestoreAlert) {
+            Button(language.text(.syncNoticeOK)) {}
         } message: {
-            Text(purchaseMessage)
+            Text(language.text(restoreMessage).replacingOccurrences(of: "{app}", with: AppMetadata.displayName))
         }
+        .alert(language.text(.proPurchaseState), isPresented: $showPurchaseErrorAlert) {
+            Button(language.text(.syncNoticeOK)) {}
+        } message: {
+            Text(language.text(purchaseMessage).replacingOccurrences(of: "{app}", with: AppMetadata.displayName))
+        }
+    }
+
+    // For a restricted guest the existing actions open the local-practice
+    // explanation. A previous decision to keep records local is independent.
+    private var showsGuestRestrictions: Bool {
+        !authState.hasLocalAccount && authState.localTrainingOnly
     }
 
     private var topBar: some View {
@@ -228,54 +248,54 @@ struct SubscriptionView: View {
             Button { dismiss() } label: {
                 Image(systemName: "xmark")
                     .font(.btProHeadline)
-                    .foregroundStyle(.btTextSecondary)
+                    .foregroundStyle(CueBrand.paper)
                     .frame(width: 44, height: 44)
+                    .background(.ultraThinMaterial, in: Circle())
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("关闭")
+            .accessibilityLabel(language.text(.tutorialClose))
             .accessibilityIdentifier("subscription.close")
             Spacer(minLength: Spacing.sm)
-            Button("恢复购买") {
+            Button {
                 if authState.hasLocalAccount { Task { await handleRestore() } }
                 else { showLogin = true }
+            } label: {
+                Text(language.text(showsGuestRestrictions ? .proRestoreLimits : .proRestore))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 14).frame(minWidth: 44, minHeight: 44)
+                    .background(.ultraThinMaterial, in: Capsule())
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .font(.btProCaption)
-            .foregroundStyle(Color.btOverviewDays)
-            .frame(minHeight: 44)
+            .foregroundStyle(CueBrand.paper)
             .disabled(subscriptionManager.isLoading)
             .accessibilityIdentifier("subscription.restore")
         }
         .padding(.horizontal, Spacing.lg)
         .padding(.top, Spacing.sm)
-        .frame(maxWidth: 600)
-    }
-
-    private var heroSection: some View {
-        ProBrandHero(title: "解锁 \(AppMetadata.displayName) Pro", detail: "从看懂球路，到有方向地练习。\n进阶内容与工具，陪你把思路练成手感。")
-    }
-
-    private var featuresList: some View {
-        ProBenefitsSections(isUnlocked: subscriptionManager.isPremium)
     }
 
     private var pricingSection: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
-            Text("永久会员")
+            Text(language.text(.profileLifetime))
                 .font(.btProBody)
                 .foregroundStyle(.btTextSecondary)
             if subscriptionManager.products.isEmpty {
                 VStack(spacing: Spacing.sm) {
                     if subscriptionManager.isLoading {
-                        ProgressView("正在加载会员商品…")
+                        ProgressView(language.text(.proLoading))
                             .tint(.btPrimary)
                     } else {
                         Text(productLoadingMessage)
                             .font(.btProCaption)
                             .foregroundStyle(.btTextSecondary)
                             .fixedSize(horizontal: false, vertical: true)
-                        Button("重新加载") {
+                        Button {
                             Task { await reloadProducts() }
+                        } label: {
+                            Text(language.text(.proReload)).frame(minHeight: 44).contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
                         .font(.btProBody)
@@ -289,14 +309,21 @@ struct SubscriptionView: View {
                 .background(Color.btBGSecondary, in: RoundedRectangle(cornerRadius: BTRadius.md))
             } else {
                 if let product = subscriptionManager.lifetimeProduct {
-                    pricingCard(product, title: "永久会员", period: "一次性购买")
+                    pricingCard(product, title: language.text(.profileLifetime), period: language.text(.proOnce))
                 }
             }
-            if let message = subscriptionManager.purchaseOwnershipMessage {
-                Text(message).font(.btProCaption).foregroundStyle(.btTextSecondary)
+            if subscriptionManager.needsLifetimeRecovery {
+                Button(language.text(.gateRefresh)) {
+                    Task { await subscriptionManager.checkEntitlements(verifyLifetime: true) }
+                }
+                .disabled(subscriptionManager.isRefreshingEntitlements || subscriptionManager.isTransacting)
+                .accessibilityIdentifier("subscription.refreshLifetime")
             }
-            if !authState.hasLocalAccount {
-                Text("请先登录 CuePhys，再购买或恢复永久会员。")
+            if let message = subscriptionManager.ownershipKey {
+                Text(language.text(message)).font(.btProCaption).foregroundStyle(.btTextSecondary)
+            }
+            if !authState.hasLocalAccount && !showsGuestRestrictions {
+                Text(language.text(.proLoginHint))
                     .font(.btProCaption)
                     .foregroundStyle(.btTextSecondary)
             }
@@ -332,7 +359,18 @@ struct SubscriptionView: View {
 
     @ViewBuilder
     private var subscribeButton: some View {
-        if subscriptionManager.isLoading || (selectedProductID.map { !subscriptionManager.canPurchase(productID: $0) } ?? false) {
+        if subscriptionManager.needsLifetimeRecovery {
+            Button { Task { await handleRestore() } } label: {
+                Text(language.text(.proRestore))
+                    .font(.btProHeadline)
+                    .frame(maxWidth: .infinity, minHeight: 52)
+            }
+            .buttonStyle(ProBrandButtonStyle())
+            .disabled(subscriptionManager.isTransacting)
+            .accessibilityIdentifier("subscription.recoverLifetime")
+        } else if authState.hasLocalAccount && !subscriptionManager.hasResolvedEntitlements {
+            ProgressView(language.text(.gateChecking)).frame(minHeight: 52)
+        } else if subscriptionManager.isLoading || (selectedProductID.map { !subscriptionManager.canPurchase(productID: $0) } ?? false) {
             Button {} label: {
                 subscribeButtonLabel
                     .font(.btProHeadline)
@@ -350,7 +388,22 @@ struct SubscriptionView: View {
                 else if authState.hasLocalAccount { Task { await handlePurchase() } }
                 else { showLogin = true }
             } label: {
-                subscribeButtonLabel.frame(maxWidth: .infinity)
+                if dynamicTypeSize.isAccessibilitySize, !showsGuestRestrictions, let product = selectedProduct {
+                    // Keep StoreKit’s currency and amount together. The plan above
+                    // shows the billing period. VoiceOver reads the full offer.
+                    VStack(spacing: 0) {
+                        Text(language.text(.proUnlockAction))
+                        Text(product.displayPrice).font(.btProBody)
+                    }
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, Spacing.xs)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(subscribeButtonText)
+                } else {
+                    subscribeButtonLabel.frame(maxWidth: .infinity)
+                }
             }
             .buttonStyle(ProBrandButtonStyle())
             .accessibilityIdentifier("subscription.purchase")
@@ -362,13 +415,19 @@ struct SubscriptionView: View {
             if subscriptionManager.isLoading && !subscriptionManager.isPremium {
                 ProgressView().tint(.btTextSecondary)
             }
-            if selectedProduct != nil && !subscriptionManager.isLoading {
-                BTProfileCrown(width: 32)
-            }
-            Text(subscribeButtonText)
+            Text(offerTitle)
+                .accessibilityLabel(subscribeButtonText)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    private var offerTitle: String {
+        guard let product = selectedProduct,
+              !showsGuestRestrictions, !subscriptionManager.isLoading,
+              subscriptionManager.ownershipKey == nil, subscriptionManager.awaitingProductID == nil,
+              subscriptionManager.canPurchase(productID: product.id) else { return subscribeButtonText }
+        return language.text(.offerLifetime).replacingOccurrences(of: "{price}", with: product.displayPrice)
     }
 
     private var selectedProduct: Product? {
@@ -376,60 +435,69 @@ struct SubscriptionView: View {
     }
 
     private var subscribeButtonText: String {
-        if subscriptionManager.purchaseOwnershipMessage != nil { return "请核对购买账号" }
-        if subscriptionManager.awaitingProductID != nil { return "等待 Apple 确认，可恢复购买刷新" }
-        if let id = selectedProductID, subscriptionManager.isPremium, !subscriptionManager.canPurchase(productID: id) { return "已拥有 Pro 权益" }
+        if subscriptionManager.ownershipKey != nil { return language.text(.proCheckAccount) }
+        if subscriptionManager.awaitingProductID != nil { return language.text(.proWaiting) }
+        if let id = selectedProductID, subscriptionManager.isPremium, !subscriptionManager.canPurchase(productID: id) { return language.text(.proOwned) }
         if subscriptionManager.isLoading {
-            return selectedProduct == nil ? "正在加载会员商品…" : "正在处理…"
+            return selectedProduct == nil ? language.text(.proLoading) : language.text(.proProcessing)
         }
         guard let product = selectedProduct else {
-            return "重新加载会员商品"
+            return language.text(.proReloadProduct)
         }
-        return "解锁 Pro · \(product.displayPrice) / 一次性"
+        if showsGuestRestrictions { return language.text(.proPurchaseLimits) }
+        return language.text(.proPrice).replacingOccurrences(of: "{price}", with: product.displayPrice)
     }
 
     private var productLoadingMessage: String {
-        let message = subscriptionManager.errorMessage ?? "暂时无法加载会员商品"
-        #if DEBUG && targetEnvironment(simulator)
-        if message == "模拟器未注入商店配置，无法购买。请点下方「模拟器解锁 Pro」。" {
-            return "模拟器未注入商店配置，当前无法购买。请配置商店后重新加载会员商品。"
+        language.text(subscriptionManager.productErrorKey ?? .proUnavailable)
+    }
+
+    @ViewBuilder
+    private func legalLinks(_ terms: URL, _ privacy: URL) -> some View {
+        Link(destination: terms) {
+            Text(language.text(.proTerms)).frame(minHeight: 44).contentShape(Rectangle())
         }
-        #endif
-        return message
+        .accessibilityIdentifier("subscription.terms")
+        Link(destination: privacy) {
+            Text(language.text(.proPrivacy)).frame(minHeight: 44).contentShape(Rectangle())
+        }
+        .accessibilityIdentifier("subscription.privacy")
     }
 
     private var legalSection: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            Text("永久会员为一次性购买，确认后通过 Apple 账户付款。")
+            Text(language.text(.proPayment))
                 .font(.btProCaption)
                 .foregroundStyle(.btTextSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             if subscriptionManager.awaitingProductID != nil {
-                Text("等待 Apple 确认期间无需重复购买，可通过恢复购买刷新权益。")
+                Text(language.text(.proWaitHint))
                     .font(.btProCaption).foregroundStyle(.btTextSecondary)
                 if subscriptionManager.purchaseOutcome == .pending {
-                    Button("购买已取消或被拒绝，重新选择") {
+                    Button {
                         subscriptionManager.resetWaitingPurchaseAfterCancellation()
+                    } label: {
+                        Text(language.text(.proReselect)).frame(minHeight: 44).contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .foregroundStyle(.tint).font(.btProCaption)
                 }
             }
-            Text("Pro 权益以当前 Apple 购买为依据；\(AppMetadata.displayName) 账号分别保存各自的训练数据。")
+            Text(language.text(.proAccounts).replacingOccurrences(of: "{app}", with: AppMetadata.displayName))
                 .font(.btProCaption).foregroundStyle(.btTextSecondary)
-            HStack(spacing: Spacing.lg) {
+            Group {
                 if let termsURL = AppConfig.termsURL, let privacyURL = AppConfig.privacyURL {
-                    Link("服务条款", destination: termsURL)
-                    .buttonStyle(.plain)
-                    .foregroundStyle(.tint)
-                    Link("隐私政策", destination: privacyURL)
-                    .buttonStyle(.plain)
-                    .foregroundStyle(.tint)
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: Spacing.lg) { legalLinks(termsURL, privacyURL) }
+                            .fixedSize(horizontal: true, vertical: false)
+                        VStack(alignment: .leading, spacing: 0) { legalLinks(termsURL, privacyURL) }
+                    }
                 } else {
-                    Text("法律文件链接待发布")
-                        .foregroundStyle(.btTextSecondary)
+                    Text(language.text(.proLegalPending)).foregroundStyle(.btTextSecondary)
                 }
             }
+            .buttonStyle(.plain)
+            .foregroundStyle(.tint)
             .font(.btProCaption)
             .tint(.btPrimary)
             .frame(minHeight: 44)
@@ -441,21 +509,23 @@ struct SubscriptionView: View {
     private var simulatorUnlockSection: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             if ProcessInfo.processInfo.arguments.contains(SubscriptionManager.forceNonPremiumArgument) {
-                Text("当前为强制免费评审，无法在此解锁 Pro。")
+                Text(language.text(.proSimFree))
             } else if ProcessInfo.processInfo.arguments.contains(SubscriptionManager.forcePremiumArgument) {
-                Text("当前为强制 Pro 评审，无法在此切换会员状态。")
+                Text(language.text(.proSimPro))
             } else if !authState.hasLocalAccount {
-                Text("模拟器解锁 Pro 需先登录。")
-                Button("登录") { showLogin = true }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(.tint)
-                    .frame(minHeight: 44)
-                    .accessibilityIdentifier("subscription.simulatorLogin")
+                if !showsGuestRestrictions { Text(language.text(.proSimLogin)) }
+                Button { showLogin = true } label: {
+                    Text(language.text(showsGuestRestrictions ? .profileLocalDetails : .proLogin))
+                        .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(.tint)
+                .accessibilityIdentifier("subscription.simulatorLogin")
             } else if subscriptionManager.isPremium &&
                         (!subscriptionManager.isDebugPremiumPersisted || !subscriptionManager.purchasedProductIDs.isEmpty) {
-                Text("当前已是 Pro 会员，无需模拟器解锁。")
+                Text(language.text(.proSimOwned))
             } else {
-                Button(subscriptionManager.isPremium ? "关闭模拟器 Pro" : "模拟器解锁 Pro") {
+                Button(subscriptionManager.isPremium ? language.text(.proSimLock) : language.text(.proSimUnlock)) {
                     subscriptionManager.setDebugPremiumUnlocked(!subscriptionManager.isPremium)
                     dismiss()
                 }
@@ -487,18 +557,17 @@ struct SubscriptionView: View {
         switch await subscriptionManager.purchaseResult(product) {
         case .unlocked: dismiss(); return
         case .cancelled, .busy: return
-        case .pending: purchaseMessage = "购买待批准。批准后会自动刷新权益，无需重复购买。"
-        case .confirming: purchaseMessage = "购买已完成，权益正在确认。请稍后刷新或恢复购买，无需重复付款。"
-        case .sessionChanged: purchaseMessage = "\(AppMetadata.displayName) 账号已切换，请在当前账号刷新权益或恢复购买。"
-        case .failed: purchaseMessage = subscriptionManager.errorMessage ?? "购买未完成，请稍后重试"
+        case .pending: purchaseMessage = .proPending
+        case .confirming: purchaseMessage = .proConfirming
+        case .sessionChanged: purchaseMessage = .proSwitched
+        case .failed: purchaseMessage = subscriptionManager.transactionErrorKey ?? .proFailed
         }
         showPurchaseErrorAlert = true
     }
 
     private func handleRestore() async {
-        let success = await subscriptionManager.restorePurchases()
-        restoreMessage = success ? "已恢复购买，Pro 功能已解锁"
-            : subscriptionManager.errorMessage ?? "未找到可恢复的购买记录"
+        guard let key = await subscriptionManager.restoreResult().noticeKey else { return }
+        restoreMessage = key
         showRestoreAlert = true
     }
 }

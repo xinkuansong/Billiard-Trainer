@@ -52,6 +52,26 @@ enum FreePlayEntryMode {
 /// 布局（问题集合 v3 §S1 基准页）：控件相对**屏幕内实际球桌矩形**贴边定位
 /// （`ShotStageProxy`，G3–G11），顶栏/底栏高度固定 ⇒ 球桌尺寸严格锁定不抖动（G10）。
 struct FreePlayView: View {
+    // Resolve the shared page's nested generic view metadata once without
+    // instantiating a view, a StateObject or any training session.
+    nonisolated static let entryBodyType: any View.Type = Body.self
+
+    // Resolve opaque result types only. The closures are never called, so
+    // this cannot read StateObject, create an editor, or start a game.
+    private nonisolated static func entryType<Content: View>(
+        _ describe: @MainActor (FreePlayView) -> Content
+    ) -> any View.Type { Content.self }
+
+    nonisolated static let entryContentTypes: [any View.Type] = [
+        entryType { $0.coreBody },
+        entryType { $0.pageBody },
+        entryType { $0.tablePageBody },
+        entryType { $0.dailyLandscapeBody(size: .zero, leadingSafeArea: 0, trailingSafeArea: 0) },
+        entryType { $0.sceneContainer() },
+        PositionPlayComposerView.Body.self
+    ]
+
+    @Environment(\.cueLanguage) private var layoutLanguage
     @State private var showsPlacementHint = false
     @State private var positionScoreDetail: String?
     let entryMode: FreePlayEntryMode
@@ -131,6 +151,21 @@ struct FreePlayView: View {
     @Environment(\.displayScale) private var displayScale
     @ScaledMetric(relativeTo: .body) private var resultActionHeight: CGFloat = 44
     @State private var hasAppeared = false
+    @State private var pocketPreviewHeld = false
+
+    private var pocketPreview: PocketPreviewControl? {
+        guard playerCameraPolicy == .p01Replayable, preferencePage.supportsPocketPreview else { return nil }
+        let available = !editingControlLayout && !showSpinPad && dailyPresentation == nil
+            && !dailyDecisionActive && !dailyAimWheelIsDragging && !layoutBallDragging && !layoutAimDragging
+            && draggingKey == nil && !showClearTableConfirm && editor?.layoutEditingBlocked != true
+            && formation?.isPicking != true && formation?.swapMode != true
+            && (!isDailyClearance || (dailyController.phase == .playing && dailyController.cuePlacement == .none))
+            && (!isRackPractice || rackController.canStrike)
+            && (!isMultiBall || !multiBallController.isPlanning ||
+                (multiBallController.currentTarget == vm.selectedTargetKey &&
+                 multiBallController.currentSelection.pocket == vm.selectedPocketIndex))
+        return .init(held: $pocketPreviewHeld, line: available ? vm.pocketPreviewLine : nil, begin: vm.beginPocketPreview)
+    }
     @State private var dailyAimWheelIsDragging = false
     @State private var daily3DDiagnostics: Daily3DRenderDiagnostics?
     @State private var showSpinPad = false
@@ -190,6 +225,8 @@ struct FreePlayView: View {
     private var usesPhone2DEntry: Bool { ScreenAnchoredCarpet.applies && !is3D }
     @State private var entryRendered = false
     @State private var dailyCameraReadableFrame: CGRect?
+    @State private var dailyResultNoticeSize = CGSize.zero
+    @State private var dailyResultCardTop: CGFloat?
     @State private var dailyPortrait = false
     private var pocketOrientation: PocketDisplay.Orientation { .init(portrait: dailyPortrait) }
     @State private var dailyCameraControlStackHeight: CGFloat = 188
@@ -235,21 +272,21 @@ struct FreePlayView: View {
     init(entryMode: FreePlayEntryMode = .standard) {
         self.entryMode = entryMode
         self.editor = nil
-        self._pageUpdates = StateObject(wrappedValue: FreePlayPageUpdates(PositionPlayViewModel(trajectoryWidths: .interactiveTable), daily: entryMode == .dailyClearance))
+        self._pageUpdates = StateObject(wrappedValue: FreePlayPageUpdates(PositionPlayViewModel(trajectoryWidths: .interactiveTable, liveEntry: true), daily: entryMode == .dailyClearance))
     }
 
     init(multiBallConfiguration: MultiBallConfiguration, is3D: Bool = false) {
         self.multiBallIs3D = is3D
         self.entryMode = .multiBallPractice
         self.editor = nil
-        self._pageUpdates = StateObject(wrappedValue: FreePlayPageUpdates(PositionPlayViewModel(trajectoryWidths: .interactiveTable)))
+        self._pageUpdates = StateObject(wrappedValue: FreePlayPageUpdates(PositionPlayViewModel(trajectoryWidths: .interactiveTable, liveEntry: true)))
         self._multiBallController = StateObject(wrappedValue: MultiBallPracticeController(configuration: multiBallConfiguration, is3D: is3D))
     }
 
     init(snakeConfiguration: SnakePracticeConfiguration) {
         self.entryMode = .snakePractice
         self.editor = nil
-        self._pageUpdates = StateObject(wrappedValue: FreePlayPageUpdates(PositionPlayViewModel(trajectoryWidths: .interactiveTable)))
+        self._pageUpdates = StateObject(wrappedValue: FreePlayPageUpdates(PositionPlayViewModel(trajectoryWidths: .interactiveTable, liveEntry: true)))
         self._snakeController = StateObject(wrappedValue: SnakePracticeController(configuration: snakeConfiguration))
     }
 
@@ -281,7 +318,14 @@ struct FreePlayView: View {
     }
     private var is3D: Bool { vm.cameraMode == .perspective3D }
     private var isDaily2D: Bool { usesCoreTemplate && !is3D }
-    private var pageTitle: String { if isMultiBall { return "多球走位" }; if isSnake { return "蛇彩练习" }; if let editor { return editor.title }; return isShotSimulation ? "分离角与走位" : (isDailyClearance ? "每日清台" : "自由击球") }
+    private var pageTitle: String {
+        if isMultiBall { return layoutLanguage.text(.sceneMultiBall) }
+        if isSnake { return layoutLanguage.text(.proBenefitSnake) }
+        if let editor { return editor.title }
+        if isShotSimulation { return layoutLanguage.text(.practiceHomeComposer) }
+        return layoutLanguage.text(isDailyClearance ? .homeRunout : .freePracticeTitle)
+    }
+
     private var page3DHidden: Bool {
         get { !pagePreferences.enabled(.shows3DTrajectory) }
         nonmutating set { setPagePreference(.shows3DTrajectory, newValue ? 0 : 1) }
@@ -290,7 +334,96 @@ struct FreePlayView: View {
         Binding(get: { pagePreferences[.transparency] }, set: { setPagePreference(.transparency, $0) })
     }
 
+    private var multiBallState: String {
+        let language = layoutLanguage
+        let controller = multiBallController
+        func pocket(_ index: Int) -> String {
+            PocketDisplay.name(index: index, orientation: pocketOrientation, language: language)
+        }
+        func selection(_ key: CueLanguage.Key, ball: String?, index: Int) -> String {
+            language.text(key).replacingOccurrences(of: "{ball}", with: ball.map { PositionPlayBall.shortLabel(for: $0) } ?? "—")
+                .replacingOccurrences(of: "{pocket}", with: pocket(index))
+        }
+        var parts = [is3D ? "3D" : "2D", dailyMenuAimLabel,
+                     selection(.multiTargetStatus, ball: vm.selectedTargetKey, index: vm.selectedPocketIndex)]
+        if controller.isPlanning {
+            if let plan = controller.plan { parts.append(selection(.multiPlanStatus, ball: plan.next, index: plan.pocket)) }
+            if let third = controller.thirdKey {
+                parts.append(language.text(.multiThirdStatus).replacingOccurrences(of: "{ball}", with: PositionPlayBall.shortLabel(for: third)))
+            }
+            if !controller.isComplete && !controller.showFailureChoice && !controller.hasValidPlan {
+                parts.append(language.multiMessage(controller.planningStepPrompt))
+            }
+            parts.append(language.countText(.multiScoredStatus, controller.scores.count))
+        }
+        if controller.canPlaceCue { parts.append(controller.ballInHand(in: language)) }
+        let notice = controller.noticeText(in: language)
+        if !notice.isEmpty { parts.append(notice) }
+        let balls = vm.onTableKeys.map { PositionPlayBall.isCue($0) ? language.text(.tableCueBall) : PositionPlayBall.shortLabel(for: $0) }
+        parts.append(language.text(.multiOnTable).replacingOccurrences(of: "{balls}", with: balls.joined(separator: ", ")))
+        return parts.joined(separator: " · ")
+    }
+
+    private var snakeState: String {
+        let language = layoutLanguage
+        var parts = [is3D ? "3D" : "2D", dailyMenuAimLabel]
+        if let next = snakeController.targetKey {
+            parts.append(language.text(.snakeNext)
+                .replacingOccurrences(of: "{number}", with: PositionPlayBall.shortLabel(for: next)))
+            if vm.aimMode == .pocket, (0..<6).contains(vm.selectedPocketIndex) {
+                let pocket = PocketDisplay.name(index: vm.selectedPocketIndex, orientation: pocketOrientation, language: language)
+                parts.append(language.text(.snakeAimPocket).replacingOccurrences(of: "{pocket}", with: pocket))
+            }
+        }
+        if snakeController.canPlaceCue { parts.append(language.text(.multiPlaceCue)) }
+        if !snakeController.notice.isEmpty { parts.append(language.snakeReason(snakeController.notice)) }
+        let balls = vm.onTableKeys.map { PositionPlayBall.isCue($0) ? language.text(.tableCueBall) : PositionPlayBall.shortLabel(for: $0) }
+        parts.append(language.text(.multiOnTable).replacingOccurrences(of: "{balls}", with: balls.joined(separator: language == .english ? ", " : "、")))
+        return parts.joined(separator: " · ")
+    }
+
+    private var localizedTableState: String {
+        let language = layoutLanguage
+        let pocket = PocketDisplay.name(index: vm.selectedPocketIndex, orientation: pocketOrientation, language: language)
+        let target = vm.selectedTargetKey.map { PositionPlayBall.shortLabel(for: $0) } ?? "—"
+        let selection = language.text(.multiTargetStatus)
+            .replacingOccurrences(of: "{ball}", with: target)
+            .replacingOccurrences(of: "{pocket}", with: pocket)
+        var parts = [is3D ? "3D" : "2D", dailyMenuAimLabel, selection]
+        if isShotSimulation || isEditor {
+            if isShotSimulation {
+                let count = vm.onTableKeys.filter { !PositionPlayBall.isCue($0) }.count
+                parts.append(language.countText(.freeObjectCount, count))
+            } else {
+                parts.append(vm.sequenceStatus(in: language))
+            }
+            let balls = vm.onTableKeys.map {
+                PositionPlayBall.isCue($0) ? language.text(.tableCueBall) : PositionPlayBall.shortLabel(for: $0)
+            }
+            parts.append(language.text(.multiOnTable).replacingOccurrences(of: "{balls}", with: balls.joined(separator: ", ")))
+        } else if isStandard {
+            parts += [scoreboardText, currentPlayerLabel, rulingText].map(language.dailyMessage)
+        } else {
+            parts += [language.dailyMessage(dailyController.visitSummary),
+                      language.countText(.freeRemaining, dailyController.remainingBallCount),
+                      language.countText(.freeFoulCount, dailyController.foulCount)]
+        }
+        return parts.filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+
     private var templateStateDescription: String {
+        #if DEBUG && targetEnvironment(simulator)
+        if isSnake, let pulse = vm.observedTablePulse {
+            return practiceStateDescription + " | pulse=\(pulse.serial):\(pulse.key)"
+        }
+        #endif
+        return practiceStateDescription
+    }
+
+    private var practiceStateDescription: String {
+        if isMultiBall && layoutLanguage != .simplified { return multiBallState }
+        if isSnake && layoutLanguage != .simplified { return snakeState }
+        if !isRackPractice && layoutLanguage != .simplified { return localizedTableState }
         let pocket = PocketDisplay.name(index: vm.selectedPocketIndex, orientation: pocketOrientation)
         let selection = "\(is3D ? "3D" : "2D")，\(aimModeLabel)模式，目标\(vm.selectedTargetKey ?? "无")，目标袋\(pocket)"
         if isRackPractice { return "\(is3D ? "3D" : "2D")，\(aimModeLabel)，目标袋\(pocket)，目标\(vm.selectedTargetKey ?? "无")，规划\(isMultiBall ? multiBallController.plan.map { "\($0.next):\($0.pocket)" } ?? "无" : "无")，步骤\(isMultiBall ? multiBallController.planningStep.rawValue : -1)，第三球\(isMultiBall ? multiBallController.thirdKey ?? "无" : "无")，评分杆数\(isMultiBall ? multiBallController.scores.count : 0)，母球可摆\(rackController.canPlaceCue)，\(rackController.notice)，在桌\(vm.onTableKeys.joined(separator: ","))" }
@@ -305,15 +438,24 @@ struct FreePlayView: View {
     private var simulationReadout: some View {
         let angle = vm.aimMode == .free ? vm.freeAimContact?.cutAngleDeg
             : (vm.selectedTargetKey == nil ? nil : vm.cutAngleDeg)
+        let cut = layoutLanguage.positionCutAngle(angle.map { Int($0.rounded()) })
+        let thickness = angle.map { AngleSceneCalculator.thicknessName(cutAngle: $0) }
+        let displayed = thickness.map { layoutLanguage.dynamicThickness($0, compact: true) }
+            ?? layoutLanguage.text(.freeNoOverlap)
+        // Only named hits have a second reading. Do not announce an isolated dash
+        // or let the device language supply punctuation between the two readings.
+        let spoken = thickness.flatMap { $0 == "—" ? nil : layoutLanguage.dynamicThickness($0) }
         return VStack(spacing: 2) {
-            Text(angle.map { "切角 \(Int($0.rounded()))°" } ?? "切角 —")
+            Text(cut)
             ThicknessOverlapIcon(cutAngle: angle ?? 0)
                 .opacity(angle == nil ? 0.3 : 1)
                 .accessibilityHidden(true)
-            Text(angle.map { AngleSceneCalculator.thicknessName(cutAngle: $0) } ?? "厚薄 —")
+            Text(displayed)
         }
         .font(.btCaption2).monospacedDigit().foregroundStyle(HUDStyle.valueMeasured)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: spoken.map { cut + (layoutLanguage == .english ? ", " : "，") + $0 } ?? cut))
+        .accessibilityAddTraits(.isStaticText)
         .accessibilityIdentifier("shotSimulation.readout")
         .allowsHitTesting(false)
     }
@@ -374,6 +516,7 @@ struct FreePlayView: View {
 
     private var coreBody: some View {
         pageBody
+        .pocketPreviewShield(pocketPreviewHeld)
         .modifier(BTBallPaletteHint(onTableKeys: vm.onTableKeys, canPresent: canPresentPlacementHint,
                                     isVisible: $showsPlacementHint))
         .preference(key: TrainingActivityPausedKey.self, value: editingControlLayout)
@@ -537,10 +680,10 @@ struct FreePlayView: View {
                 moreMenu
             }
         }
-        .confirmationDialog("清空桌面上所有球？",
+        .confirmationDialog(layoutLanguage.text(.tableClearPrompt),
                             isPresented: $showClearTableConfirm, titleVisibility: .visible) {
-            Button("取消", role: .cancel) {}
-            Button("清空桌面", role: .destructive) {
+            Button(layoutLanguage.text(.layoutCancel), role: .cancel) {}
+            Button(layoutLanguage.text(.tableClear), role: .destructive) {
                 endGame()
                 vm.clearTable()
             }
@@ -564,10 +707,10 @@ struct FreePlayView: View {
             }
             if isMultiBall,let error=multiBallController.checkpointError {
                 BTDecisionPanel {
-                    Text(error).accessibilityIdentifier("multiBall.saveIssue")
-                    Button("重试",action:multiBallController.retryCheckpoint)
+                    Text(layoutLanguage.multiMessage(error)).accessibilityIdentifier("multiBall.saveIssue")
+                    Button(layoutLanguage.text(.layoutRetry), action: multiBallController.retryCheckpoint)
                         .buttonStyle(BTDecisionActionStyle(isPrimary:true))
-                    Button("返回") { confirmsCheckpointExit=true }
+                    Button(layoutLanguage.text(.back)) { confirmsCheckpointExit=true }
                         .buttonStyle(BTDecisionActionStyle())
                 }
             }
@@ -582,14 +725,14 @@ struct FreePlayView: View {
         .sheet(isPresented: $dailyController.showUpgrade, onDismiss: { dailyController.subscriptionDismissed() }) { SubscriptionView() }
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).merge(with: NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange))) { _ in dailyController.refreshAccess() }
         .sheet(isPresented: $multiBallController.showUpgrade, onDismiss: { multiBallController.subscriptionDismissed() }) { SubscriptionView() }
-        .alert("今日免费次数已用完", isPresented: $multiBallController.showDailyLimit) {
-            Button("解锁 Pro") { multiBallController.showUpgrade = true }
-            Button("继续当前局", role: .cancel) { }
-        } message: { Text("多球走位每天可免费练习\(TrainingProject.multiBall.freeDailyLimit)局，所有玩法共用额度。") }
-        .alert("本轮练习已结束", isPresented: $multiBallController.showSessionEnd) {
-            Button("重新开始") { multiBallController.requestNewSession() }
-            Button("返回", role: .cancel) { dismiss() }
-        } message: { Text(multiBallController.sessionEndMessage) }
+        .alert(layoutLanguage.text(.freeLimitReached), isPresented: $multiBallController.showDailyLimit) {
+            Button(layoutLanguage.text(.proUnlockAction)) { multiBallController.showUpgrade = true }
+            Button(layoutLanguage.text(.multiContinueRack), role: .cancel) { }
+        } message: { Text(layoutLanguage.multiAmount(.multiDailyLimit, count: TrainingProject.multiBall.freeDailyLimit)) }
+        .alert(layoutLanguage.text(.multiSessionEnd), isPresented: $multiBallController.showSessionEnd) {
+            Button(layoutLanguage.text(.layoutRestart)) { multiBallController.requestNewSession() }
+            Button(layoutLanguage.text(.back), role: .cancel) { dismiss() }
+        } message: { Text(layoutLanguage.multiAmount(.multiSessionPlayed, count: multiBallController.questionNumber)) }
         .sheet(isPresented: $showBreakPicker) {
             BreakGamePickerSheet { game in
                 pendingGame = isStandard ? game : nil
@@ -719,9 +862,9 @@ struct FreePlayView: View {
             updateDaily3DPlaybackDiagnostics()
         }
         .onReceive(ruleNotices.$message) { toast = $0 }
-        .confirmationDialog("练习进度尚未确认保存，仍要返回？",isPresented:$confirmsCheckpointExit,titleVisibility:.visible) {
-            Button("返回",role:.destructive) { dismiss() }
-            Button("继续处理",role:.cancel) {}
+        .confirmationDialog(layoutLanguage.text(.multiCheckpointPrompt), isPresented: $confirmsCheckpointExit, titleVisibility: .visible) {
+            Button(layoutLanguage.text(.back), role: .destructive) { dismiss() }
+            Button(layoutLanguage.text(.multiHandleIssue), role: .cancel) {}
         }
         .onChange(of: trainingOwner.ownerKey) { _, _ in if isMultiBall { multiBallController.ownerChanged() } }
         .onDisappear {
@@ -850,7 +993,7 @@ struct FreePlayView: View {
                 VStack(spacing: 8) {
                     if vm.canCycleBankAlternatives {
                         BTTextActionButton(
-                            title: "下一解",
+                            title: layoutLanguage.text(.tableNextShort),
                             isDisabled: false,
                             width: ShotStageMetrics.actionColumnWidth,
                             action: { vm.nextBankAlternative() }
@@ -893,10 +1036,12 @@ struct FreePlayView: View {
 
                 // 18.2 击球/上一杆/回放：右下角，底边齐球桌底线。
                 BTShotActionColumn(
-                    strikeTitle: vm.isPlaying ? BTStrikeTitle.freePlayBusy : BTStrikeTitle.freePlay,
+                    strikeTitle: layoutLanguage.text(vm.isPlaying ? .tableShotActiveShort : .layoutShoot),
+                    strikeAccessibilityLabel: layoutLanguage.text(vm.isPlaying ? .layoutShooting : .layoutShoot),
                     strikeEnabled: strikeEnabled,
                     onStrike: { vm.play() },
-                    undoTitle: "重打",
+                    undoTitle: layoutLanguage.text(.tableRetryShort),
+                    undoAccessibilityLabel: layoutLanguage.text(.layoutRetryShot),
                     undoEnabled: !vm.isPlaying && vm.canReplay,
                     onUndo: { vm.replayCurrent() },
                     playbackEnabled: !vm.isPlaying && vm.canPlayback,
@@ -1322,7 +1467,7 @@ struct FreePlayView: View {
             Image(systemName: "person.2")
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(HUDStyle.accent)
-            Text(scoreboardText)
+            Text(layoutLanguage.dailyMessage(scoreboardText))
                 .font(.system(size: 12, weight: .semibold, design: .rounded))
                 .foregroundStyle(.white.opacity(0.92))
                 .lineLimit(1)
@@ -1330,11 +1475,12 @@ struct FreePlayView: View {
     }
 
     private var gamePlayerLabel: some View {
-        Text(currentPlayerLabel)
+        Text(layoutLanguage.dailyMessage(currentPlayerLabel))
             .font(.system(size: 12, weight: .medium, design: .rounded))
             .foregroundStyle(HUDStyle.accent)
             .lineLimit(1)
-            .accessibilityLabel("轮到 \(currentPlayerLabel)")
+            .accessibilityLabel(layoutLanguage.text(.freeCurrentPlayer)
+                .replacingOccurrences(of: "{player}", with: layoutLanguage.dailyMessage(currentPlayerLabel)))
     }
 
     private var scratchPill: some View {
@@ -1361,13 +1507,13 @@ struct FreePlayView: View {
         }
         .font(.btSubheadlineSemibold)
         .frame(minWidth: 44, minHeight: 44)
-        .accessibilityLabel(is3D ? "切换到2D俯视" : "切换到3D视角")
+        .accessibilityLabel(layoutLanguage.text(is3D ? .replay2D : .replay3D))
         .accessibilityValue(is3D ? "3D" : "2D")
         .accessibilityIdentifier("freeplay.cameraMode")
     }
 
     private var cameraFocus: some View {
-        Button(vm.isBreakMode ? "开球视角" : "回到瞄准") { ShotPlayCamera.focus(on: vm) }
+        Button(layoutLanguage.text(vm.isBreakMode ? .tableBreakView : .tableReturnAim)) { ShotPlayCamera.focus(on: vm) }
             .buttonStyle(.plain)
             .font(.btFootnote)
             .foregroundStyle(HUDStyle.accent)
@@ -1436,7 +1582,7 @@ struct FreePlayView: View {
     private var dailyCompletionBar: some View {
         VStack(spacing: Spacing.xs) {
             BTNoticeContent(message: .init(dailyResultSummary, tone: .success), compact: true, textOnly: true)
-            Button("再来一局") { dailyController.replay() }
+            Button(layoutLanguage.text(.layoutNewRack)) { dailyController.replay() }
                 .buttonStyle(BTSceneDecisionActionStyle(isPrimary: true))
                 .accessibilityIdentifier("dailyClearance.replay")
         }
@@ -1444,22 +1590,31 @@ struct FreePlayView: View {
 
     private var dailyResultSummary: String {
         let kind = dailyController.completion?.completionKind
-        let title = kind == .systemBreakRun
-            ? "\(dailyController.game?.displayName ?? "")清台（系统开球）"
-            : (kind?.displayName ?? "今日已清台")
-        let foul = dailyController.foulCount > 0 ? " · 犯规\(dailyController.foulCount)次" : ""
-        return dailyTerminalText("\(title) · \(dailyController.visitSummary)\(foul) · \(formatDuration(dailyController.elapsedSeconds))")
+        let language = layoutLanguage
+        let title: String
+        if kind == .systemBreakRun {
+            let game = dailyController.game?.displayName(in: language) ?? ""
+            title = language.text(.freeSystemRunout).replacingOccurrences(of: "{game}", with: game)
+        } else {
+            title = language.dailyMessage(kind?.displayName ?? "今日已清台")
+        }
+        var parts = [title, language.dailyMessage(dailyController.visitSummary)]
+        if dailyController.foulCount > 0 {
+            parts.append(language.countText(.freeFouls, dailyController.foulCount))
+        }
+        parts.append(formatDuration(dailyController.elapsedSeconds))
+        return dailyTerminalText(parts.joined(separator: " · "))
     }
 
     private func dailyTerminalText(_ result: String) -> String {
         guard let summary = dailyController.scoreSummary else { return result }
-        return result + "\n" + summary.text
+        return result + "\n" + summary.dailyText(in: layoutLanguage)
     }
 
     private var dailyFailureBar: some View {
         VStack(spacing: Spacing.xs) {
-            BTNoticeContent(message: .init(dailyTerminalText(dailyController.statusText), tone: .warning), compact: true, textOnly: true)
-            Button("重新开球") { requestDailyRerack() }
+            BTNoticeContent(message: .init(dailyTerminalText(layoutLanguage.dailyMessage(dailyController.statusText)), tone: .warning), compact: true, textOnly: true)
+            Button(layoutLanguage.text(.hudRepeatBreak)) { requestDailyRerack() }
                 .buttonStyle(BTSceneDecisionActionStyle(isPrimary: true))
                 .accessibilityIdentifier("dailyClearance.rerack")
         }
@@ -1497,12 +1652,9 @@ struct FreePlayView: View {
 
     private var aimModeLabel: String { if sequenceReadOnly { return "跟随示范" }; return vm.aimMode == .pocket ? "进袋" : "自由" }
 
-    private func trajectoryMenuLabel(_ detail: TrajectoryDetail) -> String {
-        switch detail {
-        case .full: return "全部轨迹"
-        case .core: return "两球轨迹"
-        case .minimal: return "瞄准线"
-        }
+    private var dailyMenuAimLabel: String {
+        if sequenceReadOnly { return layoutLanguage.text(.hudFollowDemo) }
+        return layoutLanguage.text(vm.aimMode == .pocket ? .tablePocketMode : .tableFreeMode)
     }
 
     private var dailyTrajectorySelection: Int {
@@ -1510,7 +1662,7 @@ struct FreePlayView: View {
     }
 
     private var dailyTrajectoryLabel: String {
-        dailyTrajectorySelection == 3 ? "关闭轨迹线" : trajectoryMenuLabel(pagePreferences.trajectoryDetail)
+        dailyTrajectorySelection == 3 ? layoutLanguage.text(.tableHideLines) : pagePreferences.trajectoryDetail.tableLabel(in: layoutLanguage)
     }
 
     @ViewBuilder private var moreMenu: some View {
@@ -1522,16 +1674,16 @@ struct FreePlayView: View {
             }
             .buttonStyle(.plain).foregroundStyle(.white)
             .disabled(vm.isPlaying || dailyDecisionActive || !dailyController.breakChoices.isEmpty)
-            .accessibilityLabel("更多").accessibilityIdentifier("freeplay.moreMenu")
+            .accessibilityLabel(layoutLanguage.text(.layoutMore)).accessibilityIdentifier("freeplay.moreMenu")
             .accessibilityFocused($dailyMoreFocused)
         } else {
             BTSolverMoreMenu(scene: vm.scene, labelOpacity: 0.9, accessibilityId: "freeplay.moreMenu",
                 showsAimCloseupToggle: true, pageExtras: {
                     Section {
                         if rules != nil {
-                            Button("结束对局", systemImage: "flag.checkered") { endGame(); flash("对局已结束") }
+                            Button(layoutLanguage.text(.hudEndGame), systemImage: "flag.checkered") { endGame(); flash(layoutLanguage.text(.hudGameEnded)) }
                         }
-                        Button("清空桌面", systemImage: "trash") { showClearTableConfirm = true }
+                        Button(layoutLanguage.text(.tableClear), systemImage: "trash") { showClearTableConfirm = true }
                     }
                 })
         }
@@ -1554,34 +1706,34 @@ struct FreePlayView: View {
     }
 
     private func dailyMenuPanel(_ presentation: DailyHUDPresentation, availableSize: CGSize) -> some View {
-        DailyHUDMenuPanel(title: presentation.menuTitle, items: dailyMenuItems(for: presentation),
+        DailyHUDMenuPanel(title: presentation.menuTitle(in: layoutLanguage), items: dailyMenuItems(for: presentation),
             availableSize: availableSize, onBack: { dailyPresentation = .more }, onClose: closeDailyPresentation,
             fitsShortOptions: presentation == .aim || presentation == .trajectory || presentation == .ghostBall,
-            explanation: presentation == .ghostBall ? preferencePage.ghostBallReference : nil,
+            explanation: presentation == .ghostBall ? preferencePage.hudGhostReference(in: layoutLanguage) : nil,
             grouping: presentation == .more ? rootMenuGrouping : .flat)
     }
 
     private func dailyMenuItems(for presentation: DailyHUDPresentation) -> [DailyHUDMenuItem] {
         if let formation, isFormationEditor {
             return [
-                .init(id: "menu.tableGrid", group: .table, title: "台面网格", selected: pagePreferences.enabled(.grid), action: {
+                .init(id: "menu.tableGrid", group: .table, title: layoutLanguage.text(.hudGrid), selected: pagePreferences.enabled(.grid), action: {
                     setPagePreference(.grid, pagePreferences.enabled(.grid) ? 0 : 1)
                 }),
-                .init(id: "formation.snap", group: .formation, title: "自动吸附", selected: formation.snapEnabled, action: {
+                .init(id: "formation.snap", group: .formation, title: layoutLanguage.text(.hudAutoSnap), selected: formation.snapEnabled, action: {
                     formation.snapEnabled.toggle()
                 }),
-                .init(id: "formation.fit", group: .table, title: "恢复全桌", action: {
+                .init(id: "formation.fit", group: .table, title: layoutLanguage.text(.hudFit), action: {
                     vm.scene.cameraRig?.resetTopDownZoom(); closeDailyPresentation()
                 }),
-                .init(id: "controlLayout.open", group: .controls, title: "操作布局", detail: controlLayoutBusy ? "请先完成当前操作" : nil,
+                .init(id: "controlLayout.open", group: .controls, title: layoutLanguage.text(.layoutOpen), detail: controlLayoutBusy ? layoutLanguage.text(.layoutBusy) : nil,
                     disclosure: true, disabled: controlLayoutBusy, action: {
                         guard !controlLayoutBusy else { return }
                         closeDailyPresentation(); editingControlLayout = true
                     }),
-                .init(id: "formation.clearLines", group: .formation, title: "清除全部辅助线", disabled: formation.drawing.lines.isEmpty, action: {
+                .init(id: "formation.clearLines", group: .formation, title: layoutLanguage.text(.hudClearLines), disabled: formation.drawing.lines.isEmpty, action: {
                     formation.clearDrawing(); closeDailyPresentation()
                 }),
-                .init(id: "formation.clear", group: .formation, title: "清空目标球", disabled: formation.editTool != nil, action: {
+                .init(id: "formation.clear", group: .formation, title: layoutLanguage.text(.hudClearObjects), disabled: formation.editTool != nil, action: {
                     formation.showClear = true; closeDailyPresentation()
                 })]
         }
@@ -1598,7 +1750,7 @@ struct FreePlayView: View {
             }
         case .aim:
             if let items = editor?.aimItems { return closingEditorMenuItems(items) }
-            return [("进袋", PositionPlayViewModel.AimMode.pocket), ("自由", .free)].map { title, mode in
+            return [(layoutLanguage.text(.tablePocketMode), PositionPlayViewModel.AimMode.pocket), (layoutLanguage.text(.tableFreeMode), .free)].map { title, mode in
                 DailyHUDMenuItem(id: "dailyClearance.aim.\(mode == .free ? "free" : "pocket")", title: title,
                     selected: vm.aimMode == mode, disabled: disabled, action: {
                         if editablePalette { vm.setPreferredAimMode(mode) }
@@ -1609,7 +1761,7 @@ struct FreePlayView: View {
             let values = (is3D ? [3] : []) + [TrajectoryDetail.minimal.rawValue, TrajectoryDetail.core.rawValue, TrajectoryDetail.full.rawValue]
             return values.map { value in
                 DailyHUDMenuItem(id: "dailyClearance.trajectory.\(value)",
-                    title: value == 3 ? "关闭轨迹线" : trajectoryMenuLabel(TrajectoryDetail(rawValue: value)!),
+                    title: value == 3 ? layoutLanguage.text(.tableHideLines) : TrajectoryDetail(rawValue: value)!.tableLabel(in: layoutLanguage),
                     selected: dailyTrajectorySelection == value, disabled: disabled, action: {
                         if value == 3 { page3DHidden = true }
                         else if let detail = TrajectoryDetail(rawValue: value) {
@@ -1627,32 +1779,35 @@ struct FreePlayView: View {
                     vm.selectBreakGame(BreakFlowRunner.game(forBallCount: count))
                 }),
                     disabled: vm.isPlaying || vm.shotControlsBusy || vm.breakRunner?.isBusy == true)
+                    .map { $0.hudBreakOption(in: layoutLanguage) }
             }
             return DailyClearanceGame.allCases.map { game in
-                DailyHUDMenuItem(id: "dailyClearance.game.\(game.rawValue)", title: game.displayName,
+                DailyHUDMenuItem(id: "dailyClearance.game.\(game.rawValue)", title: game.displayName(in: layoutLanguage),
                     selected: game == dailyController.game, action: { selectDailyGame(game) })
-            } + [DailyHUDMenuItem(id: "dailyClearance.gameCancel", title: "取消", action: closeDailyPresentation)]
+            } + [DailyHUDMenuItem(id: "dailyClearance.gameCancel", title: layoutLanguage.text(.layoutCancel), action: closeDailyPresentation)]
         default:
-            let camera = DailyHUDMenuItem(id: "freeplay.cameraMode", group: .table, title: "视图", detail: is3D ? "3D" : "2D",
+            let camera = DailyHUDMenuItem(id: "freeplay.cameraMode", group: .table, title: layoutLanguage.text(.tableView), detail: is3D ? "3D" : "2D",
                 segments: ["2D", "3D"], disabled: isTemporaryTopDown || (isMultiBall && (controlLayoutBusy || editingControlLayout))) {
                     vm.cancelPowerRelease()
                     showSpinPad = false
                     toggleDailyCamera()
                 }
-            let transparency = DailyHUDMenuItem(id: "dailyClearance.spinTransparencyMenu", group: .controls, title: "打点盘透明度",
+            let transparency = DailyHUDMenuItem(id: "dailyClearance.spinTransparencyMenu", group: .controls, title: layoutLanguage.text(.tableOpacity),
                 detail: "\(Int((pageSpinTransparency.wrappedValue * 100).rounded()))%", disclosure: true) { presentDaily(.transparency) }
-            let grid = DailyHUDMenuItem(id: "menu.tableGrid", group: .table, title: "台面网格 4×8", selected: pagePreferences.enabled(.grid)) {
+            let grid = DailyHUDMenuItem(id: "menu.tableGrid", group: .table, title: layoutLanguage.text(.settingsGrid), selected: pagePreferences.enabled(.grid)) {
                 setPagePreference(.grid, pagePreferences.enabled(.grid) ? 0 : 1)
             }
-            let closeup = DailyHUDMenuItem(id: "menu.aimCloseup", group: .shot, title: "瞄准特写", selected: pagePreferences.enabled(.closeup)) {
+            let closeup = DailyHUDMenuItem(id: "menu.aimCloseup", group: .shot, title: layoutLanguage.text(.settingsCloseup), selected: pagePreferences.enabled(.closeup)) {
                 setPagePreference(.closeup, pagePreferences.enabled(.closeup) ? 0 : 1)
             }
-            let aim = DailyHUDMenuItem(id: "dailyClearance.aimModeMenu", group: isTryoutPage ? .tryout : .aim, title: isDailyClearance ? "瞄准模式" : "瞄准模式 · \(aimModeLabel)",
-                detail: isDailyClearance ? aimModeLabel : nil, disclosure: true,
+            let aim = DailyHUDMenuItem(id: "dailyClearance.aimModeMenu", group: isTryoutPage ? .tryout : .aim, title: isDailyClearance ? layoutLanguage.text(.hudAimMode) :
+                layoutLanguage.text(.hudAimSelection).replacingOccurrences(of: "{mode}", with: dailyMenuAimLabel),
+                detail: isDailyClearance ? dailyMenuAimLabel : nil, disclosure: true,
                 disabled: sequenceReadOnly || vm.isPlaying || vm.isSequencePlaying || vm.isBreakMode || isDailyResult) {
                     showSpinPad = false; dailyPresentation = .aim
                 }
-            let trajectory = DailyHUDMenuItem(id: "dailyClearance.trajectoryMenu", group: .shot, title: isDailyClearance ? "轨迹显示" : "轨迹显示 · \(dailyTrajectoryLabel)",
+            let trajectory = DailyHUDMenuItem(id: "dailyClearance.trajectoryMenu", group: .shot, title: isDailyClearance ? layoutLanguage.text(.tablePaths) :
+                layoutLanguage.text(.tablePathMode).replacingOccurrences(of: "{mode}", with: dailyTrajectoryLabel),
                 detail: isDailyClearance ? dailyTrajectoryLabel : nil, disclosure: true, disabled: disabled) { dailyPresentation = .trajectory }
             var aimItems = [aim]
             if hasRecommendationPreference, !sequenceReadOnly,
@@ -1663,9 +1818,9 @@ struct FreePlayView: View {
                     tablePreferences.setAutomaticRecommendation(!enabled, for: preferencePage)
                 })
             }
-            let separation = DailyHUDMenuItem(id: "freeplay.separation", group: .shot, title: TablePreferenceField.separation.title,
+            let separation = DailyHUDMenuItem(id: "freeplay.separation", group: .shot, title: layoutLanguage.text(.settingsSeparation),
                 selected: pagePreferences.enabled(.separation)) { setPagePreference(.separation, pagePreferences.enabled(.separation) ? 0 : 1) }
-            let layout = DailyHUDMenuItem(id: "controlLayout.open", group: .controls, title: "操作布局", detail: controlLayoutBusy ? "请先完成当前操作" : nil,
+            let layout = DailyHUDMenuItem(id: "controlLayout.open", group: .controls, title: layoutLanguage.text(.layoutOpen), detail: controlLayoutBusy ? layoutLanguage.text(.layoutBusy) : nil,
                 disclosure: true, disabled: controlLayoutBusy) {
                     guard !controlLayoutBusy else { return }
                     closeDailyPresentation()
@@ -1675,27 +1830,27 @@ struct FreePlayView: View {
 
             if isDailyClearance {
                 var items: [DailyHUDMenuItem] = [
-                    .init(id: "dailyClearance.displaySettings", title: TableMenuGroup.table.title), camera, grid,
-                    .init(id: "dailyClearance.shotSettings", title: TableMenuGroup.shot.title), closeup, trajectory, separation,
-                    .init(id: "dailyClearance.aimSettings", title: TableMenuGroup.aim.title)
+                    .init(id: "dailyClearance.displaySettings", title: TableMenuGroup.table.title(in: layoutLanguage)), camera, grid,
+                    .init(id: "dailyClearance.shotSettings", title: TableMenuGroup.shot.title(in: layoutLanguage)), closeup, trajectory, separation,
+                    .init(id: "dailyClearance.aimSettings", title: TableMenuGroup.aim.title(in: layoutLanguage))
                 ] + aimItems
-                items += [.init(id: "dailyClearance.controlSettings", title: TableMenuGroup.controls.title), transparency]
+                items += [.init(id: "dailyClearance.controlSettings", title: layoutLanguage.text(.layoutGroup)), transparency]
                 if preferencePage.usesFreeControlLayout { items.append(layout) }
                 let enabled = dailyController.scoringEnabled
                 items += [
-                    .init(id: "dailyClearance.gameplaySettings", title: TableMenuGroup.gameplay.title),
-                    .init(id: "dailyClearance.changeGame", group: .gameplay, title: "开球玩法", disclosure: true, action: { dailyPresentation = .games }),
-                    .init(id: "dailyClearance.scoringMode", group: .gameplay, title: "评分模式", detail: enabled ? "是" : "否",
-                          segments: ["是", "否"], disabled: vm.isPlaying || vm.shotControlsBusy || isTemporaryTopDown || isDailyResult || vm.breakRunner?.isBusy == true,
+                    .init(id: "dailyClearance.gameplaySettings", title: TableMenuGroup.gameplay.title(in: layoutLanguage)),
+                    .init(id: "dailyClearance.changeGame", group: .gameplay, title: layoutLanguage.text(.tableBreakGame), disclosure: true, action: { dailyPresentation = .games }),
+                    .init(id: "dailyClearance.scoringMode", group: .gameplay, title: layoutLanguage.text(.hudScoring), detail: layoutLanguage.text(enabled ? .hudYes : .hudNo),
+                          segments: [layoutLanguage.text(.hudYes), layoutLanguage.text(.hudNo)], disabled: vm.isPlaying || vm.shotControlsBusy || isTemporaryTopDown || isDailyResult || vm.breakRunner?.isBusy == true,
                           action: { dailyController.toggleScoring() })
                 ]
                 if let last = dailyController.scoreSummary?.last {
-                    items.append(.init(id: "dailyClearance.scoreDetails", group: .gameplay, title: "上杆走位评分",
+                    items.append(.init(id: "dailyClearance.scoreDetails", group: .gameplay, title: layoutLanguage.text(.hudLastScore),
                         disclosure: true, action: { closeDailyPresentation(); positionScoreDetail = last.details }))
                 }
                 if let style = pagePreferences.ghostBallStyle {
                     let index = items.firstIndex { $0.id == "dailyClearance.trajectoryMenu" } ?? items.endIndex
-                    items.insert(.init(id: "menu.ghostBall", group: .shot, title: "假想球", detail: style.summary,
+                    items.insert(.init(id: "menu.ghostBall", group: .shot, title: layoutLanguage.text(.tableGhost), detail: style.hudSummary(in: layoutLanguage),
                         disclosure: true, disabled: disabled || vm.shotControlsBusy,
                         action: { dailyPresentation = .ghostBall }), at: index)
                 }
@@ -1703,12 +1858,12 @@ struct FreePlayView: View {
                 return items
             }
 
-            let displayHeading = DailyHUDMenuItem(id: "dailyClearance.displaySettings", title: "显示")
-            let shotHeading = DailyHUDMenuItem(id: "dailyClearance.shotSettings", title: "击球设置")
+            let displayHeading = DailyHUDMenuItem(id: "dailyClearance.displaySettings", title: layoutLanguage.text(.tableDisplay))
+            let shotHeading = DailyHUDMenuItem(id: "dailyClearance.shotSettings", title: layoutLanguage.text(.hudShotSettings))
             let layoutItems = preferencePage.usesFreeControlLayout ? [layout] : []
             var shotDisplay = [trajectory]
             if let style = pagePreferences.ghostBallStyle {
-                shotDisplay.append(.init(id: "menu.ghostBall", group: .shot, title: "假想球", detail: style.summary,
+                shotDisplay.append(.init(id: "menu.ghostBall", group: .shot, title: layoutLanguage.text(.tableGhost), detail: style.hudSummary(in: layoutLanguage),
                     disclosure: true, disabled: disabled || vm.shotControlsBusy,
                     action: { dailyPresentation = .ghostBall }))
             }
@@ -1726,50 +1881,50 @@ struct FreePlayView: View {
                 items += [shotHeading] + aimItems + shotDisplay
             }
             if isShotSimulation {
-                items.append(.init(id: "shotSimulation.reset", group: .formation, title: "恢复默认球形", disabled: disabled, action: {
+                items.append(.init(id: "shotSimulation.reset", group: .formation, title: layoutLanguage.text(.tableResetBalls), disabled: disabled, action: {
                     closeDailyPresentation(); ruleNotices.clear(); vm.loadBoard(ShotSimulationView.defaultBoard)
                 }))
             } else if isStandard {
-                items.append(.init(id: "freeplay.clearTable", title: "清空桌面", disabled: disabled, action: {
+                items.append(.init(id: "freeplay.clearTable", title: layoutLanguage.text(.tableClear), disabled: disabled, action: {
                     closeDailyPresentation(); showClearTableConfirm = true
                 }))
             }
             if isRackPractice {
                 items += [
-                    .init(id: "\(rackPrefix).practice", title: "练习"),
-                    .init(id: "\(rackPrefix).settings", group: .practice, title: "训练设置", disclosure: true, disabled: disabled, action: { closeDailyPresentation(); rackController.showSettings = true })
+                    .init(id: "\(rackPrefix).practice", title: layoutLanguage.text(.practice)),
+                    .init(id: "\(rackPrefix).settings", group: .practice, title: layoutLanguage.text(.templateSettings), disclosure: true, disabled: disabled, action: { closeDailyPresentation(); rackController.showSettings = true })
                 ]
             }
             if isMultiBall {
                 if multiBallController.isPlanning {
                     if let score = multiBallController.scores.last {
-                        items.append(.init(id: "multiBall.scoreDetails", group: .practice, title: "上杆走位评分", disclosure: true,
+                        items.append(.init(id: "multiBall.scoreDetails", group: .practice, title: layoutLanguage.text(.hudLastScore), disclosure: true,
                             disabled: disabled, action: { closeDailyPresentation(); positionScoreDetail = score.details }))
                     }
-                    items.append(.init(id: "multiBall.retryShot", group: .practice, title: "重打上一杆", disabled: disabled || !multiBallController.canUndo,
+                    items.append(.init(id: "multiBall.retryShot", group: .practice, title: layoutLanguage.text(.hudRetryPrevious), disabled: disabled || !multiBallController.canUndo,
                         action: { closeDailyPresentation(); multiBallController.undo() }))
                 }
-                items.append(.init(id: "multiBall.next", group: .practice, title: "换一局", disabled: disabled, action: {
+                items.append(.init(id: "multiBall.next", group: .practice, title: layoutLanguage.text(.hudNextRack), disabled: disabled, action: {
                     closeDailyPresentation(); multiBallController.nextRack()
                 }))
             }
             items += closingEditorMenuItems(editor?.menuItems ?? [])
             if isEditor && !vm.isBreakMode && vm.canCycleBankAlternatives {
-                items.append(.init(id: "composer.nextBankAlternative", group: .solutions, title: "下一解", disabled: disabled, action: { closeDailyPresentation(); vm.nextBankAlternative() }))
+                items.append(.init(id: "composer.nextBankAlternative", group: .solutions, title: layoutLanguage.text(.layoutNextSolution), disabled: disabled, action: { closeDailyPresentation(); vm.nextBankAlternative() }))
             }
             if usesUnifiedBreakControls {
-                items.append(.init(id: "break.settings", group: .gameplay, title: "开球玩法",
-                    detail: BreakFlowRunner.title(for: BreakFlowRunner.game(forBallCount: breakGameBallCount)),
+                items.append(.init(id: "break.settings", group: .gameplay, title: layoutLanguage.text(.tableBreakGame),
+                    detail: BreakFlowRunner.game(forBallCount: breakGameBallCount).hudTitle(in: layoutLanguage),
                     disclosure: true, disabled: vm.isPlaying || vm.shotControlsBusy || vm.breakRunner?.isBusy == true,
                     action: { dailyPresentation = .games }))
             }
             if isStandard && rules != nil {
-                items.append(.init(id: "freeplay.endGame", title: "结束对局", disabled: disabled, action: {
-                    closeDailyPresentation(); endGame(); flash("对局已结束")
+                items.append(.init(id: "freeplay.endGame", title: layoutLanguage.text(.hudEndGame), disabled: disabled, action: {
+                    closeDailyPresentation(); endGame(); flash(layoutLanguage.text(.hudGameEnded))
                 }))
             }
             if isManualBreakPage && !usesUnifiedBreakControls && vm.isBreakMode {
-                items.append(.init(id: "freeplay.cancelBreak", title: "取消开球", disabled: vm.breakRunner?.isBusy == true, action: {
+                items.append(.init(id: "freeplay.cancelBreak", title: layoutLanguage.text(.hudCancelBreak), disabled: vm.breakRunner?.isBusy == true, action: {
                     closeDailyPresentation(); pendingGame = nil; vm.cancelBreakFlow()
                 }))
             }
@@ -1825,8 +1980,12 @@ struct FreePlayView: View {
         return String(format: "%02d:%02d", total / 60, total % 60)
     }
 
+    private func localizedRuleNotice(_ raw: String) -> String {
+        isMultiBall ? layoutLanguage.multiMessage(raw) : layoutLanguage.freeTableNotice(raw)
+    }
+
     private func flash(_ message: String, tone: BTToastTone = .success) {
-        ruleNotices.show(message, tone: tone, priority: tone == .warning ? .selection : .ruling)
+        ruleNotices.show(message, tone: tone, priority: tone == .warning ? .selection : .ruling, localize: localizedRuleNotice)
     }
 }
 
@@ -1931,43 +2090,44 @@ private extension FreePlayView {
 
 /// Viewing actions deliberately use ShotPlayCamera, never the shot-selection handlers.
 struct ShotObservationMenu: View {
+    @Environment(\.cueLanguage) private var language
     @ObservedObject var vm: PositionPlayViewModel
     let identifierPrefix: String
     var overviewYaw: Float? = nil
 
     var body: some View {
         Menu {
-            Button("查看全桌", systemImage: "rectangle") {
+            Button(language.text(.tableViewAll), systemImage: "rectangle") {
                 if let overviewYaw {
                     vm.scene.cameraRig?.observeWholeTable(yaw: overviewYaw)
                     vm.scene.discardSavedPerspectiveView()
                 } else { ShotPlayCamera.observeWholeTable(on: vm) }
             }
             .accessibilityIdentifier("\(identifierPrefix).observe.table")
-            Button("查看母球", systemImage: "circle") {
+            Button(language.text(.tableViewCue), systemImage: "circle") {
                 ShotPlayCamera.observeBall(PositionPlayBall.cueKey, on: vm)
             }
             .disabled(!isVisible(PositionPlayBall.cueKey))
             .accessibilityIdentifier("\(identifierPrefix).observe.cue")
-            Button("查看目标球", systemImage: "scope") {
+            Button(language.text(.tableViewObject), systemImage: "scope") {
                 if let key = vm.selectedTargetKey { ShotPlayCamera.observeBall(key, on: vm) }
             }
             .disabled(!isVisible(vm.selectedTargetKey))
             .accessibilityIdentifier("\(identifierPrefix).observe.target")
-            Button("查看目标袋", systemImage: "viewfinder") {
+            Button(language.text(.tableViewPocket), systemImage: "viewfinder") {
                 ShotPlayCamera.observePocket(vm.selectedPocketIndex, on: vm)
             }
             .disabled(!(0..<6).contains(vm.selectedPocketIndex))
             .accessibilityIdentifier("\(identifierPrefix).observe.pocket")
         } label: {
-            Label("视角", systemImage: "viewfinder")
+            Label(language.text(.tableViewpoint), systemImage: "viewfinder")
                 .font(.btFootnote)
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .foregroundStyle(HUDStyle.accent)
-        .accessibilityHint("查看全桌、母球、目标球或目标袋，不改变击球选择")
+        .accessibilityHint(language.text(.tableViewpointHint))
         .accessibilityIdentifier("\(identifierPrefix).observation")
     }
 
@@ -2038,6 +2198,15 @@ private extension FreePlayView {
                 ScreenAnchoredCarpet(style: preferences.roomStyle, pointsPerMetre: scale, scene: vm.scene)
             } else { DailyCarpetBackground(style: preferences.roomStyle, pointsPerMetre: scale) }
         }.ignoresSafeArea()
+    }
+
+    private var limitedWindowMessage: some View {
+        VStack(spacing: Spacing.sm) {
+            Text(layoutLanguage.text(.tableWindowPlay)).font(.btSubheadlineSemibold)
+                .accessibilityIdentifier("dailyLayout.limited")
+            Text(layoutLanguage.text(.tableWindowSpace)).font(.btFootnote)
+        }
+        .multilineTextAlignment(.center)
     }
 
     func dailyLandscapeBody(size: CGSize, leadingSafeArea: CGFloat, trailingSafeArea: CGFloat) -> some View {
@@ -2142,7 +2311,7 @@ private extension FreePlayView {
                                 .padding(.top, dailyFeedbackTop(in: stage.size))
                         }
                         .background(Color.clear.accessibilityElement()
-                            .accessibilityLabel("球桌")
+                            .accessibilityLabel(layoutLanguage.text(.sceneTable))
                             .accessibilityAddTraits(.isImage)
                             .accessibilityIdentifier("freeplay.stage"))
                         // The actual central stage excludes the header, fixed control lanes
@@ -2203,12 +2372,13 @@ private extension FreePlayView {
         .overlay {
             if isLimited {
                 VStack(spacing: Spacing.sm) {
-                    Text("扩大窗口后继续击球").font(.btSubheadlineSemibold)
-                        .accessibilityIdentifier("dailyLayout.limited")
-                    Text("当前空间无法完整放下球桌和操作控件。").font(.btFootnote)
-                        .multilineTextAlignment(.center)
-                    Button { vm.cancelPowerRelease(); dismiss() } label: { Text("返回") }
+                    ViewThatFits(in: .vertical) {
+                        limitedWindowMessage.fixedSize(horizontal: false, vertical: true)
+                        ScrollView(.vertical) { limitedWindowMessage }
+                    }
+                    Button { vm.cancelPowerRelease(); dismiss() } label: { Text(layoutLanguage.text(.back)) }
                         .buttonStyle(BTSceneDecisionActionStyle())
+                        .layoutPriority(1)
                         .accessibilityIdentifier("dailyLayout.limitedBack")
                 }
                 .padding(Spacing.md)
@@ -2222,6 +2392,10 @@ private extension FreePlayView {
                     if manualBreakNeedsConfirmation { manualBreakConfirmationActions }
                     else if isDailyResult {
                         dailyResultActions(availableHeight: space.stage.height, availableWidth: space.stage.width - 16)
+                            .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: {
+                                dailyResultCardTop = $0
+                            }
+                            .onDisappear { dailyResultCardTop = nil }
                     }
                     else { dailyRuleChoice }
                 }
@@ -2238,7 +2412,7 @@ private extension FreePlayView {
                         Color.clear.contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("关闭透明度设置")
+                    .accessibilityLabel(layoutLanguage.text(.tableCloseTransparency))
                     DailySpinTransparencyPanel(transparency: pageSpinTransparency,
                         availableSize: CGSize(width: min(panels.settingsWidth, max(0, size.width - 2 * Spacing.sm)),
                             height: panels.settingsHeight(pageHeight: size.height, strikeFrame: dailyStrikeFrame)),
@@ -2255,19 +2429,19 @@ private extension FreePlayView {
                 ZStack(alignment: .topTrailing) {
                     Button { if !presentation.isDecision { closeDailyPresentation() } } label: {
                         Color.clear.contentShape(Rectangle())
-                    }.buttonStyle(.plain).accessibilityLabel("关闭菜单")
+                    }.buttonStyle(.plain).accessibilityLabel(layoutLanguage.text(.tableCloseMenu))
                     if presentation.isDecision {
                         let centerY = is3D ? size.height / 2 : (foundation?.table.midY ?? size.height / 2)
                         let decisionHeight = 2 * min(centerY, size.height - centerY) - 16
                         let decisionWidth = size.width - 2 * max(4, max(leadingSafeArea, trailingSafeArea))
                         Group {
                             if case .gameChange(let game) = presentation {
-                                DailyConfirmationCard(title: "切换玩法会放弃当前进度", availableHeight: decisionHeight, availableWidth: decisionWidth, firstTitle: "放弃并切换", secondTitle: "取消",
+                                DailyConfirmationCard(title: layoutLanguage.text(.freeSwitchWarning), availableHeight: decisionHeight, availableWidth: decisionWidth, firstTitle: layoutLanguage.text(.freeSwitchConfirm), secondTitle: layoutLanguage.text(.layoutCancel),
                                     firstID: "dailyClearance.gameChangeConfirm", secondID: "dailyClearance.gameChangeCancel",
                                     first: { closeDailyPresentation(); dailyController.changeGame(game) },
                                     second: closeDailyPresentation)
                             } else if presentation == .breakRerack {
-                                DailyHUDMenuPanel(title: "重新开球", items: dailyBreakRerackItems,
+                                DailyHUDMenuPanel(title: layoutLanguage.text(.hudRepeatBreak), items: dailyBreakRerackItems,
                                     availableSize: CGSize(width: size.width - 2 * max(4, max(leadingSafeArea, trailingSafeArea)), height: decisionHeight),
                                     onBack: closeDailyPresentation, onClose: closeDailyPresentation, followsAppearance: true)
                             } else { dailyRerackConfirmation(availableHeight: decisionHeight, availableWidth: decisionWidth) }
@@ -2300,19 +2474,22 @@ private extension FreePlayView {
             if snakeDecisionActive {
                 let centerY = is3D ? size.height / 2 : (foundation?.table.midY ?? size.height / 2)
                 let failed = rackController.showFailureChoice
+                let language = layoutLanguage
+                let notice = isMultiBall ? multiBallController.noticeText(in: language) : language.snakeReason(rackController.notice)
                 ZStack(alignment: .topLeading) {
                     Color.black.opacity(0.2).contentShape(Rectangle()).onTapGesture { }
                         .accessibilityHidden(true)
-                    DailyConfirmationCard(title: failed ? (rackController.notice) : "重新开始这一局？",
+                    DailyConfirmationCard(title: failed ? notice : language.text(.multiRestartPrompt),
                         availableHeight: 2 * min(centerY, size.height - centerY) - 16,
                         availableWidth: size.width - 2 * max(4, max(leadingSafeArea, trailingSafeArea)),
-                        firstTitle: failed ? "重打本杆" : "重新开始", secondTitle: failed ? "重新开始" : "继续练习",
+                        firstTitle: language.text(failed ? .multiRetryShot : .layoutRestart),
+                        secondTitle: language.text(failed ? .layoutRestart : .multiResumePractice),
                         firstID: failed ? "\(rackPrefix).failure.retry" : "\(rackPrefix).restart.confirm",
                         secondID: failed ? "\(rackPrefix).failure.restart" : "\(rackPrefix).restart.cancel",
                         first: { if failed { rackController.undo() } else { showSnakeRestartConfirm = false; rackController.restart() } },
                         second: { if failed { rackController.restart() } else { showSnakeRestartConfirm = false } },
                         firstIsPrimary: failed,
-                        scoreDetail: failed && isMultiBall && multiBallController.isPlanning ? multiBallController.scores.last?.details : nil)
+                        scoreDetail: failed && isMultiBall ? multiBallController.failedShotScore?.details : nil)
                         .position(x: foundation?.table.midX ?? size.width / 2, y: centerY)
                 }
             }
@@ -2326,7 +2503,12 @@ private extension FreePlayView {
         .environment(\.presentScoreDetails, { positionScoreDetail = $0 })
         .overlay {
             if let detail = positionScoreDetail {
-                BTScoreDetailsOverlay(detail: detail,
+                let score = isMultiBall ? multiBallController.scores.last : nil
+                let dailyScore = isDailyClearance ? dailyController.scoreSummary?.last : nil
+                let display = score.flatMap { $0.details == detail ? $0.multiDetails(in: layoutLanguage) : nil }
+                    ?? dailyScore.flatMap { $0.details == detail ? $0.dailyDetails(in: layoutLanguage) : nil }
+                    ?? detail
+                BTScoreDetailsOverlay(detail: display,
                     tableRect: spinBounds.offsetBy(dx: space.stage.minX, dy: space.stage.minY), size: size,
                     dismiss: { positionScoreDetail = nil })
             }
@@ -2369,7 +2551,7 @@ private extension FreePlayView {
         #endif
         .background(Color.clear.accessibilityElement()
             .accessibilityIdentifier(isRackPractice ? "\(rackPrefix).landscape" : (isShotSimulation ? "shotSimulation.landscape" : (isEditor ? "composer.landscape" : (isStandard ? "freeplay.landscape" : "dailyClearance.landscape"))))
-            .accessibilityLabel(pageTitle + "状态")
+            .accessibilityLabel(isRackPractice ? layoutLanguage.text(isMultiBall ? .multiStatus : .snakeStatus) : layoutLanguage.text(.freeStatus).replacingOccurrences(of: "{title}", with: pageTitle))
             .accessibilityValue(templateStateDescription))
     }
 
@@ -2378,23 +2560,29 @@ private extension FreePlayView {
             : role == 1 ? Color(PocketLeatherAppearance.continuationTargetTint) : BallRoleStyle.upcoming.color
     }
 
+    private func multiBallSelectionNotice(_ message: BTToastMessage) -> some View {
+        BTNoticeContent(message: BTToastMessage(localizedRuleNotice(message.text), tone: message.tone),
+                        compact: true, textOnly: true)
+            .accessibilityIdentifier("multiBall.selectionNotice")
+    }
+
     @ViewBuilder private var multiBallPlanningFeedback: some View {
         if multiBallController.isComplete {
-            dailyInformation(multiBallController.completionSummary).accessibilityIdentifier("multiBall.average")
+            dailyInformation(multiBallController.completionText(in: layoutLanguage)).accessibilityIdentifier("multiBall.average")
         } else {
             VStack(spacing: Spacing.xs) {
                 if let result = multiBallController.resultNotice {
                     if let score = multiBallController.scores.last, result == score.text {
                         Button { positionScoreDetail = score.details } label: {
-                            dailyInformation(result).frame(minHeight: 44).contentShape(Rectangle())
+                            dailyInformation(score.multiText(in: layoutLanguage)).frame(minHeight: 44).contentShape(Rectangle())
                         }.buttonStyle(.plain).accessibilityIdentifier("multiBall.scoreNotice")
-                            .accessibilityHint("查看本杆评分明细")
+                            .accessibilityHint(layoutLanguage.text(.tableScoreAction))
                     } else {
-                        dailyInformation(result).accessibilityIdentifier("multiBall.scoreNotice")
+                        dailyInformation(layoutLanguage.multiMessage(result)).accessibilityIdentifier("multiBall.scoreNotice")
                             .allowsHitTesting(false)
                     }
                 } else if let message = ruleNotices.message {
-                    BTNoticeContent(message: message, compact: true, textOnly: true).accessibilityIdentifier("multiBall.selectionNotice")
+                    multiBallSelectionNotice(message)
                 }
             }
         }
@@ -2418,52 +2606,52 @@ private extension FreePlayView {
                 if isMultiBall, multiBallController.isPlanning, !dailyDecisionActive, !showSpinPad, !vm.isPlaying {
                     multiBallPlanningFeedback
                 } else if isMultiBall, !dailyDecisionActive, !showSpinPad, let message = ruleNotices.message {
-                    BTNoticeContent(message: message, compact: true, textOnly: true)
-                        .accessibilityIdentifier("multiBall.selectionNotice")
+                    multiBallSelectionNotice(message)
                 } else if rackController.canPlaceCue && !dailyDecisionActive && !showSpinPad {
-                    dailyInformation(isMultiBall ? "\(multiBallController.progressTitle)母球自由球上手 · \(multiBallController.groupTitle)" : "母球自由球上手").accessibilityIdentifier("\(rackPrefix).ballInHand")
+                    dailyInformation(isMultiBall ? multiBallController.ballInHand(in: layoutLanguage) : layoutLanguage.text(.multiPlaceCue)).accessibilityIdentifier("\(rackPrefix).ballInHand")
                 } else if !rackController.notice.isEmpty && !dailyDecisionActive {
-                    dailyInformation(rackController.notice).accessibilityIdentifier("\(rackPrefix).notice")
+                    dailyInformation(isMultiBall ? multiBallController.noticeText(in: layoutLanguage) : layoutLanguage.snakeReason(rackController.notice)).accessibilityIdentifier("\(rackPrefix).notice")
                 } else if !dailyDecisionActive && !vm.isPlaying && !vm.shotControlsBusy && !vm.isFeasible && !rackController.isComplete {
-                    dailyInformation(vm.statusText).accessibilityIdentifier("\(rackPrefix).unavailable")
+                    dailyInformation(isMultiBall ? layoutLanguage.multiMessage(vm.statusText) : layoutLanguage.snakeSetupMessage(vm.statusText)).accessibilityIdentifier("\(rackPrefix).unavailable")
                 }
             }
             else if dailyDecisionActive { EmptyView() }
             else if isManualBreakPage, let runner = vm.breakRunner {
                 if usesUnifiedBreakControls {
-                    if let message = runner.actionRequiredMessage { dailyInformation(message) }
+                    if let message = runner.actionRequiredMessage { dailyInformation(layoutLanguage.dailyMessage(message)) }
                 } else {
                 dailyInformation(isDailyClearance && !subscription.isPremium && dailyController.draft?.hasStartedChallenge != true
-                    ? (dailyController.firstBreakRequiresPro ? "今日免费1局已用完 · 解锁 Pro 可继续开新局" : "每日免费1局 · 首次击球后计次")
-                    : runner.statusText(isPerspective: is3D))
+                    ? (layoutLanguage.text(dailyController.firstBreakRequiresPro ? .freeDailyUsed : .freeDailyAvailable))
+                    : layoutLanguage.dailyMessage(runner.statusText(isPerspective: is3D)))
                 }
             } else if isStandard, rules != nil, ruleNotices.message == nil, !showSpinPad {
                 VStack(spacing: 4) {
                     gamePill
                     if !rulingText.isEmpty, rulingText != scoreboardText {
-                        Text(rulingText).font(.btCaption).foregroundStyle(.white)
+                        Text(layoutLanguage.dailyMessage(rulingText)).font(.btCaption).foregroundStyle(.white)
                     }
                 }
             }
             else if !dailyController.breakChoices.isEmpty {
-                dailyInformation(dailyController.statusText)
+                dailyInformation(layoutLanguage.dailyMessage(dailyController.statusText))
             } else if dailyController.isCompleted {
-                dailyInformation(dailyResultSummary)
+                dailyResultInformation(dailyResultSummary)
             } else if dailyController.phase == .failed {
-                dailyInformation(dailyTerminalText(dailyController.statusText))
+                dailyResultInformation(dailyTerminalText(layoutLanguage.dailyMessage(dailyController.statusText)))
             } else if canPresentPlacementHint, vm.onTableKeys == [PositionPlayBall.cueKey] {
                 if showsPlacementHint {
-                    dailyInformation(BTBallPaletteHint.text)
+                    dailyInformation(layoutLanguage.text(.tablePaletteHint))
                         .accessibilityIdentifier("palette.placementHint")
                         .allowsHitTesting(false)
                 }
             } else if isShotSimulation, !showSpinPad, !isTemporaryTopDown,
                       !vm.isPlaying, !vm.shotControlsBusy, !vm.cameraTransitionBusy, !vm.isFeasible {
-                dailyInformation(vm.statusText)
+                dailyInformation(vm.sequenceStatus(in: layoutLanguage))
                     .accessibilityIdentifier("shotSimulation.unavailable")
             } else if !showSpinPad, let message = ruleNotices.message {
                 VStack(spacing: 4) {
-                    BTNoticeContent(message: message, compact: true, textOnly: true)
+                    BTNoticeContent(message: BTToastMessage(localizedRuleNotice(message.text), tone: message.tone),
+                                    compact: true, textOnly: true, overlaysLightTrajectory: isDailyClearance)
                         .accessibilityIdentifier("dailyClearance.notice")
                     if isDailyClearance, let score = dailyController.scoreSummary?.last,
                        dailyController.scoreNotice == score.text { dailyScoreButton(score) }
@@ -2472,13 +2660,15 @@ private extension FreePlayView {
                 if let notice = dailyController.scoreNotice, let score = dailyController.scoreSummary?.last, notice == score.text {
                     dailyScoreButton(score)
                 } else if let text = dailyController.scoreNotice ?? (dailyController.missingStep == nil ? nil : dailyController.shotPlan?.prompt) {
-                    dailyInformation(text)
+                    dailyInformation(layoutLanguage.dailyMessage(text))
                 }
             } else if isEditor, sequenceReadOnly || isTryoutPage {
-                dailyInformation(sequenceReadOnly ? vm.statusText : vm.tryoutStatusText(orientation: pocketOrientation))
+                dailyInformation(sequenceReadOnly
+                    ? vm.sequenceStatus(in: layoutLanguage)
+                    : vm.tryoutStatusText(orientation: pocketOrientation, language: layoutLanguage))
                     .accessibilityIdentifier("composer.status")
             } else if isShotSimulation, vm.cuePocketed, !showSpinPad {
-                dailyInformation("母球进袋")
+                dailyInformation(layoutLanguage.text(.freeCueScratch))
             }
         }
         .frame(maxWidth: 460)
@@ -2488,9 +2678,43 @@ private extension FreePlayView {
 
     private func dailyScoreButton(_ score: MultiBallPositionScore.Result) -> some View {
         Button { positionScoreDetail = score.details } label: {
-            dailyInformation(score.text).frame(minHeight: 44).contentShape(Rectangle())
+            dailyInformation(score.dailyText(in: layoutLanguage)).frame(minHeight: 44).contentShape(Rectangle())
         }.buttonStyle(.plain).accessibilityIdentifier("dailyClearance.scoreNotice")
-            .accessibilityLabel(score.text).accessibilityHint("查看本杆评分明细")
+            .accessibilityLabel(score.dailyText(in: layoutLanguage)).accessibilityHint(layoutLanguage.text(.tableScoreAction))
+    }
+
+    @ViewBuilder private func dailyResultInformation(_ text: String) -> some View {
+        if isDailyResult && isDaily2D {
+            dailyInformation(text)
+                .onGeometryChange(for: CGSize.self) { $0.size } action: { dailyResultNoticeSize = $0 }
+                .offset(y: dailyResultNoticeOffset)
+        } else {
+            dailyInformation(text)
+        }
+    }
+
+    /// Only the settled 2D result. The centre card and other feedback keep their original anchors.
+    private var dailyResultNoticeOffset: CGFloat {
+        guard !vm.isPlaying, !vm.shotControlsBusy, !vm.cameraTransitionBusy,
+              !isTemporaryTopDown, !showSpinPad, !editingControlLayout,
+              let stage = dailyCameraReadableFrame, let cardTop = dailyResultCardTop,
+              dailyResultNoticeSize.width > 0, dailyResultNoticeSize.height > 0,
+              let rig = vm.scene.cameraRig,
+              let fit = CameraRig.landscapeOrthographicScale(viewSize: stage.size,
+                  halfLength: dailyPortrait ? rig.tableOuterHalfWidth : rig.tableOuterHalfLength,
+                  halfWidth: dailyPortrait ? rig.tableOuterHalfLength : rig.tableOuterHalfWidth) else { return 0 }
+        let text = CGRect(x: (stage.width - dailyResultNoticeSize.width) / 2,
+                          y: dailyFeedbackTop(in: stage.size),
+                          width: dailyResultNoticeSize.width, height: dailyResultNoticeSize.height)
+        let balls = vm.scene.allBallNodes.values.compactMap { node -> CGRect? in
+            guard !node.isHidden else { return nil }
+            let world = vm.scene.visualCenter(of: node)
+            return BTTeachingNoticePlacement.ball(in: stage.size, rotated: dailyPortrait,
+                worldXZ: CGPoint(x: CGFloat(world.x), y: CGFloat(world.z)),
+                pan: rig.topDownPanOffset, orthographicScale: fit / rig.topDownZoom)
+        }
+        let limit = min(stage.height / 3, cardTop - stage.minY - 4)
+        return BTTeachingNoticePlacement.displacement(text: text, balls: balls, bottom: limit)
     }
 
     private func dailyInformation(_ text: String) -> some View {
@@ -2527,18 +2751,18 @@ private extension FreePlayView {
                                 .btHUDActionContent()
                                 .frame(width: dailyTopButtonDiameter, height: dailyTopButtonDiameter)
                                 .background { BTHUDControlBackground(shape: Circle()) }
-                            Text("重新开始").font(.btMicro)
+                            Text(layoutLanguage.text(.layoutRestart)).font(.btMicro)
                         }
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("\(rackPrefix).restart")
                     .disabled(vm.isPlaying || vm.shotControlsBusy || isTemporaryTopDown || dailyDecisionActive)
-                    .freeControlItem("\(rackPrefix).restart", name: "重新开始")
+                    .freeControlItem("\(rackPrefix).restart", key: .layoutRestart)
                 } else if manualBreakNeedsConfirmation {
                     // Preserve the control lane height without an invisible actionable button.
                     VStack(spacing: 2) {
                         Color.clear.frame(width: dailyTopButtonDiameter, height: dailyTopButtonDiameter)
-                        Text("重开").font(.btMicro).hidden()
+                        Text(rackActionTitle).font(.btMicro).hidden()
                     }
                     .accessibilityHidden(true)
                 } else {
@@ -2561,22 +2785,22 @@ private extension FreePlayView {
                             .frame(width: dailyTopButtonDiameter, height: dailyTopButtonDiameter)
                             .background { BTHUDControlBackground(shape: Circle()) }
                             .overlay(Circle().stroke(HUDStyle.hairline, lineWidth: 1))
-                        Text(editor?.isTryout == true ? "重摆" : (isManualBreakPage && vm.isBreakMode ? "重开" : "开球")).font(.btMicro).btHUDActionContent()
+                        Text(rackActionTitle).font(.btMicro).btHUDActionContent()
                     }
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(BTHUDPressStyle())
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(editor?.isTryout == true ? "重摆" : (isManualBreakPage && vm.isBreakMode ? "重开" : "开球"))
-                .accessibilityValue(usesUnifiedBreakControls ? BreakFlowRunner.title(for: vm.breakRunner?.game ?? BreakFlowRunner.game(forBallCount: breakGameBallCount)) : "")
+                // Keep the native button role and activation action when overriding the short HUD label.
+                .accessibilityLabel(layoutLanguage.text(rackActionName))
+                .accessibilityValue(usesUnifiedBreakControls ? (vm.breakRunner?.game ?? BreakFlowRunner.game(forBallCount: breakGameBallCount)).hudTitle(in: layoutLanguage) : "")
                 .accessibilityIdentifier(editor?.isTryout == true ? "tryout.rearrange" : (isManualBreakPage && vm.isBreakMode ? "break.rerack" : "break.entry"))
                 .disabled(templateRerackDisabled)
-                .freeControlItem(editor?.isTryout == true ? "tryout.rearrange" : (isManualBreakPage && vm.isBreakMode ? "break.rerack" : "break.entry"), name: editor?.isTryout == true ? "重摆" : "开球")
+                .freeControlItem(editor?.isTryout == true ? "tryout.rearrange" : (isManualBreakPage && vm.isBreakMode ? "break.rerack" : "break.entry"), key: editor?.isTryout == true ? .layoutRearrange : (isManualBreakPage && vm.isBreakMode ? .layoutRerack : .layoutBreak))
                 }
                 VStack(spacing: 6) {
                     directionWheel
                         .frame(width: 44, height: rulerHeight)
-                    Text("方向").font(.btMicro).foregroundStyle(.btTextSecondary)
+                    Text(layoutLanguage.text(.layoutAim)).font(.btMicro).foregroundStyle(.btTextSecondary)
                 }
                 .padding(.vertical, 6)
                 .background {
@@ -2586,7 +2810,7 @@ private extension FreePlayView {
                         .frame(width: dailyRulerWidth + 12)
                 }
                 .disabled(dailyControlsDisabled)
-                .freeControlItem("shot.aim", name: "方向")
+                .freeControlItem("shot.aim", key: .layoutAim)
             }
             .frame(width: dailyControlColumnWidth)
             .controlLayoutGroup(.direction)
@@ -2597,7 +2821,7 @@ private extension FreePlayView {
             dailyActionSlot(height: actionHeight, originalTopFraction: space.docked ? 1 : (horizontalActions ? 0.5 : 1), natural: space.foundation != nil) {
                 actionLayout {
                     if !isDailyClearance || dailyController.scoringEnabled {
-                        dailyCompactAction(isTryoutPage || sequenceReadOnly ? "上一杆" : planningBackTitle, symbol: isTryoutPage ? "backward.end" : "arrow.uturn.backward", id: "dailyClearance.undo", size: auxiliary) {
+                        dailyCompactAction(isTryoutPage || sequenceReadOnly ? layoutLanguage.text(.tablePreviousShort) : planningBackTitle, symbol: isTryoutPage ? "backward.end" : "arrow.uturn.backward", id: "dailyClearance.undo", size: auxiliary) {
                             daily3DDiagnostics?.input(.undo, intent: .aim)
                             vm.cancelPowerRelease()
                             if isTryoutPage { vm.moveTryoutStep(by: -1) }
@@ -2607,8 +2831,9 @@ private extension FreePlayView {
                             else if isRackPractice { rackController.undo() } else { vm.replayCurrent() }
                         }
                         .disabled(vm.isBreakMode || vm.isPlaying || !(isTryoutPage ? vm.canGoToPreviousTryoutStep : (sequenceReadOnly ? vm.canReplayPreviousStep : (isDailyClearance ? (dailyController.canGoBack && !vm.shotControlsBusy) : (vm.canReplay || isMultiBall && multiBallController.canGoToPreviousStep)))) || isDailyResult || isTemporaryTopDown)
+                        .accessibilityLabel(layoutLanguage.text(isTryoutPage || sequenceReadOnly ? .layoutPreviousShot : planningBackName))
                         .freeControlItem(isTryoutPage ? "tryout.previous" : (sequenceReadOnly ? "sequence.previous" : "shot.undo"),
-                                         name: isTryoutPage || sequenceReadOnly ? "上一杆" : planningBackTitle)
+                                         key: isTryoutPage || sequenceReadOnly ? .layoutPreviousShot : planningBackName)
                     } else {
                         // Keep the saved replay anchor in both compact and stacked layouts.
                         Color.clear.frame(width: auxiliary, height: auxiliary)
@@ -2618,17 +2843,18 @@ private extension FreePlayView {
                         BTGeometricReferenceButton(tool: vm.geometryReference,
                             enabled: !vm.isPlaying && !vm.shotControlsBusy && !isTemporaryTopDown && multiBallController.canStrike,
                             size: auxiliary, identifier: "multiBall.geometry", prepare: { vm.prepareGeometryReference() })
-                            .freeControlItem("shot.replay", name: "测量")
+                            .freeControlItem("shot.replay", key: .layoutMeasure)
                     } else {
-                    dailyCompactAction(isTryoutPage ? "下一杆" : (sequenceReadOnly ? "重播" : "回放"), symbol: isTryoutPage ? "forward.end" : "play.rectangle", id: "dailyClearance.playback", size: auxiliary) {
+                    dailyCompactAction(layoutLanguage.text(isTryoutPage ? .freeNextShort : (sequenceReadOnly && layoutLanguage != .english ? .layoutReplaySequence : .layoutReplay)), symbol: isTryoutPage ? "forward.end" : "play.rectangle", id: "dailyClearance.playback", size: auxiliary) {
                         daily3DDiagnostics?.input(.replay)
                         vm.cancelPowerRelease()
                         if isTryoutPage { vm.moveTryoutStep(by: 1) }
                         else if sequenceReadOnly { vm.replayCurrentSequenceStep() } else { vm.replayLastShot() }
                     }
                     .disabled(vm.isBreakMode || vm.isPlaying || !(isTryoutPage ? vm.canGoToNextTryoutStep : (sequenceReadOnly ? vm.canReplayCurrentStep : vm.canPlayback)) || isTemporaryTopDown)
-                    .freeControlItem(isTryoutPage ? "tryout.next" : (sequenceReadOnly ? "sequence.replay" : "shot.replay"),
-                                     name: isTryoutPage ? "下一杆" : (sequenceReadOnly ? "重播" : "回放"))
+                    .accessibilityLabel(layoutLanguage.text(isTryoutPage ? .layoutNextShot : (sequenceReadOnly ? .layoutReplaySequence : .layoutReplay)))
+                        .freeControlItem(isTryoutPage ? "tryout.next" : (sequenceReadOnly ? "sequence.replay" : "shot.replay"),
+                                     key: isTryoutPage ? .layoutNextShot : (sequenceReadOnly ? .layoutReplaySequence : .layoutReplay))
                     }
                 }
                 .frame(width: horizontalActions ? auxiliary * 2 + Spacing.xs : auxiliary)
@@ -2656,26 +2882,53 @@ private extension FreePlayView {
         }
     }
 
+    private var rackActionName: CueLanguage.Key {
+        if editor?.isTryout == true { return .layoutRearrange }
+        return isManualBreakPage && vm.isBreakMode ? .layoutRerack : .layoutBreak
+    }
+
+    private var rackActionTitle: String {
+        if rackActionName == .layoutRerack { return layoutLanguage.text(.spatialRackShort) }
+        if rackActionName == .layoutRearrange { return layoutLanguage.text(.freeResetShort) }
+        return layoutLanguage.text(rackActionName)
+    }
+
     var templateStrikeTitle: String {
-        if isRackPractice && rackController.isComplete { return "再来一局" }
+        guard layoutLanguage != .simplified else { return layoutLanguage.text(templateStrikeName) }
+        if layoutLanguage == .english {
+            switch templateStrikeName {
+            case .layoutPlayDemo: return layoutLanguage.text(.freeDemoShort)
+            case .layoutDemoUnavailable: return layoutLanguage.text(.freeDemoOff)
+            case .layoutBreaking: return layoutLanguage.text(.freeBreakingShort)
+            case .layoutRetryShot: return layoutLanguage.text(.tableRetryShort)
+            default: break
+            }
+        }
+        if templateStrikeName == .layoutNewRack && layoutLanguage == .english { return layoutLanguage.text(.hudNextRack) }
+        if templateStrikeName == .layoutCalculating { return layoutLanguage.text(.multiCalculatingShort) }
+        return layoutLanguage.text(templateStrikeName)
+    }
+
+    private var templateStrikeName: CueLanguage.Key {
+        if isRackPractice && rackController.isComplete { return .layoutNewRack }
         if sequenceReadOnly {
             if isTryoutPage {
-                if !vm.canContinueTryoutSequence { return "无法演示" }
-                if vm.sequenceFinished { return "重新开始" }
-                if vm.isSequencePausePending { return "暂停中" }
-                if vm.sequencePlayState == .idle { return "开始" }
+                if !vm.canContinueTryoutSequence { return .layoutDemoUnavailable }
+                if vm.sequenceFinished { return .layoutRestart }
+                if vm.isSequencePausePending { return .layoutPausing }
+                if vm.sequencePlayState == .idle { return .layoutStart }
             }
             switch vm.sequencePlayState {
-            case .idle: return BTStrikeTitle.solutionDemo
-            case .playing: return BTStrikeTitle.sequencePause
-            case .paused: return BTStrikeTitle.sequenceResume
+            case .idle: return .layoutPlayDemo
+            case .playing: return .layoutPause
+            case .paused: return .layoutResume
             }
         }
         if isManualBreakPage, let runner = vm.breakRunner {
-            return runner.showsConfirm ? "完成" : (runner.isBusy && !usesUnifiedBreakControls ? "开球中" : "开球")
+            return runner.showsConfirm ? .layoutFinish : (runner.isBusy && !usesUnifiedBreakControls ? .layoutBreaking : .layoutBreak)
         }
-        if isTryoutPage, vm.canReplay { return "重打" }
-        return dailyController.isAutomaticallyBreaking ? "开球中" : (vm.showsShotComputationStatus ? "计算中" : "击球")
+        if isTryoutPage, vm.canReplay { return .layoutRetryShot }
+        return dailyController.isAutomaticallyBreaking ? .layoutBreaking : (vm.showsShotComputationStatus ? .layoutCalculating : .layoutShoot)
     }
 
     private var templateStrikeLayoutID: String {
@@ -2726,7 +2979,7 @@ private extension FreePlayView {
                 },
                 usesCompactAppearance: true,
                 fixedPowerBarHeight: rulerHeight,
-                powerLabel: "杆速",
+                powerLabel: layoutLanguage.text(.tableCueSpeedShort), powerControlName: .layoutCueSpeed,
                 compactPowerBarWidth: dailyRulerWidth,
                 compactSpinButtonDiameter: dailyTopButtonDiameter,
                 compactGroupSpacing: space.foundation == nil ? 6 : 4,
@@ -2760,7 +3013,7 @@ private extension FreePlayView {
                                 else { runner.breakNow() }
                             } else if !isDailyClearance || dailyController.canStartShot() { vm.play() }
                             if (vm.breakRunner?.statusText ?? vm.statusText) == CueStrikeAccess.unavailableMessage {
-                                ruleNotices.show(CueStrikeAccess.unavailableMessage, tone: .warning, priority: .selection)
+                                ruleNotices.show(CueStrikeAccess.unavailableMessage, tone: .warning, priority: .selection, localize: localizedRuleNotice)
                             }
                         } label: {
                             Text(templateStrikeTitle).font(.btSubheadlineSemibold)
@@ -2769,10 +3022,12 @@ private extension FreePlayView {
                         .buttonStyle(DailyStrikeButtonStyle())
                         .disabled(templateStrikeDisabled)
                         .opacity(templateStrikeDisabled ? 0.4 : 1)
-                        .accessibilityLabel(templateStrikeTitle)
-                        .accessibilityHint("按下击球；杆速条仅调整杆头速度")
+                        .accessibilityLabel(layoutLanguage.text(templateStrikeName))
+                        .accessibilityHint(isMultiBall || layoutLanguage != .simplified
+                            ? (templateStrikeName == .layoutShoot ? layoutLanguage.text(.multiShootHint) : "")
+                            : "按下击球；杆速条仅调整杆头速度")
                         .accessibilityIdentifier(isManualBreakPage && vm.isBreakMode ? (vm.breakRunner?.showsConfirm == true ? "break.confirm" : "break.strike") : "dailyClearance.strike")
-                        .freeControlItem(templateStrikeLayoutID, name: templateStrikeTitle)
+                        .freeControlItem(templateStrikeLayoutID, key: templateStrikeName)
                     }
                 }
                 .background(GeometryReader { strike in
@@ -2785,6 +3040,9 @@ private extension FreePlayView {
             .controlLayoutGroup(.primary)
         }
         .environment(\.layoutDirection, space.docked ? .rightToLeft : .leftToRight)
+        // Keep the instrument and the action as separate accessibility targets
+        // after leaving the editor, even when the instrument has its own children.
+        .accessibilityElement(children: .contain)
         .frame(width: space.right.width)
         .padding(.vertical, verticalPadding)
         .overlayPreferenceValue(BTPowerShellBoundsKey.self) { bounds in
@@ -2794,7 +3052,8 @@ private extension FreePlayView {
                     isEnabled: vm.temporaryTopDownActive || vm.playerCameraButtonsEnabled,
                     temporaryTopDownActive: vm.temporaryTopDownActive,
                     onTemporaryTopDownBegan: { vm.beginTemporaryTopDown(); if isMultiBall { multiBallController.observeTemporaryTopDown() } },
-                    onTemporaryTopDownEnded: { vm.endTemporaryTopDown() }) { view in
+                    onTemporaryTopDownEnded: { vm.endTemporaryTopDown() },
+                    pocketPreview: pocketPreview) { view in
                     daily3DDiagnostics?.input(.cameraButton, intent: .orbit)
                     showSpinPad = false
                     vm.requestPlayerView(view, resetThirdPerson: view == .thirdPerson && rig.p01AnchoredTransitions)
@@ -2818,7 +3077,7 @@ private extension FreePlayView {
     }
 
     func dailyRerackConfirmation(availableHeight: CGFloat, availableWidth: CGFloat) -> some View {
-        DailyConfirmationCard(title: "重新开始这一局？", availableHeight: availableHeight, availableWidth: availableWidth, firstTitle: "重新开球", secondTitle: "继续击球",
+        DailyConfirmationCard(title: layoutLanguage.text(.freeRerackQuestion), availableHeight: availableHeight, availableWidth: availableWidth, firstTitle: layoutLanguage.text(.hudRepeatBreak), secondTitle: layoutLanguage.text(.freeKeepPlaying),
             firstID: "dailyClearance.rerackAfterBreak", secondID: "dailyClearance.confirmBreak",
             first: { closeDailyPresentation(); ruleNotices.clear(); dailyController.confirmRerack() },
             second: { closeDailyPresentation(); ruleNotices.clear() })
@@ -2833,10 +3092,11 @@ private extension FreePlayView {
 
     private var dailyBreakRerackItems: [DailyHUDMenuItem] {
         dailyController.breakChoices.filter { $0 == .rerackByBreaker || $0 == .rerackByIncoming }.map { choice in
-            DailyHUDMenuItem(id: "dailyClearance.ruleChoice.\(choice.rawValue)", title: choice.label,
-                detail: choice == .rerackByBreaker ? "记警告" : "换方",
+            DailyHUDMenuItem(id: "dailyClearance.ruleChoice.\(choice.rawValue)",
+                title: layoutLanguage.text(choice == .rerackByBreaker ? .hudSameBreaker : .hudSwitchBreaker),
+                detail: layoutLanguage.text(choice == .rerackByBreaker ? .hudWarning : .hudSwitch),
                 action: { resolveDailyBreak(choice) })
-        } + [.init(id: "dailyClearance.ruleChoice.back", title: "返回处理方式", action: closeDailyPresentation)]
+        } + [.init(id: "dailyClearance.ruleChoice.back", title: layoutLanguage.text(.hudResolveBack), action: closeDailyPresentation)]
     }
 
     private var templateRerackDisabled: Bool {
@@ -2852,7 +3112,7 @@ private extension FreePlayView {
         let layout = dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
         return layout {
-            Button("重开") {
+            Button(layoutLanguage.text(.layoutRerack)) {
                 editor?.onInteraction()
                 vm.cancelPowerRelease(); showSpinPad = false
                 vm.breakRunner?.reRack()
@@ -2861,7 +3121,7 @@ private extension FreePlayView {
                 .disabled(templateRerackDisabled)
                 .opacity(templateRerackDisabled ? 0.4 : 1)
                 .accessibilityIdentifier("break.rerack")
-            Button("完成") {
+            Button(layoutLanguage.text(.layoutFinish)) {
                 daily3DDiagnostics?.input(.strike)
                 editor?.onInteraction()
                 vm.cancelPowerRelease(); showSpinPad = false
@@ -2882,16 +3142,16 @@ private extension FreePlayView {
             ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
         return layout {
             if weakBreak {
-                Button("重新开球") { presentDaily(.breakRerack) }
+                Button(layoutLanguage.text(.hudRepeatBreak)) { presentDaily(.breakRerack) }
                     .buttonStyle(BTSceneDecisionActionStyle())
                     .accessibilityIdentifier("dailyClearance.ruleChoice.rerack")
-                Button("继续击球") { resolveDailyBreak(.acceptBallInHand) }
+                Button(layoutLanguage.text(.freeKeepPlaying)) { resolveDailyBreak(.acceptBallInHand) }
                     .buttonStyle(BTSceneDecisionActionStyle(isPrimary: true))
-                    .accessibilityHint("换方并获得全台自由球")
+                    .accessibilityHint(layoutLanguage.text(.freeChangePlayer))
                     .accessibilityIdentifier("dailyClearance.ruleChoice.acceptBallInHand")
             } else {
                 ForEach(choices, id: \.self) { choice in
-                    Button(choice.label) { resolveDailyBreak(choice) }
+                    Button(layoutLanguage.dailyMessage(choice.label)) { resolveDailyBreak(choice) }
                         .buttonStyle(BTSceneDecisionActionStyle(isPrimary: choice == choices.last))
                         .accessibilityIdentifier("dailyClearance.ruleChoice.\(choice.rawValue)")
                 }
@@ -2902,11 +3162,11 @@ private extension FreePlayView {
     @ViewBuilder private func dailyResultActions(availableHeight: CGFloat, availableWidth: CGFloat) -> some View {
         if dailyController.isCompleted {
             DailyConfirmationCard(title: "", availableHeight: availableHeight, availableWidth: availableWidth,
-                firstTitle: "再来一局", firstID: "dailyClearance.replay",
+                firstTitle: layoutLanguage.text(.layoutNewRack), firstID: "dailyClearance.replay",
                 first: { dailyController.replay() }, firstIsPrimary: true)
         } else if dailyController.phase == .failed {
             DailyConfirmationCard(title: "", availableHeight: availableHeight, availableWidth: availableWidth,
-                firstTitle: "重新开球", firstID: "dailyClearance.rerack",
+                firstTitle: layoutLanguage.text(.hudRepeatBreak), firstID: "dailyClearance.rerack",
                 first: { requestDailyRerack() }, firstIsPrimary: true)
         }
     }
@@ -3059,7 +3319,7 @@ private extension FreePlayView {
             } else {
                 HStack(spacing: Spacing.sm) {
                     dailyHeaderTitle(compact: true, showsTitle: false)
-                    Text("请扩大窗口").font(.btFootnote)
+                    Text(layoutLanguage.text(.tableEnlargeWindow)).font(.btFootnote)
                     Spacer(minLength: 0)
                 }
             }
@@ -3145,7 +3405,11 @@ private extension FreePlayView {
     }
 
     private var dailyHeaderTitleLabel: String {
-        isShotSimulation ? "分离角\n与走位" : pageTitle
+        if isShotSimulation { return layoutLanguage.text(.freeAnglesShort) }
+        if layoutLanguage == .english && (isSnake || isDailyClearance || isStandard) {
+            return pageTitle.replacingOccurrences(of: " ", with: "\n")
+        }
+        return pageTitle
     }
 
     private var dailyHeaderTitleIsMultiline: Bool {
@@ -3211,7 +3475,7 @@ private extension FreePlayView {
                     .background { BTHUDControlBackground(shape: Capsule(), normal: .clear) }
                     .contentShape(Rectangle())
             }
-            .accessibilityLabel("返回")
+            .accessibilityLabel(layoutLanguage.text(.back))
             .accessibilityIdentifier("dailyClearance.back")
             if showsTitle {
                 dailyHeaderTitleText(compact: compact, capacityWidth: capacityWidth)
@@ -3267,9 +3531,17 @@ private extension FreePlayView {
     }
 
     private var planningBackTitle: String {
-        if isDailyClearance { return "上一步" }
-        if isMultiBall && multiBallController.isPlanning && (multiBallController.canGoToPreviousStep || !vm.canReplay) { return "上一步" }
-        return "重打"
+        guard layoutLanguage != .simplified else { return layoutLanguage.text(planningBackName) }
+        if planningBackName == .layoutPreviousStep {
+            return layoutLanguage.text(layoutLanguage == .english ? .layoutBack : .layoutPreviousStep)
+        }
+        return layoutLanguage.text(.tableRetryShort)
+    }
+
+    private var planningBackName: CueLanguage.Key {
+        if isDailyClearance { return .layoutPreviousStep }
+        if isMultiBall && multiBallController.isPlanning && (multiBallController.canGoToPreviousStep || !vm.canReplay) { return .layoutPreviousStep }
+        return .layoutRetryShot
     }
 
     func dailyCompactAction(_ title: String, symbol: String, id: String, size: CGFloat = 44,
@@ -3351,15 +3623,33 @@ private extension FreePlayView {
             .allowsHitTesting(false)
     }
 
+    private func paletteDescription(role: Int?, count: Int, onTable: Bool, active: Bool) -> String {
+        if let role, let style = BallRoleStyle(rawValue: role) {
+            if layoutLanguage == .simplified { return style.label }
+            switch style {
+            case .current: return layoutLanguage.text(.tableBallCurrent)
+            case .next: return layoutLanguage.text(.tableBallNext)
+            case .upcoming: return layoutLanguage.text(.tableBallLater)
+            }
+        }
+        if count > 0 { return layoutLanguage.countText(.freeBallQuantity, count) }
+        if vm.isBreakMode { return layoutLanguage.text(.freeBreakLocked) }
+        if onTable { return layoutLanguage.text(active ? .multiEligibleNow : .tableOn) }
+        return layoutLanguage.text(editablePalette ? .tableOff : .multiPotted)
+    }
+
     func dailyPaletteBall(_ key: String, diameter: CGFloat, slotWidth: CGFloat? = nil, slotHeight: CGFloat = 44) -> some View {
         let actionKey = formation?.paletteActionKey(key) ?? key
         let onTable = vm.onTableKeys.contains(actionKey)
-        let selected = !(isDailyClearance && dailyController.isPlanning) && !(isMultiBall && multiBallController.isPlanning) && onTable
-            && (isSnake ? snakeController.targetKey == key : vm.selectedTargetKey == actionKey)
+        let target = isFormationEditor ? formation?.focusKey : (isSnake ? snakeController.targetKey : vm.selectedTargetKey)
+        let selected = !vm.isBreakMode && onTable && target == actionKey
+            && !(isDailyClearance && dailyController.isPlanning) && !(isMultiBall && multiBallController.isPlanning)
         // Capture the value while this view updates; reading a controller reference
         // only inside the button label can retain an old role after reassignment.
-        let planningRole = isMultiBall && multiBallController.isPlanning && onTable
-            ? (0..<3).first(where: { multiBallController.roleKey($0) == actionKey }) : dailyController.shotPlan?.role(of: actionKey)
+        let planningRole: Int? = !onTable || vm.isBreakMode ? nil : (isMultiBall && multiBallController.isPlanning
+            ? (0..<3).first(where: { multiBallController.roleKey($0) == actionKey }) : dailyController.shotPlan?.role(of: actionKey))
+        let state = BTBallPaletteState(editablePalette ? .placement : .remaining, onTable: onTable,
+            selected: selected || planningRole != nil, preparingBreak: vm.isBreakMode)
         let quantity = formation?.isTemplateEditor == false ? (formation?.paletteCount(key) ?? 0) : 0
         return Button {
             editor?.onInteraction()
@@ -3377,7 +3667,7 @@ private extension FreePlayView {
             } else if !isRackPractice { flash("这颗球已进袋", tone: .warning) }
         } label: {
             PoolBallFace(key: key, diameter: diameter)
-                .opacity(selected ? 1 : formation != nil ? (formation?.toolsActive == true || onTable ? 1 : 0.25) : (editablePalette ? (onTable ? 0.3 : 1) : (onTable ? 1 : 0.25)))
+                .opacity(state.opacity)
                 .overlay(Circle().stroke(BallRoleStyle.current.color, lineWidth: 2)
                     .padding(-1).opacity(selected ? 1 : 0))
                 .overlay {
@@ -3405,10 +3695,15 @@ private extension FreePlayView {
         }
         .buttonStyle(BTHUDPressStyle())
         .disabled(paletteControlsDisabled)
-        .accessibilityLabel(PositionPlayBall.isCue(key) ? "母球" : "\(PositionPlayBall.shortLabel(for: key))号球")
-        .accessibilityValue(planningRole.flatMap { BallRoleStyle(rawValue: $0)?.label } ?? (isMultiBall && onTable ? multiBallController.paletteDescription(actionKey) : nil) ?? (quantity > 0 ? "\(quantity)颗" : vm.isBreakMode ? "开球准备，不可选" : (onTable ? (dailyPaletteActive(actionKey) ? "本轮可击打" : "在桌上") : (editablePalette ? "未在桌上" : "已进袋"))))
+        .accessibilityLabel(PositionPlayBall.isCue(key) ? layoutLanguage.text(.tableCueBall)
+            : layoutLanguage.text(.tableNumberedBall).replacingOccurrences(of: "{number}", with: PositionPlayBall.shortLabel(for: key)))
+        .accessibilityValue(isMultiBall
+            ? multiBallController.paletteValue(actionKey, role: planningRole, onTable: onTable, active: dailyPaletteActive(actionKey), language: layoutLanguage)
+            : (isSnake && layoutLanguage != .simplified
+               ? layoutLanguage.text(onTable ? (dailyPaletteActive(actionKey) ? .multiEligibleNow : .tableOn) : .multiPotted)
+               : paletteDescription(role: planningRole, count: quantity, onTable: onTable, active: dailyPaletteActive(actionKey))))
         .accessibilityIdentifier("paletteBall_\(key)")
-        .accessibilityHint(editablePalette ? "点按或拖到台面摆球" : "")
+        .accessibilityHint(editablePalette ? layoutLanguage.text(.freePlaceHint) : "")
         .simultaneousGesture(simulationPaletteDrag(actionKey, diameter: diameter), including: editablePalette && !onTable ? .all : .subviews)
     }
 
@@ -3584,7 +3879,13 @@ final class FreePlayRulesSession: ObservableObject {
     static func connect(vm: PositionPlayViewModel, rules: FreePlayRulesSession,
                         daily: DailyClearanceController, notices: BTRuleNoticeCenter,
                         mode: FreePlayEntryMode, isEditor: Bool, isTryout: Bool,
-                        usesEditorAttackRecommendations: Bool = false) {
+                        usesEditorAttackRecommendations: Bool = false,
+                        noticeLanguage: @escaping () -> CueLanguage = { .current }) {
+        // These callbacks outlive setup. Resolve the language for each new event.
+        let localize: (String) -> String = { raw in
+            let language = noticeLanguage()
+            return mode == .multiBallPractice ? language.multiMessage(raw) : language.freeTableNotice(raw)
+        }
         // Install before setup/loadBoard so the first recommendation uses the page policy.
         // Editors and guided tryouts retain authored targets and archived shot parameters.
         vm.resetsVelocityAfterShot = !isEditor && !isTryout
@@ -3600,13 +3901,13 @@ final class FreePlayRulesSession: ObservableObject {
         vm.onAimModeNotice = { [weak notices] message in
             // The selected mode is already readable on the practice controls.
             if mode == .dailyClearance || isTryout {
-                notices?.show(message, tone: .info, priority: .mode)
+                notices?.show(message, tone: .info, priority: .mode, localize: localize)
             }
         }
         vm.onAutomaticPocketFallback = mode == .shotSimulation ? { [weak notices] message in
-            notices?.show(message, tone: .info, priority: .mode)
+            notices?.show(message, tone: .info, priority: .mode, localize: localize)
         } : nil
-        vm.onAimSelectionNotice = { [weak notices] in notices?.show($0, tone: .warning, priority: .selection) }
+        vm.onAimSelectionNotice = { [weak notices] in notices?.show($0, tone: .warning, priority: .selection, localize: localize) }
         if mode == .dailyClearance {
             vm.practiceCanStartShot = { [weak daily] in daily?.canStartShot() == true }
             vm.nextObservationShot = { [weak daily] in
@@ -3640,7 +3941,7 @@ final class FreePlayRulesSession: ObservableObject {
                 guard let ruling = daily?.handleShotSettled(facts) else { return }
                 if ruling.completed || ruling.failed { notices?.clear() }
                 else if ruling.message != "继续击球" {
-                    notices?.show(ruling.message, tone: ruling.foul ? .warning : .info, priority: .ruling)
+                    notices?.show(ruling.message, tone: ruling.foul ? .warning : .info, priority: .ruling, localize: localize)
                 }
                 return
             }
@@ -3651,8 +3952,35 @@ final class FreePlayRulesSession: ObservableObject {
             session.scoreboardText = engine.scoreboardText
             session.currentPlayerLabel = engine.isGameOver ? "" : engine.playerLabel(engine.currentPlayer)
             if ruling.ballInHand, !ruling.gameOver {
-                notices?.show(ruling.message + "；自由球：可任意拖放母球", tone: .warning, priority: .ruling)
+                notices?.show(ruling.message + "；自由球：可任意拖放母球", tone: .warning, priority: .ruling, localize: localize)
             }
         }
+    }
+}
+
+// Only project system-authored notices. Keep raw texts for the original
+// selection, priority and scoring comparisons, including when language changes.
+extension CueLanguage {
+    private static let freeTableNotices: [String: Key] = {
+        let keys: [Key] = [.freeAlreadyPotted, .freeCueLocked, .freeBehindLine, .freeBlockedSpot,
+                           .freeRemoved, .freeNoPlacement, .freeNewTarget,
+                           .sequenceModeFree, .sequenceModePocket, .sequenceSelectFirst, .sequenceNoLine,
+                           .sequenceNoPocket, .sequenceAimChanged, .sequenceNoRoute]
+        return Dictionary(uniqueKeysWithValues: keys.map { (CueLanguage.simplified.text($0), $0) })
+    }()
+
+    func freeTableNotice(_ raw: String) -> String {
+        guard self != .simplified else { return raw }
+        if let key = Self.freeTableNotices[raw] { return text(key) }
+        let template = CueLanguage.simplified.text(.freeIllegalBall)
+        let fields = template.components(separatedBy: "{number}")
+        if fields.count == 2, raw.hasPrefix(fields[0]), raw.hasSuffix(fields[1]) {
+            let number = raw.dropFirst(fields[0].count).dropLast(fields[1].count)
+            if let value = Int(number), (1...15).contains(value), String(value) == number {
+                return text(.freeIllegalBall).replacingOccurrences(of: "{number}", with: String(number))
+            }
+        }
+        let localized = multiMessage(raw)
+        return localized == raw ? dailyMessage(raw) : localized
     }
 }

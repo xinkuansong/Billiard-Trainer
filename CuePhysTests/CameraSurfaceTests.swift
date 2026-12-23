@@ -1829,6 +1829,72 @@ final class P01CameraIntegrationTests: XCTestCase {
     }
 
     @MainActor
+    func testDailyPocketPreviewLeavesLiveCameraAndShotIntact() async throws {
+        let (rig, node) = pendingLayoutRig()
+        rig.updateViewLayout(viewport: .init(width: 874, height: 402), readableInsets: nil)
+        await drainLayoutNotifications()
+        let target = SCNVector3(0.4, 0.828575, 0.25)
+        let pocket = SCNVector3(0, 0.8, 0.676)
+        let aim = SCNVector3(1, 0, 0)
+        let before = try XCTUnwrap(rig.p01Snapshot)
+        let home = node.simdTransform
+        XCTAssertTrue(rig.beginPocketPreview(target: target, pocket: pocket))
+        rig.update(deltaTime: 3)
+        XCTAssertNotEqual(node.simdTransform, home)
+        XCTAssertEqual(rig.p01Snapshot?.pose, before.pose)
+        XCTAssertEqual(rig.p01Snapshot?.shot, before.shot)
+        XCTAssertEqual(rig.p01Snapshot?.state, before.state)
+        XCTAssertFalse(rig.beginTemporaryTopDown(aim: aim))
+        XCTAssertFalse(rig.observeCloth(at: .init(0, 0.8, 0.1), animated: false))
+        rig.endPocketPreview()
+        rig.update(deltaTime: 3)
+        XCTAssertEqual(node.simdTransform, home)
+        XCTAssertFalse(rig.isTransitioning)
+        XCTAssertTrue(rig.observeCloth(at: .init(0, 0.8, 0.1), animated: false))
+        let cloth = try XCTUnwrap(rig.p01Snapshot)
+        XCTAssertTrue(rig.beginPocketPreview(target: target, pocket: pocket))
+        rig.update(deltaTime: 0.3)
+        rig.endPocketPreview(cancel: true)
+        XCTAssertEqual(node.simdTransform, cloth.pose.transform)
+        XCTAssertEqual(rig.p01Snapshot?.state.cloth, cloth.state.cloth)
+        XCTAssertTrue(rig.beginPocketPreview(target: target, pocket: pocket))
+        rig.update(deltaTime: 3)
+        rig.endPocketPreview()
+        XCTAssertTrue(rig.beginTemporaryTopDown(aim: aim))
+        XCTAssertFalse(rig.beginPocketPreview(target: target, pocket: pocket))
+        rig.endTemporaryTopDown()
+        rig.update(deltaTime: 3)
+        XCTAssertEqual(node.simdTransform, cloth.pose.transform)
+        rig.p01ShotFrozen = true
+        XCTAssertFalse(rig.beginPocketPreview(target: target, pocket: pocket))
+        rig.p01ShotFrozen = false
+        XCTAssertTrue(rig.beginPocketPreview(target: target, pocket: pocket))
+        rig.update(deltaTime: 3)
+        rig.endPocketPreview()
+        XCTAssertTrue(rig.enterPlayerView(.firstPerson, cue: SCNVector3(before.shot.cue), aim: aim, duration: 0))
+        let first = node.simdTransform
+        rig.update(deltaTime: 3)
+        XCTAssertEqual(node.simdTransform, first)
+        XCTAssertTrue(rig.canPreviewPocket)
+        let original = try XCTUnwrap(rig.p01Snapshot)
+        XCTAssertTrue(rig.beginPocketPreview(target: target, pocket: pocket))
+        rig.update(deltaTime: 3)
+        XCTAssertNotEqual(node.simdTransform, first)
+        XCTAssertEqual(node.simdTransform.columns.3.y, first.columns.3.y)
+        XCTAssertEqual(rig.playerView, .firstPerson)
+        XCTAssertEqual(rig.p01Snapshot?.pose, original.pose)
+        rig.endPocketPreview()
+        rig.update(deltaTime: 3)
+        XCTAssertEqual(node.simdTransform, first)
+        XCTAssertEqual(rig.p01Snapshot?.state, original.state)
+        XCTAssertEqual(rig.p01Snapshot?.shot, original.shot)
+        XCTAssertTrue(rig.beginPocketPreview(target: target, pocket: pocket))
+        rig.update(deltaTime: 0.1)
+        rig.endPocketPreview(cancel: true)
+        XCTAssertEqual(node.simdTransform, first)
+    }
+
+    @MainActor
     private func drainLayoutNotifications() async {
         await withCheckedContinuation { continuation in
             DispatchQueue.main.async { continuation.resume() }

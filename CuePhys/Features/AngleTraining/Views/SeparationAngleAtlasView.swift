@@ -3,10 +3,11 @@ import SceneKit
 
 /// Eight real post-collision trajectories in the shared daily teaching shell.
 struct SeparationAngleAtlasView: View {
+    @Environment(\.cueLanguage) private var language
     @StateObject private var vm = SeparationAngleAtlasViewModel()
 
     var body: some View {
-        BTTeachingTablePage(vm: vm, titleLabel: "分离角图谱", identifier: "separationAngleAtlas", preferencePage: .separationAngleAtlas,
+        BTTeachingTablePage(vm: vm, titleLabel: language.text(.practiceHomeSeparationChart), identifier: "separationAngleAtlas", preferencePage: .separationAngleAtlas,
             velocity: $vm.velocity, showsDisabledSpinEntry: true,
             atlasCushions: .init(selection: vm.cushionSelection, isComputing: vm.isComputing, onSelect: vm.selectCushionCount),
             leftControlGroup: .information, layoutEditingBlocked: vm.isComputing,
@@ -15,7 +16,9 @@ struct SeparationAngleAtlasView: View {
             leftContent: { size in
                 VStack(spacing: 4) {
                     VStack(spacing: 2) {
-                        Text("切角").font(.btCaption2).foregroundStyle(.white.opacity(0.6))
+                        Text(language.text(.atlasCutShort)).font(.btCaption2).foregroundStyle(.white.opacity(0.6))
+                            .lineLimit(1).minimumScaleFactor(0.8)
+                            .accessibilityLabel(language.text(.dynamicCut))
                         Text(vm.selectedTargetKey == nil ? "—" : "\(Int(vm.cutAngleDegrees.rounded()))°")
                             .font(.btFootnote.weight(.medium).monospacedDigit())
                     }.accessibilityElement(children: .combine)
@@ -30,10 +33,10 @@ struct SeparationAngleAtlasView: View {
             .overlay(alignment: .bottom) {
                 if ProcessInfo.processInfo.arguments.contains("-y3.uiHooks") {
                     HStack {
-                        Button("高力度") { vm.velocity = 5.5 }
+                        Button(language.text(.atlasHighSpeed)) { vm.velocity = 5.5 }
                             .buttonStyle(.plain)
                             .foregroundStyle(.tint).accessibilityIdentifier("y3.bumpPower")
-                        Button("最低力度") { vm.velocity = Double(ShotTuning.velocityRange.lowerBound) }
+                        Button(language.text(.atlasMinSpeed)) { vm.velocity = Double(ShotTuning.velocityRange.lowerBound) }
                             .buttonStyle(.plain)
                             .foregroundStyle(.tint).accessibilityIdentifier("y3.minimumPower")
                         Text(String(format: "%.1f", vm.lastParallelSimMs)).accessibilityIdentifier("y3.parallelSimMs")
@@ -53,7 +56,7 @@ struct SeparationAngleAtlasView: View {
     }
     private var teachingInformation: [BTTeachingInformation] {
         guard let text = vm.statusText, !vm.isComputing else { return [] }
-        return [.init(text: text, identifier: "separationAngleAtlas.status")]
+        return [.init(text: language.atlasMessage(text), identifier: "separationAngleAtlas.status")]
     }
 
 }
@@ -63,6 +66,7 @@ struct SeparationAngleAtlasView: View {
 /// 左缘竖列 8 个迷你打点盘：每档一点、与 `trackColors`/spinY 档一一对应。
 /// 高杆（index 0）在上 → 低杆（index 7）在下；点选开关对应色轨迹。
 struct SeparationAngleAtlasSpinLegend: View {
+    @Environment(\.cueLanguage) private var layoutLanguage
     let enabledTracks: Set<Int>
     let onToggle: (Int) -> Void
 
@@ -82,7 +86,7 @@ struct SeparationAngleAtlasSpinLegend: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("separationAngleAtlas.spinLegend")
-        .accessibilityLabel("八档高低杆，高杆在上低杆在下，至少留一档")
+        .accessibilityLabel(layoutLanguage.text(.atlasHeightLegend))
     }
 
     private func miniPad(index: Int, size: CGFloat, rowHeight: CGFloat) -> some View {
@@ -92,6 +96,8 @@ struct SeparationAngleAtlasSpinLegend: View {
         let placementLimit = miscue / pull
         let dy = -CGFloat(placeY) * ballR
         let enabled = enabledTracks.contains(index)
+        let label = layoutLanguage.text(.layoutHeightLevel)
+            .replacingOccurrences(of: "{index}", with: String(index + 1))
         return Button {
             onToggle(index)
         } label: {
@@ -118,11 +124,29 @@ struct SeparationAngleAtlasSpinLegend: View {
         }
         .buttonStyle(BTAtlasTrackButtonStyle(isSelected: enabled))
         .accessibilityIdentifier("separationAngleAtlas.spinLegend.\(index)")
-        .accessibilityLabel("高低杆第\(index + 1)档")
+        .accessibilityLabel(label)
         .accessibilityAddTraits(enabled ? .isSelected : [])
-        .accessibilityValue(enabled ? "已选" : "未选")
-        .accessibilityHint(enabled && enabledTracks.count == 1 ? "至少保留一档轨迹" : (enabled ? "轻点隐藏这条轨迹" : "轻点显示这条轨迹"))
-        .freeControlItem("separation.legend.\(index)", name: "高低杆第\(index + 1)档")
+        .accessibilityValue(layoutLanguage.text(enabled ? .selected : .notSelected))
+        .accessibilityHint(layoutLanguage.atlasPathHint(enabled: enabled, selectedCount: enabledTracks.count))
+        .freeControlItem("separation.legend.\(index)", name: layoutLanguage.text(.layoutHeightLevel).replacingOccurrences(of: "{index}", with: String(index + 1)))
+    }
+}
+
+// Both atlases use the same simulator messages. Keep unrecognized text intact.
+extension CueLanguage {
+    func atlasMessage(_ raw: String) -> String {
+        guard self != .simplified else { return raw }
+        switch raw {
+        case CueLanguage.simplified.text(.atlasComputing): return text(.atlasComputing)
+        case CueLanguage.simplified.text(.atlasPlaceBalls): return text(.atlasPlaceBalls)
+        case CueLanguage.simplified.text(.atlasIncomplete): return text(.atlasIncomplete)
+        default: return raw
+        }
+    }
+
+    func atlasPathHint(enabled: Bool, selectedCount: Int) -> String {
+        guard enabled else { return text(.atlasShowPath) }
+        return text(selectedCount == 1 ? .atlasKeepOne : .atlasHidePath)
     }
 }
 

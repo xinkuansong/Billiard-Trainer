@@ -327,6 +327,71 @@ final class SwiftDataMigrationTests: XCTestCase {
         }
     }
 
+    private func advanceSchemaWithoutFinishingDose() throws {
+        let schema = ModelContainerFactory.currentSchema
+        let config = ModelConfiguration(schema: schema, url: storeURL)
+        _ = try ModelContainer(for: schema, migrationPlan: QiuJiMigrationPlan.self, configurations: config)
+        XCTAssertTrue(columnNames(ofTable: "ZCUSTOMPLANDRILL").contains("ZROUNDSPERFORMATION"))
+    }
+
+    func testInterruptedDoseMigrationResumesAfterRenameAndDoesNotDivideTwice() throws {
+        try seedV2Store()
+        let pending = storeURL.appendingPathExtension("dose-v3-pending")
+        XCTAssertNotNil(try CustomPlanDoseMigration.prepare(at: storeURL))
+        let savedJournal = try Data(contentsOf: pending)
+        try advanceSchemaWithoutFinishingDose()
+
+        func amountsAfterReopening() throws -> [Int] {
+            let container = try ModelContainerFactory.makeContainer(at: storeURL)
+            let rows = try ModelContext(container).fetch(FetchDescriptor<CustomPlanDrill>())
+            return rows.sorted { $0.order < $1.order }.map(\.roundsPerFormation)
+        }
+        XCTAssertEqual(try amountsAfterReopening(), [6, 3, 1])
+        XCTAssertFalse(FileManager.default.fileExists(atPath: pending.path))
+        // Simulate termination after committing the amounts but before retiring the journal.
+        try savedJournal.write(to: pending, options: .atomic)
+        XCTAssertEqual(try amountsAfterReopening(), [6, 3, 1])
+        XCTAssertFalse(FileManager.default.fileExists(atPath: pending.path))
+        XCTAssertNil(try CustomPlanDoseMigration.prepare(at: storeURL))
+    }
+
+    func testPendingDoseMigrationRejectsUnexpectedAmountWithoutWritingOtherRows() throws {
+        try seedV2Store()
+        XCTAssertNotNil(try CustomPlanDoseMigration.prepare(at: storeURL))
+        try advanceSchemaWithoutFinishingDose()
+        let schema = ModelContainerFactory.currentSchema
+        let container = try ModelContainer(for: schema, configurations: ModelConfiguration(schema: schema, url: storeURL))
+        let context = ModelContext(container)
+        let rows = try context.fetch(FetchDescriptor<CustomPlanDrill>())
+        let changed = try XCTUnwrap(rows.first { $0.order == 2 })
+        changed.roundsPerFormation = 8
+        try context.save()
+        let journal = try XCTUnwrap(CustomPlanDoseMigration.prepare(at: storeURL))
+        let pending = storeURL.appendingPathExtension("dose-v3-pending")
+        let original = try Data(contentsOf: pending)
+        try journal.finish(in: container, at: storeURL)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: pending.path))
+        let quarantined = try FileManager.default.contentsOfDirectory(at: storeDirectory, includingPropertiesForKeys: nil)
+            .filter { $0.lastPathComponent.hasPrefix(pending.lastPathComponent + ".unresolved-") }
+        XCTAssertEqual(quarantined.count, 1)
+        XCTAssertEqual(try Data(contentsOf: XCTUnwrap(quarantined.first)), original)
+        let reopened = try ModelContext(container).fetch(FetchDescriptor<CustomPlanDrill>())
+        XCTAssertEqual(reopened.sorted { $0.order < $1.order }.map(\.roundsPerFormation), [6, 6, 8])
+        XCTAssertNil(try CustomPlanDoseMigration.prepare(at: storeURL))
+
+        // A stale journal can also match every value individually, yet disagree as a batch.
+        changed.roundsPerFormation = 1
+        try context.save()
+        try original.write(to: pending, options: .atomic)
+        let stale = try XCTUnwrap(CustomPlanDoseMigration.prepare(at: storeURL))
+        try stale.finish(in: container, at: storeURL)
+        let mixed = try ModelContext(container).fetch(FetchDescriptor<CustomPlanDrill>())
+        XCTAssertEqual(mixed.sorted { $0.order < $1.order }.map(\.roundsPerFormation), [6, 6, 1])
+        XCTAssertFalse(FileManager.default.fileExists(atPath: pending.path))
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(at: storeDirectory, includingPropertiesForKeys: nil)
+            .filter { $0.lastPathComponent.hasPrefix(pending.lastPathComponent + ".unresolved-") }.count, 2)
+    }
+
     /// 迁移后写入并重开，证明 V3 形态可持久化。
     func test_migration_V2_to_V3_thenWrite_persists() throws {
         try seedV2Store()

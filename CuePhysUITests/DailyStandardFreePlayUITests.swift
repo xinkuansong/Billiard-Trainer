@@ -32,45 +32,7 @@ final class TableMenuRetentionUITests: XCTestCase {
     }
 
     private func reveal(_ id: String) -> XCUIElement {
-        // The root menu remains mounted behind a submenu to preserve its scroll position.
-        let scrolls = app.scrollViews.matching(identifier: "dailyClearance.menuScroll")
-            .containing(.button, identifier: id)
-        let ready = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
-            guard scrolls.count == 1 else { return false }
-            return scrolls.element.isHittable
-                && scrolls.element.buttons.matching(identifier: id).count == 1
-        }, object: app)
-        XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 5), .completed, id)
-        let scroll = scrolls.element
-        let item = scroll.buttons.matching(identifier: id).element
-        var observations: [String] = []
-        for attempt in 0..<12 {
-            let viewport = scroll.frame.intersection(app.windows.firstMatch.frame)
-            let target = item.frame
-            let hittable = item.isHittable
-            observations.append("attempt=\(attempt) viewport=\(viewport) target=\(target) hittable=\(hittable)")
-            if hittable && viewport.contains(target) { break }
-            guard !viewport.isNull, viewport.height > 40, viewport.width > 0,
-                  !target.isNull, target.height > 0 else { break }
-            // A full swipe can fling past this middle row and then back to the
-            // opposite end. Move toward its actual frame, with no release fling.
-            let distance = min(max(abs(target.midY - viewport.midY), 12), viewport.height * 0.3)
-            let start = app.coordinate(withNormalizedOffset: .zero)
-                .withOffset(CGVector(dx: viewport.midX - app.frame.minX, dy: viewport.midY - app.frame.minY))
-            start.press(forDuration: 0.1,
-                        thenDragTo: start.withOffset(CGVector(dx: 0, dy: target.midY < viewport.midY ? distance : -distance)),
-                        withVelocity: .slow, thenHoldForDuration: 0.2)
-        }
-        if !item.isHittable || !scroll.frame.intersection(app.windows.firstMatch.frame).contains(item.frame) {
-            capture(id + "-reveal-failed")
-            let details = XCTAttachment(string: observations.joined(separator: "\n") + "\n" + app.debugDescription)
-            details.name = id + "-reveal-frames-and-AX"
-            details.lifetime = .keepAlways
-            add(details)
-        }
-        XCTAssertTrue(item.isHittable, id)
-        XCTAssertTrue(scroll.frame.intersection(app.windows.firstMatch.frame).contains(item.frame), id)
-        return item
+        revealTableMenuItem(id, in: app, capture: capture)
     }
 
     private func toggleTwice(_ id: String) {
@@ -685,5 +647,245 @@ final class TablePreferencesUITests: XCTestCase {
         try capture("settings-assists")
         for _ in 0..<8 { scroll.swipeUp() }
         try capture("settings-bottom")
+    }
+}
+
+/// F4 exercises the app’s editable board and a published, read-only drill separately.
+/// No authoring tools, simulator repository writes or account credentials.
+@MainActor
+final class ComposerLanguageUITests: XCTestCase {
+    private enum Language: String, CaseIterable {
+        case hans = "zh-Hans", hant = "zh-Hant", en
+        func text(_ simplified: String, _ traditional: String, _ english: String) -> String {
+            switch self { case .hans: simplified; case .hant: traditional; case .en: english }
+        }
+    }
+
+    private func wait(_ item: XCUIElement, _ predicate: NSPredicate, timeout: TimeInterval = 25) {
+        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: item)
+        XCTAssertEqual(XCTWaiter.wait(for: [expectation], timeout: timeout), .completed, item.debugDescription)
+    }
+
+    private func ready(_ item: XCUIElement, label: String? = nil) {
+        let base = "exists == true AND enabled == true AND hittable == true"
+        wait(item, label.map { NSPredicate(format: base + " AND label == %@", $0) } ?? NSPredicate(format: base))
+    }
+
+    private func capture(_ app: XCUIApplication, _ language: Language, _ step: String) {
+        let name = "language-composer-" + step + "-" + language.rawValue
+        let image = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        let tree = XCTAttachment(string: app.debugDescription)
+        image.name = name
+        tree.name = name + "-tree"
+        for attachment in [image, tree] {
+            attachment.lifetime = .keepAlways
+            add(attachment)
+        }
+    }
+
+    private func closeMenu(_ app: XCUIApplication, _ language: Language) {
+        // The root menu closes via its background button. The named X is a submenu control.
+        let title = language.text("关闭菜单", "關閉選單", "Close menu")
+        let close = app.buttons.matching(NSPredicate(
+            format: "label == %@ AND identifier != %@", title, "dailyClearance.menuClose")).firstMatch
+        ready(close)
+        close.tap()
+        wait(app.scrollViews["dailyClearance.menuScroll"].firstMatch, NSPredicate(format: "exists == false"))
+    }
+
+    private func openTable(_ app: XCUIApplication, id: String, title: String) {
+        let header = app.descendants(matching: .any).matching(identifier: id).firstMatch
+        wait(header, NSPredicate(format: "exists == true AND label == %@", title))
+        let window = app.windows.firstMatch
+        wait(window, NSPredicate { item, _ in
+            guard let window = item as? XCUIElement else { return false }
+            return window.frame.width > window.frame.height
+        })
+    }
+
+    private typealias Board = [String: [Double]]
+
+    private func board(_ scene: XCUIElement) throws -> Board {
+        let data = Data(try XCTUnwrap(scene.value as? String).utf8)
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let balls = try XCTUnwrap(json["balls"] as? [[String: Any]])
+        var result = Board()
+        for ball in balls {
+            let key = try XCTUnwrap(ball["key"] as? String)
+            let xyz = try XCTUnwrap(ball["world"] as? [Double])
+            XCTAssertNil(result.updateValue(xyz, forKey: key))
+            XCTAssertFalse(xyz.isEmpty)
+        }
+        return result
+    }
+
+    private func verifyBoard(_ scene: XCUIElement, matches expected: Board) throws {
+        let actual = try board(scene)
+        XCTAssertEqual(Set(actual.keys), Set(expected.keys))
+        for (key, point) in expected {
+            let position = try XCTUnwrap(actual[key])
+            XCTAssertEqual(position.count, point.count)
+            for (a, b) in zip(position, point) {
+                XCTAssertEqual(a, b, accuracy: 0.00001, key)
+            }
+        }
+    }
+
+    func testEditorRetryAndBoardMemoryAcrossLanguages() throws {
+        continueAfterFailure = false
+        let domain = UUID().uuidString
+        let guest = UUID().uuidString
+        var expected: Board?
+        for language in Language.allCases {
+            XCUIDevice.shared.orientation = .portrait
+            let app = XCUIApplication.launchClean(extraArgs: [
+                "-forcePremium", "-freeLayout.ephemeral", "-3dDrag.probe", "-v50.inMemoryStore",
+                "-auth.deviceGuestID", guest, "-app.language.v1", language.rawValue
+            ], environment: ["BOARD_MEMORY_TEST_DOMAIN": domain])
+            defer { app.terminate(); XCUIDevice.shared.orientation = .portrait }
+            let tab = language.text("练习", "練習", "Practice")
+            let practice = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", tab)).firstMatch
+            ready(practice)
+            practice.tap()
+            PracticeHomeNavigation.select("走位", in: app)
+            let entry = app.buttons["分离角与走位"]
+            let title = language.text("分离角与走位", "分離角與走位", "Separation angles and position play")
+            ready(entry)
+            XCTAssertTrue(entry.label.hasPrefix(title), entry.label)
+            entry.tap()
+            openTable(app, id: "composer.title", title: title)
+
+            // A previous test may have left the camera in 3D. Adding a ball requires 2D.
+            let menu = app.buttons["freeplay.moreMenu"].firstMatch
+            ready(menu)
+            menu.tap()
+            let camera = app.buttons["freeplay.cameraMode"].firstMatch
+            ready(camera)
+            let restore3D = camera.value as? String == "3D"
+            if restore3D { camera.tap() }
+            wait(camera, NSPredicate(format: "value == %@", "2D"))
+            closeMenu(app, language)
+            let scene = app.descendants(matching: .any).matching(identifier: "table.scene").firstMatch
+            XCTAssertTrue(scene.waitForExistence(timeout: 15))
+            let strike = app.buttons["dailyClearance.strike"].firstMatch
+            let retry = app.buttons["dailyClearance.undo"].firstMatch
+            let retryTitle = language.text("重打", "重打", "Retry shot")
+            wait(retry, NSPredicate(format: "exists == true AND label == %@ AND enabled == false", retryTitle))
+            if let expected {
+                wait(scene, NSPredicate(format: "value CONTAINS %@", "\"_5\""))
+                try verifyBoard(scene, matches: expected)
+                capture(app, language, "restored")
+            } else {
+                let shoot = language.text("击球", "擊球", "Shoot")
+                ready(strike, label: shoot)
+                let original = try board(scene)
+                XCTAssertEqual(Set(original.keys), Set(["cueBall", "_1", "_8"]))
+                strike.tap()
+                ready(retry, label: retryTitle)
+                capture(app, language, "result")
+                retry.tap()
+                wait(retry, NSPredicate(format: "enabled == false"))
+                ready(strike, label: shoot)
+                try verifyBoard(scene, matches: original)
+                let ball = app.buttons["paletteBall__5"].firstMatch
+                ready(ball)
+                ball.tap()
+                wait(scene, NSPredicate(format: "value CONTAINS %@", "\"_5\""))
+                let changed = try board(scene)
+                XCTAssertEqual(Set(changed.keys), Set(original.keys).union(["_5"]))
+                expected = changed
+                capture(app, language, "edited")
+            }
+            if restore3D {
+                ready(menu)
+                menu.tap()
+                ready(camera)
+                camera.tap()
+                wait(camera, NSPredicate(format: "value == %@", "3D"))
+                closeMenu(app, language)
+            }
+            let back = app.buttons["dailyClearance.back"].firstMatch
+            ready(back)
+            back.tap()
+            XCTAssertTrue(app.textFields["librarySearchField"].waitForExistence(timeout: 15))
+        }
+    }
+
+    func testGuidedTryoutStepsAndModeInAllLanguages() {
+        continueAfterFailure = false
+        for language in Language.allCases {
+            XCUIDevice.shared.orientation = .portrait
+            let app = XCUIApplication.launchClean(extraArgs: [
+                "-forcePremium", "-v50.inMemoryStore", "-freeLayout.ephemeral", "-auth.deviceGuestID", UUID().uuidString,
+                "-app.language.v1", language.rawValue, "-drillTryout.hasSeenGestureHint", "YES",
+                "-deeplink.drillDetail=drill_c010"
+            ])
+            defer { app.terminate(); XCUIDevice.shared.orientation = .portrait }
+            let title = language.text("定杆停点", "定桿停點", "Stop Shots")
+            let entry = app.buttons["bottomTryoutButton"].firstMatch
+            ready(entry)
+            XCTAssertTrue(entry.label.contains(language.text("上手试打", "試打", "Try it")), entry.label)
+            entry.tap()
+            openTable(app, id: "tryout.title", title: title)
+
+            let reset = app.buttons["tryout.rearrange"].firstMatch
+            let main = app.buttons["dailyClearance.strike"].firstMatch
+            let previous = app.buttons["dailyClearance.undo"].firstMatch
+            let next = app.buttons["dailyClearance.playback"].firstMatch
+            let status = app.descendants(matching: .any).matching(identifier: "composer.status").firstMatch
+            let start = language.text("开始", "開始", "Start")
+            let resume = language.text("继续", "繼續", "Resume")
+            let sequence = language.text("序列", "序列", "Sequence")
+            let free = language.text("自由", "自由", "Free")
+            func step(_ number: Int, action: String) {
+                ready(main, label: action)
+                let prefix = language.text("第 \(number)/7 杆", "第 \(number)/7 桿", "Shot \(number) of 7")
+                wait(status, NSPredicate(format: "exists == true AND label BEGINSWITH %@", prefix))
+                wait(previous, NSPredicate(format: number == 1 ? "exists == true AND enabled == false" : "exists == true AND enabled == true"))
+            }
+            ready(reset, label: language.text("重摆", "重新擺球", "Reset balls"))
+            XCTAssertFalse(app.buttons["break.entry"].exists)
+            reset.tap()
+            step(1, action: start)
+            XCTAssertEqual(previous.label, language.text("上一杆", "上一桿", "Previous shot"))
+            ready(next, label: language.text("下一杆", "下一桿", "Next shot"))
+            let first = status.label
+            capture(app, language, "sequence")
+            next.tap()
+            step(2, action: resume)
+            capture(app, language, "second")
+            previous.tap()
+            step(1, action: resume)
+            XCTAssertEqual(status.label, first)
+
+            let menu = app.buttons["freeplay.moreMenu"].firstMatch
+            ready(menu)
+            menu.tap()
+            // On compact landscape screens the row can exist below the visible menu.
+            let mode = revealTableMenuItem("tryout.mode", in: app) { step in
+                capture(app, language, step)
+            }
+            let aim = app.buttons["dailyClearance.aimModeMenu"].firstMatch
+            ready(mode, label: language.text("击球模式", "擊球模式", "Shot mode"))
+            XCTAssertEqual(mode.value as? String, sequence)
+            XCTAssertTrue(aim.waitForExistence(timeout: 5))
+            XCTAssertFalse(aim.isEnabled)
+            capture(app, language, "readonly")
+            mode.tap()
+            wait(mode, NSPredicate(format: "value == %@", free))
+            wait(aim, NSPredicate(format: "enabled == true"))
+            capture(app, language, "free")
+            mode.tap()
+            wait(mode, NSPredicate(format: "value == %@", sequence))
+            wait(aim, NSPredicate(format: "exists == true AND enabled == false"))
+            closeMenu(app, language)
+            step(1, action: start)
+            XCTAssertEqual(status.label, first)
+            let back = app.buttons["dailyClearance.back"].firstMatch
+            ready(back)
+            back.tap()
+            XCTAssertTrue(entry.waitForExistence(timeout: 15))
+            XCTAssertTrue(app.navigationBars[title].exists)
+        }
     }
 }

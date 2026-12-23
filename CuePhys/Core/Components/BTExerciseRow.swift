@@ -15,6 +15,7 @@ struct BTExerciseRow: View {
     let completedSets: Int
     let madeBalls: Int
     let targetBalls: Int
+    var unitLabel: String = "球"
     var accessory: Accessory = .settings
     var onTap: () -> Void = {}
 
@@ -23,6 +24,13 @@ struct BTExerciseRow: View {
 
     private var scoreLabel: String {
         let sets = "\(completedSets)/\(totalSets)"
+        let copy = CueGridText(language: language, unitLabel: unitLabel, drillID: drillId)
+        if !copy.countsPocketedBalls {
+            let result = copy.runningScore(made: madeBalls, target: targetBalls)
+            return copy.localized("\(drillName), \(sets) 组, \(result)",
+                                  "\(drillName)，完成 \(sets) 組，\(result)",
+                                  "\(drillName), sets completed: \(sets), \(result)")
+        }
         let score = "\(madeBalls)/\(targetBalls)"
         switch language {
         case .simplified: return "\(drillName), \(sets) 组, \(score) 球"
@@ -35,12 +43,29 @@ struct BTExerciseRow: View {
         Button(action: onTap) {
             HStack(spacing: Spacing.md) {
                 thumbnail
-                centerInfo
-                Spacer()
-                rightInfo.fixedSize(horizontal: true, vertical: false)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: Spacing.md) {
+                        VStack(alignment: .leading, spacing: Spacing.xs) {
+                            title
+                            setProgress
+                        }
+                        Spacer(minLength: 0)
+                        rightInfo
+                    }
+                    // Give a long drill name the full line without splitting the score and unit.
+                    VStack(alignment: .leading, spacing: Spacing.xs) {
+                        title
+                        HStack(spacing: Spacing.sm) {
+                            setProgress
+                            Spacer(minLength: 0)
+                            rightInfo
+                        }
+                    }
+                }
             }
             .padding(Spacing.md)
             .frame(minHeight: 80)
+            .contentShape(Rectangle())
             .background(Color.btBGSecondary)
             .clipShape(RoundedRectangle(cornerRadius: BTRadius.md))
             .overlay(
@@ -74,22 +99,22 @@ struct BTExerciseRow: View {
 
     // MARK: - Center
 
-    private var centerInfo: some View {
-        VStack(alignment: .leading, spacing: Spacing.xs) {
-            Text(drillName)
-                .font(.btHeadline)
-                .foregroundStyle(.btText)
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
+    private var title: some View {
+        Text(drillName)
+            .font(.btHeadline)
+            .foregroundStyle(.btText)
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+    }
 
-            HStack(spacing: Spacing.xs) {
-                Text(language == .simplified ? "\(totalSets)组" : language.sets(totalSets))
-                    .fixedSize()
-                    .font(.btFootnote)
-                    .foregroundStyle(.btTextSecondary)
+    private var setProgress: some View {
+        HStack(spacing: Spacing.xs) {
+            Text(language == .simplified ? "\(totalSets)组" : language.sets(totalSets))
+                .fixedSize()
+                .font(.btFootnote)
+                .foregroundStyle(.btTextSecondary)
 
-                progressDots
-            }
+            progressDots
         }
     }
 
@@ -110,7 +135,8 @@ struct BTExerciseRow: View {
 
     private var rightInfo: some View {
         VStack(alignment: .trailing, spacing: Spacing.xs) {
-            Text("\(madeBalls)/\(targetBalls)")
+            Text(verbatim: CueGridText(language: language, unitLabel: unitLabel)
+                .cardScore(made: madeBalls, target: targetBalls))
                 .font(.btSubheadline)
                 .foregroundStyle(.btTextSecondary)
 
@@ -129,6 +155,7 @@ struct BTExerciseRow: View {
                 .foregroundStyle(.btPrimary)
             }
         }
+        .fixedSize(horizontal: true, vertical: false)
     }
 }
 

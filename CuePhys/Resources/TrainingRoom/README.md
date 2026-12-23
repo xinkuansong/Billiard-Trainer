@@ -1,6 +1,36 @@
 # Training room assets
 
-Current room trial (2026-10-02): all three styles use an **8 × 6 m** inner floor
+## Main lights and furnishings (2026-12-21)
+
+For each of tournament, walnut and eastern, the display uses the new
+`Room_<style>_shell.usdz`, the original `Room_<style>_floor.usdz` and one
+`<style>_<on|off>_<perimeter|floor>.png` pair. The shell includes the frames.
+The eight prints remain localized at runtime, with the CuePhys signature
+drawn into the paper texture. The ceiling and prints follow the room switch.
+The flowering plant uses the shell and both perimeter maps. Rebuild them together.
+
+The lounge shares that shell and the same two 2048 × 2048 perimeter maps.
+The tournament tablet shows Daily Clearance, the walnut phone shows Training
+and the eastern phone shows the position solver. These are baked screenshots.
+The device glass, sofa, end table, reading lamp, cues and rack are part of the
+display mesh. Both short walls have the same sofa, cushion, cues and rack.
+Only the +X wall has a device and end table. The opposite furniture shares
+the same UVs. See [both ends](../../../tasks/ROOM-LIGHTS-20261217.md#both-ends) before changing the shell or maps.
+
+Keep the original `Room_<style>_perimeter.usdz` and unqualified perimeter and
+floor lightmaps. These calibrate ball reflections independent of the display.
+Do not regenerate them when changing the decorative lighting.
+
+The flat four-panel pendant is a single lazy mesh in `BakedTrainingRoom`.
+Its underside is 2.15 m above the floor. It belongs to the display room only.
+Keep it out of the room exports, lightmaps, reflection source and hit tests.
+See [fixture checks](../../../tasks/table-page-adaptation/ROOM-PENDANT-20261221.md).
+
+See [implementation, export and checks](../../../tasks/ROOM-LIGHTS-20261217.md).
+
+## Historical builds
+
+Room trial (2026-10-02): all three styles use an **8 × 6 m** inner floor
 and **3.6 m** wall height. Wall anchors, furniture, posters and camera clearance
 follow the new shell; furniture/table sizes are retained. Six geometry exports
 and six lightmaps were rebuilt from the current measured Swift lighting rig

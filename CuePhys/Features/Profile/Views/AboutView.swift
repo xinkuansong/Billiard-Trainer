@@ -2,6 +2,7 @@ import SwiftUI
 import StoreKit
 
 struct AboutView: View {
+    @Environment(\.cueLanguage) private var language
     @Environment(\.requestReview) private var requestReview
 
     var body: some View {
@@ -20,7 +21,7 @@ struct AboutView: View {
                 .padding(.bottom, Spacing.xxxl)
             }
         }
-        .navigationTitle("关于与反馈")
+        .navigationTitle(language.text(.profileAbout))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .tabBar)
     }
@@ -36,12 +37,15 @@ struct AboutView: View {
                     .font(.btTitle2)
                     .foregroundStyle(.btText)
 
-                Text("专为台球爱好者设计的训练工具")
-                    .font(.btCaption)
+                Text(language.text(.aboutTagline))
+                    .font(.btSettingsDetail)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, Spacing.md)
                     .foregroundStyle(.btTextSecondary)
 
-                Text(AppMetadata.versionDisplay)
-                    .font(.btCaption2)
+                Text(AppMetadata.versionDisplay(in: language))
+                    .accessibilityIdentifier("about.version")
+                    .font(.btSettingsDetail)
                     .foregroundStyle(.btTextTertiary)
                     .padding(.top, 2)
             }
@@ -56,8 +60,8 @@ struct AboutView: View {
 
     private var feedbackSection: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
-            Text("联系与反馈")
-                .font(.btSubheadlineMedium)
+            Text(language.text(.aboutContact))
+                .font(.btSettingsSection)
                 .foregroundStyle(.btTextSecondary)
                 .padding(.leading, Spacing.xs)
 
@@ -67,10 +71,11 @@ struct AboutView: View {
                         icon: "envelope.fill",
                         iconBG: Color.btPrimary.opacity(0.12),
                         iconColor: .btPrimary,
-                        title: "意见反馈"
+                        title: language.text(.aboutFeedback)
                     )
                 }
                 .buttonStyle(.plain)
+                .accessibilityIdentifier("about.feedback")
 
                 Divider().padding(.leading, 56)
 
@@ -79,10 +84,11 @@ struct AboutView: View {
                         icon: "star.fill",
                         iconBG: Color.btPrimaryMuted,
                         iconColor: .btPrimary,
-                        title: "给个好评"
+                        title: language.text(.aboutRate)
                     )
                 }
                 .buttonStyle(.plain)
+                .accessibilityIdentifier("about.rate")
             }
             .background(Color.btBGSecondary)
             .clipShape(RoundedRectangle(cornerRadius: BTRadius.md))
@@ -93,8 +99,8 @@ struct AboutView: View {
 
     private var legalSection: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
-            Text("法律信息")
-                .font(.btSubheadlineMedium)
+            Text(language.text(.aboutLegal))
+                .font(.btSettingsSection)
                 .foregroundStyle(.btTextSecondary)
                 .padding(.leading, Spacing.xs)
 
@@ -106,7 +112,7 @@ struct AboutView: View {
                             icon: "doc.text.fill",
                             iconBG: Color.btPrimary.opacity(0.12),
                             iconColor: .btPrimary,
-                            title: "用户协议"
+                            title: language.text(.aboutTerms)
                         )
                     }
                     .buttonStyle(.plain)
@@ -119,7 +125,7 @@ struct AboutView: View {
                             icon: "hand.raised.fill",
                             iconBG: Color.btPrimary.opacity(0.12),
                             iconColor: .btPrimary,
-                            title: "隐私政策"
+                            title: language.text(.proPrivacy)
                         )
                     }
                     .buttonStyle(.plain)
@@ -128,8 +134,9 @@ struct AboutView: View {
                 .background(Color.btBGSecondary)
                 .clipShape(RoundedRectangle(cornerRadius: BTRadius.md))
             } else {
-                Text("用户协议与隐私政策尚未发布。发布前不会用空操作或测试网址冒充正式入口。")
-                    .font(.btFootnote)
+                Text(language.text(.aboutPending))
+                    .accessibilityIdentifier("about.legalPending")
+                    .font(.btSettingsFootnote)
                     .foregroundStyle(.btTextSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(Spacing.lg)
@@ -169,7 +176,7 @@ struct AboutView: View {
             .frame(width: 40)
 
             Text(title)
-                .font(.btCallout)
+                .font(.btSettingsAction)
                 .foregroundStyle(.btText)
 
             Spacer()
@@ -187,11 +194,16 @@ struct AboutView: View {
 
     private func sendFeedback() {
         let device = UIDevice.current
-        let subject = "\(AppMetadata.displayName) \(AppMetadata.versionDisplay) 意见反馈"
-        let body = "\n\n---\n设备: \(device.model)\n系统: \(device.systemName) \(device.systemVersion)"
+        let subject = language.text(.aboutSubject)
+            .replacingOccurrences(of: "{app}", with: AppMetadata.displayName)
+            .replacingOccurrences(of: "{version}", with: AppMetadata.versionDisplay(in: language))
+        let model = language.text(.aboutDevice).replacingOccurrences(of: "{model}", with: device.model)
+        let system = language.text(.aboutSystem)
+            .replacingOccurrences(of: "{system}", with: "\(device.systemName) \(device.systemVersion)")
+        let body = "\n\n---\n\(model)\n\(system)"
         let encodedSubject = subject.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
         let encodedBody = body.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
-        if let url = URL(string: "mailto:contact@youbilliards.com?subject=\(encodedSubject)&body=\(encodedBody)") {
+        if let url = URL(string: "mailto:\(AppMetadata.supportAddress)?subject=\(encodedSubject)&body=\(encodedBody)") {
             UIApplication.shared.open(url)
         }
     }

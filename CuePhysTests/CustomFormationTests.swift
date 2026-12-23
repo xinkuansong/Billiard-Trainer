@@ -1,3 +1,4 @@
+import CoreText
 import XCTest
 import SceneKit
 @testable import CuePhys
@@ -10,6 +11,46 @@ final class CustomFormationTests: XCTestCase {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
     }
     override func tearDownWithError() throws { try FileManager.default.removeItem(at: directory) }
+
+    func testFormationReadSaveAndConflictNoticesUseDisplayLanguage() throws {
+        let cases: [(String, CueLanguage.Key)] = [
+            ("练习进度无法读取，原文件已保留", .formationProgressRead),
+            ("练习进度与球形不符", .formationProgressMismatch),
+            ("模板版本暂不支持，原文件已保留", .formationUnsupportedVersion),
+            ("模板数据重复或游标无效，原文件已保留", .formationInvalidArchive),
+            ("模板同步记录缺失，原文件已保留", .formationMissingSync),
+            ("模板同步记录无效，原文件已保留", .formationInvalidSync),
+            ("待同步操作无效，原文件已保留", .formationInvalidPending),
+            ("其他设备也修改或删除了此球形，已将当前修改保留为副本", .formationChangedElsewhere),
+            ("原球形已删除，当前修改已保存为副本", .formationDeletedElsewhere),
+            ("其他设备也修改了此球形，已保留两个版本", .formationBothVersions),
+            ("其他设备已更新此球形，如需删除请再次操作", .formationRetryDelete),
+            ("模板名称最多120字", .formationNameLimit),
+            ("同步球形超过旧版25颗目标球上限", .formationLegacyLimit),
+            ("最多256条辅助线和512个端点", .formationGuideLimit),
+            ("球形数据超过256KB", .formationDataLimit),
+        ]
+        for language in CueLanguage.allCases {
+            for (raw, key) in cases {
+                XCTAssertEqual(language.formationNotice(raw), language.text(key))
+                XCTAssertEqual(CueLanguage.simplified.formationNotice(raw), raw)
+                #if DEBUG
+                if language != .simplified { XCTAssertNotEqual(language.formationNotice(raw), raw) }
+                #endif
+            }
+            XCTAssertEqual(language.formationNotice("my note · 原句"), "my note · 原句")
+        }
+
+        let library = CustomFormationLibrary(ownerKey: "guest:notice", directory: directory)
+        var tooLong = template()
+        tooLong.name = String(repeating: "x", count: 121)
+        XCTAssertFalse(library.save(tooLong))
+        let raw = try XCTUnwrap(library.error)
+        XCTAssertEqual(raw, "模板名称最多120字")
+        for language in CueLanguage.allCases {
+            XCTAssertEqual(language.formationNotice(raw), language.text(.formationNameLimit))
+        }
+    }
 
     private func template() -> CustomFormationTemplate {
         let keys = (1...3).map { PositionPlayBall.instanceKey(number: $0) }
@@ -658,4 +699,97 @@ final class CustomFormationTests: XCTestCase {
         XCTAssertEqual(s.measurementValue!,180,accuracy:1e-4)
     }
 
+}
+
+extension CustomFormationTests {
+    func testFormationLanguageHonorsIdentityAndOriginalNames() throws {
+        let builtIns = BuiltInCustomFormations.templates
+        XCTAssertEqual(builtIns.count, 2)
+        for template in builtIns {
+            var user = template.copied()
+            user.name = template.name
+            let session = CustomFormationSession(template: template, editing: false)
+            let source = session.name
+            for language in CueLanguage.allCases {
+                let key: CueLanguage.Key = template.id == BuiltInCustomFormations.fourFourFourThreeID ? .formationFour : .formationL
+                XCTAssertEqual(language.formationName(session.startTemplateID, raw: source), language.text(key))
+                XCTAssertEqual(language.formationName(user.id, raw: user.name), source)
+                XCTAssertEqual(language.formationName(nil, raw: "已同步"), "已同步")
+                XCTAssertEqual(language.formationNotice("已同步"), language.text(.formationSynced))
+                XCTAssertEqual(language.formationNotice("母球 {name} 9"), "母球 {name} 9")
+                XCTAssertEqual(language.formationNotice("每个球号只能有一颗"), language.text(.formationUnique))
+                XCTAssertEqual(language.formationNotice("线段空间不足，请调整端点"), language.text(.formationShortSegment))
+                XCTAssertEqual(language.formationNotice("点角顶点"), language.text(.formationVertex))
+                XCTAssertEqual(session.name, source)
+            }
+        }
+        XCTAssertEqual(CueLanguage.english.objectBallCount(1), "1 object ball")
+        XCTAssertEqual(CueLanguage.english.objectBallCount(15), "15 object balls")
+    }
+}
+
+extension CustomFormationTests {
+    func testMenuCopyGeneratesANewNameOnlyForTheSelectedTemplate() throws {
+        let builtIns = BuiltInCustomFormations.templates
+        for (language, four, lShape, suffix) in [
+            (CueLanguage.simplified, "4443球形 副本", "L型球形 副本", " 副本"),
+            (.traditional, "4443 球形 副本", "L 型球形 副本", " 副本"),
+            (.english, "4443 layout copy", "L-shaped layout copy", " copy")
+        ] {
+            for source in builtIns {
+                let expected = source.id == BuiltInCustomFormations.lShapeID ? lShape : four
+                let copy = source.copiedForMenu(in: language)
+                XCTAssertEqual(copy.name, expected)
+                XCTAssertNotEqual(copy.id, source.id)
+                XCTAssertTrue(Set(copy.ballKeys).isDisjoint(with: source.ballKeys))
+                XCTAssertEqual(copy.board.onTable.count, source.board.onTable.count)
+                XCTAssertEqual(source.copied().name, source.name + " 副本")
+                for display in CueLanguage.allCases {
+                    XCTAssertEqual(display.formationName(copy.id, raw: copy.name), expected)
+                }
+                var changed = source
+                changed.name = "旧名 副本 · {name}"
+                XCTAssertEqual(changed.copiedForMenu(in: language).name, changed.name + suffix)
+                changed.id = UUID()
+                changed.name = source.name
+                XCTAssertEqual(changed.copiedForMenu(in: language).name, source.name + suffix)
+            }
+        }
+    }
+
+    func testMenuCopyKeepsScalarBoundaryAndUserSpellingAcrossReload() throws {
+        for language in CueLanguage.allCases {
+            let owner = "guest:copy-" + language.rawValue
+            let library = CustomFormationLibrary(ownerKey: owner, directory: directory)
+            for length in 115...120 {
+                var source = try XCTUnwrap(BuiltInCustomFormations.templates.first).copied()
+                source.name = "e\u{301}" + String(repeating: "球", count: length - 2)
+                XCTAssertEqual(source.name.unicodeScalars.count, length)
+                let copy = source.copiedForMenu(in: language)
+                XCTAssertTrue(copy.name.utf8.starts(with: source.name.utf8))
+                let expectedSuffix = language == .english ? ((116...117).contains(length) ? " ⧉" : " copy") : " 副本"
+                XCTAssertEqual(copy.name, source.name + expectedSuffix)
+                let previous = library.templates.map(\.id)
+                XCTAssertEqual(library.save(copy), length <= 117)
+                let reloaded = CustomFormationLibrary(ownerKey: owner, directory: directory)
+                if length <= 117 {
+                    XCTAssertEqual(reloaded.selectedID, copy.id)
+                    XCTAssertEqual(reloaded.selected?.name, copy.name)
+                } else {
+                    XCTAssertEqual(reloaded.templates.map(\.id), previous)
+                }
+            }
+        }
+    }
+
+    func testCompactCopySuffixHasASystemGlyph() throws {
+        let font = CTFontCreateUIFontForLanguage(.system, 17, nil)!
+        let glyph = "⧉" as CFString
+        let face = CTFontCreateForString(font, glyph, CFRange(location: 0, length: 1))
+        var code = UniChar(0x29C9)
+        var result: CGGlyph = 0
+        XCTAssertFalse((CTFontCopyPostScriptName(face) as String).lowercased().contains("lastresort"))
+        XCTAssertTrue(CTFontGetGlyphsForCharacters(face, &code, &result, 1))
+        XCTAssertNotEqual(result, 0)
+    }
 }

@@ -4,6 +4,7 @@ import SwiftUI
 /// 思路训练 / 打一走二想三共用同一口径（防守页随 V8 接入）。
 /// 常驻显示——禁用时降透明度而非移除，避免行内布局跳变。
 struct BTEraserButton: View {
+    @Environment(\.cueLanguage) private var language
     let isEnabled: Bool
     let action: () -> Void
 
@@ -24,6 +25,6 @@ struct BTEraserButton: View {
         }
         .buttonStyle(.plain)
         .disabled(!isEnabled)
-        .accessibilityLabel("清除约束")
+        .accessibilityLabel(language.text(.layoutClearConstraints))
     }
 }

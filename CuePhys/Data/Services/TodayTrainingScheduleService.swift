@@ -123,7 +123,7 @@ struct ScheduledSetSnapshot: Codable, Equatable {
     }
 }
 
-struct ScheduledDrillSnapshot: Codable {
+struct ScheduledDrillSnapshot: Codable, Equatable {
     let drillID: String
     let name: String
     let description: String
@@ -270,10 +270,23 @@ final class TodayTrainingScheduleService {
         lessonIDs: Set<String>,
         activePlan: UserActivePlan
     ) throws -> [AddResult] {
+        let (schedule, results) = try prepareLessons(plan: plan, lessonIDs: lessonIDs, activePlan: activePlan) {
+            try requiredToday(ownerKey: activePlan.ownerKey)
+        }
+        for case .added(let item) in results { attach(item, to: schedule) }
+        try context.saveTrainingChanges()
+        return results
+    }
+
+    /// Validate permissions and encode every lesson before attaching any row.
+    /// A mixed carry commits these rows together with its other sources.
+    private func prepareLessons(
+        plan: OfficialPlan, lessonIDs: Set<String>, activePlan: UserActivePlan,
+        destination: () throws -> TodayTrainingSchedule
+    ) throws -> (schedule: TodayTrainingSchedule, results: [AddResult]) {
         guard !activePlan.isCustom, activePlan.planId == plan.id else {
             throw Error.activePlanMismatch
         }
-        let ownerKey = activePlan.ownerKey
         let content = makeContentReadContext()
         let access = access.readingDrills(in: content)
         try access.require(plan.isPremium)
@@ -285,7 +298,7 @@ final class TodayTrainingScheduleService {
         }
         let currentOrdinal = activePlan.currentLessonId.flatMap { ordinalByID[$0] }
         try access.requireDrills(requested.flatMap { flattened[$0].lesson.phases.flatMap { $0.drills.map(\.drillId) } })
-        let schedule = try requiredToday(ownerKey: ownerKey)
+        let schedule = try destination()
 
         let existingEligible = schedule.items.compactMap { item -> Int? in
             guard item.planId == plan.id,
@@ -303,6 +316,7 @@ final class TodayTrainingScheduleService {
         )
 
         var results: [AddResult] = []
+        var order = nextOrder(in: schedule)
         for ordinal in requested.sorted() {
             let value = flattened[ordinal]
             if let existing = unfinishedItem(
@@ -319,7 +333,7 @@ final class TodayTrainingScheduleService {
                 drills: Self.snapshots(for: value.lesson, content: content), requiresPremium: plan.isPremium
             ))
             let item = TodayScheduleItem(
-                orderIndex: nextOrder(in: schedule),
+                orderIndex: order,
                 sourceKind: TodayScheduleSourceKind.officialLesson,
                 sourceId: value.lesson.id,
                 sourceParentId: plan.id,
@@ -331,11 +345,10 @@ final class TodayTrainingScheduleService {
                 lessonId: value.lesson.id,
                 createdAt: now()
             )
-            attach(item, to: schedule)
+            order += 1
             results.append(.added(item))
         }
-        try context.saveTrainingChanges()
-        return results
+        return (schedule, results)
     }
 
     @discardableResult
@@ -429,11 +442,33 @@ final class TodayTrainingScheduleService {
         try context.saveTrainingChanges()
     }
 
-    func removePending(_ item: TodayScheduleItem) throws {
-        guard item.state == TodayScheduleItemState.pending else { throw Error.itemNotEditable }
-        item.schedule?.updatedAt = now()
-        context.deleteTrainingModel(item)
-        try context.saveTrainingChanges()
+    func removePending(_ item: TodayScheduleItem,
+                       persist: (ModelContext) throws -> Void = { try $0.save() }) throws {
+        guard item.state == TodayScheduleItemState.pending, let day = item.schedule,
+              item.modelContext === context else { throw Error.itemNotEditable }
+        let id = item.id
+        let timestamp = now()
+        // Do not stage a delete on the observed context. On failure it may later
+        // commit with an unrelated edit, and rolling back would discard drafts.
+        let writer = ModelContext(context.container)
+        writer.autosaveEnabled = false
+        let stored = try writer.fetch(FetchDescriptor<TodayScheduleItem>(predicate: #Predicate { $0.id == id }))
+        guard stored.count == 1, let row = stored.first,
+              row.state == TodayScheduleItemState.pending, let parent = row.schedule,
+              parent.id == day.id, parent.ownerKey == day.ownerKey else { throw Error.itemNotEditable }
+        let remaining = day.items.filter { $0 !== item }
+        parent.updatedAt = timestamp
+        writer.deleteTrainingModel(row)
+        do {
+            try TrainingReadCommit.save(writer, persist: persist)
+        } catch {
+            writer.rollback()
+            throw error
+        }
+        // Publish only the committed deletion. Never dereference the deleted row.
+        context.delete(item)
+        day.items = remaining
+        day.updatedAt = timestamp
     }
 
     func markStarted(_ item: TodayScheduleItem) throws {
@@ -459,6 +494,19 @@ final class TodayTrainingScheduleService {
             .max { $0.localDayKey < $1.localDayKey }
     }
 
+    /// A mounted home screen can cross midnight before the next write archives yesterday.
+    /// Displaying the prompt must never create a schedule or modify an existing one.
+    static func latestPriorUnfinished(in schedules: [TodayTrainingSchedule], ownerKey: String,
+                                      before dayKey: String) -> TodayTrainingSchedule? {
+        schedules.lazy.filter {
+            $0.ownerKey == ownerKey && $0.localDayKey < dayKey && $0.items.contains(where: Self.isUnfinished)
+        }.max {
+            if $0.localDayKey != $1.localDayKey { return $0.localDayKey < $1.localDayKey }
+            if $0.createdAt != $1.createdAt { return $0.createdAt < $1.createdAt }
+            return $0.id.uuidString < $1.id.uuidString
+        }
+    }
+
     /// Carry-over is not an explicit repeat: today's saved/completed sources count too.
     static func carryForwardCandidates(
         from previous: TodayTrainingSchedule, todayItems: [TodayScheduleItem], activePlanID: String?
@@ -475,30 +523,55 @@ final class TodayTrainingScheduleService {
         }.sorted { $0.orderIndex < $1.orderIndex }
     }
 
-    /// Copies the last archived day's unfinished snapshots. Official lessons are classified again
+    /// Copies the last earlier day's unfinished snapshots. Official lessons are classified again
     /// against today's cursor; the archived facts remain unchanged.
     @discardableResult
     func carryForwardLatestUnfinished(
         ownerKey: String,
         activePlan: UserActivePlan?,
-        officialPlan: OfficialPlan?
+        officialPlan: OfficialPlan?,
+        expectedSourceID: UUID? = nil,
+        save: (() throws -> Void)? = nil
     ) throws -> [AddResult] {
-        guard let previous = try latestArchivedWithUnfinished(ownerKey: ownerKey) else { return [] }
-        let dayKey = Self.localDayKey(for: now(), timeZone: timeZone)
-        let currentItems = Self.currentSchedule(in: try schedules(ownerKey: ownerKey), ownerKey: ownerKey, dayKey: dayKey)?.items ?? []
+        let date = now()
+        let dayKey = Self.localDayKey(for: date, timeZone: timeZone)
+        let all = try schedules(ownerKey: ownerKey)
+        guard let previous = Self.latestPriorUnfinished(in: all, ownerKey: ownerKey, before: dayKey),
+              expectedSourceID == nil || previous.id == expectedSourceID else { return [] }
+        let current = Self.currentSchedule(in: all, ownerKey: ownerKey, dayKey: dayKey)
         let sourceItems = Self.carryForwardCandidates(
-            from: previous, todayItems: currentItems, activePlanID: activePlan?.planId)
+            from: previous, todayItems: current?.items ?? [], activePlanID: activePlan?.planId)
+        guard !sourceItems.isEmpty else { return [] }
         for item in sourceItems { try access.require(ScheduledTrainingBlock(item: item)) }
+        // Capture one business date. Never commit an empty day or just the
+        // official half of a mixed selection if the final write fails.
+        let archived = all.filter { $0.archivedAt == nil && $0.localDayKey < dayKey }
+            .map { ($0, $0.updatedAt) }
+        let schedule = current ?? TodayTrainingSchedule(
+            ownerKey: ownerKey, localDayKey: dayKey, calendarIdentifier: calendarIdentifier,
+            timeZoneIdentifier: timeZone.identifier, createdAt: date
+        )
+        let previousUpdate = schedule.updatedAt
         var results: [AddResult] = []
 
-        if let activePlan, let officialPlan, activePlan.planId == officialPlan.id {
-            let ids = Set(sourceItems.compactMap { item in
-                item.planId == officialPlan.id ? item.lessonId : nil
-            })
-            results += try addOfficialLessons(plan: officialPlan, lessonIDs: ids, activePlan: activePlan)
+        let lessons = sourceItems.filter { $0.sourceKind == TodayScheduleSourceKind.officialLesson }
+        if !lessons.isEmpty {
+            // Resolve every requested lesson before creating today's schedule.
+            // An unrelated subscription must not gate a library-only carry.
+            guard let activePlan, let officialPlan, activePlan.ownerKey == ownerKey,
+                  activePlan.planId == officialPlan.id else { throw Error.sourceUnavailable }
+            let ids = Set(lessons.compactMap(\.lessonId))
+            guard ids.count == lessons.count, lessons.allSatisfy({
+                $0.planId == officialPlan.id && $0.sourceId == $0.lessonId
+            }) else { throw Error.sourceUnavailable }
+            results = try prepareLessons(plan: officialPlan, lessonIDs: ids, activePlan: activePlan) { schedule }.results
         }
-
-        let schedule = try requiredToday(ownerKey: ownerKey)
+        for (day, _) in archived {
+            day.archivedAt = date
+            day.updatedAt = date
+        }
+        if current == nil { context.insert(schedule) }
+        for case .added(let item) in results { attach(item, to: schedule) }
         for source in sourceItems where source.sourceKind != TodayScheduleSourceKind.officialLesson {
             if let existing = unfinishedItem(in: schedule, sourceKind: source.sourceKind,
                                              sourceID: source.sourceId) {
@@ -517,7 +590,26 @@ final class TodayTrainingScheduleService {
             attach(copy, to: schedule)
             results.append(.added(copy))
         }
-        try context.saveTrainingChanges()
+        do {
+            if let save { try save() } else { try context.saveTrainingChanges() }
+        } catch {
+            // The context may also contain an unrelated unsaved training draft.
+            for case .added(let item) in results {
+                schedule.items.removeAll { $0.id == item.id }
+                item.schedule = nil
+                context.deleteTrainingModel(item)
+            }
+            if current == nil {
+                context.deleteTrainingModel(schedule)
+            } else {
+                schedule.updatedAt = previousUpdate
+            }
+            for (day, updated) in archived {
+                day.archivedAt = nil
+                day.updatedAt = updated
+            }
+            throw error
+        }
         return results
     }
 
@@ -574,7 +666,7 @@ final class TodayTrainingScheduleService {
         }
     }
 
-    private static func snapshots(for lesson: PlanLesson, content: BundleContentReadContext) -> [ScheduledDrillSnapshot] {
+    static func snapshots(for lesson: PlanLesson, content: BundleContentReadContext) -> [ScheduledDrillSnapshot] {
         lesson.phases.flatMap { phase in
             phase.drills.map {
                 snapshot(

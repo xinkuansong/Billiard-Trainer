@@ -18,6 +18,122 @@ import SwiftData
         context.insert(row); return row
     }
 
+    func testAngleHistoryUsesRollingDatesWithoutChangingPeriodIdentifiers() throws {
+        let end = try XCTUnwrap(calendar.date(from: .init(year: 2024, month: 3, day: 31, hour: 17, minute: 25)))
+        let scope = TrainingReadScope(ownerKey: owner, now: end, calendar: calendar, contentVersion: "angle-history")
+        let history = AngleHistoryViewModel()
+        let week = try XCTUnwrap(calendar.date(from: .init(year: 2024, month: 3, day: 24, hour: 17, minute: 25)))
+        let month = try XCTUnwrap(calendar.date(from: .init(year: 2024, month: 2, day: 29, hour: 17, minute: 25)))
+        let periods: [(AngleTimeRange, String, Date?)] = [
+            (.week, "本周", week), (.month, "本月", month), (.all, "全部", nil)
+        ]
+        for (period, originalID, expected) in periods {
+            history.timeRange = period
+            XCTAssertEqual(period.rawValue, originalID)
+            guard case let .cognitive(_, _, start) = history.readRequest(scope: scope).purpose else {
+                return XCTFail("Expected an angle history request")
+            }
+            XCTAssertEqual(start, expected)
+        }
+    }
+
+    func test_statistics_sameStoreAcrossLanguages_preservesLeapMonthAndRankings() async throws {
+        let container = try container(), context = ModelContext(container)
+        context.autosaveEnabled = false
+        func day(_ month: Int, _ day: Int) -> Date {
+            calendar.date(from: .init(year: 2024, month: month, day: day))!
+        }
+        let today = day(3, 31)
+        let start = day(2, 29)
+        let end = day(4, 1)
+        func scored(_ date: Date, minutes: Int, id: String, made: Int, target: Int, unit: String) {
+            let session = add(context, minutes: minutes)
+            session.date = date
+            let entry = DrillEntry(drillId: id, drillNameZh: "旧名称 · " + id)
+            let set = DrillSet(setNumber: 1, targetBalls: target, madeBalls: made, unitLabel: unit)
+            context.insert(entry)
+            context.insert(set)
+            entry.session = session
+            session.drillEntries = [entry]
+            set.entry = entry
+            entry.sets = [set]
+        }
+        scored(start.addingTimeInterval(-1), minutes: 23, id: "a", made: 2, target: 10, unit: "球")
+        scored(start, minutes: 6, id: "c", made: 1, target: 1, unit: "局")
+        scored(day(3, 1), minutes: 12, id: "a", made: 6, target: 10, unit: "球")
+        scored(end.addingTimeInterval(-1), minutes: 15, id: "b", made: 3, target: 5, unit: "次")
+        scored(end, minutes: 300, id: "a", made: 0, target: 10, unit: "球")
+        add(context, kind: "cognitive", minutes: 7).date = today
+        add(context, kind: "tool", minutes: 42).date = day(3, 20)
+        let manual = add(context, minutes: 9)
+        manual.date = day(1, 1)
+        manual.sourceKind = "manualTraining"
+        manual.sourcePayloadVersion = 1
+        manual.sourcePayloadSnapshot = try JSONEncoder().encode(ManualTrainingSource(year: 2024, month: 3, day: 10))
+        try context.saveTrainingChanges()
+        let generation = TrainingReadCommit.generation(in: container)
+        let store = await TrainingReadStore.make(container: container)
+        let lease = TrainingReadLease(ownerKey: owner)
+        let vm = StatisticsViewModel(calendar: calendar, now: { today })
+        vm.timeRange = .month
+        vm.categoryMapping = ["a": "fundamentals", "b": "accuracy", "c": "combined"]
+        let scope = TrainingReadScope(ownerKey: owner, now: today, calendar: calendar, contentVersion: "leap-month")
+        let request = vm.readRequest(scope: scope)
+        guard case let .statistics(lower, previous, range) = request.purpose else {
+            return XCTFail("Expected statistics")
+        }
+        XCTAssertEqual(lower, start)
+        XCTAssertEqual(previous, day(1, 31))
+        XCTAssertEqual(range, .month)
+        let summary = try await TrainingAnalyticsRead.statistics(store: store, lease: lease, generation: generation,
+            scope: scope, start: lower, previousStart: previous, range: range, mapping: vm.categoryMapping)
+        vm.readSummary = summary
+        XCTAssertEqual(summary.totalDurationMinutes, 49)
+        XCTAssertEqual(summary.minutesByKind.tool, 42)
+        XCTAssertEqual(summary.previousDurationMinutes, 23)
+        XCTAssertEqual(summary.trainingDays, 4)
+        XCTAssertEqual(summary.totalSets, 3)
+        XCTAssertEqual(summary.trainingDaysBreakdown.map(\.category), ["fundamentals", "accuracy", "combined"])
+        XCTAssertEqual(summary.durationBars.map(\.minutes), [18, 9, 0, 0, 22])
+        XCTAssertEqual(summary.durationBars.last?.end, end)
+        XCTAssertEqual(vm.categoryComparison.first?.previousValue, 20)
+        XCTAssertEqual(vm.categoryComparison.first?.currentValue, 60)
+
+        let cases: [(CueLanguage, [String], [String])] = [
+            (.simplified, ["综合训练", "基本功训练", "准度练习"], ["1/1 局", "6/10 球", "3/5 次"]),
+            (.traditional, ["綜合訓練", "基本功訓練", "準度練習"], ["1/1 局", "6/10 球", "3/5 次"]),
+            (.english, ["Mixed drills", "Fundamentals", "Accuracy"], ["1/1 rack", "6/10 balls", "3/5 attempts"])
+        ]
+        for (language, categories, scores) in cases {
+            let bars = vm.durationBars(language: language)
+            XCTAssertEqual(bars.map(\.date), [start, day(3, 4), day(3, 11), day(3, 18), day(3, 25)])
+            XCTAssertEqual(bars.map { Int(($0.hours * 60).rounded()) }, [18, 9, 0, 0, 22])
+            let ranks = vm.categorySuccessRates
+            XCTAssertEqual(ranks.map(\.id), ["combined", "fundamentals", "accuracy"])
+            XCTAssertEqual(ranks.compactMap { DrillCategory(rawValue: $0.id) }.map(language.historyCategory), categories)
+            XCTAssertEqual(ranks.map(language.statsScore), scores)
+            XCTAssertEqual(ranks.map(\.units), [Set(["局"]), Set(["球"]), Set(["次"])])
+            XCTAssertEqual(vm.readRequest(scope: scope), request)
+        }
+        XCTAssertEqual(TrainingReadCommit.generation(in: container), generation)
+        XCTAssertFalse(context.hasChanges)
+    }
+
+    func test_historyAccess_displayLocaleDoesNotMoveSixtiethDay() throws {
+        let today = try XCTUnwrap(calendar.date(from: .init(year: 2024, month: 3, day: 31, hour: 20)))
+        let cutoff = try XCTUnwrap(calendar.date(from: .init(year: 2024, month: 2, day: 1)))
+        for language in [CueLanguage.simplified, .traditional, .english] {
+            var cal = calendar
+            cal.locale = language.historyLocale
+            XCTAssertEqual(HistoryAccessController.cutoffDate(now: today, calendar: cal), cutoff)
+            for premium in [false, true] {
+                XCTAssertTrue(HistoryAccessController.isAccessible(date: cutoff, isPremium: premium, now: today, calendar: cal))
+                XCTAssertEqual(HistoryAccessController.isAccessible(date: cutoff.addingTimeInterval(-1),
+                    isPremium: premium, now: today, calendar: cal), premium)
+            }
+        }
+    }
+
     func testYearProjectionIncludesPartialMonthsAndExcludesTomorrow() async throws {
         let container = try container(), context = ModelContext(container)
         context.autosaveEnabled = false
@@ -456,7 +572,9 @@ import SwiftData
         try context.saveTrainingChanges()
         for _ in 0..<100 { if try await store.step(lease: lease).complete { break } }
         let after = try await stats()
-        XCTAssertEqual(baseline, after, "Simulation details do not participate in formal training statistics")
+        var expected = baseline
+        expected.insights.unreadable = 1
+        XCTAssertEqual(expected, after, "An unreadable practice only adds a warning and leaves all metrics unchanged")
         let monthly = try await TrainingAnalyticsRead.monthly(store: store, lease: lease,
             generation: TrainingReadCommit.generation(in: container), scope: scope, interval: range)
         XCTAssertEqual(monthly.value.durationMinutes, 12)

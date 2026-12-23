@@ -25,7 +25,19 @@ struct Endpoint {
 }
 
 struct EmptyResponse: Decodable {}
-struct APIErrorBody: Decodable { let message: String; let code: String? }
+// Identity decisions depend on a stable code even when the server omits its display text.
+struct APIErrorBody: Decodable {
+    let message: String?
+    let code: String?
+    private enum CodingKeys: CodingKey { case message, code }
+
+    init(from decoder: Decoder) throws {
+        let fields = try decoder.container(keyedBy: CodingKeys.self)
+        // The optional description is not part of the stable identity code contract.
+        code = try fields.decodeIfPresent(String.self, forKey: .code)
+        message = try? fields.decodeIfPresent(String.self, forKey: .message)
+    }
+}
 
 protocol APITokenStore: Sendable {
     func load(_ key: KeychainService.Key) -> String?
@@ -76,7 +88,16 @@ enum APIDateCoding {
 }
 
 final class APIClient: Sendable {
-    static let shared = APIClient()
+    static let shared = APIClient(loginSession: URLSession(configuration: loginConfiguration()))
+
+    // Wait for the first connection after switching back from the provider.
+    // A one-use code must never be replayed by application-level retry logic.
+    static func loginConfiguration() -> URLSessionConfiguration {
+        let config = URLSessionConfiguration.ephemeral
+        config.waitsForConnectivity = true
+        config.timeoutIntervalForResource = 30
+        return config
+    }
     // A sync operation's opt-in follows child calls, including an automatic 401 retry.
     @TaskLocal static var syncIsCurrent: (@MainActor @Sendable () -> Bool)?
 
@@ -86,6 +107,7 @@ final class APIClient: Sendable {
 
     private let baseURL: URL?
     private let session: URLSession
+    private let loginSession: URLSession
     private let encoder: JSONEncoder
     private let decoder: JSONDecoder
     private let tokenStore: any APITokenStore
@@ -94,10 +116,12 @@ final class APIClient: Sendable {
 
     init(baseURL: URL? = AppConfig.apiBaseURL,
          session: URLSession = .shared,
+         loginSession: URLSession? = nil,
          tokenStore: any APITokenStore = KeychainAPITokenStore(),
          notificationCenter: NotificationCenter = .default) {
         self.baseURL = baseURL
         self.session = session
+        self.loginSession = loginSession ?? session
         self.tokenStore = tokenStore
         self.notificationCenter = notificationCenter
 
@@ -142,7 +166,8 @@ final class APIClient: Sendable {
             throw URLError(.notConnectedToInternet)
         }
         #endif
-        if ["/auth/login-apple", "/auth/login-wechat", "/auth/bind-apple", "/auth/bind-wechat"].contains(endpoint.path) {
+        let loginPath = ["/auth/login-apple", "/auth/login-wechat"].contains(endpoint.path)
+        if loginPath || ["/auth/bind-apple", "/auth/bind-wechat"].contains(endpoint.path) {
             var request = try buildRequest(endpoint)
             guard request.url?.scheme?.lowercased() == "https" else {
                 throw AppError.networkError("授权需要加密连接，请检查服务器网址")
@@ -152,14 +177,39 @@ final class APIClient: Sendable {
                 try authorize(&request, expectedAccountID: endpoint.expectedAccountID)
             }
             // A single-use authorization code must not be forwarded by a redirect or retried after a 401.
-            let (data, response) = try await session.data(for: request, delegate: APIRedirectDelegate())
-            return try validatedData(data, response)
+            try Task.checkCancellation()
+            let data: Data, response: URLResponse
+            let log = Logger(subsystem: "com.youbilliards.cuephys", category: "Auth")
+            do {
+                (data, response) = try await (loginPath ? loginSession : session)
+                    .data(for: request, delegate: APIRedirectDelegate())
+            } catch {
+                if loginPath {
+                    log.error("Login transport failed, code=\(String((error as NSError).code), privacy: .public)")
+                    // A cancelled task is an explicit exit. A cancelled connection
+                    // without a cancelled task needs a visible, retryable notice.
+                    try Task.checkCancellation()
+                    if (error as? URLError)?.code == .cancelled || error is CancellationError {
+                        throw URLError(.networkConnectionLost)
+                    }
+                }
+                throw error
+            }
+            try Task.checkCancellation()
+            if loginPath, let http = response as? HTTPURLResponse {
+                log.info("Login exchange HTTP \(http.statusCode, privacy: .public)")
+            }
+            let operation: IdentityRequest? = endpoint.method == .post ? (loginPath ? .login : .binding) : nil
+            return try validatedData(data, response, identity: operation)
         }
         try await checkSyncConsent()
         let requestRefreshToken = tokenStore.load(.refreshToken)
         var request = try buildRequest(endpoint, rawBody: rawBody, contentType: contentType)
         try authorize(&request, expectedAccountID: endpoint.expectedAccountID)
-        let (data, response) = try await perform(request)
+        // Account editors distinguish cancellation, offline and timeout. Preserve the
+        // existing transport contract for sync, token refresh and all other endpoints.
+        let profileRequest = endpoint.path == "/user/profile" || endpoint.path == "/user/avatar"
+        let (data, response) = try await perform(request, preserveURLFailure: profileRequest)
 
         if let http = response as? HTTPURLResponse, http.statusCode == 401 {
             try await checkSyncConsent()
@@ -185,7 +235,7 @@ final class APIClient: Sendable {
             try await checkSyncConsent()
             var retry = try buildRequest(endpoint, rawBody: rawBody, contentType: contentType)
             try authorize(&retry, expectedAccountID: endpoint.expectedAccountID)
-            let (retryData, retryResponse) = try await perform(retry)
+            let (retryData, retryResponse) = try await perform(retry, preserveURLFailure: profileRequest)
             return try validatedData(retryData, retryResponse)
         }
         return try validatedData(data, response)
@@ -209,7 +259,12 @@ final class APIClient: Sendable {
             throw AppError.networkError("Invalid URL")
         }
         var req = URLRequest(url: url)
-        if endpoint.expectedAccountID != nil { req.cachePolicy = .reloadIgnoringLocalCacheData }
+        // Older servers allowed long-lived URL caching for /user/avatar?v=…
+        // Revisions are unique only within an account. AvatarStore owns offline copies.
+        if endpoint.expectedAccountID != nil || endpoint.path.hasPrefix("/user/") || endpoint.path.hasPrefix("/auth/") {
+            req.cachePolicy = .reloadIgnoringLocalCacheData
+            req.setValue("no-store", forHTTPHeaderField: "Cache-Control")
+        }
         req.httpMethod = endpoint.method.rawValue
         req.setValue(contentType ?? "application/json", forHTTPHeaderField: "Content-Type")
         req.timeoutInterval = 30
@@ -253,26 +308,36 @@ final class APIClient: Sendable {
         catch { return nil }
     }
 
-    private func perform(_ request: URLRequest) async throws -> (Data, URLResponse) {
+    private func perform(_ request: URLRequest, preserveURLFailure: Bool = false) async throws -> (Data, URLResponse) {
         do {
             return try await session.data(for: request, delegate: APIRedirectDelegate())
         } catch {
             let code = (error as NSError).code
             Logger(subsystem: "com.youbilliards.cuephys", category: "Auth")
-                .error("API transport failed; code=\(code)")
+                .error("API transport failed; code=\(String(code), privacy: .public)")
+            if preserveURLFailure, error is URLError || error is CancellationError { throw error }
             throw AppError.networkError("网络连接失败，请检查网络后重试")
         }
     }
 
-    private func validatedData(_ data: Data, _ response: URLResponse) throws -> Data {
+    private enum IdentityRequest { case login, binding }
+
+    private func validatedData(_ data: Data, _ response: URLResponse, identity: IdentityRequest? = nil) throws -> Data {
         guard let http = response as? HTTPURLResponse else {
             throw AppError.networkError("无效的服务器响应")
         }
         guard (200..<300).contains(http.statusCode) else {
             let errBody = try? decoder.decode(APIErrorBody.self, from: data)
-            if http.statusCode == 409 {
-                if errBody?.code == "IDENTITY_NOT_REGISTERED" { throw AccountIdentityError.unregistered }
-                if errBody?.code == "IDENTITY_CONFLICT" { throw AccountIdentityError.conflict }
+            // Other 403s (including birthday restrictions) do not imply a missing declaration.
+            switch (identity, http.statusCode, errBody?.code) {
+            case (.login, 403, "AGE_CONFIRMATION_REQUIRED"):
+                throw AccountIdentityError.ageConfirmationRequired
+            case (.login, 409, "IDENTITY_NOT_REGISTERED"):
+                throw AccountIdentityError.unregistered
+            case (.binding, 409, "IDENTITY_CONFLICT"):
+                throw AccountIdentityError.conflict
+            default:
+                break
             }
             throw AppError.serverError(
                 statusCode: http.statusCode,

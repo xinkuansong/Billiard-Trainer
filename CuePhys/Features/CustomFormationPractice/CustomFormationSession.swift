@@ -42,7 +42,7 @@ final class CustomFormationSession: ObservableObject, Identifiable {
     private var trialKeys: [String] = []
     private var startBoard: BoardSnapshot
     private var startKeys: [String]
-    private var startTemplateID: UUID?
+    private(set) var startTemplateID: UUID?
     private var subscriptions = Set<AnyCancellable>()
     private let progressStore: CustomFormationProgressStore?
     private let restoredProgress: CustomFormationProgress?

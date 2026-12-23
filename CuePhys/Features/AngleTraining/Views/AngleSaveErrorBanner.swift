@@ -13,6 +13,7 @@ enum AngleResultSaveFailure {
 }
 
 struct AngleSaveErrorBanner: View {
+    @Environment(\.cueLanguage) private var language
     let message: String
     let retry: () -> Void
 
@@ -20,32 +21,40 @@ struct AngleSaveErrorBanner: View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             HStack(alignment: .top, spacing: Spacing.sm) {
                 Image(systemName: "exclamationmark.triangle.fill")
-                    .font(.system(size: 13, weight: .semibold))
-                Text(message)
+                    .font(.footnote.weight(.semibold))
+                    .accessibilityHidden(true)
+                Text(language.angleSaveMessage(message))
                     .accessibilityIdentifier("angleRecovery.message")
-                    .font(.btFootnote)
+                    .font(.footnote)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
             }
             HStack {
                 Spacer()
-                Button("重试", action: retry)
-                    .accessibilityIdentifier("angleRecovery.retry")
-                    .buttonStyle(.plain)
-                    .font(.system(size: 13, weight: .semibold, design: .rounded))
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, Spacing.md)
-                    .padding(.vertical, 6)
-                    .background(Capsule().fill(Color.white.opacity(0.22)))
+                Button(action: retry) {
+                    Text(language.text(.accountRetry))
+                        .font(.system(.footnote, design: .rounded, weight: .semibold))
+                        .padding(.horizontal, Spacing.md)
+                        .padding(.vertical, 6)
+                        .background(Capsule().fill(Color.black.opacity(0.18)))
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityIdentifier("angleRecovery.retry")
+                .buttonStyle(.plain)
             }
         }
         .foregroundStyle(.white)
         .padding(Spacing.md)
-        .background(Color.btDestructive.opacity(0.92),
-                    in: RoundedRectangle(cornerRadius: BTRadius.md))
+        .background {
+            // Keep white copy legible over both the light quiz and the dark scene.
+            Color.btDestructive
+                .overlay(Color.black.opacity(0.20))
+                .clipShape(RoundedRectangle(cornerRadius: BTRadius.md))
+        }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("练习记录提示")
+        .accessibilityLabel(language.text(.angleRecoveryBanner))
     }
 }
 
@@ -71,5 +80,18 @@ extension View {
     func angleSaveErrorBanner(message: String?,
                               retry: @escaping () -> Void) -> some View {
         modifier(AngleSaveErrorBannerModifier(message: message, retry: retry))
+    }
+}
+
+extension CueLanguage {
+    /// Only the app's known recovery states have translations. Keep unrecognized
+    /// content intact instead of guessing whether the last answer was retained.
+    func angleSaveMessage(_ source: String) -> String {
+        switch source {
+        case "成绩未能保存。本题答案已保留，请重试。": text(.angleAnswerUnsaved)
+        case "本次操作未能保存，请重试。": text(.angleActionUnsaved)
+        case "暂时无法继续上次练习，请重试或重新设置。": text(.practiceRetryOrReset)
+        default: source
+        }
     }
 }

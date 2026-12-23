@@ -106,13 +106,15 @@ struct BTAdaptiveToolActionStyle: ButtonStyle {
 
 /// Same quota and unlock action as the scene gate, using document colors.
 struct BTAdaptiveToolLimitGate: View {
+    @Environment(\.cueLanguage) private var language
     var compact = false
     let onUnlock: () -> Void
     var body: some View {
         VStack(spacing: Spacing.md) {
-            Text("今日免费次数已用完").font(.btSubheadlineSemibold).foregroundStyle(.btText)
+            Text(language.text(.tableLimitReached)).font(.btSubheadlineSemibold).foregroundStyle(.btText)
             if !compact {
-                Text("每日可免费练习 \(AngleUsageLimiter.dailyLimit) 题，升级 Pro 后不限次数。")
+                Text(language.text(AngleUsageLimiter.dailyLimit == 1 ? .tableFreeDailyOne : .tableFreeDaily)
+                    .replacingOccurrences(of: "{count}", with: String(AngleUsageLimiter.dailyLimit)))
                     .font(.btFootnote).foregroundStyle(.btText)
                     .multilineTextAlignment(.center)
             }
@@ -144,17 +146,17 @@ struct BTAdaptiveToolLimitGate: View {
 /// 自由试打 →「击球」；解演示 →「击打」；PlanThree →「打一」（D13）；忙碌态见下。
 enum BTStrikeTitle {
     /// 自由试打页主击（FreePlay / ShotSim / Composer 自由 / Silu / Snooker / Batch / Bank·自由）。
-    static let freePlay = "击球"
+    static let freePlay = CueLanguage.simplified.text(.layoutShoot)
     /// 解演示主击（Bank/Diamond 求解态、Composer 序列模式）。
-    static let solutionDemo = "击打"
+    static let solutionDemo = CueLanguage.simplified.text(.layoutPlayDemo)
     /// PlanThree 主击（D13 保留）。
-    static let planThree = "打一"
+    static let planThree = CueLanguage.simplified.text(.tablePlayFirst)
     /// 击球进行中（自由试打 / 反解打出）。
-    static let freePlayBusy = "击球中"
+    static let freePlayBusy = CueLanguage.simplified.text(.layoutShooting)
     /// 序列演示进行中，点击请求「打完当前杆后停」（v28 Q1：演示可暂停，故不再用只读的「演示中」）。
-    static let sequencePause = "暂停"
+    static let sequencePause = CueLanguage.simplified.text(.layoutPause)
     /// 序列演示已暂停，点击从下一杆继续。
-    static let sequenceResume = "继续"
+    static let sequenceResume = CueLanguage.simplified.text(.layoutResume)
 
     /// 全量合法值（grep / 审查用）。
     static let allLegal: Set<String> = [
@@ -166,12 +168,13 @@ enum BTStrikeTitle {
 // MARK: - 台面网格设置项（条 16：4x8 网格，入各球桌页设置菜单）
 
 struct BTTableGridMenuToggle: View {
+    @Environment(\.cueLanguage) private var language
     @ObservedObject private var prefs = UserPreferences.shared
     /// 本页场景；切换后立即应用（其他页面进场时按偏好自动应用）。
     let scene: AngleTrainingScene
 
     var body: some View {
-        Toggle("台面网格 4×8", isOn: Binding(
+        Toggle(language.text(.settingsGrid), isOn: Binding(
             get: { prefs.showTableGrid },
             set: { newValue in
                 prefs.showTableGrid = newValue
@@ -184,10 +187,11 @@ struct BTTableGridMenuToggle: View {
 /// 近球瞄准特写 HUD 开关（v23 E3）。默认开启；关闭后近区拖轮不再浮出特写，
 /// 毫米级精调增益不受影响（两者可独立取舍）。
 struct BTAimCloseupMenuToggle: View {
+    @Environment(\.cueLanguage) private var language
     @ObservedObject private var prefs = UserPreferences.shared
 
     var body: some View {
-        Toggle("瞄准特写", isOn: Binding(
+        Toggle(language.text(.settingsCloseup), isOn: Binding(
             get: { prefs.showAimCloseup },
             set: { prefs.showAimCloseup = $0 }
         ))
@@ -200,10 +204,14 @@ struct BTAimCloseupMenuToggle: View {
 /// 瞄准模式切换：单个胶囊按钮，显示当前模式，点击切换到另一模式。
 /// `solvedLabel`/`solvedIcon` 可定制非自由态文案（默认「进袋」；翻袋/反射解球页用「求解」，W6）。
 struct BTAimModeToggleButton: View {
+    @Environment(\.cueLanguage) private var language
     /// 当前是否自由模式。
     let isFree: Bool
     var isDisabled: Bool = false
-    var solvedLabel: String = "进袋"
+    var solvedLabel: String?
+    private var modeLabel: String {
+        isFree ? language.text(.tableFreeMode) : (solvedLabel ?? language.text(.tablePocketMode))
+    }
     var solvedIcon: String = "circle.circle"
     let onToggle: () -> Void
 
@@ -212,7 +220,7 @@ struct BTAimModeToggleButton: View {
             HStack(spacing: 5) {
                 Image(systemName: isFree ? "scope" : solvedIcon)
                     .font(.system(size: 12, weight: .semibold))
-                Text(isFree ? "自由" : solvedLabel)
+                Text(modeLabel)
                     .font(.system(size: 13, weight: .semibold, design: .rounded))
                 Image(systemName: "arrow.2.squarepath")
                     .font(.system(size: 10, weight: .semibold))
@@ -226,7 +234,7 @@ struct BTAimModeToggleButton: View {
         .buttonStyle(BTPressableStyle.capsule)
         .disabled(isDisabled)
         .opacity(isDisabled ? 0.42 : 1)
-        .accessibilityLabel("瞄准模式：\(isFree ? "自由" : solvedLabel)，点击切换")
+        .accessibilityLabel(language.text(.tableSwitchAim).replacingOccurrences(of: "{mode}", with: modeLabel))
     }
 }
 
@@ -278,16 +286,19 @@ struct BTTextActionButton: View {
 // MARK: - 击球 / 上一杆 / 回放 动作列（右侧角袋下方竖排，条 18.2）
 
 struct BTShotActionColumn: View {
+    @Environment(\.cueLanguage) private var language
     /// 主击文案：必须取自 `BTStrikeTitle` 合法值（G24 / C25）。
-    var strikeTitle: String = BTStrikeTitle.freePlay
+    var strikeTitle: String?
+    var strikeAccessibilityLabel: String?
     var strikeEnabled: Bool
     var onStrike: () -> Void
     /// 中钮文案：真 `undoLastShot` 页用「上一杆」；`replayCurrent`（重打）页传「重打」（v7 C5/D4）。
-    var undoTitle: String = "上一杆"
+    var undoTitle: String?
+    var undoAccessibilityLabel: String?
     var undoEnabled: Bool
     var onUndo: () -> Void
     /// 下钮文案：默认「回放」；序列演示模式传「重播本杆」。
-    var playbackTitle: String = "回放"
+    var playbackTitle: String?
     var playbackEnabled: Bool
     var onPlayback: () -> Void
     /// 按钮宽度（贴边右柱用窄款，默认 46；见 `ShotStageMetrics.actionColumnWidth`）。
@@ -295,11 +306,13 @@ struct BTShotActionColumn: View {
 
     var body: some View {
         VStack(spacing: 8) {
-            BTTextActionButton(title: strikeTitle, role: .primary,
+            BTTextActionButton(title: strikeTitle ?? language.text(.layoutShoot), role: .primary,
                                isDisabled: !strikeEnabled, width: buttonWidth, action: onStrike)
-            BTTextActionButton(title: undoTitle, isDisabled: !undoEnabled,
+                .accessibilityLabel(strikeAccessibilityLabel ?? strikeTitle ?? language.text(.layoutShoot))
+            BTTextActionButton(title: undoTitle ?? language.text(.tablePreviousShort), isDisabled: !undoEnabled,
                                width: buttonWidth, action: onUndo)
-            BTTextActionButton(title: playbackTitle, isDisabled: !playbackEnabled,
+                .accessibilityLabel(undoAccessibilityLabel ?? undoTitle ?? language.text(.layoutPreviousShot))
+            BTTextActionButton(title: playbackTitle ?? language.text(.layoutReplay), isDisabled: !playbackEnabled,
                                width: buttonWidth, action: onPlayback)
         }
         .btTrainingPillObstacle()
@@ -310,6 +323,7 @@ struct BTShotActionColumn: View {
 
 /// Silu / PlanThree / Snooker 左下求解柱。Slot L1（开球等）由宿主叠在下方，外形见 `BTSlotL1Button`。
 struct BTSolverLeftColumn: View {
+    @Environment(\.cueLanguage) private var language
     var canSolve: Bool
     var onSolve: () -> Void
     var canNext: Bool
@@ -326,10 +340,11 @@ struct BTSolverLeftColumn: View {
 
     var body: some View {
         VStack(spacing: 8) {
-            BTTextActionButton(title: "求解", role: .primary,
+            BTTextActionButton(title: language.text(.tableSolve), role: .primary,
                                isDisabled: !canSolve, width: buttonWidth, action: onSolve)
-            BTTextActionButton(title: "下一解",
+            BTTextActionButton(title: language.text(.tableNextShort),
                                isDisabled: !canNext, width: buttonWidth, action: onNext)
+                .accessibilityLabel(language.text(.layoutNextSolution))
         }
     }
 }
@@ -506,6 +521,7 @@ typealias SolverFramePreference = BTShotPageFramePreference
 /// - **反解训练**：`solveRange` + `onClearTable` + `onReset`（Silu / PlanThree / Snooker）
 /// - **自由击打**：`pageExtras` ± `onClearTable`/`onReset`（Composer / FreePlay / ShotSim）
 struct BTSolverMoreMenu<SolveRange: View, PageExtras: View>: View {
+    @Environment(\.cueLanguage) private var language
     @Environment(\.dailyHUDControls) private var dailyHUD
     let scene: AngleTrainingScene
     var onPrinciple: (() -> Void)? = nil
@@ -524,11 +540,11 @@ struct BTSolverMoreMenu<SolveRange: View, PageExtras: View>: View {
         Menu {
             if let onPrinciple {
                 Section {
-                    Button("原理说明", systemImage: "info.circle") { onPrinciple() }
+                    Button(language.text(.tablePrinciple), systemImage: "info.circle") { onPrinciple() }
                 }
             }
             if hasSolveRange {
-                Section("求解范围") { solveRange() }
+                Section(language.text(.tableSolveRange)) { solveRange() }
             }
             if !displaySectionLast { displaySection }
             pageExtras()
@@ -536,12 +552,12 @@ struct BTSolverMoreMenu<SolveRange: View, PageExtras: View>: View {
             if onClearTable != nil || onReset != nil {
                 Section {
                     if let onClearTable {
-                        Button("清空桌面", systemImage: "trash", role: clearTableRole) {
+                        Button(language.text(.tableClear), systemImage: "trash", role: clearTableRole) {
                             onClearTable()
                         }
                     }
                     if let onReset {
-                        Button("恢复默认", systemImage: "arrow.counterclockwise") {
+                        Button(language.text(.tableRestore), systemImage: "arrow.counterclockwise") {
                             onReset()
                         }
                     }
@@ -554,12 +570,12 @@ struct BTSolverMoreMenu<SolveRange: View, PageExtras: View>: View {
                 .background { BTHUDControlBackground(shape: Circle(), normal: dailyHUD ? HUDStyle.controlBackground : .clear) }
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("更多")
+        .accessibilityLabel(language.text(.layoutMore))
         .modifier(OptionalAccessibilityIdentifier(accessibilityId))
     }
 
     private var displaySection: some View {
-        Section("显示") {
+        Section(language.text(.tableDisplay)) {
             BTTableGridMenuToggle(scene: scene)
             if showsAimCloseupToggle { BTAimCloseupMenuToggle() }
         }
@@ -658,6 +674,7 @@ private struct OptionalAccessibilityIdentifier: ViewModifier {
 // 渲染本按钮。外形尺寸 = `ShotStageMetrics.breakButtonSize`。
 
 struct BTBreakSideButton: View {
+    @Environment(\.cueLanguage) private var language
     var isEnabled: Bool
     var action: () -> Void
 
@@ -667,7 +684,7 @@ struct BTBreakSideButton: View {
         Button(action: action) {
             VStack(spacing: 2) {
                 BreakRackGlyph(color: isEnabled ? HUDStyle.accent : .white.opacity(0.35), size: 16)
-                Text("开球")
+                Text(language.text(.layoutBreak))
                     .font(.system(size: 12, weight: .semibold, design: .rounded))
                     .foregroundStyle(isEnabled ? HUDStyle.accent : .white.opacity(0.35))
             }
@@ -677,12 +694,13 @@ struct BTBreakSideButton: View {
         .buttonStyle(.plain)
         .disabled(!isEnabled)
         .accessibilityIdentifier("break.entry")
-        .accessibilityLabel("开球")
+        .accessibilityLabel(language.text(.layoutBreak))
     }
 }
 
 /// Camera-only observation for exercises whose ball and pocket choices are fixed.
 struct BTSceneObservationMenu: View {
+    @Environment(\.cueLanguage) private var language
     let scene: AngleTrainingScene
     let targetNode: SCNNode?
     let pocketIndex: Int?
@@ -692,18 +710,18 @@ struct BTSceneObservationMenu: View {
 
     var body: some View {
         Menu {
-            Button("查看全桌", systemImage: "rectangle") {
+            Button(language.text(.tableViewAll), systemImage: "rectangle") {
                 _ = scene.cameraRig?.observeWholeTable()
             }
             .accessibilityIdentifier("\(identifierPrefix).observe.table")
-            Button("查看母球", systemImage: "circle") { observe(scene.cueBallNode) }
+            Button(language.text(.tableViewCue), systemImage: "circle") { observe(scene.cueBallNode) }
                 .disabled(scene.cueBallNode?.isHidden != false)
                 .accessibilityIdentifier("\(identifierPrefix).observe.cue")
-            Button("查看目标球", systemImage: "scope") { observe(targetNode) }
+            Button(language.text(.tableViewObject), systemImage: "scope") { observe(targetNode) }
                 .disabled(targetNode?.isHidden != false)
                 .accessibilityIdentifier("\(identifierPrefix).observe.target")
             if let pocketIndex {
-                Button("查看目标袋", systemImage: "viewfinder") {
+                Button(language.text(.tableViewPocket), systemImage: "viewfinder") {
                     let pockets = AngleSceneCalculator.pocketPositions(surfaceY: scene.surfaceY)
                     guard pockets.indices.contains(pocketIndex) else { return }
                     scene.cameraRig?.observe(at: pockets[pocketIndex])
@@ -711,7 +729,7 @@ struct BTSceneObservationMenu: View {
                 .disabled(!(0..<6).contains(pocketIndex))
                 .accessibilityIdentifier("\(identifierPrefix).observe.pocket")
             }
-            Button("回到瞄准", systemImage: "arrow.uturn.backward", action: onReturnToAim)
+            Button(language.text(.tableReturnAim), systemImage: "arrow.uturn.backward", action: onReturnToAim)
                 .disabled(!canReturnToAim)
                 .accessibilityIdentifier("\(identifierPrefix).observe.aim")
         } label: {
@@ -721,8 +739,8 @@ struct BTSceneObservationMenu: View {
         }
         .foregroundStyle(.white.opacity(0.7))
         .buttonStyle(.plain)
-        .accessibilityLabel("视角")
-        .accessibilityHint("只改变观察位置，不改变目标或瞄准方向")
+        .accessibilityLabel(language.text(.tableViewpoint))
+        .accessibilityHint(language.text(.tableViewpointHint))
         .accessibilityIdentifier("\(identifierPrefix).observation")
     }
 

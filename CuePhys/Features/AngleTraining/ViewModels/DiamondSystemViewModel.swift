@@ -227,8 +227,9 @@ final class DiamondSystemViewModel: ObservableObject, BoardMemoryHosting {
             && mode == .solve && !isPlaying && !isSolving && !isDragging
             && scene.cueBallNode?.isHidden == false && scene.targetBallNodes.first?.isHidden == false
     }
-    var primaryActionTitle: String {
-        isPlaying ? "击球中" : (isSolving && !isAimTableDragging ? "计算中" : "击球")
+    var primaryActionTitle: String { primaryKind.legacyTitle }
+    var primaryKind: TeachingPrimaryAction {
+        isPlaying ? .shooting : (isSolving && !isAimTableDragging ? .calculating : .shoot)
     }
     func requestPrimaryAction() {
         if canStrike { strike() }

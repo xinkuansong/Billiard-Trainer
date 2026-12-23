@@ -197,9 +197,15 @@ final class TwoBallPracticeViewModel: ObservableObject, TeachingTableHost {
         return ["_\(question.ballNumber)": .current, "_\(question.secondBallNumber)": .next]
     }
 
+    var permitsPocketPreview: Bool { record?.current != nil && canAdjust && !isReplaying }
     var selectedPocketIndex: Int { record?.current?.board.pocketIndex ?? 0 }
     var selectedTargetKey: String? { record?.current.map { "_\($0.ballNumber)" } }
-    var onTableKeys: [String] { [PositionPlayBall.cueKey] + [selectedTargetKey, "_8"].compactMap { $0 } }
+    var onTableKeys: [String] {
+        let shot = phase == .result || phase == .summary ? record?.latestShot : nil
+        let removed = shot?.isTrajectoryOnly == false ? shot?.pocketedBalls : nil
+        return practiceTableKeys([(selectedTargetKey, ShotInput.targetBallName),
+            ("_8", TwoBallQuestionPreparer.secondBallName)], pocketed: Array(removed ?? []))
+    }
     var draggableBalls: [SCNNode] { canAdjust ? geometryReference.draggableNodes : [] }
     var selectableBalls: [SCNNode] { [] }
     var isDragging: Bool { geometryReference.dragging }
@@ -231,13 +237,14 @@ final class TwoBallPracticeViewModel: ObservableObject, TeachingTableHost {
         record.map { $0.status != .active || (!$0.configuration.freePractice && $0.totalProcessed >= 15) } == true
             || limiter.isLimitReached
     }
-    var primaryTitle: String {
-        if isReplaying { return "停止" }
+    var primaryTitle: String { primaryKind.legacyTitle }
+    var primaryKind: TeachingPrimaryAction {
+        if isReplaying { return .stop }
         switch phase {
-        case .saveFailed: return "重试保存"
-        case .result: return record?.hasNextRoute == true ? "新轨迹" : shouldFinish ? "查看总结" : "下一题"
-        case .playing: return "击球中"
-        default: return record?.shouldSkip == true ? "跳过" : playsStroke ? "击球" : "提交"
+        case .saveFailed: return .retrySave
+        case .result: return record?.hasNextRoute == true ? .newRoute : shouldFinish ? .viewSummary : .nextQuestion
+        case .playing: return .shooting
+        default: return record?.shouldSkip == true ? .skip : playsStroke ? .shoot : .submit
         }
     }
     var outcomeText: String { record?.latestShot?.resultText(mode: mode) ?? "已跳过当前轨迹" }

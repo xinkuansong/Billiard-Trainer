@@ -82,6 +82,8 @@ struct PlanListView: View {
     @Query(sort: \CustomPlan.createdAt, order: .reverse) private var customPlans: [CustomPlan]
     @EnvironmentObject private var subscriptionManager: SubscriptionManager
     @Environment(AppRouter.self) private var router
+    @Environment(\.cueLanguage) private var language
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.modelContext) private var modelContext
     @State private var planToDelete: CustomPlan?
     @State private var showDeleteConfirm = false
@@ -118,8 +120,8 @@ struct PlanListView: View {
                             // System content not ready — keep「暂无」tone (F-ST-06).
                             BTEmptyState(
                                 icon: "calendar",
-                                title: "暂无训练计划",
-                                subtitle: "计划内容正在准备中"
+                                title: language.text(.planListEmpty),
+                                subtitle: language.text(.planListPreparing)
                             )
                         }
 
@@ -142,26 +144,34 @@ struct PlanListView: View {
         }
         .animation(BTMotion.easeFast, value: isLoading)
         .background(.btBG)
-        .navigationTitle("训练计划")
+        .navigationTitle(language.text(.planListTitle))
+        #if DEBUG
+        .background {
+            CueLocalizedBackItem(label: language.text(.back))
+                .frame(width: 0, height: 0)
+        }
+        #endif
         .toolbar(.hidden, for: .tabBar)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 NavigationLink(value: TrainingRoute.customPlanBuilder) {
-                    Text("新建")
+                    Text(language.text(.planListNew))
                 }
+                .accessibilityLabel(language.text(.homeNewTemplate))
+                .accessibilityIdentifier("planList.createTemplate")
             }
         }
         .btToast($toast)
         // F-OV-02: destructive clear/delete → confirmationDialog (cancel first).
         .confirmationDialog(
-            "删除模版",
+            language.text(.homeDeleteTemplate),
             isPresented: $showDeleteConfirm,
             titleVisibility: .visible
         ) {
-            Button("取消", role: .cancel) { planToDelete = nil }
-            Button("删除", role: .destructive) { deleteCustomPlan() }
+            Button(language.text(.historyCancel), role: .cancel) { planToDelete = nil }
+            Button(language.text(.historyDelete), role: .destructive) { deleteCustomPlan() }
         } message: {
-            Text("确定要删除「\(planToDelete?.name ?? "")」吗？此操作不可撤销。")
+            Text(language.text(.homeDeleteWarning).replacingOccurrences(of: "{title}", with: planToDelete?.name ?? ""))
         }
     }
 
@@ -174,14 +184,13 @@ struct PlanListView: View {
         Group {
             if !plans.isEmpty {
                 VStack(alignment: .leading, spacing: Spacing.lg) {
-                    officialSectionHeader
+                    sectionHeader(icon: "calendar", eyebrow: .planListOfficial, title: .homePlans, count: plans.count)
                         .padding(.horizontal, Spacing.lg)
 
                     LazyVGrid(
-                        columns: [
-                            GridItem(.flexible(), spacing: Spacing.md),
-                            GridItem(.flexible(), spacing: Spacing.md)
-                        ],
+                        columns: Array(repeating: GridItem(.flexible(), spacing: Spacing.md,
+                                                           alignment: language == .english ? .top : nil),
+                                       count: typeSize.isAccessibilitySize ? 1 : 2),
                         spacing: Spacing.md
                     ) {
                         ForEach(Array(plans.enumerated()), id: \.element.id) { index, plan in
@@ -191,7 +200,11 @@ struct PlanListView: View {
                                     TrainingRoute.planDetail(planId: plan.id)
                                 )
                             } label: {
-                                PlanCard(plan: plan, issueNumber: index + 1, isUnlocked: subscriptionManager.isPremium, status: PlanProgressService.displayState(for: plan.id, in: activePlans))
+                                PlanCard(
+                                    plan: plan, issueNumber: index + 1, isUnlocked: subscriptionManager.isPremium,
+                                    status: PlanProgressService.displayState(for: plan.id, in: activePlans)
+                                )
+                                .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
                             .id(plan.id)
@@ -204,31 +217,35 @@ struct PlanListView: View {
         }
     }
 
-    private var officialSectionHeader: some View {
+    private func sectionHeader(icon: String, eyebrow: CueLanguage.Key, title: CueLanguage.Key, count: Int) -> some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             HStack(spacing: Spacing.xs) {
-                Image(systemName: "calendar")
-                    .font(.btCaption2)
+                Image(systemName: icon)
                     .foregroundStyle(.btBrandSignature)
-                Text("官方")
-                    .font(.btCaption2)
+                    .accessibilityHidden(true)
+                Text(language.text(eyebrow))
                     .foregroundStyle(.btTextTertiary)
             }
+            .font(typeSize.isAccessibilitySize ? .caption2 : .btCaption2)
 
             HStack(alignment: .firstTextBaseline, spacing: Spacing.md) {
-                Text("官方计划")
-                    .font(.btTitle)
+                Text(language.text(title))
+                    .font(typeSize.isAccessibilitySize ? .title3.bold() : .btTitle)
                     .foregroundStyle(.btText)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
 
-                BTGoldRule()
-                    .padding(.bottom, 6)
+                if !typeSize.isAccessibilitySize {
+                    BTGoldRule().padding(.bottom, 6)
+                }
 
-                Spacer()
+                Spacer(minLength: 0)
 
-                Text("\(plans.count)")
-                    .font(.btCaption)
+                Text(String(count))
+                    .font(typeSize.isAccessibilitySize ? .caption : .btCaption)
                     .foregroundStyle(.btTextSecondary)
                     .monospacedDigit()
+                    .fixedSize()
                     .padding(.horizontal, Spacing.sm)
                     .padding(.vertical, 2)
                     .background(.btBGTertiary)
@@ -251,7 +268,7 @@ struct PlanListView: View {
                     TemplatePracticeCounts.make(sessions: trainingSessions, ownerKey: ownerKey)
                 }
                 VStack(alignment: .leading, spacing: Spacing.lg) {
-                    customSectionHeader
+                    sectionHeader(icon: BTIcon.hammer, eyebrow: .planListCustom, title: .historyTemplates, count: customPlans.count)
                         .padding(.horizontal, Spacing.lg)
 
                     VStack(spacing: Spacing.md) {
@@ -265,45 +282,14 @@ struct PlanListView: View {
         }
     }
 
-    private var customSectionHeader: some View {
-        VStack(alignment: .leading, spacing: Spacing.sm) {
-            HStack(spacing: Spacing.xs) {
-                Image(systemName: BTIcon.hammer)
-                    .font(.btCaption2)
-                    .foregroundStyle(.btBrandSignature)
-                Text("自建清单")
-                    .font(.btCaption2)
-                    .foregroundStyle(.btTextTertiary)
-            }
-
-            HStack(alignment: .firstTextBaseline, spacing: Spacing.md) {
-                Text("我的模版")
-                    .font(.btTitle)
-                    .foregroundStyle(.btText)
-
-                BTGoldRule()
-                    .padding(.bottom, 6)
-
-                Spacer()
-
-                Text("\(customPlans.count)")
-                    .font(.btCaption)
-                    .foregroundStyle(.btTextSecondary)
-                    .monospacedDigit()
-                    .padding(.horizontal, Spacing.sm)
-                    .padding(.vertical, 2)
-                    .background(.btBGTertiary)
-                    .clipShape(Capsule())
-            }
-        }
-    }
-
     private func customPlanCard(_ plan: CustomPlan, issueNumber: Int, practiceCount: Int) -> some View {
         let isActive = isUsedToday(plan)
 
         return BTTemplateCard(
             planID: plan.id, issueNumber: issueNumber, title: plan.name,
-            actionNames: plan.drills.sorted { $0.order < $1.order }.map(\.drillNameZh),
+            actionNames: plan.drills.sorted { $0.order < $1.order }.map {
+                CueDrillText.currentName(id: $0.drillId, original: $0.drillNameZh, language: language)
+            },
             isScheduled: isActive, practiceCount: practiceCount,
             editIdentifier: "planList.template.edit.\(plan.id)",
             onEdit: {
@@ -313,27 +299,23 @@ struct PlanListView: View {
         ) {
             Menu {
                 NavigationLink(value: TrainingRoute.customPlanEdit(planId: plan.id)) {
-                    Label("编辑", systemImage: "pencil")
+                    Label(language.text(.summaryEdit), systemImage: "pencil")
                 }
                 Button {
                     requestUseForToday(plan)
                 } label: {
-                    Label(isActive ? "已在今日安排" : "加入今日安排", systemImage: "plus.circle")
+                    Label(language.text(isActive ? .homeAlreadyScheduled : .homeAddLesson), systemImage: "plus.circle")
                 }
                 Button(role: .destructive) {
                     requestDelete(plan)
                 } label: {
-                    Label("删除", systemImage: "trash")
+                    Label(language.text(.historyDelete), systemImage: "trash")
                 }
             } label: {
-                Image(systemName: BTIcon.menuCircle)
-                    .font(.btCallout)
-                    .foregroundStyle(.btTextTertiary)
-                    .frame(width: 44, height: 24)
-                    .contentShape(Rectangle())
+                BTTemplateMenuIcon()
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("管理模版，\(plan.name)")
+            .accessibilityLabel(language.text(.homeManageTemplate).replacingOccurrences(of: "{title}", with: plan.name))
             .accessibilityIdentifier("planList.template.menu.\(plan.id)")
         }
         .onLongPressGesture { requestDelete(plan) }
@@ -357,7 +339,7 @@ struct PlanListView: View {
 
     private func requestUseForToday(_ plan: CustomPlan) {
         if isUsedToday(plan) {
-            BTToast.present("已是今日训练", tone: .info) { toast = $0 }
+            BTToast.present(language.text(.planListAlreadyToday), tone: .info) { toast = $0 }
             return
         }
         addTemplateToToday(plan)
@@ -375,10 +357,10 @@ struct PlanListView: View {
         }
         do {
             _ = try TodayTrainingScheduleService(context: modelContext).addTemplate(plan)
-            BTToast.present("已加入今日安排") { toast = $0 }
+            BTToast.present(language.text(.homeAddedLesson)) { toast = $0 }
         } catch {
             print("[PlanListView] add template failed: \(error)")
-            BTToast.present("无法加入今日安排，请稍后重试", tone: .error) { toast = $0 }
+            BTToast.present(language.text(.planListAddFailed), tone: .error) { toast = $0 }
         }
     }
 
@@ -406,7 +388,7 @@ struct PlanListView: View {
         } catch {
             writer.rollback()
             print("[PlanListView] delete failed: \(error)")
-            BTToast.present("删除失败，请稍后重试", tone: .error) { toast = $0 }
+            BTToast.present(language.text(.homeDeleteTemplateFailed), tone: .error) { toast = $0 }
         }
     }
 
@@ -489,38 +471,76 @@ struct CustomPlanThumbnail: View {
 // MARK: - Plan Card
 
 private struct PlanCard: View {
+    @Environment(\.cueLanguage) private var language
+    @Environment(\.dynamicTypeSize) private var typeSize
     let plan: OfficialPlan
     let issueNumber: Int
     let isUnlocked: Bool
     let status: String?
 
-    private var levelName: String {
-        let raw = plan.targetLevel.components(separatedBy: "→").last?.trimmingCharacters(in: .whitespaces) ?? plan.targetLevel
-        return DrillLevel(rawValue: raw)?.displayName ?? plan.targetLevel
-    }
-
     var body: some View {
-        BTContentGridCard(
-            title: plan.nameZh,
-            subtitle: "\(plan.stages.count) 阶段 · \(plan.lessonCount) 课",
-            coverAspectRatio: 4.0 / 3.0
-        ) {
-            ZStack(alignment: .topTrailing) {
-                BTPlanCover(
-                    planId: plan.id,
-                    targetLevel: plan.targetLevel,
-                    issueNumber: issueNumber,
-                    mode: .list
-                )
-                if plan.isPremium {
-                    BTProBadge(isUnlocked: isUnlocked)
-                        .padding(Spacing.sm)
+        let display = CuePlanText.resolve(planID: plan.id, language: language)
+        let localized = display.text("nameZh", fallback: "")
+        let title = localized.isEmpty ? plan.nameZh : localized
+        let showOriginal = language != .simplified && localized.isEmpty
+
+        if typeSize.isAccessibilitySize {
+            // The shared grid shell uses a fixed headline size. Let both lines
+            // of the single-column card follow Dynamic Type without a line cap.
+            VStack(alignment: .leading, spacing: 0) {
+                poster.aspectRatio(4.0 / 3.0, contentMode: .fit)
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    Text(title).font(.headline).foregroundStyle(.btText)
+                    details(showOriginal: showOriginal)
                 }
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, Spacing.md)
+                .padding(.vertical, Spacing.sm)
             }
-            .overlay(alignment: .bottomTrailing) {
-                BTPlanActivationBadge(status: status).padding(Spacing.sm)
+            .background(.btBGSecondary, in: RoundedRectangle(cornerRadius: BTRadius.md))
+        } else {
+            BTContentGridCard(title: title, coverAspectRatio: 4.0 / 3.0,
+                              titleLineLimit: language == .english ? nil : 3) {
+                poster
+            } meta: {
+                details(showOriginal: showOriginal)
             }
         }
+    }
+
+    private var poster: some View {
+        ZStack(alignment: .topTrailing) {
+            BTPlanCover(
+                planId: plan.id,
+                targetLevel: plan.targetLevel,
+                issueNumber: issueNumber,
+                mode: .list
+            )
+            if plan.isPremium {
+                BTProBadge(isUnlocked: isUnlocked).padding(Spacing.sm)
+            }
+        }
+        .overlay(alignment: .bottomTrailing) {
+            BTPlanActivationBadge(status: status).padding(Spacing.sm)
+        }
+    }
+
+    private func details(showOriginal: Bool) -> some View {
+        let stages = language.countText(plan.stages.count == 1 ? .homeOneStage : .homeManyStages, plan.stages.count)
+        let lessons = language.countText(plan.lessonCount == 1 ? .homeOneLesson : .homeManyLessons, plan.lessonCount)
+        return VStack(alignment: .leading, spacing: Spacing.xs) {
+            ViewThatFits(in: .horizontal) {
+                Text(stages + " · " + lessons).fixedSize()
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    Text(stages)
+                    Text(lessons)
+                }
+            }
+            if showOriginal { Text(language.text(.homePlanOriginal)) }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .font(typeSize.isAccessibilitySize ? .caption : .btCaption)
+        .foregroundStyle(.btTextSecondary)
     }
 }
 

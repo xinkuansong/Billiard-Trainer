@@ -8,7 +8,7 @@ struct TrainingSummaryView: View {
     let overallSuccessRate: Double
     let drillSummaries: [DrillSummary]
     let trainingNote: String
-    var planText: CuePlanText? = nil
+    var currentDrillName: (UUID, CueLanguage) -> String? = { _, _ in nil }
     /// Returns `true` when the session was persisted successfully.
     let onSave: () async -> Bool
     let onGenerateShareImage: () -> Void
@@ -34,12 +34,15 @@ struct TrainingSummaryView: View {
     }
 
     var body: some View {
+        let scores = CueScoreText(language: language, includesNonBallScores: drillSummaries.contains {
+            $0.sets.contains { CueScoreText.isNonBall($0.unitLabel) }
+        })
         ZStack(alignment: .top) {
             VStack(spacing: 0) {
                 ScrollView {
                     VStack(spacing: Spacing.xxl) {
-                        statsGrid
-                        drillBreakdownSection
+                        statsGrid(scores)
+                        drillBreakdownSection(scores)
                         if TrainingItemNote.visible(trainingNote) != nil {
                             noteSection
                         }
@@ -93,7 +96,7 @@ struct TrainingSummaryView: View {
 
     // MARK: - Stats Grid (2×2 + 1 full-width)
 
-    private var statsGrid: some View {
+    private func statsGrid(_ scores: CueScoreText) -> some View {
         VStack(spacing: Spacing.md) {
             HStack(spacing: Spacing.md) {
                 statCard(
@@ -108,7 +111,10 @@ struct TrainingSummaryView: View {
             }
             HStack(spacing: Spacing.md) {
                 statCard(label: language.text(.summarySets), value: "\(totalSets)", unit: language == .english ? nil : language.text(.summarySetUnit), icon: "square.grid.3x3.fill", iconColor: .btPrimary)
-                statCard(label: language.text(.summarySuccesses), value: "\(totalBallsMade)", unit: language == .english ? nil : language.text(.summarySuccessUnit), icon: "circle.inset.filled", iconColor: .btDataSecondary)
+                statCard(label: scores.includesNonBallScores ? scores.metric : language.text(.summarySuccesses),
+                         value: "\(totalBallsMade)",
+                         unit: language == .english || scores.includesNonBallScores ? nil : language.text(.summarySuccessUnit),
+                         icon: "circle.inset.filled", iconColor: .btDataSecondary)
             }
             successRateCard
         }
@@ -120,7 +126,7 @@ struct TrainingSummaryView: View {
             HStack {
                 Text(label)
                     .font(.btFootnote)
-                    .foregroundStyle(.btTextTertiary)
+                    .foregroundStyle(.btTextAnnotation)
                 Spacer()
                 Image(systemName: icon)
                     .font(.btHeadline)
@@ -137,7 +143,7 @@ struct TrainingSummaryView: View {
                 if let unit {
                     Text(unit)
                         .font(.btFootnote).fontWeight(.semibold)
-                        .foregroundStyle(.btTextSecondary)
+                        .foregroundStyle(secondaryInk)
                 }
             }
         }
@@ -153,11 +159,13 @@ struct TrainingSummaryView: View {
     }
 
     private var successRateCard: some View {
-        VStack(alignment: .leading, spacing: Spacing.md) {
+        let target = drillSummaries.reduce(0) { $0 + $1.totalBallsPossible }
+        let percent = TrainingSuccessRate.percent(made: totalBallsMade, target: target) ?? 0
+        return VStack(alignment: .leading, spacing: Spacing.md) {
             HStack {
                 Text(language.text(.summarySuccessRate))
                     .font(.btFootnote)
-                    .foregroundStyle(.btTextSecondary)
+                    .foregroundStyle(secondaryInk)
                 Spacer()
                 Image(systemName: "chart.bar.fill")
                     .font(.btHeadline)
@@ -165,13 +173,13 @@ struct TrainingSummaryView: View {
             }
 
             HStack(alignment: .firstTextBaseline, spacing: 2) {
-                Text("\(Int(animatedRate * 100))")
+                Text("\(statsRevealed ? percent : 0)")
                     .font(.btLargeTitle)
                     .foregroundStyle(.btText)
                     .contentTransition(.numericText())
                 Text("%")
                     .font(.btCallout).fontWeight(.bold)
-                    .foregroundStyle(.btTextSecondary)
+                    .foregroundStyle(secondaryInk)
             }
 
             GeometryReader { geo in
@@ -194,7 +202,7 @@ struct TrainingSummaryView: View {
 
     // MARK: - Drill Breakdown
 
-    private var drillBreakdownSection: some View {
+    private func drillBreakdownSection(_ scores: CueScoreText) -> some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
             Text(language.text(.summaryDetails))
                 .font(.btHeadline)
@@ -202,7 +210,7 @@ struct TrainingSummaryView: View {
                 .padding(.horizontal, 2)
 
             ForEach(drillSummaries) { drill in
-                drillCard(drill)
+                drillCard(drill, scores: scores)
             }
         }
     }
@@ -217,8 +225,9 @@ struct TrainingSummaryView: View {
         }
     }
 
-    private func drillCard(_ drill: DrillSummary) -> some View {
-        let name = planText?.drillName(id: drill.drillId, original: drill.nameZh, language: language) ?? drill.nameZh
+    private func drillCard(_ drill: DrillSummary, scores: CueScoreText) -> some View {
+        let name = currentDrillName(drill.id, language)
+            ?? CueRecordText.display(drill.nameZh, id: drill.drillId, language: language)
         let title = Text(name)
             .font(.btSubheadlineMedium).fontWeight(.bold)
             .foregroundStyle(.btText)
@@ -241,14 +250,26 @@ struct TrainingSummaryView: View {
                     } else {
                         title.fixedSize(horizontal: false, vertical: true)
                     }
-                    Text("\(language.sets(drill.sets.count)) · \(drill.totalBallsMade)/\(drill.totalBallsPossible)")
-                        .font(.btCaption)
-                        .foregroundStyle(.btTextTertiary)
+                    let count = language.sets(drill.sets.count)
+                    let total = scores.recordedScore(made: drill.totalBallsMade, target: drill.totalBallsPossible,
+                                                     units: drill.sets.map(\.unitLabel))
+                    ViewThatFits(in: .horizontal) {
+                        Text("\(count) · \(total)").fixedSize(horizontal: true, vertical: false)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(count)
+                            Text(total)
+                        }
+                        .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .font(.btCaption)
+                    .foregroundStyle(.btTextAnnotation)
                 }
                 Spacer()
-                Text("\(Int(drill.successRate * 100))%")
+                let usePrimaryRateColor = drill.successRate >= 0.7
+                Text("\(TrainingSuccessRate.percent(made: drill.totalBallsMade, target: drill.totalBallsPossible) ?? 0)%")
                     .font(.btHeadline).fontWeight(.bold)
-                    .foregroundStyle(drillRateColor(drill.successRate))
+                    .foregroundStyle(drillRateColor(usePrimaryRateColor: usePrimaryRateColor))
+                    .brightness(colorScheme == .light && !usePrimaryRateColor ? -0.12 : 0)
                     .fixedSize()
             }
             .padding(Spacing.lg)
@@ -261,7 +282,7 @@ struct TrainingSummaryView: View {
 
             VStack(spacing: 0) {
                 ForEach(drill.sets) { set in
-                    setRow(set)
+                    setRow(set, scores: scores)
                 }
             }
             .padding(.horizontal, Spacing.lg)
@@ -290,7 +311,7 @@ struct TrainingSummaryView: View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             Text(language.text(.summaryItemNote))
                 .font(.btCaption)
-                .foregroundStyle(.btTextSecondary)
+                .foregroundStyle(secondaryInk)
             Text(note)
                 .font(.btFootnote14)
                 .fontWeight(.medium)
@@ -304,18 +325,25 @@ struct TrainingSummaryView: View {
         .accessibilityIdentifier("trainingSummary.itemNote")
     }
 
-    private func setRow(_ set: DrillSummary.SetResult) -> some View {
+    private func setRow(_ set: DrillSummary.SetResult, scores: CueScoreText) -> some View {
         HStack {
             Text(language.text(.summarySetNumber).replacingOccurrences(of: "{index}", with: String(set.id)))
                 .font(.btFootnote14)
-                .foregroundStyle(.btTextSecondary)
+                .foregroundStyle(secondaryInk)
             Spacer()
-            Text("\(set.madeBalls)/\(set.targetBalls)")
+            Text(scores.recordedScore(made: set.madeBalls, target: set.targetBalls, units: [set.unitLabel]))
+                .fixedSize(horizontal: false, vertical: true)
                 .font(.btFootnote14)
                 .foregroundStyle(.btText)
+            // Reserve the same trailing width for an unconfirmed score, including zero.
             Image(systemName: "checkmark.circle.fill")
                 .font(.btCallout)
                 .foregroundStyle(.btPrimary)
+                .opacity(set.isCompleted ? 1 : 0)
+                .accessibilityHidden(!set.isCompleted)
+                .accessibilityRemoveTraits(.isSelected)
+                .accessibilityLabel(language.text(.scheduleCompleted))
+                .accessibilityIdentifier("trainingSummary.completedSet")
         }
         .padding(.vertical, Spacing.sm)
     }
@@ -331,8 +359,13 @@ struct TrainingSummaryView: View {
         .disabled(actionsDisabled)
     }
 
-    private func drillRateColor(_ rate: Double) -> Color {
-        if rate >= 0.7 { return .btPrimary }
+    // On light cards the secondary asset is too faint for small units and actions.
+    private var secondaryInk: Color {
+        colorScheme == .light ? .btTextAnnotation : .btTextSecondary
+    }
+
+    private func drillRateColor(usePrimaryRateColor: Bool) -> Color {
+        if usePrimaryRateColor { return .btPrimary }
         return colorScheme == .dark ? .btTextSecondary : .btWarning
     }
 
@@ -352,7 +385,7 @@ struct TrainingSummaryView: View {
             Text(TrainingItemNote.visible(trainingNote) ?? trainingNote)
                 .accessibilityIdentifier("trainingSummary.note")
                 .font(.btFootnote14).fontWeight(.medium)
-                .foregroundStyle(.btTextSecondary)
+                .foregroundStyle(secondaryInk)
                 .lineSpacing(4)
         }
         .padding(Spacing.xxl)
@@ -391,7 +424,7 @@ struct TrainingSummaryView: View {
                     .contentShape(Rectangle())
                     .font(.btFootnote)
                     .fontWeight(.bold)
-                    .foregroundStyle(.btTextSecondary)
+                    .foregroundStyle(secondaryInk)
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("trainingSummary.history")
@@ -499,7 +532,7 @@ private let previewSummaries: [DrillSummary] = [
             drillCount: 3,
             totalSets: 12,
             totalBallsMade: 87,
-            overallSuccessRate: 0.72,
+            overallSuccessRate: 87.0 / 120,
             drillSummaries: previewSummaries,
             trainingNote: "今天练习走位感觉明显进步，斯诺克直线进袋成功率很高，走位A还需要加强，下组尝试控制力道。",
             onSave: { true },
@@ -518,7 +551,7 @@ private let previewSummaries: [DrillSummary] = [
             drillCount: 3,
             totalSets: 12,
             totalBallsMade: 87,
-            overallSuccessRate: 0.72,
+            overallSuccessRate: 87.0 / 120,
             drillSummaries: previewSummaries,
             trainingNote: "今天练习走位感觉明显进步，斯诺克直线进袋成功率很高，走位A还需要加强，下组尝试控制力道。",
             onSave: { true },
@@ -536,9 +569,9 @@ private let previewSummaries: [DrillSummary] = [
         TrainingSummaryView(
             elapsedSeconds: 45,
             drillCount: 2,
-            totalSets: 6,
-            totalBallsMade: 42,
-            overallSuccessRate: 0.42,
+            totalSets: 4,
+            totalBallsMade: 13,
+            overallSuccessRate: 13.0 / 40,
             drillSummaries: [
                 DrillSummary(
                     id: UUID(), drillId: "drill_c004", nameZh: "握杆稳定性训练", level: .L0,

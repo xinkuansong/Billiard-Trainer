@@ -1951,6 +1951,31 @@ final class DailyPowerReleaseTests: XCTestCase {
 
 @MainActor
 final class DailyAimSelectionTests: XCTestCase {
+    func testNoticeCallbacksResolveLanguageAtDeliveryAndPreserveEvents() {
+        let vm = PositionPlayViewModel()
+        let rules = FreePlayRulesSession(), daily = DailyClearanceController()
+        var spoken: [String] = []
+        let center = BTRuleNoticeCenter(announce: { spoken.append($0) })
+        var language = CueLanguage.simplified
+        FreePlayRulesSession.connect(vm: vm, rules: rules, daily: daily, notices: center,
+                                     mode: .shotSimulation, isEditor: false, isTryout: false,
+                                     noticeLanguage: { language })
+        let raw = CueLanguage.simplified.text(.freeCueLocked)
+        for next in [CueLanguage.english, .traditional, .simplified] {
+            language = next
+            center.clear()
+            spoken.removeAll()
+            vm.onAimSelectionNotice?(raw)
+            vm.onAimSelectionNotice?(raw)
+            vm.onAutomaticPocketFallback?("lower priority")
+            XCTAssertEqual(spoken, [language.text(.freeCueLocked)])
+            XCTAssertEqual(center.message?.text, raw)
+            center.clearSelectionNotice()
+            vm.onAimSelectionNotice?("My note · 保留原句")
+            XCTAssertEqual(spoken.last, "My note · 保留原句")
+        }
+    }
+
     func testSimulationSuspensionInvalidatesPendingStrokeAndRestoresBoard() async throws {
         let vm = PositionPlayViewModel()
         vm.setupScene()
@@ -2081,6 +2106,28 @@ final class DailyAimSelectionTests: XCTestCase {
 
 @MainActor
 final class RuleNoticeTests: XCTestCase {
+    func testPracticeAnnouncementsUseDisplayLanguageAndRetainRawIdentity() {
+        var spoken: [String] = []
+        let center = BTRuleNoticeCenter(announce: { spoken.append($0) })
+        for language in [CueLanguage.simplified, .traditional, .english] {
+            center.clear()
+            spoken.removeAll()
+            center.show(TrainingPracticeNotice.cannotPot, tone: .info, priority: .ruling, localize: language.positionMessage)
+            center.show("当前方向受库边或球遮挡，请调整瞄准方向。", tone: .info, priority: .ruling, localize: language.shotPracticeMessage)
+            center.show("当前线路无法进指定袋，请重打", tone: .info, priority: .ruling, localize: language.defenseMessage)
+            center.show("目标球未进指定袋", tone: .info, priority: .ruling, localize: language.positionMessage)
+            center.show("本杆轨迹暂时无法显示，请重试。", tone: .warning, priority: .ruling, localize: language.defenseMessage)
+            center.show("视角未能保存，请重试。", tone: .warning, priority: .ruling, localize: language.shotPracticeMessage)
+            XCTAssertEqual(center.message?.text, "视角未能保存，请重试。")
+            center.show(language.text(.practiceDefaultsRestored), tone: .success, priority: .terminal)
+            // Accuracy and position events share translations but have distinct original wording.
+            let viewWarning = language == .simplified ? "视角未能保存，请重试。" : language.text(.positionViewUnsaved)
+            XCTAssertEqual(spoken, [language.text(.positionCannotPot), language.text(.accuracyAimBlocked),
+                                    language.text(.positionRouteBlocked), language.text(.positionObjectMiss),
+                                    language.text(.defensePathFailed), viewWarning, language.text(.practiceDefaultsRestored)])
+        }
+    }
+
     func testModeCannotReplaceFoulAndOldExpiryCannotClearNewNotice() async throws {
         let center = BTRuleNoticeCenter()
         center.show("首次", tone: .info, priority: .mode, duration: 0.05)
@@ -4972,3 +5019,140 @@ extension ContinuousTrajectoryPreviewTests {
         #endif
     }
 }
+
+extension PositionPlayFreeAimTests {
+    func testFreeTableProjectionPreservesRulingsAndUnknownMessages() {
+        for language in CueLanguage.allCases {
+            for number in 1...15 {
+                let raw = "按当前规则不能打 \(number) 号球"
+                let expected = language.text(.freeIllegalBall).replacingOccurrences(of: "{number}", with: String(number))
+                XCTAssertEqual(language.freeTableNotice(raw), expected)
+            }
+            for raw in ["按当前规则不能打 16 号球", "按当前规则不能打 01 号球", "自建标题 · 8", ""] {
+                XCTAssertEqual(language.freeTableNotice(raw), raw)
+            }
+            let opening = "对局开始：玩家 A 先击球"
+            XCTAssertEqual(language.dailyMessage(opening), language.text(.dailyRulePlayerAStarts))
+            XCTAssertEqual(language.freeTableNotice(opening), language.text(.dailyRulePlayerAStarts))
+            XCTAssertEqual(language.dailyMessage(opening + " · custom"), opening + " · custom")
+            XCTAssertEqual(language.freeTableNotice("当前直进预测不可用，可调整方向或切换自由模式"), language.text(.multiNoPrediction))
+            XCTAssertEqual(language.freeTableNotice("当前线路不可用，请重新选择目标球或袋口"), language.text(.freeNewTarget))
+            XCTAssertEqual(language.freeTableNotice(CueStrikeAccess.unavailableMessage), language.text(.sceneBlocked))
+            for angle in [0.0, 14.5, 30.0, 48.6, 61.0, 81.0] {
+                let original = AngleSceneCalculator.thicknessName(cutAngle: angle)
+                let compact = language.dynamicThickness(original, compact: true)
+                if language == .simplified || original == "—" { XCTAssertEqual(compact, original) }
+                else { XCTAssertFalse(compact.isEmpty) }
+            }
+        }
+    }
+}
+
+#if DEBUG
+extension GuidedTryoutControlTests {
+    func testSequenceLanguagesKeepRecordedOrderAndLivePocket() throws {
+        let formation = try XCTUnwrap(DrillTryoutBoardStore.formations(for: "drill_c029").first)
+        let vm = PositionPlayViewModel()
+        vm.setupScene()
+        vm.isGuidedTryout = true
+        defer { vm.exitSequenceMode(); vm.clearTable() }
+        XCTAssertEqual(formation.stepCount, 6)
+        vm.configureSequence(formation.steps)
+        vm.enterSequenceMode()
+        let original = vm.statusText
+        XCTAssertEqual(vm.sequenceStatus(in: .english), "Shot 1 of 6 · Play the 8 ball · Low · Soft")
+        XCTAssertEqual(vm.sequenceStatus(in: .traditional), "第 1/6 桿 · 打 8 號球 · 低桿 · 輕")
+        XCTAssertEqual(vm.sequenceStatus(in: .simplified), original)
+        XCTAssertEqual(vm.statusText, original)
+        XCTAssertEqual(vm.sequenceStepIndex, 0)
+        vm.enterTryoutFreeMode(aimMode: .pocket)
+        XCTAssertEqual(vm.tryoutStatusText(orientation: .portrait, language: .english),
+                       "Shot 1 of 6 · Pocketing · 8 ball → right side pocket")
+        XCTAssertEqual(vm.tryoutStatusText(orientation: .landscape, language: .traditional),
+                       "第 1/6 桿 · 進袋 · 8 號球 → 下中袋")
+        XCTAssertEqual(vm.selectedTargetKey, "_8")
+        XCTAssertEqual(vm.selectedPocketIndex, 5)
+        vm.enterTryoutFreeMode(aimMode: .free)
+        for index in 0..<6 {
+            if index > 0 { vm.moveTryoutStep(by: 1) }
+            XCTAssertEqual(vm.tryoutStatusText(orientation: .portrait, language: .english),
+                           "Shot \(index + 1) of 6 · Free aim")
+            XCTAssertEqual(vm.tryoutStatusText(orientation: .landscape, language: .simplified),
+                           vm.tryoutStatusText(orientation: .landscape))
+            XCTAssertEqual(vm.sequenceStepIndex, index)
+            XCTAssertEqual(vm.velocity, formation.steps[index].shot.velocity)
+        }
+        XCTAssertFalse(vm.canGoToNextTryoutStep)
+        vm.moveTryoutStep(by: -1)
+        XCTAssertEqual(vm.tryoutStatusText(orientation: .portrait, language: .traditional), "第 5/6 桿 · 自由瞄準")
+    }
+
+    func testSequenceLanguagesKeepUnavailableStepPaused() {
+        let vm = PositionPlayViewModel()
+        vm.setupScene()
+        vm.isGuidedTryout = true
+        defer { vm.exitSequenceMode(); vm.clearTable() }
+        let board = BoardSnapshot(onTable: ["_1": .init(x: 0.5, y: 0.25)])
+        let shot = PlannedShot(targetKey: "_1", pocket: "topLeft", velocity: 1)
+        vm.configureSequence([.init(before: board, shot: shot, after: board)])
+        vm.enterSequenceMode()
+        vm.toggleSequencePlayback()
+        let raw = vm.statusText
+        XCTAssertTrue(vm.sequenceStatus(in: .english).hasPrefix("Shot 1 of 1 · Play the 1 ball · Center · Very soft"))
+        XCTAssertTrue(vm.sequenceStatus(in: .english).hasSuffix(CueLanguage.english.text(.sequenceCannotContinue)))
+        XCTAssertTrue(vm.sequenceStatus(in: .traditional).hasSuffix(CueLanguage.traditional.text(.sequenceCannotContinue)))
+        XCTAssertEqual(vm.statusText, raw)
+        XCTAssertTrue(vm.isSequencePaused)
+        XCTAssertFalse(vm.canContinueTryoutSequence)
+        XCTAssertEqual(vm.sequenceStepIndex, 0)
+        XCTAssertEqual(Set(vm.onTableKeys), Set(board.onTable.keys))
+    }
+}
+
+extension BatchSelectiveRerecordingTests {
+    func testSequenceLanguagesKeepLegacyArchiveBytesAndTitles() throws {
+        var original = archive()
+        original.name = "序列演示完成"
+        original.steps[0].note = "自由球轨迹已就绪"
+        original.steps[0].potted = [PositionPlayBall.cueKey]
+        original.steps[1].after.onTable.removeValue(forKey: PositionPlayBall.cueKey)
+        let saved = try bytes(original)
+        let loaded = try JSONDecoder().decode(PositionPlaySequence.self, from: saved)
+        XCTAssertNil(loaded.steps[0].shot.selectionContext)
+        let vm = PositionPlayViewModel()
+        vm.setupScene()
+        defer { vm.cancelDailyAttempt() }
+        vm.loadSequenceForSelectiveRerecording(loaded)
+        XCTAssertTrue(vm.beginRerecording(at: 0))
+        XCTAssertEqual(vm.authoringLandingHint(in: .simplified), vm.authoringLandingHint)
+        XCTAssertTrue(try XCTUnwrap(vm.authoringLandingHint(in: .english)).contains("scratched on shot 1"))
+        XCTAssertTrue(vm.beginRerecording(at: 1))
+        XCTAssertTrue(try XCTUnwrap(vm.authoringLandingHint(in: .traditional)).contains("第 2 桿沒有記錄"))
+        XCTAssertTrue(try XCTUnwrap(vm.authoringTemplateHint(in: .english)).hasPrefix("Shot 2 of 3"))
+        XCTAssertEqual(vm.authoringTemplateHint(in: .simplified), vm.authoringTemplateHint)
+        vm.resumeSequenceAppending()
+        XCTAssertNil(vm.authoringLandingHint(in: .english))
+        XCTAssertNil(vm.authoringTemplateHint(in: .traditional))
+        XCTAssertEqual(vm.sequence.name, "序列演示完成")
+        XCTAssertEqual(vm.sequence.steps[0].note, "自由球轨迹已就绪")
+        XCTAssertEqual(try bytes(vm.sequence), saved)
+    }
+}
+#endif
+
+#if DEBUG
+extension PositionPlayFreeAimTests {
+    func testProjectionKeepsOriginalEditorNotifications() {
+        let keys: [CueLanguage.Key] = [.sequenceModeFree, .sequenceModePocket, .sequenceSelectFirst,
+                                       .sequenceNoLine, .sequenceNoPocket, .sequenceAimChanged, .sequenceNoRoute]
+        for key in keys {
+            let original = CueLanguage.simplified.text(key)
+            for language in CueLanguage.allCases {
+                XCTAssertEqual(language.freeTableNotice(original), language.text(key))
+                let unknown = "我的走位 · " + original
+                XCTAssertEqual(language.freeTableNotice(unknown), unknown)
+            }
+        }
+    }
+}
+#endif

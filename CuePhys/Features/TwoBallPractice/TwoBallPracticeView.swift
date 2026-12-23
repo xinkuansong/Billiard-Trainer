@@ -2,6 +2,7 @@ import SwiftUI
 import SwiftData
 
 struct TwoBallPracticeView: View {
+    @Environment(\.cueLanguage) private var language
     @StateObject private var vm: TwoBallPracticeViewModel
     @ObservedObject private var tablePreferences = TablePreferencesStore.shared
     @ObservedObject private var owner = CurrentOwnerContext.shared
@@ -25,7 +26,7 @@ struct TwoBallPracticeView: View {
         Group {
             switch vm.phase {
             case .loading:
-                ProgressView("正在读取练习…")
+                ProgressView(language.text(.positionLoading))
             case .settings:
                 SceneTrainingSettings(route: vm.route, configuration: vm.record?.configuration ?? .init(),
                     restarting: vm.record != nil, showsSpinOptions: true,
@@ -41,7 +42,7 @@ struct TwoBallPracticeView: View {
                     if vm.phase == .summary {
                     Button { vm.reviewLastQuestion() } label: {
                         Color.black.opacity(0.45).ignoresSafeArea()
-                    }.buttonStyle(.plain).accessibilityLabel("返回最后一题")
+                    }.buttonStyle(.plain).accessibilityLabel(language.text(.positionReviewLast))
                         .accessibilityIdentifier("twoBall.reviewLast")
                     if let record = vm.record {
                         TrainingFinishContent(metrics: record.finishMetrics,
@@ -76,7 +77,8 @@ struct TwoBallPracticeView: View {
         }
         .onChange(of: vm.notice) { _, event in
             guard let event else { operationNotices.clear(); return }
-            operationNotices.show(event.text, tone: .info, priority: .ruling)
+            operationNotices.show(event.text, tone: .info, priority: .ruling,
+                                  localize: language.positionMessage)
         }
         .onDisappear { questionNotices.clear(); resultNotices.clear(); operationNotices.clear() }
         .overlay(alignment: .topLeading) {
@@ -89,12 +91,13 @@ struct TwoBallPracticeView: View {
             #endif
         }
         .sheet(isPresented: $vm.needsSubscription, onDismiss: { vm.subscriptionDismissed() }) { SubscriptionView() }
-        .alert("练习提示", isPresented: Binding(get: { vm.message != nil }, set: { if !$0 { vm.message = nil } })) {
-            Button("知道了") { vm.message = nil }
-        } message: { Text(vm.message ?? "") }
+        .alert(language.text(.positionPracticeAlert), isPresented: Binding(get: { vm.message != nil }, set: { if !$0 { vm.message = nil } })) {
+            Button(language.text(.summaryDismiss)) { vm.message = nil }
+        } message: { Text(language.positionMessage(vm.message ?? "")) }
     }
     private var questionPrompt: String {
-        "①进\(PocketDisplay.name(index: vm.selectedPocketIndex, orientation: pocketOrientation)) · ②走\(PocketDisplay.name(index: vm.record?.current?.secondPocket ?? 0, orientation: pocketOrientation))"
+        language.twoBallPrompt(first: vm.selectedPocketIndex, second: vm.record?.current?.secondPocket ?? 0,
+                               orientation: pocketOrientation)
     }
     private var resultNoticeID: String? {
         guard (vm.phase == .result || vm.phase == .aiming || vm.phase == .saveFailed),
@@ -103,34 +106,30 @@ struct TwoBallPracticeView: View {
     }
     private var resultNoticeText: String {
         guard let shot = vm.record?.latestShot else { return "" }
-        if shot.failure == "第一球未进指定袋" || (vm.mode == .free && shot.continuationUnavailable == true) {
-            return TrainingPracticeNotice.cannotPot
-        }
         let previous = vm.record?.showingResult == false && !vm.isReplaying
-        let prefix = previous ? "上杆" : "本杆"
-        let text: String
-        if let failure = shot.failure {
-            text = "\(prefix)得分 0.0 分 · \(failure)"
-        } else if vm.mode == .trajectory {
-            text = "\(prefix)得分 \(String(format: "%.1f", shot.trajectoryScore)) 分"
-        } else if let score = shot.freeScore {
-            text = "\(prefix)得分 \(String(format: "%.1f", score)) 分"
-        } else if let difficulty = shot.difficulty {
-            text = "旧版难度 \(String(format: "%.3f", difficulty.value))"
-        } else { text = "\(prefix)无正向直击线路" }
-        return text
+        return language.twoBallResult(shot, mode: vm.mode, previous: previous)
+    }
+    private var showsPreviousScore: Bool {
+        vm.record?.latestShot != nil && vm.record?.showingResult == false && !vm.isBusy
+    }
+    private var latestScoreTitle: String {
+        language.text(showsPreviousScore ? .positionLastScore : .positionThisScore)
+    }
+    private var shortScoreTitle: String? {
+        guard language == .english else { return nil }
+        return language.text(showsPreviousScore ? .tablePreviousShort : .tableScore)
     }
     private var information: [BTTeachingInformation] {
         var result: [BTTeachingInformation] = []
         if let notice = operationNotices.message {
-            return [.init(text: notice.text, kind: .notice, symbol: "info.circle", identifier: "twoBall.notice")]
+            return [.init(text: language.positionMessage(notice.text), kind: .notice, symbol: "info.circle", identifier: "twoBall.notice")]
         }
         if questionNotices.message != nil {
             result.append(.init(text: questionPrompt, kind: .notice, symbol: "info.circle", identifier: "twoBall.question"))
         }
         if resultNotices.message != nil, !hidesPendingScore, vm.record?.latestShot != nil {
             result.append(.init(text: resultNoticeText, kind: .readout, symbol: "info.circle", identifier: "twoBall.result",
-                detailText: vm.mode == .free ? vm.record?.latestShot?.scoreDetails : nil))
+                detailText: vm.mode == .free ? vm.record?.latestShot?.positionDetails(in: language) : nil))
         }
         return result
     }
@@ -144,7 +143,7 @@ struct TwoBallPracticeView: View {
             assessmentMode: true, allowsAssessmentSpinEditing: true,
             defersStrikeAccessUntilSubmission: false,
             locksSceneInteraction: vm.isBusy, isAnimating: vm.isBusy, allowsObservationWhileAnimating: vm.isTeachingShotRolling, paletteEnabled: false,
-            allowsPocketSelection: false, primaryTitle: vm.primaryTitle,
+            allowsPocketSelection: false, primaryKind: vm.primaryKind,
             primaryEnabled: (vm.isReplaying || !vm.isBusy || vm.phase == .saveFailed)
                 && !vm.cameraTransitionBusy && !vm.temporaryTopDownActive,
             onPrimary: {
@@ -154,17 +153,18 @@ struct TwoBallPracticeView: View {
                 else { vm.strike() }
             }, onPaletteTap: { _ in },
             menuItems: [
-                .init(id: "twoBall.trainingSettings", group: .practice, title: "训练设置", disclosure: true, disabled: vm.isBusy,
+                .init(id: "twoBall.trainingSettings", group: .practice, title: language.text(.templateSettings), disclosure: true, disabled: vm.isBusy,
                       action: { vm.openSettings() }),
-                .init(id: "twoBall.finish", group: .practice, title: "结束练习", disabled: vm.isBusy, action: { vm.finish() })
+                .init(id: "twoBall.finish", group: .practice, title: language.text(.positionFinish), disabled: vm.isBusy, action: { vm.finish() })
             ], refreshTrajectory: {}, onLayoutEditingChanged: vm.layoutEditingChanged,
             layoutEditingBlocked: vm.isBusy,
             onSpinChange: { vm.setSpin($0, $1) }, paletteKeys: vm.record?.current.map { ["_\($0.ballNumber)", "_\($0.secondBallNumber)"] } ?? [], maximumPaletteCount: 2, paletteRoles: vm.paletteRoles, showsPaletteRoleNumbers: true)
     }
     private var tablePage: some View {
-        BTTeachingTablePage(vm: vm, titleLabel: vm.title, identifier: "twoBall", preferencePage: vm.preferencePage,
+        BTTeachingTablePage(vm: vm, titleLabel: language.text(.sceneTwoBall), identifier: "twoBall", preferencePage: vm.preferencePage,
             onTrainingViewChange: { vm.switchTrainingView(to: $0) }, velocity: Binding(get: { Double(vm.instrumentInput.velocity) }, set: { vm.velocity = $0 }),
-            planning: controls, information: information, usesStandardTitle: true, fitsLongTitle: true, showsPalette: true,
+            planning: controls, information: information, avoidsNoticeBallOverlap: true, projectsNoticeInStage: true,
+            permitsHorizontalNoticeClearance: true, usesStandardTitle: true, fitsLongTitle: true, showsPalette: true,
             onPocketOrientationChange: { pocketOrientation = $0 },
             pairedLeftContent: { layout in
                 AnyView(VStack(spacing: layout.groupSpacing) {
@@ -185,10 +185,11 @@ struct TwoBallPracticeView: View {
                         ? AnyLayout(HStackLayout(spacing: layout.groupSpacing))
                         : AnyLayout(VStackLayout(spacing: layout.groupSpacing))
                     actions {
-                        BTHUDCompactAction(title: vm.playsStroke ? "重打" : "重试", symbol: "arrow.uturn.backward", size: layout.auxiliarySize) { vm.retry() }
+                        BTHUDCompactAction(title: language.text(vm.playsStroke ? .tableRetryShort : .positionRetryShort), symbol: "arrow.uturn.backward", size: layout.auxiliarySize) { vm.retry() }
                             .disabled(!vm.canRetry)
+                            .accessibilityLabel(language.text(vm.playsStroke ? .layoutRetryShot : .layoutRetry))
                             .accessibilityIdentifier("twoBall.retry")
-                            .freeControlItem("shot.undo", name: vm.playsStroke ? "重打" : "重试")
+                            .freeControlItem("shot.undo", key: vm.playsStroke ? .layoutRetryShot : .layoutRetry)
                         if vm.canReplayReference || vm.demonstrationInput != nil {
                             BTPracticeDemonstrationButton(enabled: vm.canReplayReference, size: layout.auxiliarySize,
                                 identifier: "twoBall.referenceReplay", action: vm.replayReference)
@@ -197,58 +198,64 @@ struct TwoBallPracticeView: View {
                                 enabled: vm.canAdjust && !vm.cameraTransitionBusy,
                                 size: layout.auxiliarySize, identifier: "twoBall.geometry",
                                 prepare: { vm.prepareGeometryReference() })
-                                .freeControlItem("shot.replay", name: "测量")
+                                .freeControlItem("shot.replay", key: .layoutMeasure)
                         }
                     }
                 }.frame(width: layout.columnWidth))
             },
-            title: { Text(vm.title) }, leftContent: { _ in EmptyView() }, status: { EmptyView() })
+            title: { Text(language.text(.sceneTwoBall)) }, leftContent: { _ in EmptyView() }, status: { EmptyView() })
     }
 
     private var sidebarInformation: some View {
         TwoBallSidebarLayout {
-            sidebarMetric("题目", value: (vm.record?.configuration.freePractice == true || !subscriptionManager.isPremium)
+            sidebarMetric(language.text(.positionQuestion), value: (vm.record?.configuration.freePractice == true || !subscriptionManager.isPremium)
                 ? "\(vm.record?.questionNumber ?? 1)" : "\(vm.record?.questionNumber ?? 1)/15",
                 identifier: "twoBall.questionInfo", compact: false)
-            sidebarMetric("均分", value: displayedAverage.map { String(format: "%.1f", $0) } ?? "—",
+            sidebarMetric(language.text(.positionAverage), value: displayedAverage.map { String(format: "%.1f", $0) } ?? "—",
                           identifier: "twoBall.averageScore", compact: false)
             VStack(spacing: Spacing.xs) {
                 VStack(spacing: 2) {
-                    Text(vm.cutAngleDegrees.map { "切角 \(Int($0.rounded()))°" } ?? "切角 —")
+                    Text(language.positionCutAngle(vm.cutAngleDegrees.map { Int($0.rounded()) }))
+                        .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                     ThicknessOverlapIcon(cutAngle: vm.cutAngleDegrees ?? 0)
                         .opacity(vm.cutAngleDegrees == nil ? 0.3 : 1).accessibilityHidden(true)
                 }
                 .font(.btCaption2).monospacedDigit().foregroundStyle(HUDStyle.valueMeasured)
                 .accessibilityElement(children: .combine).accessibilityIdentifier("twoBall.cutAngle")
                 if vm.mode == .trajectory, let question = vm.record?.current {
-                    Text("轨迹: \(question.routeIndex + 1)/\(question.routes.count)")
+                    Text(language.text(.positionPathIndex)
+                        .replacingOccurrences(of: "{index}", with: String(question.routeIndex + 1))
+                        .replacingOccurrences(of: "{total}", with: String(question.routes.count)))
                         .font(.btCaption2).monospacedDigit().foregroundStyle(HUDStyle.valueMeasured)
-                        .fixedSize(horizontal: true, vertical: false).accessibilityIdentifier("twoBall.routeInfo")
+                        .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("twoBall.routeInfo")
                 }
             }
             VStack(spacing: Spacing.xs) {
                 if vm.mode == .trajectory {
-                    routeLegend("目标", color: Color(SeparationRouteStyle.target), dash: SeparationRouteStyle.legendDash)
+                    routeLegend(language.text(.sceneTarget), color: Color(SeparationRouteStyle.target), dash: SeparationRouteStyle.legendDash)
                 }
                 if vm.shouldShowReference {
-                    routeLegend("参考", color: Color(SeparationRouteStyle.reference), dash: SeparationRouteStyle.legendDash)
+                    routeLegend(language.text(.positionReference), color: Color(SeparationRouteStyle.reference), dash: SeparationRouteStyle.legendDash)
                         .accessibilityIdentifier("twoBall.referenceLegend")
-                        .accessibilityValue("中杆中力，无高低杆、无左右塞，杆速2.0")
+                        .accessibilityValue(language.text(.positionReferenceHint))
                 }
                 if vm.record?.latestShot != nil {
-                    routeLegend("实际", color: Color(vm.actualRoutePresentation.color(SeparationRouteStyle.actual)), dash: SeparationRouteStyle.legendDash)
+                    routeLegend(language.text(.positionActual), color: Color(vm.actualRoutePresentation.color(SeparationRouteStyle.actual)), dash: SeparationRouteStyle.legendDash)
                         .accessibilityIdentifier("twoBall.actualLegend")
                 }
             }
-            sidebarMetric(vm.mode == .trajectory ? "轨迹均分" : "本题均分", value: vm.record?.currentRouteAverage(
+            sidebarMetric(language.text(vm.mode == .trajectory ? .positionPathAverage : .positionQuestionAverage), value: vm.record?.currentRouteAverage(
                 excluding: hidesPendingScore ? vm.record?.latestShot?.id : nil).map { String(format: "%.1f", $0) } ?? "—",
-                identifier: "twoBall.routeAverageScore", compact: false)
-            if vm.mode == .free, !hidesPendingScore, let detail = vm.record?.latestShot?.scoreDetails {
+                identifier: "twoBall.routeAverageScore", compact: false,
+                shortTitle: vm.mode == .free && language == .english ? language.text(.positionQuestionAvgShort) : nil)
+            if vm.mode == .free, !hidesPendingScore, let detail = vm.record?.latestShot?.positionDetails(in: language) {
                 BTScoreDetailsButton(detail: detail, identifier: "twoBall.latestScore") {
-                    sidebarMetric(vm.latestScoreTitle, value: latestValue, identifier: "twoBall.scoreValue", compact: false, showsInfo: true)
+                    sidebarMetric(latestScoreTitle, value: latestValue, identifier: "twoBall.scoreValue",
+                                  compact: false, showsInfo: true, shortTitle: shortScoreTitle)
                 }
             } else {
-                sidebarMetric(vm.latestScoreTitle, value: latestValue, identifier: "twoBall.latestScore", compact: false)
+                sidebarMetric(latestScoreTitle, value: latestValue, identifier: "twoBall.latestScore", compact: false)
             }
         }
     }
@@ -265,10 +272,12 @@ struct TwoBallPracticeView: View {
         return vm.record?.averageScore
     }
 
-    private func sidebarMetric(_ title: String, value: String, identifier: String, compact: Bool, showsInfo: Bool = false) -> some View {
+    private func sidebarMetric(_ title: String, value: String, identifier: String, compact: Bool, showsInfo: Bool = false,
+                               shortTitle: String? = nil) -> some View {
         VStack(spacing: compact ? 0 : 2) {
             HStack(spacing: 2) {
-                Text(title)
+                Text(shortTitle ?? title).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                    .accessibilityLabel(title)
                 if showsInfo { Image(systemName: "info.circle").accessibilityHidden(true) }
             }.font(.btCaption2).foregroundStyle(HUDStyle.labelColor)
             Text(value).font(.btCaption.weight(.semibold)).monospacedDigit().foregroundStyle(.white).lineLimit(1)
@@ -278,11 +287,16 @@ struct TwoBallPracticeView: View {
     }
 
     private func routeLegend(_ label: String, color: Color, dash: [CGFloat]) -> some View {
-        HStack(spacing: Spacing.xs) {
-            Path { path in path.move(to: .init(x: 0, y: 1)); path.addLine(to: .init(x: 14, y: 1)) }
-                .stroke(color, style: StrokeStyle(lineWidth: 1.5, dash: dash))
-                .frame(width: 14, height: 2).accessibilityHidden(true)
-            Text(label).font(.btCaption2).foregroundStyle(.white)
+        let swatch = Path { path in path.move(to: .init(x: 0, y: 1)); path.addLine(to: .init(x: 14, y: 1)) }
+            .stroke(color, style: StrokeStyle(lineWidth: 1.5, dash: dash))
+            .frame(width: 14, height: 2).accessibilityHidden(true)
+        let name = Text(label).font(.btCaption2).foregroundStyle(.white)
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: Spacing.xs) { swatch; name }.fixedSize()
+            VStack(spacing: 2) {
+                swatch
+                name.multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+            }
         }.accessibilityElement(children: .combine)
     }
 }
@@ -308,6 +322,112 @@ private struct TwoBallSidebarLayout: Layout {
             view.place(at: .init(x: bounds.midX, y: y), anchor: .top,
                        proposal: .init(width: bounds.width, height: sizes[index].height))
             y += sizes[index].height+gap
+        }
+    }
+}
+
+private extension TwoBallShot {
+    func positionDetails(in language: CueLanguage) -> String? {
+        guard language != .simplified else { return scoreDetails }
+        guard let total = freeScore else { return nil }
+        let reason = failure.map { language.positionMessage($0) }
+            ?? (continuationUnavailable == true ? language.text(.positionNextMiss) : nil)
+        return language.positionScoreDetails(comfort, total: total, reason: reason)
+    }
+}
+
+private extension CueLanguage {
+    func twoBallPrompt(first: Int, second: Int, orientation: PocketDisplay.Orientation) -> String {
+        text(.positionPairPrompt)
+            .replacingOccurrences(of: "{first}", with: PocketDisplay.name(index: first, orientation: orientation, language: self))
+            .replacingOccurrences(of: "{second}", with: PocketDisplay.name(index: second, orientation: orientation, language: self))
+    }
+
+    func twoBallResult(_ shot: TwoBallShot, mode: TwoBallMode, previous: Bool) -> String {
+        if shot.failure == "第一球未进指定袋" || (mode == .free && shot.continuationUnavailable == true) {
+            return text(.positionCannotPot)
+        }
+        let prefix = text(previous ? .positionPrevious : .positionCurrent)
+        if let failure = shot.failure {
+            return text(.positionShotFailure)
+                .replacingOccurrences(of: "{shot}", with: prefix)
+                .replacingOccurrences(of: "{reason}", with: positionMessage(failure))
+        }
+        if let score = mode == .trajectory ? shot.trajectoryScore : shot.freeScore {
+            return text(.positionShotScore)
+                .replacingOccurrences(of: "{shot}", with: prefix)
+                .replacingOccurrences(of: "{score}", with: String(format: "%.1f", score))
+        }
+        if let difficulty = shot.difficulty {
+            return text(.positionLegacyDifficulty)
+                .replacingOccurrences(of: "{value}", with: String(format: "%.3f", difficulty.value))
+        }
+        return text(.positionNoPath).replacingOccurrences(of: "{shot}", with: prefix)
+    }
+}
+
+// Shared only by the position-play exercises. These captions never enter a saved shot.
+extension CueLanguage {
+    func positionCutAngle(_ degrees: Int?) -> String {
+        guard let degrees else { return text(.positionCutMissing) }
+        return text(.positionCut).replacingOccurrences(of: "{angle}", with: String(degrees))
+    }
+
+    func positionScoreDetails(_ score: TwoBallComfortScore.Result?, total: Double, reason: String?,
+                              direction: MiddlePocketDirectionScore.Result? = nil) -> String {
+        if self == .simplified {
+            return TwoBallComfortScore.details(score, total: total, reason: reason, direction: direction)
+        }
+        // The overlay uses the original key and ideographic space to detect,
+        // separate and localize the total. Use saved components without recomputing.
+        let visible = reason == nil ? score : nil
+        func row(_ key: Key, _ number: Double?) -> String {
+            text(key) + "　" + (number.map { String(format: "%.1f", $0) } ?? "—")
+        }
+        var rows = [row(.multiAngle, visible?.angle), row(.multiDistance, visible?.distance), row(.multiSpace, visible?.space)]
+        if visible != nil, let direction {
+            rows.append(text(.multiDirection) + "　×" + String(format: "%.2f", direction.coefficient))
+        }
+        rows.append(CueLanguage.simplified.text(.tableScore) + "　" + String(format: "%.1f", total))
+        if let reason {
+            rows += ["", text(.multiZeroScore).replacingOccurrences(of: "{reason}", with: reason)]
+        } else if score == nil {
+            rows += ["", text(.multiNoComponents)]
+        }
+        return rows.joined(separator: "\n")
+    }
+
+    /// Match complete, fixed application notices only. Preserve unrecognized values.
+    func positionMessage(_ source: String) -> String {
+        guard self != .simplified else { return source }
+        switch source {
+        case "0分，无法进指定袋，请重打": return text(.positionCannotPot)
+        case "无法进指定袋": return text(.positionNoDirectRoute)
+        case "目标球未进指定袋": return text(.positionObjectMiss)
+        case "第一球未进指定袋": return text(.positionFirstMiss)
+        case "未先碰第一球": return text(.positionWrongFirst)
+        case "碰动第二球": return text(.positionSecondMoved)
+        case "下一球无法直进指定袋": return text(.positionNextMiss)
+        case "未能开始练习，请重试。": return text(.positionStartFailed)
+        case "参考轨迹暂时无法生成，可重试或继续练习。": return text(.positionReferenceFailed)
+        case "本杆未能完成，请重试。": return text(.positionShotFailed)
+        case "本题的轨迹记录过大，请调整打点或力度后重试；尚未扣除题数。": return text(.positionRecordingLarge)
+        case "未能保存本杆，请重试保存；尚未扣除题数。": return text(.positionSaveShotFailed)
+        case "示范暂时无法播放，请重试。": return text(.positionDemoFailed)
+        case "未能恢复本杆，请重试。": return text(.positionRestoreFailed)
+        case "操作尚未保存，请重试。": return text(.positionActionUnsaved)
+        case "暂时无法进入下一题，请重试。": return text(.positionNextFailed)
+        case "练习尚未保存，请重试。": return text(.positionUnsaved)
+        case "视图选择尚未保存，请重试。": return text(.positionViewUnsaved)
+        case "账号已切换，请重新开始练习。": return text(.positionOwnerChanged)
+        case "中杆参考不可用，可调整打点后击球": return text(.positionRefBlocked)
+        case "中杆参考线路不可用": return text(.positionRefUnavailable)
+        case "当前打点受库边或球遮挡，请调整打点后击球。": return text(.positionTipBlocked)
+        case "当前线路无法进指定袋，请重打": return text(.positionRouteBlocked)
+        case "请先碰库，再碰目标球": return text(.kickAimCushionFirst)
+        case "母球落袋": return text(.multiScratch)
+        case "暂时无法更新练习次数，请重试。": return text(.multiQuotaFailed)
+        default: return source
         }
     }
 }

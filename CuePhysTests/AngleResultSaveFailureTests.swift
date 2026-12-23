@@ -359,3 +359,106 @@ extension SceneCheckpointRecoveryTests {
         XCTAssertEqual(repository.saved.first?.id, resultID)
     }
 }
+
+extension AngleResultSaveFailureTests {
+    func testPredictionReadingKeepsPrecisionAndErrorBands() {
+        for language in CueLanguage.allCases {
+            for actual in [45.0, 45.05, 44.6, 47.6, 48, 48.1, 55, 55.1] {
+                let error = abs(45 - actual)
+                let record = GeometricAngleViewModel.AnswerRecord(actualAngle: actual, userAngle: 45, error: error)
+                let key: CueLanguage.Key = error <= 3 ? .quizAccurate : (error <= 10 ? .quizClose : .quizOff)
+                XCTAssertEqual(language.quizRating(record.rating), language.text(key))
+                let review = language.quizReviewText(record, number: 12)
+                XCTAssertTrue(review.contains(String(format: "%.1f", actual)))
+                XCTAssertTrue(review.contains("12"))
+                XCTAssertFalse(review.contains("{"))
+                if error == 0 { XCTAssertEqual(language.quizDeviation(record), language.text(.quizExact)) }
+                if error > 0 && error < 0.1 { XCTAssertTrue(review.contains("<0.1°")) }
+                let card = String(language.quizResultText(record).characters)
+                XCTAssertTrue(card.contains("45°"))
+                XCTAssertTrue(card.contains("\(Int(actual.rounded()))°"))
+            }
+        }
+    }
+}
+
+#if DEBUG
+extension SceneCheckpointRecoveryTests {
+    func testSceneAngleLanguageRetryRestoresOriginalEntryWithoutDoubleCounting() async throws {
+        let root = try root()
+        let (file, bytes, id) = try fixture(.angle, root: root)
+        let damaged = Data("bad checkpoint".utf8)
+        try damaged.write(to: file)
+        let vm = AimingQuizViewModel(limiter: limiter(), checkpointRoot: root)
+        let repository = AngleSaveRecoveryStub()
+        vm.configure(repository: repository)
+        vm.setupScene(initialCameraMode: .topDown2D, autoStart: false)
+        vm.loadCheckpoint()
+        XCTAssertTrue(vm.canStartFreshCheckpoint)
+        for language in CueLanguage.allCases {
+            XCTAssertEqual(language.angleSaveMessage(try XCTUnwrap(vm.saveErrorMessage)), language.text(.practiceRetryOrReset))
+            XCTAssertFalse(vm.canAdvance)
+            XCTAssertEqual(try Data(contentsOf: file), damaged)
+        }
+        try bytes.write(to: file)
+        vm.retryFailedSaves()
+        vm.restoreSession()
+        XCTAssertEqual(vm.run.id, id)
+        XCTAssertEqual(vm.userInput, "23")
+        let questionID = vm.run.current?.id
+        if vm.phase == .observing { vm.openAnswerInput() }
+        let held = try block(root)
+        vm.submitAnswer()
+        for language in CueLanguage.allCases {
+            XCTAssertEqual(language.angleSaveMessage(try XCTUnwrap(vm.saveErrorMessage)), language.text(.angleActionUnsaved))
+            XCTAssertEqual(vm.userInput, "23")
+            XCTAssertFalse(vm.run.submitted)
+            XCTAssertTrue(repository.saved.isEmpty)
+        }
+        try unblock(root, held)
+        vm.retryFailedSaves()
+        try await waitForSave(repository) { vm.canAdvance }
+        let record = try XCTUnwrap(vm.lastRecord)
+        XCTAssertEqual(vm.run.current?.id, questionID)
+        XCTAssertEqual(vm.run.firstAnswers.count, 1)
+        XCTAssertEqual(record.userAngle, 23)
+        for language in CueLanguage.allCases {
+            let text = record.readout(in: language)
+            XCTAssertTrue(text.contains("23°"))
+            XCTAssertTrue(text.contains("\(Int(record.question.actualAngle.rounded()))°"))
+            XCTAssertTrue(text.contains(String(format: "%.1f°", record.error)))
+        }
+        vm.retryFailedSaves()
+        XCTAssertNil(vm.saveErrorMessage)
+        XCTAssertEqual(repository.saved.count, 1)
+    }
+
+    func testSceneAimLanguageRetryPreservesPendingResultAndFirstScore() async throws {
+        let root = try root()
+        let vm = AimPointSceneQuizViewModel(limiter: limiter(), checkpointRoot: root)
+        vm.configure(repository: AngleSaveFailureStub())
+        vm.loadCheckpoint()
+        vm.setupScene(cameraMode: .topDown2D)
+        vm.submit()
+        for _ in 0..<250 where vm.unsavedResults.isEmpty { try await Task.sleep(nanoseconds: 20_000_000) }
+        let pending = try XCTUnwrap(vm.unsavedResults.first?.id)
+        let score = try XCTUnwrap(vm.lastScore)
+        for language in CueLanguage.allCases {
+            XCTAssertEqual(language.angleSaveMessage(try XCTUnwrap(vm.saveErrorMessage)), language.text(.angleAnswerUnsaved))
+            XCTAssertFalse(score.resultMessage(in: language).isEmpty)
+            XCTAssertEqual(vm.lastScore, score)
+            XCTAssertFalse(vm.canAdvance)
+            XCTAssertEqual(vm.run.firstAnswers.count, 1)
+        }
+        let repository = AngleSaveRecoveryStub()
+        vm.configure(repository: repository)
+        vm.retryFailedSaves()
+        try await waitForSave(repository) { vm.canAdvance }
+        XCTAssertEqual(repository.saved.map(\.id), [pending])
+        XCTAssertTrue(vm.unsavedResults.isEmpty)
+        XCTAssertNil(vm.saveErrorMessage)
+        XCTAssertEqual(vm.lastScore, score)
+        XCTAssertEqual(vm.run.firstAnswers.count, 1)
+    }
+}
+#endif

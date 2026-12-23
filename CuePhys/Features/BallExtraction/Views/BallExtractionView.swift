@@ -15,6 +15,7 @@ import PhotosUI
 import SceneKit
 
 struct BallExtractionView: View {
+    @Environment(\.cueLanguage) private var language
     let ownerKey: String
     @StateObject private var vm = BallExtractionViewModel()
 
@@ -56,17 +57,22 @@ struct BallExtractionView: View {
         .animation(BTMotion.springPanel, value: vm.step)
         .modifier(BTBallPaletteHint(onTableKeys: vm.onTableKeys, canPresent: vm.step == .confirm && vm.selectedKey == nil,
                                     isVisible: $showsPlacementHint))
-        .btToast(Binding(get: { vm.toast }, set: { vm.toast = $0 }))
+        .btToast(Binding(get: {
+            vm.toast.map { BTToastMessage(language.photoNotice($0.text), tone: $0.tone) }
+        }, set: { vm.toast = $0 }))
         .coordinateSpace(name: "extract")
         .background { DailyTableOrientation(landscape: false, allowsTabletRotation: true) }
         .environment(\.colorScheme, .dark)
-        .btDarkToolChrome("拍照建球形")
+        .btDarkToolChrome(language.text(.extractShort))
         .toolbar {
             ToolbarItem(placement: .principal) {
                 BTSolverNavStatus(
-                    title: "拍照建球形",
-                    statusText: "第 \(vm.step.rawValue + 1) 步 · \(vm.step.title)"
+                    title: language.text(.extractShort),
+                    statusText: language.photoStep(vm.step, compact: true)
                 )
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel(language.text(.proBenefitPhoto))
+                .accessibilityValue(language.photoStep(vm.step, compact: false))
             }
         }
         .navigationDestination(isPresented: $goComposer) {
@@ -78,23 +84,15 @@ struct BallExtractionView: View {
         .navigationDestination(isPresented: $goPlanThree) {
             PlanThreeView(initialBoard: confirmedBoard)
         }
-        .alert("保存为自定义球形", isPresented: $showingFormationName) {
-            TextField("球形名称", text: $formationName)
-            Button("取消", role: .cancel) {}
-            Button("保存") { saveFormation() }
+        .alert(language.text(.extractSaveAs), isPresented: $showingFormationName) {
+            TextField(language.text(.extractName), text: $formationName)
+            Button(language.text(.layoutCancel), role: .cancel) {}
+            Button(language.text(.historySave)) { saveFormation() }
                 .disabled(formationName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
         }
         .onChange(of: photoItem) { _, item in loadPhoto(item) }
         .onAppear {
-            // UITest 取证钩子（launch arg 仅测试注入，生产永不触发；同 PlanThree/Snooker onAppear 模式）：
-            // 跳过选图/标定/标球，直接以两颗演示标记进确认步，供球库拖放/删球/pulse 实操取证。
-            if ProcessInfo.processInfo.arguments.contains("-extract.confirmDemo"), vm.step == .pickPhoto {
-                vm.marks = [
-                    .init(key: PositionPlayBall.cueKey, uv: CGPoint(x: 0.35, y: 0.55)),
-                    .init(key: "_3", uv: CGPoint(x: 0.6, y: 0.45)),
-                ]
-                vm.enterConfirm()
-            }
+            vm.loadConfirmationDemoIfRequested()
         }
         .onPreferenceChange(BTShotPageFramePreference.self) { frames in
             if let s = frames["scene"] { sceneFrame = s }
@@ -124,7 +122,7 @@ struct BallExtractionView: View {
                         .frame(height: 3)
                 }
             }
-            Text("第 \(vm.step.rawValue + 1) 步 / 共 4 步 · \(vm.step.title)")
+            Text(language.photoStep(vm.step, compact: false))
                 .font(.system(size: 11, weight: .bold, design: .rounded))
                 .foregroundStyle(Color.btPrimary)
             Text(hint)
@@ -142,15 +140,15 @@ struct BallExtractionView: View {
 
     private var pickStep: some View {
         VStack(spacing: Spacing.lg) {
-            stepHeader("选择一张球桌照片")
+            stepHeader(language.text(.extractChoose))
             Spacer()
             Image(systemName: "camera.viewfinder")
                 .font(.system(size: 56, weight: .light))
                 .foregroundStyle(Color.btPrimary)
             VStack(spacing: 6) {
-                Text("拍照建球形")
+                Text(language.text(.proBenefitPhoto))
                     .font(.btTitle).foregroundStyle(.white)
-                Text("选择照片后，依次标出台面四角、球号和球位。\n建议从球桌一端较高处拍摄，光照均匀、球尽量分散。")
+                Text(language.text(.extractIntro))
                     .font(.system(size: 13))
                     .foregroundStyle(.white.opacity(0.6))
                     .multilineTextAlignment(.center)
@@ -164,7 +162,7 @@ struct BallExtractionView: View {
                     } else {
                         Image(systemName: "photo.on.rectangle")
                     }
-                    Text(isLoadingPhoto ? "加载中…" : "选择照片")
+                    Text(isLoadingPhoto ? language.text(.extractLoading) : language.text(.extractPick))
                         .font(.system(size: 15, weight: .bold))
                 }
                 .foregroundStyle(.white)
@@ -183,7 +181,7 @@ struct BallExtractionView: View {
 
     private func calibrateStep(_ image: UIImage) -> some View {
         VStack(spacing: 0) {
-            stepHeader("拖动四个角点，贴住台面内沿四角（台呢与库边的交界处）")
+            stepHeader(language.text(.extractCorners))
             GeometryReader { geo in
                 let fitted = fittedRect(image.size, in: geo.size)
                 ZStack(alignment: .topLeading) {
@@ -207,21 +205,21 @@ struct BallExtractionView: View {
             .padding(Spacing.md)
             orientationPicker
             footer {
-                secondaryButton("重新选图") { vm.step = .pickPhoto }
-                primaryButton("下一步", enabled: vm.calibrationValid) { vm.enterMarkBalls() }
+                secondaryButton(language.text(.extractChange)) { vm.step = .pickPhoto }
+                primaryButton(language.text(.extractNext), enabled: vm.calibrationValid) { vm.enterMarkBalls() }
             }
         }
     }
 
     private var orientationPicker: some View {
         VStack(spacing: 4) {
-            Text("离镜头最近的边（照片底边）是：")
+            Text(language.text(.extractNear))
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(.white.opacity(0.6))
                 .frame(maxWidth: .infinity, alignment: .leading)
             Picker("", selection: $vm.orientation) {
-                Text("长库（长边）").tag(BallExtractionViewModel.TableOrientation.longRailNear)
-                Text("短库（端库）").tag(BallExtractionViewModel.TableOrientation.shortRailNear)
+                Text(language.text(.extractLong)).tag(BallExtractionViewModel.TableOrientation.longRailNear)
+                Text(language.text(.extractShortRail)).tag(BallExtractionViewModel.TableOrientation.shortRailNear)
             }
             .pickerStyle(.segmented)
         }
@@ -253,7 +251,7 @@ struct BallExtractionView: View {
     }
 
     private func cornerHandle(_ i: Int, fitted: CGRect) -> some View {
-        let labels = ["左上", "右上", "右下", "左下"]
+        let labels = [language.text(.extractTL), language.text(.extractTR), language.text(.extractBR), language.text(.extractBL)]
         let pos = point(from: vm.corners[i], in: fitted)
         return ZStack {
             Circle().fill(calibColor.opacity(0.25))
@@ -261,6 +259,7 @@ struct BallExtractionView: View {
                 .frame(width: 28, height: 28)
             Circle().fill(calibColor).frame(width: 6, height: 6)
             Text(labels[i])
+                .fixedSize()
                 .font(.system(size: 9, weight: .bold))
                 .foregroundStyle(.white)
                 .offset(y: -24)
@@ -280,7 +279,7 @@ struct BallExtractionView: View {
 
     private func markStep(_ image: UIImage) -> some View {
         VStack(spacing: 0) {
-            stepHeader("先在下方选球号，再点照片上球的底部；可拖动微调、按 ✕ 删除")
+            stepHeader(language.text(.extractMarkHelp))
             GeometryReader { geo in
                 let fitted = fittedRect(image.size, in: geo.size)
                 ZStack(alignment: .topLeading) {
@@ -325,6 +324,9 @@ struct BallExtractionView: View {
                             .foregroundStyle(.white, Color.btDestructive)
                     }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier("extraction.removeMark.\(mark.key)")
+                    .accessibilityLabel(language.text(.extractRemove))
+                    .accessibilityValue(language.tableBallName(mark.key))
                     .offset(x: 5, y: -5)
                 }
             }
@@ -348,11 +350,11 @@ struct BallExtractionView: View {
         HStack(alignment: .center, spacing: Spacing.sm) {
             VStack(spacing: 4) {
                 HStack {
-                    Text("待标球号")
+                    Text(language.text(.extractPending))
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(.white.opacity(0.6))
                     Spacer()
-                    Text("已标 \(vm.marks.count) 颗")
+                    Text(language.countText(.extractMarked, vm.marks.count))
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(.white.opacity(0.6))
                 }
@@ -361,8 +363,8 @@ struct BallExtractionView: View {
             .frame(maxWidth: .infinity)
 
             VStack(spacing: 6) {
-                columnPrimary("下一步", enabled: !vm.marks.isEmpty) { vm.enterConfirm() }
-                columnSecondary("上一步") { vm.step = .calibrate }
+                columnPrimary(language.text(.extractNext), enabled: !vm.marks.isEmpty) { vm.enterConfirm() }
+                columnSecondary(language.text(.planningBackShort)) { vm.step = .calibrate }
             }
         }
         .padding(.horizontal, Spacing.sm)
@@ -372,15 +374,28 @@ struct BallExtractionView: View {
     }
 
     private func markCell(_ key: String) -> some View {
-        let marked = vm.marks.contains { $0.key == key }
+        let mark = vm.marks.first { $0.key == key }
         let d = BTBallPaletteMetrics.compactDiameter
         return PoolBallFace(key: key, diameter: d)
-            .opacity(marked ? 0.28 : 1)
+            .opacity(BTBallPaletteState(.placement, onTable: mark != nil, selected: vm.activePaletteKey == key).opacity)
             .overlay(Circle().stroke(vm.activePaletteKey == key ? BallRoleStyle.current.color : .clear,
                                      lineWidth: 2.5))
             .frame(width: BTBallPaletteMetrics.minimumHitSize,
                    height: BTBallPaletteMetrics.minimumHitSize)
             .contentShape(Rectangle())
+            .accessibilityElement(children: .ignore)
+            .accessibilityIdentifier("extraction.markSlot.\(key)")
+            .accessibilityLabel(language.tableBallName(key))
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAddTraits(vm.activePaletteKey == key ? .isSelected : [])
+            .accessibilityAction { vm.activePaletteKey = key }
+            .accessibilityActions {
+                // Keep the on-image hit areas small. A marked slot also exposes
+                // removal by identity when neighboring markers overlap.
+                if let mark {
+                    Button(language.text(.extractRemove)) { vm.removeMark(id: mark.id) }
+                }
+            }
             .onTapGesture { vm.activePaletteKey = key }
     }
 
@@ -388,7 +403,7 @@ struct BallExtractionView: View {
 
     private var confirmStep: some View {
         VStack(spacing: 0) {
-            stepHeader("拖动微调位置 · 点球后从下方改号 · 球库拖到桌上增球 · 拖回球库删球")
+            stepHeader(language.text(.extractEdit))
             sceneContainer
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(frameReader(id: "scene"))
@@ -424,15 +439,15 @@ struct BallExtractionView: View {
             // Reserve both status states so selecting a dropped ball cannot resize the table.
             HStack(spacing: Spacing.sm) {
                 ZStack(alignment: .leading) {
-                    Text("已选 \(PositionPlayBall.shortLabel(for: vm.selectedKey ?? "_1")) 号 · 拖动球可移位 · 点球库改号")
+                    Text(language.photoSelection(vm.selectedKey ?? "_1"))
                         .foregroundStyle(Color.btPrimary)
                         .opacity(vm.selectedKey == nil ? 0 : 1)
                         .accessibilityHidden(vm.selectedKey == nil)
                     Group {
                         if showsPlacementHint, vm.onTableKeys == [PositionPlayBall.cueKey] {
-                            Label(BTBallPaletteHint.text, systemImage: "info.circle")
+                            Label(language.text(.tablePaletteHint), systemImage: "info.circle")
                         } else {
-                            Text("桌上 \(vm.onTableKeys.count) 颗 · 拖动球可移位 · 点选可改号/移除")
+                            Text(language.countText(.extractTotal, vm.onTableKeys.count))
                         }
                     }
                         .foregroundStyle(.white.opacity(0.6))
@@ -442,11 +457,15 @@ struct BallExtractionView: View {
                 .font(.system(size: 11, weight: .semibold))
                 Spacer()
                 Button { if let key = vm.selectedKey { vm.removeFromTable(key) } } label: {
-                    Label("移除", systemImage: "trash")
+                    Label(language.text(.extractRemove), systemImage: "trash")
+                        .fixedSize()
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(Color.btDestructive)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityIdentifier("extraction.remove")
                 .opacity(vm.selectedKey == nil ? 0 : 1)
                 .disabled(vm.selectedKey == nil)
                 .accessibilityHidden(vm.selectedKey == nil)
@@ -461,26 +480,27 @@ struct BallExtractionView: View {
                 VStack(spacing: 6) {
                     Menu {
                         Button(action: requestFormationName) {
-                            Label("保存为自定义球形", systemImage: "square.and.arrow.down")
+                            Label(language.text(.extractSaveAs), systemImage: "square.and.arrow.down")
                         }
                         Divider()
                         Button {
                             confirmedBoard = vm.currentSnapshot()
                             goComposer = true
-                        } label: { Label(TablePreferencePage.composer.layoutTitle, systemImage: "scope") }
+                        } label: { Label(language.text(.practiceHomeComposer), systemImage: "scope") }
                         Button {
                             confirmedBoard = vm.currentSnapshot()
                             goSilu = true
-                        } label: { Label(TablePreferencePage.silu.layoutTitle, systemImage: "lightbulb") }
+                        } label: { Label(language.text(.proBenefitSolver), systemImage: "lightbulb") }
                         Button {
                             confirmedBoard = vm.currentSnapshot()
                             goPlanThree = true
-                        } label: { Label(TablePreferencePage.planThree.layoutTitle, systemImage: "3.circle") }
+                        } label: { Label(language.text(.proBenefitPlanThree), systemImage: "3.circle") }
                     } label: {
-                        Text("使用球形")
+                        Text(language.text(.extractUse))
                             .font(.system(size: 13, weight: .bold, design: .rounded))
                             .foregroundStyle(.white)
-                            .frame(width: 96, height: 42)
+                            .frame(width: 96, height: 44)
+                            .contentShape(Rectangle())
                             .background(vm.onTableKeys.isEmpty ? Color.btPrimary.opacity(0.3)
                                                                : Color.btPrimary,
                                         in: Capsule())
@@ -488,7 +508,8 @@ struct BallExtractionView: View {
                     .buttonStyle(BTPressableStyle.capsule)
                     .menuOrder(.fixed)
                     .disabled(vm.onTableKeys.isEmpty)
-                    columnSecondary("重新标记", height: 36) { vm.enterMarkBalls() }
+                    columnSecondary(language.text(.extractRedo)) { vm.enterMarkBalls() }
+                        .accessibilityIdentifier("extraction.remark")
                 }
             }
             .padding(.horizontal, Spacing.sm)
@@ -581,7 +602,7 @@ struct BallExtractionView: View {
                 .overlay(Circle().stroke(.white.opacity(enabled ? 0.3 : 0.1), lineWidth: 1))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(system == "arrow.uturn.backward" ? "撤销" : "重做")
+        .accessibilityLabel(system == "arrow.uturn.backward" ? language.text(.layoutUndo) : language.text(.layoutRedo))
         .disabled(!enabled)
     }
 
@@ -657,30 +678,32 @@ struct BallExtractionView: View {
     }
 
     private func columnPrimary(_ title: String, enabled: Bool, tint: Color = .btPrimary,
-                               height: CGFloat = 42, action: @escaping () -> Void) -> some View {
+                               action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
                 .font(.system(size: 13, weight: .bold, design: .rounded))
                 .foregroundStyle(.white)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .lineLimit(2)
+                .multilineTextAlignment(.center)
                 .padding(.horizontal, 6)
-                .frame(width: 96, height: height)
+                .frame(width: 96, height: 44)
+                .contentShape(Rectangle())
                 .background(enabled ? tint : tint.opacity(0.3), in: Capsule())
         }
         .buttonStyle(BTPressableStyle.capsule)
         .disabled(!enabled)
     }
 
-    private func columnSecondary(_ title: String, height: CGFloat = 42, action: @escaping () -> Void) -> some View {
+    private func columnSecondary(_ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
                 .font(.system(size: 13, weight: .semibold, design: .rounded))
                 .foregroundStyle(.white.opacity(0.85))
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .lineLimit(2)
+                .multilineTextAlignment(.center)
                 .padding(.horizontal, 6)
-                .frame(width: 96, height: height)
+                .frame(width: 96, height: 44)
+                .contentShape(Rectangle())
                 .background(Color.white.opacity(0.12), in: Capsule())
         }
         .buttonStyle(BTPressableStyle.capsule)
@@ -795,4 +818,44 @@ struct BallExtractionView: View {
 #Preview("Dark") {
     NavigationStack { BallExtractionView(ownerKey: "preview-owner") }
         .preferredColorScheme(.dark)
+}
+
+extension CueLanguage {
+    func photoStep(_ step: BallExtractionViewModel.Step, compact: Bool) -> String {
+        let key: Key = switch step {
+        case .pickPhoto: .extractPick
+        case .calibrate: .extractAlign
+        case .markBalls: .extractMark
+        case .confirm: .extractReview
+        }
+        return text(compact ? .extractStep : .extractProgress)
+            .replacingOccurrences(of: "{number}", with: String(step.rawValue + 1))
+            .replacingOccurrences(of: "{name}", with: text(key))
+    }
+
+    func photoSelection(_ key: String) -> String {
+        if PositionPlayBall.isCue(key) { return text(.extractSelectedCue) }
+        return text(.extractSelected).replacingOccurrences(of: "{number}", with: PositionPlayBall.shortLabel(for: key))
+    }
+
+    func photoNotice(_ raw: String) -> String {
+        switch raw {
+        case "母 号已在桌上": return text(.extractCueOnTable)
+        case "已移回球库": return text(.freeRemoved)
+        case "请先添加母球": return text(.extractNeedCue)
+        case "请先添加至少一颗目标球": return text(.extractNeedObject)
+        case "保存球形失败": return text(.extractFailed)
+        case "已保存到自定义球形": return text(.extractSaved)
+        case "无法读取照片，请重试": return text(.extractUnreadable)
+        default:
+            let prefix = "照片加载失败："
+            if raw.hasPrefix(prefix) {
+                return text(.extractLoadError).replacingOccurrences(of: "{reason}", with: String(raw.dropFirst(prefix.count)))
+            }
+            for n in 1...15 where raw == "\(n) 号已在桌上" {
+                return text(.extractOnTable).replacingOccurrences(of: "{number}", with: String(n))
+            }
+            return formationNotice(raw)
+        }
+    }
 }

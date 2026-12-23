@@ -662,10 +662,12 @@ final class AimPointSceneQuizViewModel: TeachingCameraHost {
 // MARK: - View
 
 struct AimPointSceneTrainingView: View {
+    @Environment(\.cueLanguage) private var layoutLanguage
     @Environment(\.scenePhase) private var scenePhase
     @State private var editingControlLayout = false
     @State private var scenePausedBeforeLayout = false
     @State private var observingCamera = false
+    @State private var pocketPreviewHeld = false
     @State private var draggingAimWheel = false
     @State private var draggingAimTable = false
     @State private var protectedCloseupFrames: [CGRect] = []
@@ -716,7 +718,7 @@ struct AimPointSceneTrainingView: View {
     private var cameraMode: AngleTrainingScene.CameraMode {
         is3D ? .perspective3D : (portrait ? .topDown2DRotated : .topDown2D)
     }
-    private var title: String { TrainingProject.aimPoint.title }
+    private var title: String { TrainingProject.aimPoint.displayTitle(language: layoutLanguage) }
     private var canAim: Bool { vm.phase == .aiming && vm.canAdvance && !showMenu && !editingControlLayout && !vm.finished && !vm.showSettings }
 
     private var controlLayoutBusy: Bool {
@@ -739,6 +741,7 @@ struct AimPointSceneTrainingView: View {
             }
             else { settingsContent }
         }
+        .pocketPreviewShield(pocketPreviewHeld)
         .angleSaveErrorBanner(message: vm.canStartFreshCheckpoint ? nil : vm.saveErrorMessage) {
             vm.retryFailedSaves()
             if !hasStarted, vm.hasSavedSession {
@@ -761,7 +764,7 @@ struct AimPointSceneTrainingView: View {
             if editing { scenePausedBeforeLayout = vm.scene.isPaused; vm.scene.isPaused = true }
             else { vm.scene.isPaused = scenePausedBeforeLayout }
         }
-        .navigationTitle(showingTable ? title : "训练设置")
+        .navigationTitle(showingTable ? title : layoutLanguage.text(.templateSettings))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .tabBar)
         .toolbar(showingTable ? .hidden : .visible, for: .navigationBar)
@@ -769,7 +772,8 @@ struct AimPointSceneTrainingView: View {
         .statusBarHidden(showingTable && UIDevice.current.userInterfaceIdiom != .pad)
         .onChange(of: vm.phase) { _, phase in
             if phase == .showingResult, let score = vm.lastScore {
-                resultNotices.show("评级：" + score.grade + " · " + answerDeviationText, tone: .info, priority: .ruling)
+                resultNotices.show(score.resultMessage(in: .simplified), tone: .info, priority: .ruling,
+                                   localize: { _ in score.resultMessage(in: layoutLanguage) })
             } else { resultNotices.clear() }
         }
         .onChange(of: vm.showSettings) { _, showing in if showing { resultNotices.clear() } }
@@ -801,10 +805,10 @@ struct AimPointSceneTrainingView: View {
             if pendingRestart && subscriptionManager.isPremium { vm.showSettings = true }
             pendingRestart = false
         }) { SubscriptionView().environmentObject(subscriptionManager) }
-        .alert("出题未完成", isPresented: Binding(get: { vm.generationError != nil }, set: { if !$0 { vm.generationError = nil } })) {
-            Button("重新生成") { vm.nextQuestion() }
-            Button("调整范围") { vm.showSettings = true }
-        } message: { Text(vm.generationError ?? "") }
+        .alert(layoutLanguage.text(.sceneQuizGeneration), isPresented: Binding(get: { vm.generationError != nil }, set: { if !$0 { vm.generationError = nil } })) {
+            Button(layoutLanguage.text(.practiceRegenerate)) { vm.nextQuestion() }
+            Button(layoutLanguage.text(.sceneQuizAdjust)) { vm.showSettings = true }
+        } message: { Text(layoutLanguage.sceneQuizGenerationMessage(vm.generationError ?? "")) }
     }
 
     private var settingsContent: some View {
@@ -879,7 +883,7 @@ struct AimPointSceneTrainingView: View {
                         Button { dismiss() } label: {
                             Image(systemName: "chevron.left").font(.btTitle2)
                                 .frame(width: 44, height: 44).contentShape(Rectangle())
-                        }.accessibilityLabel("返回").accessibilityIdentifier("aimPointTraining.back")
+                        }.accessibilityLabel(layoutLanguage.text(.back)).accessibilityIdentifier("aimPointTraining.back")
                         BTTablePageTitle(title, width: titleWidth, fitsLongText: true, maximumSingleLineUnits: 6)
                             .accessibilityIdentifier("training.pageTitle")
                     }.fixedSize(horizontal: true, vertical: false)
@@ -887,20 +891,20 @@ struct AimPointSceneTrainingView: View {
                     Button { showMenu = true } label: {
                         Image(systemName: BTIcon.menuCircle).font(.btTitle2).frame(width: 44, height: 44)
                             .background { BTHUDControlBackground(shape: Circle()) }
-                    }.accessibilityLabel("更多").accessibilityIdentifier("aimPointTraining.settings")
+                    }.accessibilityLabel(layoutLanguage.text(.layoutMore)).accessibilityIdentifier("aimPointTraining.settings")
                 }, ball: { key, diameter, height in
                     let selected = PositionPlayBall.number(for: key) == vm.targetBallNumber
-                    PoolBallFace(key: key, diameter: diameter).opacity(selected ? 1 : 0.25)
+                    PoolBallFace(key: key, diameter: diameter).opacity(BTBallPaletteState(.remaining, onTable: selected).opacity)
                         .overlay(Circle().stroke(selected ? BallRoleStyle.current.color : .clear, lineWidth: 2))
                         .frame(width: diameter + 2, height: height)
-                        .accessibilityLabel("\(PositionPlayBall.shortLabel(for: key))号球")
-                        .accessibilityValue(selected ? "当前目标球" : "参考球")
+                        .accessibilityLabel(layoutLanguage.text(.tableNumberedBall).replacingOccurrences(of: "{number}", with: PositionPlayBall.shortLabel(for: key)))
+                        .accessibilityValue(layoutLanguage.text(selected ? .sceneQuizTarget : .sceneQuizReference))
                         .accessibilityIdentifier("aimPointTraining.ball." + key)
-                }, paletteMarker: { Color.clear.accessibilityElement().accessibilityLabel("题目球库").accessibilityIdentifier("aimPointTraining.palette") })
+                }, paletteMarker: { Color.clear.accessibilityElement().accessibilityLabel(layoutLanguage.text(.sceneQuizPalette)).accessibilityIdentifier("aimPointTraining.palette") })
                 .background(DailyWindowControlInsets { controls, window, visible in
                     windowControls = controls; windowSafeArea = window; systemStatusVisible = visible
                 }.allowsHitTesting(false))
-            Color.clear.accessibilityElement().accessibilityLabel(TrainingProject.aimPoint.title + "球桌区域").accessibilityIdentifier("aimPointTraining.stage")
+            Color.clear.accessibilityElement().accessibilityLabel(layoutLanguage.text(.sceneQuizStage).replacingOccurrences(of: "{title}", with: title)).accessibilityIdentifier("aimPointTraining.stage")
                 .frame(width: f.stage.width, height: f.stage.height)
                 .background(GeometryReader { g in
                     Color.clear.preference(key: AimPointReadableFrame.self, value: g.frame(in: .global))
@@ -915,10 +919,10 @@ struct AimPointSceneTrainingView: View {
                     onNudge: { vm.nudgeP01DraftAim(byDegrees: $0) }, degreesPerPoint: vm.aimWheelDegreesPerPoint,
                     onDragActiveChanged: { draggingAimWheel = $0; vm.setAimWheelDragging($0) })
                     .accessibilityIdentifier("aimPointTraining.aimWheel")
-                BTHUDCompactAction(title: "重打", symbol: "arrow.uturn.backward", size: instruments.auxiliarySize) { vm.retry() }
+                BTHUDCompactAction(title: layoutLanguage.text(.tableRetryShort), symbol: "arrow.uturn.backward", size: instruments.auxiliarySize) { vm.retry() }
                     .disabled(!vm.canRetry).opacity(vm.canRetry ? 1 : 0.3)
                     .accessibilityIdentifier("aimPointTraining.retry")
-                    .freeControlItem("aimPoint.retry", name: "重打")
+                    .freeControlItem("aimPoint.retry", key: .layoutRetryShot)
             }.fixedSize(horizontal: false, vertical: true)
                 .frame(width: f.left.width)
                 .controlLayoutGroup(.direction)
@@ -932,12 +936,13 @@ struct AimPointSceneTrainingView: View {
                 observationColumn.controlLayoutGroup(.camera).position(x: informationFrame.minX - 26, y: f.table.midY)
             }
             VStack(spacing: Spacing.xs) {
-                Text("均差").foregroundStyle(HUDStyle.labelColor)
+                Text(layoutLanguage.text(.historyMeanShort)).foregroundStyle(HUDStyle.labelColor)
+                    .multilineTextAlignment(.center)
                 Text(SceneTrainingMetrics(samples: vm.run.firstAnswers, unit: "mm").mean)
                     .monospacedDigit()
                 if vm.phase == .showingResult {
-                    answerLegendRow("目标", color: Color(uiColor: TrajectoryStyle.TrainingAssist.standardAimLine))
-                    answerLegendRow("实际", color: Color(uiColor: TrajectoryStyle.TrainingAssist.aimLine))
+                    answerLegendRow(layoutLanguage.text(.sceneTarget), color: Color(uiColor: TrajectoryStyle.TrainingAssist.standardAimLine))
+                    answerLegendRow(layoutLanguage.text(.positionActual), color: Color(uiColor: TrajectoryStyle.TrainingAssist.aimLine))
                 }
                 answerInformation(width: informationWidth)
             }.font(.btCaption2).foregroundStyle(.white)
@@ -949,23 +954,26 @@ struct AimPointSceneTrainingView: View {
                 VStack(spacing: Spacing.sm) {
                 if vm.phase == .aiming {
                     Button { vm.toggleAngleHint() } label: {
-                        Text("辅助").font(.btSubheadlineSemibold)
+                        Text(layoutLanguage.text(.sceneQuizAid)).font(.btSubheadlineSemibold)
                             .frame(width: instruments.strikeDiameter, height: instruments.strikeDiameter)
                     }.buttonStyle(DailyStrikeButtonStyle()).disabled(!canAim)
                         .accessibilityIdentifier("aimPointTraining.angleHint")
-                        .accessibilityValue(vm.showAngleHint ? "已开启" : "已关闭")
-                    .freeControlItem("aimPoint.hint", name: "辅助")
+                        .accessibilityLabel(layoutLanguage.text(.layoutHint))
+                        .accessibilityValue(layoutLanguage.text(vm.showAngleHint ? .sceneQuizOn : .sceneQuizOff))
+                    .freeControlItem("aimPoint.hint", key: .layoutHint)
                     Button { vm.submit() } label: {
-                        Text("提交").font(.btSubheadlineSemibold).frame(width: instruments.strikeDiameter, height: instruments.strikeDiameter)
+                        Text(layoutLanguage.text(.layoutSubmit)).font(.btSubheadlineSemibold).lineLimit(2).minimumScaleFactor(0.8).multilineTextAlignment(.center)
+                            .frame(width: instruments.strikeDiameter, height: instruments.strikeDiameter)
                     }.buttonStyle(DailyStrikeButtonStyle()).disabled(!canAim)
                         .accessibilityIdentifier("aimPointTraining.submit")
-                        .freeControlItem("aimPoint.submit", name: "提交")
+                        .freeControlItem("aimPoint.submit", key: .layoutSubmit)
                 } else {
                     Button { vm.nextQuestion() } label: {
-                        Text(vm.run.canFinish || vm.limiter.isLimitReached ? "总结" : "下一题")
-                            .font(.btSubheadlineSemibold).frame(width: instruments.strikeDiameter, height: instruments.strikeDiameter)
+                        Text(layoutLanguage.text(vm.run.canFinish || vm.limiter.isLimitReached ? .sceneQuizSummary : .sceneQuizNext))
+                            .font(.btSubheadlineSemibold).lineLimit(2).minimumScaleFactor(0.8).multilineTextAlignment(.center)
+                            .frame(width: instruments.strikeDiameter, height: instruments.strikeDiameter)
                     }.buttonStyle(DailyStrikeButtonStyle()).accessibilityIdentifier("aimPointTraining.next").disabled(!vm.canAdvance)
-                        .freeControlItem("aimPoint.next", name: "下一题")
+                        .freeControlItem("aimPoint.next", key: .layoutNextQuestion)
                 }
                 }
             }.controlLayoutGroup(.primary)
@@ -982,11 +990,12 @@ struct AimPointSceneTrainingView: View {
             }.frame(width: f.stage.width, height: f.stage.height)
                 .position(x: f.stage.midX, y: f.stage.midY).allowsHitTesting(false)
             if vm.limiter.isLimitReached && vm.question == nil && !vm.finished {
-                BTDailyLimitGate(onUnlock: { showSubscription = true }, compact: vm.phase != .aiming)
+                BTDailyLimitGate(dailyLimit: vm.limiter.limit, onUnlock: { showSubscription = true }, compact: vm.phase != .aiming)
                     .frame(width: min(400, f.stage.width)).position(x: f.stage.midX, y: f.stage.midY)
             }
             if vm.finished {
-                Color.black.opacity(0.32)
+                // Dim the cue and grid beneath the unboxed summary metrics.
+                Color.black.opacity(0.76)
                 SceneTrainingSummary(samples: vm.run.firstAnswers, unit: "mm", onClose: { dismiss() }, onRestart: {
                     vm.limiter.refreshDay()
                     if !subscriptionManager.isPremium && vm.limiter.isLimitReached { pendingRestart = true; showSubscription = true }
@@ -996,7 +1005,7 @@ struct AimPointSceneTrainingView: View {
             }
             if showMenu {
                 Button { showMenu = false } label: { Color.clear.contentShape(Rectangle()) }
-                    .buttonStyle(.plain).accessibilityLabel("关闭菜单").accessibilityIdentifier("aimPointTraining.dismissMenu")
+                    .buttonStyle(.plain).accessibilityLabel(layoutLanguage.text(.tableCloseMenu)).accessibilityIdentifier("aimPointTraining.dismissMenu")
                 DailyHUDMenuPanel(title: nil, items: settingsItems,
                     availableSize: CGSize(width: size.width - 2 * side, height: size.height - DailyLayoutMetrics.Panels.top - 8),
                     onBack: { showMenu = false }, onClose: { showMenu = false }, grouping: .tableRoot)
@@ -1024,12 +1033,12 @@ struct AimPointSceneTrainingView: View {
             leading: f.left, trailing: f.right, defaultFits: f.fits && plan.fits,
             obstacles: plan.controlLayoutProtectionFrames(table: f.table), busy: controlLayoutBusy,
             editing: $editingControlLayout, rulerHeight: instruments.rulerLength,
-            primaryTitle: vm.phase == .aiming ? "提交" : "下一题", editorToolbarTop: plan.bottomY)
+            primaryTitle: layoutLanguage.text(vm.phase == .aiming ? .layoutSubmit : .layoutNextQuestion), editorToolbarTop: plan.bottomY)
         .onPreferenceChange(BTCloseupProtectedFramesKey.self) { protectedCloseupFrames = $0 }
         #if DEBUG
         .background {
             if DailyLayoutProbe.enabled {
-                Color.clear.accessibilityElement().accessibilityLabel(TrainingProject.aimPoint.title + "状态").accessibilityIdentifier("aimPointTraining.layoutState")
+                Color.clear.accessibilityElement().accessibilityLabel(layoutLanguage.text(.freeStatus).replacingOccurrences(of: "{title}", with: title)).accessibilityIdentifier("aimPointTraining.layoutState")
                     .accessibilityValue(Text(verbatim: "run=\(vm.run.id);question=\(String(describing: vm.question));phase=\(vm.phase);aim=\(String(describing: vm.currentPlayerAim));submitted=\(vm.run.submitted);answers=\(vm.run.firstAnswers.count);quiz=\(vm.quizTypeLabel);finished=\(vm.finished);error=\(String(describing: vm.lastErrorMM));assistance=\(vm.run.assistance)"))
             }
         }
@@ -1040,20 +1049,6 @@ struct AimPointSceneTrainingView: View {
             showMenu = false
         }
         .onPreferenceChange(AimPointReadableFrame.self) { cameraReadableFrame = $0 }
-    }
-
-    private var answerDeviationText: String {
-        guard let deviation = answerDeviation else { return vm.lastScore?.label ?? "—" }
-        return "\(deviation.label)：\(deviation.value)"
-    }
-
-    private var answerDeviation: (label: String, value: String)? {
-        guard let score = vm.lastScore else { return nil }
-        guard score.status == .valid, let millimetres = score.millimetres,
-              millimetres.isFinite else { return nil }
-        let direction = score.label.replacingOccurrences(of: "偏", with: "")
-        if direction == "一致" { return ("误差", "0.0mm") }
-        return (direction, String(format: "%.1fmm", abs(millimetres)))
     }
 
     private func answerLegendRow(_ title: String, color: Color) -> some View {
@@ -1098,6 +1093,10 @@ struct AimPointSceneTrainingView: View {
                 temporaryTopDownActive: vm.temporaryTopDownActive,
                 onTemporaryTopDownBegan: { vm.beginTemporaryTopDown() },
                 onTemporaryTopDownEnded: { vm.endTemporaryTopDown() },
+                pocketPreview: vm.pocketPreviewControl(held: $pocketPreviewHeld,
+                    enabled: !showMenu && !editingControlLayout && !observingCamera && vm.canAdvance
+                        && !vm.showSettings && !vm.finished && !draggingAimWheel && !draggingAimTable,
+                    publicPocketOnly: true, didBegin: vm.markObservation),
                 firstPersonAvailable: vm.permitsFirstPersonAddress,
                 onSelect: { view in
                     if view == .thirdPerson { vm.markObservation() }
@@ -1107,8 +1106,8 @@ struct AimPointSceneTrainingView: View {
     }
 
     private var settingsItems: [DailyHUDMenuItem] {
-        let items: [DailyHUDMenuItem] = [.init(id: "aimPointTraining.display", title: "显示"),
-         .init(id: "aimPointTraining.cameraMode", group: .table, title: "视图", detail: is3D ? "3D" : "2D", segments: ["2D", "3D"],
+        let items: [DailyHUDMenuItem] = [.init(id: "aimPointTraining.display", title: layoutLanguage.text(.tableDisplay)),
+         .init(id: "aimPointTraining.cameraMode", group: .table, title: layoutLanguage.text(.tableView), detail: is3D ? "3D" : "2D", segments: ["2D", "3D"],
             disabled: vm.isSaving || vm.cameraTransitionBusy || vm.temporaryTopDownActive || editingControlLayout || draggingAimTable || draggingAimWheel,
             action: {
                 endLayoutTouches()
@@ -1118,29 +1117,29 @@ struct AimPointSceneTrainingView: View {
                     if !mode { vm.setCameraMode(portrait ? .topDown2DRotated : .topDown2D) }
                 }
             }),
-         .init(id: "menu.tableGrid", group: .table, title: "台面网格 4×8", selected: pagePreferences.enabled(.grid), action: {
+         .init(id: "menu.tableGrid", group: .table, title: layoutLanguage.text(.settingsGrid), selected: pagePreferences.enabled(.grid), action: {
              togglePreference(.grid)
          }),
-         .init(id: "menu.aimCloseup", group: .shot, title: "瞄准特写", selected: pagePreferences.enabled(.closeup), action: {
+         .init(id: "menu.aimCloseup", group: .shot, title: layoutLanguage.text(.settingsCloseup), selected: pagePreferences.enabled(.closeup), action: {
              togglePreference(.closeup)
          }),
-         .init(id: "controlLayout.open", group: .controls, title: "操作布局", detail: controlLayoutBusy ? "请先完成当前操作" : nil, disclosure: true,
+         .init(id: "controlLayout.open", group: .controls, title: layoutLanguage.text(.layoutOpen), detail: controlLayoutBusy ? layoutLanguage.text(.layoutBusy) : nil, disclosure: true,
             disabled: controlLayoutBusy, action: {
                 guard !controlLayoutBusy else { return }
                 showMenu = false; editingControlLayout = true
             }),
-         .init(id: "aimPointTraining.trainingSettings", group: .practice, title: "训练设置", disclosure: true, action: { showMenu = false; vm.showSettings = true }),
-         .init(id: "aimPointTraining.finish", group: .practice, title: "结束练习", action: { showMenu = false; vm.finish() }),
-         .init(id: "aimPointTraining.coverage", group: .practice, title: vm.run.coverage)]
+         .init(id: "aimPointTraining.trainingSettings", group: .practice, title: layoutLanguage.text(.templateSettings), disclosure: true, action: { showMenu = false; vm.showSettings = true }),
+         .init(id: "aimPointTraining.finish", group: .practice, title: layoutLanguage.text(.positionFinish), action: { showMenu = false; vm.finish() }),
+         .init(id: "aimPointTraining.coverage", group: .practice, title: vm.run.coverage(in: layoutLanguage))]
         return items.filter { $0.id != "controlLayout.open" || preferencePage.usesFreeControlLayout }
     }
 
     private var trainingInformation: [BTTeachingInformation] {
-        if let notice = resultNotices.message, vm.phase == .showingResult {
-            return [.init(text: notice.text, identifier: "aimPointTraining.resultNotice", showsSymbol: false)]
+        if resultNotices.message != nil, vm.phase == .showingResult, let score = vm.lastScore {
+            return [.init(text: score.resultMessage(in: layoutLanguage), identifier: "aimPointTraining.resultNotice", showsSymbol: false)]
         }
         if vm.phase == .aiming, vm.showAngleHint, let question = vm.question {
-            return [.init(text: "本题瞄准角：\(Int(question.actualAngle.rounded()))°", identifier: "aimPointTraining.angleHintText")]
+            return [.init(text: layoutLanguage.text(.sceneAimHint).replacingOccurrences(of: "{value}", with: String(Int(question.actualAngle.rounded()))), identifier: "aimPointTraining.angleHintText")]
         }
         return []
     }
@@ -1149,9 +1148,9 @@ struct AimPointSceneTrainingView: View {
         let metrics = SceneTrainingMetrics(samples: vm.run.firstAnswers, unit: "mm")
         let number = vm.run.firstAnswers.count + (vm.run.submitted ? 0 : 1)
         return VStack(spacing: 0) {
-            Text("题目").foregroundStyle(HUDStyle.labelColor)
+            Text(layoutLanguage.text(.positionQuestion)).foregroundStyle(HUDStyle.labelColor)
             Text("\(max(1, number))" + (vm.run.configuration.freePractice || !vm.limiter.isPremium ? "" : "/\(TrainingProject.ordinaryRoundCount)"))
-            Text("正确率").foregroundStyle(HUDStyle.labelColor)
+            Text(layoutLanguage.text(.sceneQuizRate)).foregroundStyle(HUDStyle.labelColor)
             Text(metrics.rate)
         }.font(.btCaption2).monospacedDigit().foregroundStyle(.white)
             .accessibilityElement(children: .combine).accessibilityIdentifier("aimPointTraining.questionInfo")
@@ -1171,38 +1170,60 @@ struct AimPointSceneTrainingView: View {
     }()
 
     private func answerInformation(width: CGFloat) -> some View {
-        let title = vm.isRetrying ? "复练" : "作答"
-        let mode = vm.isRetrying ? (vm.showAngleHint ? "辅助" : "独立") : (vm.run.assistance.isEmpty ? "独立" : "辅助")
-        return Grid(alignment: .leading, horizontalSpacing: 0, verticalSpacing: Spacing.xs) {
-            answerInformationRow(title, value: mode)
-                .accessibilityIdentifier("aimPointTraining.answerInfo")
+        let title = layoutLanguage.text(vm.isRetrying ? .sceneAimRepeat : .sceneQuizAnswer)
+        let mode = layoutLanguage.sceneQuizAssistance(vm.isRetrying ? vm.showAngleHint : !vm.run.assistance.isEmpty)
+        return Grid(alignment: .leading, horizontalSpacing: layoutLanguage == .english ? 3 : 0, verticalSpacing: Spacing.xs) {
+            if layoutLanguage == .english {
+                // The mode must not compete with the widest deviation value in the other rows.
+                GridRow {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .firstTextBaseline, spacing: 3) {
+                            Text(title).foregroundStyle(HUDStyle.labelColor)
+                            Text(mode)
+                        }.fixedSize()
+                        VStack(spacing: 0) {
+                            Text(title).foregroundStyle(HUDStyle.labelColor)
+                            Text(mode)
+                        }
+                    }
+                    .gridCellColumns(2)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityLabel("\(title), \(mode)")
+                    .accessibilityIdentifier("aimPointTraining.answerInfo")
+                }
+            } else {
+                answerInformationRow(title, value: mode)
+                    .accessibilityIdentifier("aimPointTraining.answerInfo")
+            }
             if vm.phase == .showingResult, let score = vm.lastScore {
-                answerInformationRow("评级", value: score.grade)
-                    .accessibilityLabel("评级：\(score.grade)，\(answerDeviationText)")
+                answerInformationRow(layoutLanguage.text(.sceneAimGrade), value: score.displayGrade(in: layoutLanguage))
+                    .accessibilityLabel(score.resultMessage(in: layoutLanguage))
                     .accessibilityIdentifier("aimPointTraining.result")
-                if let deviation = answerDeviation {
+                if let deviation = score.displayDeviation(in: layoutLanguage) {
                     answerInformationRow(deviation.label, value: deviation.value, valueFont: .btMicro)
                         .accessibilityIdentifier("aimPointTraining.deviation")
                 } else {
-                    Text(score.label).font(.btMicro)
+                    Text(score.invalidDirection(in: layoutLanguage)).font(.btMicro)
+                        .fixedSize(horizontal: false, vertical: true).multilineTextAlignment(.center)
                         .gridCellColumns(2)
                         .accessibilityIdentifier("aimPointTraining.deviation")
                 }
             }
         }
         .font(.btCaption2).monospacedDigit().foregroundStyle(.white)
-        .fixedSize(horizontal: true, vertical: true)
+        .minimumScaleFactor(0.85)
+        .fixedSize(horizontal: false, vertical: true)
         .frame(width: width, alignment: .center)
     }
 
     private func answerInformationRow(_ title: String, value: String,
                                       valueFont: Font = .btCaption2) -> some View {
         GridRow(alignment: .firstTextBaseline) {
-            Text("\(title)：").foregroundStyle(HUDStyle.labelColor).gridColumnAlignment(.trailing)
-            Text(value).font(valueFont).gridColumnAlignment(.leading)
+            Text(layoutLanguage == .english ? title : "\(title)：").foregroundStyle(HUDStyle.labelColor).gridColumnAlignment(.trailing)
+            Text(value).font(valueFont).lineLimit(2).gridColumnAlignment(.leading)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(title)：\(value)")
+        .accessibilityLabel(layoutLanguage == .english ? "\(title), \(value)" : "\(title)：\(value)")
     }
 
     private func playingRect(size: CGSize, halfL: Double, halfW: Double, rotated: Bool) -> CGRect {
@@ -1229,4 +1250,56 @@ private struct AimPointReadableFrame: PreferenceKey {
     NavigationStack { AimPointSceneTrainingView(initialCameraMode: .perspective3D)
         .modelContainer(ModelContainerFactory.makeInMemoryContainer()).environmentObject(SubscriptionManager.shared) }
         .preferredColorScheme(.dark)
+}
+
+extension SceneAimScore {
+    // Translate only the current calculated result. Never derive a grade from the rounded readout.
+    func displayGrade(in language: CueLanguage) -> String {
+        switch grade {
+        case "完美": language.text(.practicePerfect)
+        case "很好": language.text(.practiceVeryGood)
+        case "好": language.text(.practiceGood)
+        case "一般": language.text(.practiceFair)
+        case "差": language.text(.practicePoor)
+        default: grade
+        }
+    }
+
+    func displayDeviation(in language: CueLanguage) -> (label: String, value: String)? {
+        guard status == .valid, let mm = millimetres, mm.isFinite else { return nil }
+        let key: CueLanguage.Key
+        switch label {
+        case "一致": return (language.text(.sceneAimError), "0.0mm")
+        case "偏左": key = .sceneAimLeft
+        case "偏右": key = .sceneAimRight
+        case "偏薄": key = .sceneAimThin
+        case "偏厚": key = .sceneAimThick
+        default: return nil
+        }
+        return (language.text(key), String(format: "%.1fmm", abs(mm)))
+    }
+
+    func invalidDirection(in language: CueLanguage) -> String {
+        switch status {
+        case .backwards: language.text(.sceneAimBack)
+        case .wrongSide: language.text(.sceneAimWrongSide)
+        case .missesTarget, .valid: language.text(.sceneAimOff)
+        }
+    }
+
+    func resultMessage(in language: CueLanguage) -> String {
+        let detail: String
+        if let deviation = displayDeviation(in: language) {
+            detail = deviation.label + (language == .english ? " " : "：") + deviation.value
+        } else {
+            switch status {
+            case .backwards: detail = language.text(.historyAimBackwards)
+            case .wrongSide: detail = language.text(.historyAimWrongSide)
+            case .missesTarget, .valid: detail = language.text(.historyAimMiss)
+            }
+        }
+        return language.text(.sceneAimRating)
+            .replacingOccurrences(of: "{grade}", with: displayGrade(in: language))
+            .replacingOccurrences(of: "{deviation}", with: detail)
+    }
 }

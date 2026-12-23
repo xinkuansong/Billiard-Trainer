@@ -1,9 +1,12 @@
 import SwiftUI
 import PhotosUI
+import Photos
 
 struct PersonalInfoView: View {
     let ownerKey: String
     @ObservedObject var profile: OwnerProfileStore
+    @Environment(\.cueLanguage) private var language
+    @Environment(\.locale) private var locale
     @EnvironmentObject private var authState: AuthState
     @EnvironmentObject private var avatarStore: AvatarStore
     @State private var editingName = false
@@ -11,7 +14,7 @@ struct PersonalInfoView: View {
     @State private var selectedPhoto: PhotosPickerItem?
     @State private var cropSource: UIImage?
     @State private var showCropper = false
-    @State private var localError: String?
+    @State private var photoNotice: ProfileNotice?
     @State private var editingBirthday = false
     @State private var birthdayDraft = Date.now
     @FocusState private var nameFieldFocused: Bool
@@ -37,16 +40,16 @@ struct PersonalInfoView: View {
                 .padding(.bottom, Spacing.xxxl)
             }
         }
-        .navigationTitle("个人信息")
+        .navigationTitle(language.text(.profileTitle))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .tabBar)
         .onAppear {
             profile.load(from: authState.currentUser)
-            nameText = profile.displayName
+            if !editingName { nameText = profile.nickname(for: authState.currentUser) ?? "" }
         }
-        .onChange(of: selectedPhoto) { _, item in
-            guard let item else { return }
-            Task<Void, Never> { await preparePhoto(item) }
+        .task(id: selectedPhoto) {
+            guard let selectedPhoto else { return }
+            await preparePhoto(selectedPhoto)
         }
         .sheet(isPresented: $showCropper) {
             if let cropSource {
@@ -60,16 +63,22 @@ struct PersonalInfoView: View {
             }
         }
         .sheet(isPresented: $editingBirthday) { birthdayEditor }
-        .alert("个人资料未保存", isPresented: Binding(
-            get: { !editingBirthday && (localError != nil || profile.errorMessage != nil || avatarStore.errorMessage != nil) },
-            set: { if !$0 { localError = nil; profile.errorMessage = nil; avatarStore.errorMessage = nil } }
-        )) {
-            Button("知道了", role: .cancel) {
-                localError = nil; profile.errorMessage = nil; avatarStore.errorMessage = nil
-            }
-        } message: {
-            Text(localError ?? profile.errorMessage ?? avatarStore.errorMessage ?? "请稍后重试")
+        .alert(language.text(activeNotice?.title ?? .profileSaveFailed), isPresented: Binding(
+            get: { !editingBirthday && activeNotice != nil },
+            set: { if !$0 { dismissNotice() } }
+        ), presenting: activeNotice) { _ in
+            Button(language.text(.summaryDismiss), role: .cancel) {}
+        } message: { notice in
+            Text(language.text(notice.detail)).accessibilityIdentifier("personalInfo.error")
         }
+    }
+
+    private var activeNotice: ProfileNotice? { photoNotice ?? profile.notice ?? avatarStore.notice }
+
+    private func dismissNotice() {
+        if photoNotice != nil { photoNotice = nil }
+        else if profile.notice != nil { profile.notice = nil }
+        else { avatarStore.notice = nil }
     }
 
     // MARK: - Avatar + Name
@@ -90,14 +99,17 @@ struct PersonalInfoView: View {
             }
             .buttonStyle(.plain)
             .disabled(avatarStore.phase != .idle)
+            .accessibilityLabel(language.text(.avatarChoose))
             .accessibilityIdentifier("personalInfo.avatarPicker")
 
             if avatarStore.image != nil {
-                Button("移除头像", role: .destructive) {
+                Button(role: .destructive) {
                     Task {
                         _ = await avatarStore.delete(user: authState.currentUser,
                                                      ownerKey: ownerKey, authState: authState)
                     }
+                } label: {
+                    Text(language.text(.avatarRemove)).frame(minHeight: 44).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(.btDestructive)
@@ -108,7 +120,7 @@ struct PersonalInfoView: View {
 
             if editingName {
                 HStack(spacing: Spacing.sm) {
-                    TextField("输入昵称", text: $nameText)
+                    TextField(language.text(.profileNamePrompt), text: $nameText)
                         .font(.btHeadline)
                         .foregroundStyle(.btText)
                         .multilineTextAlignment(.center)
@@ -120,7 +132,10 @@ struct PersonalInfoView: View {
                         .onSubmit { saveName() }
                         .accessibilityIdentifier("personalInfo.displayNameField")
 
-                    Button("完成") { saveName() }
+                    Button(action: saveName) {
+                        Text(language.text(.historyDone))
+                            .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+                    }
                         .buttonStyle(.plain)
                         .font(.btCallout.weight(.medium))
                         .foregroundStyle(.btPrimary)
@@ -128,25 +143,32 @@ struct PersonalInfoView: View {
                 }
                 .padding(.horizontal, Spacing.xl)
             } else {
+                let name = profile.presentedName(for: authState.currentUser, in: language)
                 Button {
+                    nameText = profile.nickname(for: authState.currentUser) ?? ""
                     editingName = true
                     nameFieldFocused = true
                 } label: {
                     HStack(spacing: Spacing.xs) {
-                        Text(profile.displayName)
+                        Text(name)
                             .font(.btHeadline)
                             .foregroundStyle(.btText)
                         Image(systemName: "pencil")
                             .font(.btCaption)
                             .foregroundStyle(.btTextTertiary)
                     }
+                    .padding(.horizontal, Spacing.md)
+                    .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(language.text(.profileEditName))
+                .accessibilityValue(name)
                 .accessibilityIdentifier("personalInfo.displayNameButton")
             }
 
             if let user = authState.currentUser, authState.isLoggedIn {
-                Text("ID: \(String(user.id.prefix(8)))")
+                Text("ID: \(OwnerProfileStore.shortID(user))")
+                    .accessibilityIdentifier("personalInfo.accountID")
                     .font(.btCaption)
                     .foregroundStyle(.btTextTertiary)
             }
@@ -161,17 +183,17 @@ struct PersonalInfoView: View {
 
     private var basicInfoSection: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
-            Text("基本资料").font(.btSubheadlineMedium).foregroundStyle(.btTextSecondary)
+            Text(language.text(.profileBasics)).font(.btSubheadlineMedium).foregroundStyle(.btTextSecondary)
                 .padding(.leading, Spacing.xs)
             VStack(spacing: 0) {
                 BTCompactMenu {
                     ForEach(ProfileGender.allCases) { gender in
-                        BTCompactMenuAction(gender.title) {
+                        BTCompactMenuAction(gender.profileLabel(in: language)) {
                             Task { _ = await profile.setGender(gender, authState: authState) }
                         }
                     }
                 } label: {
-                    basicInfoRow("性别", value: profile.gender == .unspecified ? "未设置" : profile.gender.title)
+                    basicInfoRow(language.text(.profileGender), value: profile.gender == .unspecified ? language.text(.profileUnset) : profile.gender.profileLabel(in: language))
                 }
                 .accessibilityIdentifier("personalInfo.gender")
                 Divider().padding(.leading, Spacing.lg)
@@ -180,7 +202,7 @@ struct PersonalInfoView: View {
                         ?? Calendar(identifier: .gregorian).date(from: DateComponents(year: 2000, month: 1, day: 1))!
                     editingBirthday = true
                 } label: {
-                    basicInfoRow("年龄", value: profile.birthDate.flatMap { ProfileBirthday.age($0) }.map { "\($0) 岁" } ?? "未设置")
+                    basicInfoRow(language.text(.profileAge), value: profile.birthDate.flatMap { ProfileBirthday.age($0) }.map { language.countText(.profileAgeValue, $0) } ?? language.text(.profileUnset))
                 }
                 .accessibilityIdentifier("personalInfo.age")
             }
@@ -200,17 +222,28 @@ struct PersonalInfoView: View {
         .padding(Spacing.lg).frame(minHeight: 56).contentShape(Rectangle())
     }
 
+    // Only change the picker language. The region, civil date and Gregorian
+    // persistence contract remain independent of the selected translation.
+    private var birthdayLocale: Locale {
+        var components = Locale.Components(locale: locale)
+        let region = components.languageComponents.region
+        components.languageComponents = Locale.Language.Components(identifier: language.rawValue)
+        components.languageComponents.region = region
+        return Locale(components: components)
+    }
+
     private var birthdayEditor: some View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: Spacing.lg) {
-                    DatePicker("生日", selection: $birthdayDraft,
+                    DatePicker(language.text(.profileBirthday), selection: $birthdayDraft,
                                in: Calendar(identifier: .gregorian).date(from: DateComponents(year: 1900, month: 1, day: 1))!...Date.now,
                                displayedComponents: .date)
                         .datePickerStyle(.wheel).labelsHidden()
                         .environment(\.calendar, Calendar(identifier: .gregorian))
+                        .environment(\.locale, birthdayLocale)
                         .accessibilityIdentifier("personalInfo.birthDatePicker")
-                    Text("根据生日自动计算年龄。")
+                    Text(language.text(.profileAgeHint))
                         .font(.btFootnote).foregroundStyle(.btTextSecondary)
                     if profile.birthDate != nil {
                         Button {
@@ -218,7 +251,7 @@ struct PersonalInfoView: View {
                                 if await profile.setBirthDate(nil, authState: authState) { editingBirthday = false }
                             }
                         } label: {
-                            Text("不填写生日").frame(minHeight: 44).contentShape(Rectangle())
+                            Text(language.text(.profileClearBirthday)).frame(minHeight: 44).contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
                         .foregroundStyle(.tint)
@@ -229,13 +262,13 @@ struct PersonalInfoView: View {
             }
             .background(Color.btBG)
             .disabled(profile.isSaving)
-            .navigationTitle("出生日期").navigationBarTitleDisplayMode(.inline)
+            .navigationTitle(language.text(.profileDateOfBirth)).navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") { editingBirthday = false }.disabled(profile.isSaving)
+                    Button(language.text(.accountCancel)) { editingBirthday = false }.disabled(profile.isSaving)
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("完成") {
+                    Button(language.text(.historyDone)) {
                         Task {
                             if await profile.setBirthDate(ProfileBirthday.string(birthdayDraft), authState: authState) {
                                 editingBirthday = false
@@ -247,12 +280,14 @@ struct PersonalInfoView: View {
                 }
             }
         }
-        .alert("个人资料未保存", isPresented: Binding(
-            get: { profile.errorMessage != nil },
-            set: { if !$0 { profile.errorMessage = nil } }
-        )) {
-            Button("知道了", role: .cancel) { profile.errorMessage = nil }
-        } message: { Text(profile.errorMessage ?? "请稍后重试") }
+        .alert(language.text(.profileSaveFailed), isPresented: Binding(
+            get: { profile.notice != nil },
+            set: { if !$0 { profile.notice = nil } }
+        ), presenting: profile.notice) { _ in
+            Button(language.text(.summaryDismiss), role: .cancel) {}
+        } message: { notice in
+            Text(language.text(notice.detail)).accessibilityIdentifier("personalInfo.error")
+        }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
         .interactiveDismissDisabled(profile.isSaving)
@@ -262,15 +297,34 @@ struct PersonalInfoView: View {
 
     private var ballInfoSection: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
-            Text("主打球种")
+            Text(language.text(.profileMainSport))
                 .font(.btSubheadlineMedium)
                 .foregroundStyle(.btTextSecondary)
                 .padding(.leading, Spacing.xs)
 
-            BTTogglePillGroup(
-                options: PreferredSport.onboardingChoices,
-                selected: preferredSportBinding
-            ) { $0.displayName }
+            // Older profiles can still carry nineBall. Show the stored value without
+            // inventing a selection among today's four choices or rewriting the record.
+            if let sport = profile.selectedSport, !PreferredSport.onboardingChoices.contains(sport) {
+                Text(language.text(.profileCurrentSport)
+                    .replacingOccurrences(of: "{sport}", with: sport.profileLabel(in: language)))
+                    .font(.btBody)
+                    .foregroundStyle(.btText)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("personalInfo.currentSport")
+            }
+
+            // The same choices need more room for full game names. Keep one row
+            // when it fits, then two pairs, then a single column.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Spacing.sm) { sportButtons(PreferredSport.onboardingChoices) }
+                    .fixedSize(horizontal: true, vertical: false)
+                VStack(alignment: .leading, spacing: Spacing.sm) {
+                    HStack(spacing: Spacing.sm) { sportButtons(Array(PreferredSport.onboardingChoices.prefix(2))) }
+                    HStack(spacing: Spacing.sm) { sportButtons(Array(PreferredSport.onboardingChoices.dropFirst(2))) }
+                }
+                .fixedSize(horizontal: true, vertical: false)
+                VStack(alignment: .leading, spacing: Spacing.sm) { sportButtons(PreferredSport.onboardingChoices) }
+            }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(Spacing.lg)
             .background(Color("btBGSecondary"))
@@ -282,7 +336,7 @@ struct PersonalInfoView: View {
 
     private var yearsSection: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
-            Text("球龄")
+            Text(language.text(.profileYears))
                 .font(.btSubheadlineMedium)
                 .foregroundStyle(.btTextSecondary)
                 .padding(.leading, Spacing.xs)
@@ -295,13 +349,13 @@ struct PersonalInfoView: View {
                         }
                     } label: {
                         HStack {
-                            Text(years.displayName)
+                            Text(years.profileLabel(in: language))
                                 .font(.btBody)
                                 .foregroundStyle(.btText)
 
                             Spacer()
 
-                            BTSelectionIndicator(isSelected: profile.yearsPlaying == years)
+                            BTSelectionIndicator(isSelected: profile.selectedYears == years)
                                 .font(.btSubheadlineMedium)
                         }
                         .padding(.horizontal, Spacing.lg)
@@ -309,6 +363,7 @@ struct PersonalInfoView: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .accessibilityAddTraits(profile.selectedYears == years ? .isSelected : [])
 
                     if years != YearsPlaying.allCases.last {
                         Divider().padding(.leading, Spacing.lg)
@@ -324,8 +379,8 @@ struct PersonalInfoView: View {
 
     private var accountBindingSection: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
-            Text("账号绑定")
-                .font(.btSubheadlineMedium)
+            Text(language.text(.profileLinkedAccounts))
+                .font(.btSettingsSection)
                 .foregroundStyle(.btTextSecondary)
                 .padding(.leading, Spacing.xs)
 
@@ -340,7 +395,7 @@ struct PersonalInfoView: View {
 
                 bindingRow(
                     icon: "message.fill",
-                    title: "微信",
+                    title: language.text(.profileWeChat),
                     provider: .wechat
                 )
             }
@@ -361,56 +416,83 @@ struct PersonalInfoView: View {
                 .foregroundStyle(.btText)
                 .frame(width: 40)
 
-            Text(title)
-                .font(.btBody)
-                .foregroundStyle(.btText)
-
-            Spacer()
-
-            Text(isBound ? "已绑定" : "未绑定")
-                .font(.btCaption)
-                .foregroundStyle(isBound ? .btPrimary : .btTextTertiary)
+            SettingsLabelPair(
+                title: title,
+                detail: language.text(isBound ? .accountLinked : .profileNotLinked),
+                detailColor: isBound ? .btPrimary : .btTextTertiary
+            )
         }
         .padding(.horizontal, Spacing.lg)
         .padding(.vertical, Spacing.md)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title)
-        .accessibilityValue(isBound ? "已绑定" : "未绑定")
+        .accessibilityValue(language.text(isBound ? .accountLinked : .profileNotLinked))
         .accessibilityIdentifier("personalInfo.binding.\(provider.rawValue)")
     }
 
     // MARK: - Actions
 
     private func saveName() {
-        let trimmed = nameText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let submitted = nameText
+        let trimmed = submitted.trimmingCharacters(in: .whitespacesAndNewlines)
         Task {
             if await profile.saveDisplayName(trimmed, authState: authState) {
-                nameText = profile.displayName
+                // A new edit may have arrived while the server confirmed the previous one.
+                guard nameText == submitted else { return }
+                nameText = profile.nickname(for: authState.currentUser) ?? ""
                 editingName = false
                 nameFieldFocused = false
             }
         }
     }
 
-    private var preferredSportBinding: Binding<PreferredSport> {
-        Binding(get: { profile.preferredSport },
-                set: { value in
-                    Task<Void, Never> { await profile.setPreferredSport(value, authState: authState) }
-                })
+    private func sportButtons(_ choices: [PreferredSport]) -> some View {
+        ForEach(choices) { sport in
+            let selected = profile.selectedSport == sport
+            Button {
+                Task<Void, Never> { await profile.setPreferredSport(sport, authState: authState) }
+            } label: {
+                Text(sport.profileLabel(in: language))
+                    .font(selected ? .btSubheadlineSemibold : .btSubheadlineMedium)
+                    .foregroundStyle(selected ? .white : .btTextSecondary)
+                    .padding(.horizontal, Spacing.md)
+                    .frame(minHeight: 36)
+                    .background(selected ? Color.btPrimary : .btBGSecondary, in: Capsule())
+                    .overlay(Capsule().stroke(selected ? .clear : Color.btSeparator, lineWidth: 1))
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(selected ? .isSelected : [])
+        }
     }
 
     private func preparePhoto(_ item: PhotosPickerItem) async {
-        defer { selectedPhoto = nil }
+        defer { if selectedPhoto == item { selectedPhoto = nil } }
         do {
-            guard let data = try await item.loadTransferable(type: Data.self),
-                  let image = UIImage(data: data) else {
-                localError = "无法读取这张图片，请换一张重试"
+            let data = try await item.loadTransferable(type: Data.self)
+            guard !Task.isCancelled, selectedPhoto == item else { return }
+            guard let data, let image = UIImage(data: data) else {
+                photoNotice = ProfileNotice(.avatarReadFailed, .avatarReadOther)
                 return
             }
             cropSource = image
             showCropper = true
         } catch {
-            localError = "相册读取失败，请检查照片权限后重试"
+            guard !Task.isCancelled, selectedPhoto == item else { return }
+            photoNotice = ProfileNotice(photoError: error)
+        }
+    }
+}
+
+extension ProfileNotice {
+    init?(photoError error: Error) {
+        switch error {
+        case PHPhotosError.userCancelled: return nil
+        case PHPhotosError.accessRestricted, PHPhotosError.accessUserDenied, CocoaError.fileReadNoPermission:
+            self.init(.avatarReadFailed, .avatarPhotoAccess)
+        default:
+            self.init(.avatarReadFailed, error: error)
         }
     }
 }

@@ -2,6 +2,7 @@ import SwiftUI
 import SwiftData
 
 struct FavoriteDrillsView: View {
+    @Environment(\.cueLanguage) private var language
     let ownerKey: String
     @Query private var favorites: [DrillFavorite]
     @Environment(\.modelContext) private var modelContext
@@ -35,9 +36,9 @@ struct FavoriteDrillsView: View {
             } else if drills.isEmpty {
                 BTEmptyState(
                     icon: "heart.slash",
-                    title: "还没有收藏",
-                    subtitle: "去动作库看看吧",
-                    actionTitle: "浏览动作库",
+                    title: language.text(.libraryNoFavorites),
+                    subtitle: language.text(.libraryNoFavoritesHint),
+                    actionTitle: language.text(.libraryShow),
                     iconColor: .btFavorite,
                     action: {
                         dismiss()
@@ -68,9 +69,9 @@ struct FavoriteDrillsView: View {
         }
         .animation(BTMotion.easeFast, value: isLoading)
         .background(.btBG)
-        .navigationTitle("收藏")
-        .alert("收藏保存失败，请稍后重试", isPresented: $favoriteSaveFailed) {
-            Button("知道了", role: .cancel) {}
+        .navigationTitle(language.text(.profileFavorites))
+        .alert(language.text(.libraryFavoriteError), isPresented: $favoriteSaveFailed) {
+            Button(language.text(.summaryDismiss), role: .cancel) {}
         }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .tabBar)

@@ -143,6 +143,8 @@ private extension EnvironmentValues {
 private struct FreeControlItem: ViewModifier {
     let id: String
     let name: String
+    var key: CueLanguage.Key?
+    @Environment(\.cueLanguage) private var language
     @Environment(\.freeControlContext) private var context
     @Environment(\.legacyControlGroup) private var legacyGroup
     func body(content: Content) -> some View {
@@ -168,7 +170,7 @@ private struct FreeControlItem: ViewModifier {
                                    width: base.width * p.scale, height: base.height * p.scale)
                         } ?? base
                         Color.clear.preference(key: FreeControlFramesKey.self,
-                            value: [id: .init(name: name, frame: base)])
+                            value: [id: .init(name: key.map { language.text($0) } ?? name, frame: base)])
                             .preference(key: FreeControlLegacyMeasurementsKey.self,
                                 value: .init(controls: [id: .init(frame: base, group: legacyGroup)]))
                             .preference(key: BTCloseupProtectedFramesKey.self, value: [actual])
@@ -178,6 +180,10 @@ private struct FreeControlItem: ViewModifier {
     }
 }
 extension View {
+    func freeControlItem(_ id: String, key: CueLanguage.Key) -> some View {
+        modifier(FreeControlItem(id: id, name: "", key: key))
+    }
+
     func freeControlItem(_ id: String, name: String) -> some View { modifier(FreeControlItem(id: id, name: name)) }
 }
 
@@ -203,21 +209,25 @@ private struct FreeLayoutToolButtonStyle: ButtonStyle {
 
 /// Read the actual hosting window, including multiwindow bounds, without using UIScreen.
 private struct FreeControlWindowProbe: UIViewRepresentable {
-    var report: (CGSize, CGRect) -> Void
+    typealias Viewport = ControlLayoutPlacement.Viewport
+    var report: (Viewport) -> Void
     final class Probe: UIView {
-        var report: ((CGSize, CGRect) -> Void)?
-        var reported = CGSize.zero
-        var reportedFrame = CGRect.zero
-        override func didMoveToWindow() { super.didMoveToWindow(); publish() }
+        var report: ((Viewport) -> Void)?
+        var reported: Viewport?
+        override func didMoveToWindow() { super.didMoveToWindow(); reported = nil; publish() }
         override func layoutSubviews() { super.layoutSubviews(); publish() }
+        override func safeAreaInsetsDidChange() { super.safeAreaInsetsDidChange(); publish() }
         func publish() {
             guard let window else { return }
-            let size = window.bounds.size
-            let frame = convert(bounds, to: window)
-            guard size != reported || frame != reportedFrame else { return }
-            reported = size
-            reportedFrame = frame
-            DispatchQueue.main.async { [weak self] in self?.report?(size, frame) }
+            let safe = window.safeAreaInsets
+            let next = Viewport(bounds: window.bounds, host: convert(bounds, to: window),
+                                top: safe.top, bottom: safe.bottom)
+            guard next != reported else { return }
+            reported = next
+            DispatchQueue.main.async { [weak self, weak window] in
+                guard let self, let window, self.window === window, self.reported == next else { return }
+                self.report?(next)
+            }
         }
     }
     func makeUIView(context: Context) -> Probe { let view = Probe(); view.isUserInteractionEnabled = false; view.report = report; return view }
@@ -226,8 +236,7 @@ private struct FreeControlWindowProbe: UIViewRepresentable {
 
 private struct FreeControlMigrationPass: Equatable {
     let measurements: FreeControlLegacyMeasurements
-    let window: CGSize
-    let host: CGRect
+    let viewport: ControlLayoutPlacement.Viewport?
     let page: CGRect
     let mode: FreeControlLayoutMode
     let busy: Bool
@@ -235,7 +244,121 @@ private struct FreeControlMigrationPass: Equatable {
     let legacyRevision: UInt64?
 }
 
+private extension ControlLayoutGroup {
+    var measurementName: CueLanguage.Key {
+        switch self {
+        case .direction: .layoutDirectionGroup
+        case .instrument: .layoutInstrumentGroup
+        case .primary: .layoutPrimaryGroup
+        case .replay: .layoutReplayGroup
+        case .planning: .layoutPlanningGroup
+        case .camera: .layoutCameraGroup
+        case .information: .layoutInfoGroup
+        case .keyboard: .layoutKeyboardGroup
+        }
+    }
+}
+
+private enum FreeLayoutIssue {
+    case message(CueLanguage.Key)
+    case pending(FreeControlLegacyConverter.PendingReason)
+
+    static func failure(_ error: Error) -> Self {
+        guard let reason = error as? ControlLayoutError else { return .message(.layoutReadOrSaveFailed) }
+        switch reason {
+        case .invalidConfiguration: return .message(.layoutInvalidConfiguration)
+        case .unsupportedVersion: return .message(.layoutUnsupportedVersion)
+        case .missingTemplate: return .message(.layoutMissingTemplate)
+        case .unsupportedPage: return .message(.layoutUnsupportedPage)
+        case .conflict: return .message(.layoutConflict)
+        case .recoveryRequired: return .message(.layoutRecoveryRequired)
+        case .duplicateTemplate: return .message(.layoutDuplicateTemplate)
+        case .modeMismatch: return .message(.layoutModeMismatch)
+        case .noCommonControls: return .message(.layoutNoCommonControls)
+        }
+    }
+
+    func text(_ language: CueLanguage) -> String {
+        switch self {
+        case .message(let key): return language.text(key)
+        case .pending(let reason):
+            switch reason {
+            case .window: return language.text(.layoutWaitingForWindow)
+            case .rotation: return language.text(.layoutWaitingForRotation)
+            case .otherWindow: return language.text(.layoutRequiresOtherWindow)
+            case .controls: return language.text(.layoutWaitingForControls)
+            case .measurement: return language.text(.layoutMeasurementFailed)
+            case .notReady: return language.text(.layoutNotReady)
+            case .groups(let groups):
+                let names = groups.map { language.text($0.measurementName) }.sorted()
+                return language.text(.layoutWaitingForGroups).replacingOccurrences(
+                    of: "{groups}", with: names.joined(separator: language == .english ? ", " : "、"))
+            }
+        }
+    }
+}
+
+// On iOS 17 SwiftUI's alert inherits the dark table's text color even when
+// the alert is light. Keep the field and its enabled action in the same alert.
+private struct LegacyLayoutNameAlert: UIViewControllerRepresentable {
+    let title: String
+    let hint: String
+    let language: CueLanguage
+    @Binding var name: String
+    @Binding var isPresented: Bool
+    let save: () -> Void
+
+    final class Presenter: UIViewController {
+        var entry: LegacyLayoutNameAlert?
+        private weak var alert: UIAlertController?
+
+        override func viewDidAppear(_ animated: Bool) {
+            super.viewDidAppear(animated)
+            guard let entry, entry.isPresented, alert == nil else { return }
+            let dialog = UIAlertController(title: entry.title, message: entry.hint, preferredStyle: .alert)
+            alert = dialog
+            let confirm = UIAlertAction(title: entry.language.text(.layoutSave), style: .default) { [weak self] _ in
+                guard let entry = self?.entry, entry.isPresented else { return }
+                entry.isPresented = false
+                entry.save()
+            }
+            confirm.isEnabled = !entry.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            dialog.addTextField { [weak self] field in
+                field.placeholder = entry.language.text(.layoutName)
+                field.accessibilityIdentifier = "freeLayout.name"
+                field.text = entry.name
+                field.textColor = .label
+                field.addAction(UIAction { [weak self, weak field] _ in
+                    let text = field?.text ?? ""
+                    self?.entry?.name = text
+                    confirm.isEnabled = !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                }, for: .editingChanged)
+            }
+            dialog.addAction(UIAlertAction(title: entry.language.text(.layoutCancel), style: .cancel) { [weak self] _ in
+                self?.entry?.isPresented = false
+            })
+            dialog.addAction(confirm)
+            present(dialog, animated: true)
+        }
+
+        func close() {
+            entry = nil
+            if let alert, !alert.isBeingDismissed { alert.dismiss(animated: false) }
+        }
+    }
+
+    func makeUIViewController(context: Context) -> Presenter { Presenter() }
+    func updateUIViewController(_ controller: Presenter, context: Context) { controller.entry = self }
+    static func dismantleUIViewController(_ controller: Presenter, coordinator: ()) { controller.close() }
+}
+
 private struct FreeControlHost: ViewModifier {
+    @Environment(\.cueLanguage) private var language
+
+    private func modeText(_ key: CueLanguage.Key) -> String {
+        language.text(key).replacingOccurrences(of: "{mode}", with: mode.title)
+    }
+
     let page: TablePreferencePage
     let mode: FreeControlLayoutMode
     @Binding var editing: Bool
@@ -244,8 +367,9 @@ private struct FreeControlHost: ViewModifier {
     let legacyInput: ControlLayoutPlacement.Input
     @ObservedObject private var store = FreeControlLayoutStore.shared
     @State private var frames: [String: FreeControlMeasurement] = [:]
-    @State private var windowSize = CGSize.zero
-    @State private var hostFrame = CGRect.zero
+    @State private var viewport: ControlLayoutPlacement.Viewport?
+    private var windowSize: CGSize { viewport?.bounds.size ?? .zero }
+    private var hostFrame: CGRect { viewport?.host ?? .zero }
     @State private var draft: FreeControlValues?
     @State private var selected: String?
     @State private var collapsed = false
@@ -257,7 +381,7 @@ private struct FreeControlHost: ViewModifier {
     @State private var templateID = UUID()
     @State private var name = ""
     @State private var showName = false
-    @State private var error: String?
+    @State private var error: FreeLayoutIssue?
     @State private var sourceTemplate: FreeControlTemplate?
     @State private var legacyMeasurements = FreeControlLegacyMeasurements()
     @State private var conflict = false
@@ -327,18 +451,15 @@ private struct FreeControlHost: ViewModifier {
             // Identity context measures the legacy groups without applying their constraints to v2.
             .environment(\.controlLayoutContext, ControlLayoutContext())
             .coordinateSpace(name: "controlLayout")
-            .background(FreeControlWindowProbe { size, frame in
-                if windowSize != size { windowSize = size }
-                if hostFrame != frame { hostFrame = frame }
-            }
+            .background(FreeControlWindowProbe { if viewport != $0 { viewport = $0 } }
             // iOS 17 can hit the SwiftUI PlatformViewHost even though the
             // measuring UIView itself has user interaction disabled.
             .allowsHitTesting(false)
             .accessibilityHidden(true))
             .onPreferenceChange(FreeControlFramesKey.self) { if frames != $0 { frames = $0 } }
             .onPreferenceChange(FreeControlLegacyMeasurementsKey.self) { legacyMeasurements = $0 }
-            .task(id: FreeControlMigrationPass(measurements: legacyMeasurements, window: windowSize,
-                host: hostFrame, page: legacyInput.page, mode: mode, busy: busy, editing: editing,
+            .task(id: FreeControlMigrationPass(measurements: legacyMeasurements, viewport: viewport,
+                page: legacyInput.page, mode: mode, busy: busy, editing: editing,
                 legacyRevision: store.legacyArchive?.revision)) {
                 // Navigation and rotation publish intermediate native frames; only use a settled pass.
                 do { try await Task.sleep(nanoseconds: 300_000_000) } catch { return }
@@ -348,13 +469,13 @@ private struct FreeControlHost: ViewModifier {
                 if editing { editor }
             }
             .overlay {
-                if editing, let failure = store.loadError {
+                if editing, store.loadError != nil {
                     BTDecisionPanel {
-                        Text(failure).accessibilityIdentifier("freeLayout.readIssue")
-                        Button("重试读取") { store.reload() }
+                        Text(language.text(.layoutReadFailed)).accessibilityIdentifier("freeLayout.readIssue")
+                        Button(language.text(.layoutRetryRead)) { store.reload() }
                             .buttonStyle(BTDecisionActionStyle(isPrimary: true))
                             .accessibilityIdentifier("freeLayout.retryRead")
-                        Button("返回") { editing = false }
+                        Button(language.text(.layoutBack)) { editing = false }
                             .buttonStyle(BTDecisionActionStyle())
                             .accessibilityIdentifier("freeLayout.exitRead")
                     }
@@ -372,18 +493,27 @@ private struct FreeControlHost: ViewModifier {
                     begin(values: store.values(page: page, mode: mode))
                 } else { draft = nil; gestureStart = nil; gestureOrigin = nil }
             }
-            .alert((sourceTemplate != nil && !saveOnly ? "保存模板修改" : "保存为新模板") + " · " + mode.title, isPresented: $showName) {
-                TextField("模板名称", text: $name).accessibilityIdentifier("freeLayout.name")
-                Button("取消", role: .cancel) {}
-                Button("保存") { save() }.disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-            } message: { Text(saveOnly ? "仅保存到个人库，不改变当前页面。名称会自动加上 · \(mode.title)" : "名称会自动加上 · \(mode.title)") }
-            .alert("布局操作未完成", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
+            .background {
+                if #unavailable(iOS 18.0) {
+                    if showName {
+                        LegacyLayoutNameAlert(title: nameTitle, hint: nameHint, language: language,
+                                              name: $name, isPresented: $showName, save: save)
+                            .frame(width: 0, height: 0)
+                    }
+                }
+            }
+            .alert(nameTitle, isPresented: swiftUINamePresentation) {
+                TextField(language.text(.layoutName), text: $name).accessibilityIdentifier("freeLayout.name")
+                Button(language.text(.layoutCancel), role: .cancel) {}
+                Button(language.text(.layoutSave)) { save() }.disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            } message: { Text(nameHint) }
+            .alert(language.text(.layoutFailed), isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
                 if conflict && draft != nil {
-                    Button("保留草稿", role: .cancel) { error = nil }
-                    Button("仅另存模板") { error = nil; templateID = UUID(); saveOnly = true; showName = true }
-                    Button("重载当前布局") {
+                    Button(language.text(.layoutKeepDraft), role: .cancel) { error = nil }
+                    Button(language.text(.layoutSaveCopy)) { error = nil; templateID = UUID(); saveOnly = true; showName = true }
+                    Button(language.text(.layoutReload)) {
                         checkpoint(); store.reload()
-                        if let failure = store.loadError { error = failure }
+                        if store.loadError != nil { error = .message(.layoutReadFailed) }
                         else {
                             revision = store.pageRevision(page: page, mode: mode)
                             draft = store.values(page: page, mode: mode); selected = nil
@@ -391,26 +521,26 @@ private struct FreeControlHost: ViewModifier {
                         }
                     }
                 } else {
-                    Button("返回", role: .cancel) { error = nil }
+                    Button(language.text(.layoutBack), role: .cancel) { error = nil }
                 }
-            } message: { Text(error ?? "") }
-            .alert("按键大小（百分比）", isPresented: $showScaleValue) {
-                TextField("例如 137.5", text: $scaleText).keyboardType(.decimalPad)
+            } message: { Text(error?.text(language) ?? "") }
+            .alert(language.text(.layoutScaleTitle), isPresented: $showScaleValue) {
+                TextField(language.text(.layoutScaleSample), text: $scaleText).keyboardType(.decimalPad)
                     .accessibilityIdentifier("freeLayout.scaleValue")
-                Button("取消", role: .cancel) {}
-                Button("确定") { setScaleValue() }
+                Button(language.text(.layoutCancel), role: .cancel) {}
+                Button(language.text(.layoutConfirm)) { setScaleValue() }
             }
-            .alert("删除这个模板？", isPresented: Binding(get: { deletingTemplate != nil }, set: { if !$0 { deletingTemplate = nil } })) {
-                Button("取消", role: .cancel) { deletingTemplate = nil }
-                Button("删除", role: .destructive) {
+            .alert(language.text(.layoutDeleteQuestion), isPresented: Binding(get: { deletingTemplate != nil }, set: { if !$0 { deletingTemplate = nil } })) {
+                Button(language.text(.layoutCancel), role: .cancel) { deletingTemplate = nil }
+                Button(language.text(.layoutDelete), role: .destructive) {
                     guard let template = deletingTemplate else { return }
                     do {
                         try store.deleteLocal(template, page: page, mode: mode)
                         if sourceTemplate?.id == template.id { sourceTemplate = nil; templateID = UUID(); name = "" }
-                    } catch { self.error = error.localizedDescription }
+                    } catch { self.error = .failure(error) }
                     deletingTemplate = nil
                 }.accessibilityIdentifier("freeLayout.confirmDelete")
-            } message: { Text("删除后，当前正在使用的按键布局会保留。") }
+            } message: { Text(language.text(.layoutDeleteHint)) }
 
     }
 
@@ -496,21 +626,22 @@ private struct FreeControlHost: ViewModifier {
         ZStack(alignment: .topLeading) {
             if hasDropdown {
                 Color.clear.contentShape(Rectangle()).onTapGesture { closeDropdown() }
-                    .accessibilityLabel("关闭布局菜单").accessibilityIdentifier("freeLayout.dismissMenu")
+                .accessibilityLabel(language.text(.layoutCloseMenu)).accessibilityIdentifier("freeLayout.dismissMenu")
             }
             VStack(spacing: 0) {
                 if collapsed {
                     HStack(spacing: 0) {
                         toolbarHandle
-                        Button { toggleToolbar() } label: { Label("布局工具", systemImage: "chevron.down") }
-                            .accessibilityLabel("展开布局工具").accessibilityIdentifier("freeLayout.collapse")
+                        Button { toggleToolbar() } label: { Label(language.text(.layoutTools), systemImage: "chevron.down").lineLimit(2) }
+                            .accessibilityLabel(language.text(.layoutExpand)).accessibilityIdentifier("freeLayout.collapse")
                         Button { editing = false } label: { Image(systemName: "xmark") }
-                            .accessibilityLabel("取消布局编辑").accessibilityIdentifier("freeLayout.cancel")
+                            .accessibilityLabel(language.text(.layoutCancelEdit)).accessibilityIdentifier("freeLayout.cancel")
                     }
                 } else {
                     floatingHeader
-                    Divider()
                     floatingSelection
+                        // A one-pixel spacer can round the second row below 44 pt at 3x.
+                        .overlay(alignment: .top) { Divider().allowsHitTesting(false) }
                 }
             }
             .font(.btFootnote).foregroundStyle(Color.btText)
@@ -547,7 +678,7 @@ private struct FreeControlHost: ViewModifier {
         return VStack(spacing: 0) {
             switch target {
             case .pageDefault:
-                Button { useDefault() } label: { Label("使用", systemImage: "checkmark") }
+                Button { useDefault() } label: { Label(language.text(.layoutApply), systemImage: "checkmark") }
                     .accessibilityIdentifier("freeLayout.useDefault")
             case .personal(let id):
                 if let template = personalTemplates.first(where: { $0.id == id }) {
@@ -568,23 +699,23 @@ private struct FreeControlHost: ViewModifier {
         closeDropdown()
         withAnimation(reduceMotion ? nil : BTMotion.easeFast) { collapsed.toggle() }
     }
-    private var dropdownTitle: String { showReset ? "重置布局" : (showLegacyTemplates ? "恢复旧版模板" : "布局模板 · \(mode.title)") }
+    private var dropdownTitle: String { showReset ? language.text(.layoutResetTitle) : (showLegacyTemplates ? language.text(.layoutRecover) : modeText(.layoutTemplates)) }
     @ViewBuilder private var dropdownItems: some View {
         if showReset {
-            Button("恢复此键") {
+            Button(language.text(.layoutRestoreOne)) {
                 if let id = selected { checkpoint(); draft?.removeValue(forKey: id) }; closeDropdown()
             }.disabled(selected == nil).accessibilityIdentifier("freeLayout.resetSelected")
             Divider().padding(.horizontal, 12)
-            Button("全部默认") { checkpoint(); draft = [:]; closeDropdown() }.accessibilityIdentifier("freeLayout.resetAll")
+            Button(language.text(.layoutRestoreAll)) { checkpoint(); draft = [:]; closeDropdown() }.accessibilityIdentifier("freeLayout.resetAll")
             Divider().padding(.horizontal, 12)
-            Button("重做") {
+            Button(language.text(.layoutRedo)) {
                 if let last = redo.popLast() { undo.append(draft ?? [:]); draft = last }; closeDropdown()
             }.disabled(redo.isEmpty).accessibilityIdentifier("freeLayout.redo")
         } else if showLegacyTemplates {
-            Button("返回本页模板") { showLegacyTemplates = false }
-            Text("选择旧模板，在本页预览并另存。原模板会保留。")
+            Button(language.text(.layoutBackToPage)) { showLegacyTemplates = false }
+            Text(language.text(.layoutRecoverHint))
                 .font(.btCaption).foregroundStyle(Color.btTextSecondary).padding(12)
-            if let failure = store.legacyError { Text(failure).font(.btCaption).padding(12) }
+            if store.legacyError != nil { Text(language.text(.layoutReadLegacy)).font(.btCaption).padding(12) }
             ForEach((store.legacyArchive?.templates.values.map { $0 } ?? []).sorted { $0.name < $1.name }) { template in
                 Button(template.name) { recoverLegacy(template.id, name: template.name) }
                     .accessibilityIdentifier("freeLayout.recoverLegacy." + template.id.uuidString)
@@ -594,13 +725,13 @@ private struct FreeControlHost: ViewModifier {
                     do {
                         begin(values: try store.recoverUnassignedDraft(template, page: page, mode: mode))
                         name = FreeControlTemplate.userName(template.baseName)
-                    } catch { self.error = error.localizedDescription }
+                    } catch { self.error = .failure(error) }
                 }.disabled(template.mode != mode)
             }
         } else {
             HStack(spacing: 8) {
                 Button { begin(values: [:]) } label: {
-                    Label("本页默认 · \(mode.title)", systemImage: "house")
+                    Label(modeText(.layoutPageDefault), systemImage: "house")
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .contentShape(Rectangle())
                 }
@@ -613,14 +744,14 @@ private struct FreeControlHost: ViewModifier {
                 }
                 .anchorPreference(key: DailyLayoutActionAnchorsKey.self, value: .bounds) { ["default": $0] }
                 .buttonStyle(.plain)
-                .accessibilityLabel("本页默认布局，设置")
+                .accessibilityLabel(language.text(.layoutDefaultSettings))
                 .accessibilityIdentifier("freeLayout.defaultActions")
             }.padding(.trailing, 4)
                 .background(actionTarget == .pageDefault ? Color.btPrimaryMuted : .clear)
             ForEach(personalTemplates) { template in
                 Divider().padding(.horizontal, 12)
                 HStack(spacing: 8) {
-                    Text(template.displayName).lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
+                    Text(template.displayName).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
                     if template.pinnedAt != nil {
                         Image(systemName: "pin.fill").font(.btCaption).foregroundStyle(Color.btTextSecondary)
                     }
@@ -631,7 +762,7 @@ private struct FreeControlHost: ViewModifier {
                     }
                     .anchorPreference(key: DailyLayoutActionAnchorsKey.self, value: .bounds) { [template.id.uuidString: $0] }
                     .buttonStyle(.plain)
-                    .accessibilityLabel(template.displayName + "，设置")
+                    .accessibilityLabel(language.text(.layoutTemplateSettings).replacingOccurrences(of: "{name}", with: template.displayName))
                     .accessibilityIdentifier("freeLayout.templateActions." + template.id.uuidString)
                 }
                 .padding(.leading, 12).padding(.trailing, 4).frame(minHeight: 44)
@@ -641,7 +772,7 @@ private struct FreeControlHost: ViewModifier {
             if store.legacyArchive?.templates.isEmpty == false || store.legacyError != nil || !unassignedTemplates.isEmpty {
                 Divider().padding(.horizontal, 12)
                 Button { showLegacyTemplates = true; actionTarget = nil } label: {
-                    HStack { Text("恢复旧版模板"); Spacer(); Image(systemName: "chevron.right") }
+                    HStack { Text(language.text(.layoutRecover)); Spacer(); Image(systemName: "chevron.right") }
                 }.accessibilityIdentifier("freeLayout.legacyRecovery")
             }
         }
@@ -651,42 +782,55 @@ private struct FreeControlHost: ViewModifier {
         store.archive.templates.filter { TablePreferencePage(rawValue: $0.sourcePage)?.supportsControlLayoutEditing != true }
     }
 
-    private func recoverLegacy(_ id: UUID, name: String) {
+    private func measuredLegacyInput() -> (ControlLayoutPlacement.Input, ControlLayoutDomain) {
         var input = legacyInput
         input.defaults = mode == .twoD ? legacyMeasurements.groups.filter { $0.key != .camera } : legacyMeasurements.groups
         input.obstacles += legacyMeasurements.obstacles
         let domain: ControlLayoutDomain = UIDevice.current.userInterfaceIdiom == .pad
             ? (windowSize.height > windowSize.width ? .padPortrait : .padLandscape) : .phoneLandscape
+        if UIDevice.current.userInterfaceIdiom == .phone, page == .dailyClearance {
+            input.phoneViewport = viewport
+            #if DEBUG
+            if ProcessInfo.processInfo.arguments.contains(where: { $0.hasPrefix("-dailyLayout.viewport=") }) {
+                input.phoneViewport = nil
+            }
+            #endif
+        }
+        return (input, domain)
+    }
+
+    private func recoverLegacy(_ id: UUID, name: String) {
+        let (input, domain) = measuredLegacyInput()
         do {
             let result = try store.recoverLegacyDraft(id, page: page, mode: mode, domain: domain,
                 input: input, controls: legacyMeasurements.controls,
                 window: .init(width: windowSize.width, height: windowSize.height))
-            if let pending = result.pending { error = pending; return }
+            if let pending = result.reason { error = .pending(pending); return }
             begin(values: result.values); self.name = FreeControlTemplate.userName(name)
-        } catch { self.error = error.localizedDescription }
+        } catch { self.error = .failure(error) }
     }
 
     @ViewBuilder private func templateActions(_ template: FreeControlTemplate) -> some View {
-        Button { use(template) } label: { Label("使用", systemImage: "checkmark") }
+        Button { use(template) } label: { Label(language.text(.layoutApply), systemImage: "checkmark") }
             .accessibilityIdentifier("freeLayout.useTemplate")
         Button {
             do {
                 try store.validateLocal(template, page: page, mode: mode)
                 begin(values: template.values)
                 sourceTemplate = template; name = FreeControlTemplate.userName(template.baseName)
-            } catch { self.error = error.localizedDescription }
-        } label: { Label("修改", systemImage: "pencil") }
+            } catch { self.error = .failure(error) }
+        } label: { Label(language.text(.layoutEdit), systemImage: "pencil") }
             .accessibilityIdentifier("freeLayout.editTemplate")
         Button {
             do {
                 try store.setPinnedLocal(template, pinned: template.pinnedAt == nil, page: page, mode: mode)
                 if sourceTemplate?.id == template.id { sourceTemplate = store.archive.templates.first { $0.id == template.id } }
                 actionTarget = nil
-            } catch { self.error = error.localizedDescription }
-        } label: { Label(template.pinnedAt == nil ? "置顶" : "取消置顶", systemImage: "pin") }
+            } catch { self.error = .failure(error) }
+        } label: { Label(language.text(template.pinnedAt == nil ? .layoutPin : .layoutUnpin), systemImage: "pin") }
             .accessibilityIdentifier("freeLayout.pinTemplate")
         Button(role: .destructive) { actionTarget = nil; deletingTemplate = template } label: {
-            Label("删除", systemImage: "trash").foregroundStyle(Color.red)
+            Label(language.text(.layoutDelete), systemImage: "trash").foregroundStyle(Color.red)
         }.accessibilityIdentifier("freeLayout.deleteTemplate")
     }
 
@@ -701,62 +845,84 @@ private struct FreeControlHost: ViewModifier {
                     toolbarOrigin = reachableToolbar(CGPoint(x: start.x + value.translation.width, y: start.y + value.translation.height))
                     closeDropdown()
                 }.onEnded { _ in toolbarDragOrigin = nil })
-            .accessibilityElement().accessibilityLabel("拖动布局工具条")
+            .accessibilityElement().accessibilityLabel(language.text(.layoutDragToolbar))
             .accessibilityIdentifier("freeLayout.toolbarHandle")
-            .accessibilityAction(named: "移至顶部") { toolbarOrigin = nil }
-            .accessibilityAction(named: "移至底部") {
+            .accessibilityAction(named: language.text(.layoutMoveTop)) { toolbarOrigin = nil }
+            .accessibilityAction(named: language.text(.layoutMoveBottom)) {
                 toolbarOrigin = reachableToolbar(CGPoint(x: toolbarPoint.x, y: hostFrame.height))
             }
     }
+    private func toolLabel(_ key: CueLanguage.Key, symbol: String) -> some View {
+        ViewThatFits(in: .horizontal) {
+            Text(language.text(key)).lineLimit(1).fixedSize(horizontal: true, vertical: false)
+            Image(systemName: symbol)
+        }
+        .accessibilityLabel(language.text(key))
+    }
+
+    private var currentLayoutName: String {
+        sourceTemplate?.displayName ?? modeText(
+            store.values(page: page, mode: mode).isEmpty ? .layoutPageDefault : .layoutCurrent)
+    }
+
     private var floatingHeader: some View {
         HStack(spacing: 0) {
             toolbarHandle
             Button { let next = !showTemplates; closeDropdown(); showTemplates = next } label: {
                 HStack(spacing: 4) {
-                    Text(sourceTemplate?.displayName ?? ((store.values(page: page, mode: mode).isEmpty ? "本页默认" : "当前布局") + " · " + mode.title))
-                        .lineLimit(1)
+                    ViewThatFits(in: .horizontal) {
+                        Text(currentLayoutName).lineLimit(1).fixedSize(horizontal: true, vertical: false)
+                        Text(mode.title).lineLimit(1).fixedSize(horizontal: true, vertical: false)
+                        Image(systemName: "square.stack")
+                    }
                     Image(systemName: showTemplates ? "chevron.up" : "chevron.down").font(.btCaption2)
                 }.frame(maxWidth: .infinity, alignment: .leading)
-            }.accessibilityIdentifier("freeLayout.templates")
+            }.accessibilityLabel(currentLayoutName).accessibilityIdentifier("freeLayout.templates")
                 .modifier(DailyLayoutMenuAnchor(id: "templates"))
                 .background(showTemplates ? Color.btPrimaryMuted : .clear, in: RoundedRectangle(cornerRadius: BTRadius.sm))
-            Button("撤销") {
+            Button {
                 guard let last = undo.popLast() else { return }; redo.append(draft ?? [:]); draft = last
-            }.disabled(undo.isEmpty).accessibilityIdentifier("freeLayout.undo")
-            Button("重置") { let next = !showReset; closeDropdown(); showReset = next }
+            } label: { toolLabel(.layoutUndo, symbol: "arrow.uturn.backward") }
+                .disabled(undo.isEmpty).accessibilityIdentifier("freeLayout.undo")
+            Button { let next = !showReset; closeDropdown(); showReset = next } label: {
+                toolLabel(.layoutReset, symbol: "arrow.counterclockwise")
+            }
                 .accessibilityIdentifier("freeLayout.resetMenu")
                 .modifier(DailyLayoutMenuAnchor(id: "reset"))
                 .background(showReset ? Color.btPrimaryMuted : .clear, in: RoundedRectangle(cornerRadius: BTRadius.sm))
-            Button("取消") { editing = false }.accessibilityIdentifier("freeLayout.cancel")
+            Button { editing = false } label: { toolLabel(.layoutCancel, symbol: "xmark") }
+                .accessibilityIdentifier("freeLayout.cancel")
             Button { showName = true } label: {
-                Text("保存模板").foregroundStyle(.white).padding(.horizontal, 4)
+                toolLabel(.layoutSaveTemplate, symbol: "square.and.arrow.down").foregroundStyle(.white).padding(.horizontal, 4)
                     .frame(height: 36).background(Color.btPrimary, in: RoundedRectangle(cornerRadius: BTRadius.sm))
             }.accessibilityIdentifier("freeLayout.save")
         }
     }
     private var floatingSelection: some View {
         HStack(spacing: 0) {
-            Text(selected.flatMap { frames[$0]?.name } ?? "未选中")
-                .lineLimit(1).frame(width: 88).accessibilityIdentifier("freeLayout.selectedName")
+            Text(selected.flatMap { frames[$0]?.name } ?? language.text(.layoutNoSelection))
+                .lineLimit(2)
+                .frame(width: language == .english && toolbarSize.width >= 400 ? 120 : 88)
+                .accessibilityIdentifier("freeLayout.selectedName")
             if let id = selected {
                 Button { resizeSelected(id, by: -0.05) } label: { Image(systemName: "minus") }
-                    .accessibilityLabel("缩小按键").accessibilityIdentifier("freeLayout.smaller")
+                    .accessibilityLabel(language.text(.layoutShrink)).accessibilityIdentifier("freeLayout.smaller")
                 Slider(value: Binding(get: { min(2.5, max(0.25, placement(id).scale)) }, set: { value in
                     var p = placement(id); p.scale = value; draft?[id] = p
                 }), in: 0.25...2.5, onEditingChanged: { active in
                     if active { gestureStart = draft ?? [:] } else { finishGesture() }
-                }).id(id).accessibilityLabel("按键大小").accessibilityIdentifier("freeLayout.scale")
+                }).id(id).accessibilityLabel(language.text(.layoutSize)).accessibilityIdentifier("freeLayout.scale")
                 Button { resizeSelected(id, by: 0.05) } label: { Image(systemName: "plus") }
-                    .accessibilityLabel("放大按键").accessibilityIdentifier("freeLayout.larger")
+                    .accessibilityLabel(language.text(.layoutEnlarge)).accessibilityIdentifier("freeLayout.larger")
                 Button(String(format: "%.0f%%", placement(id).scale * 100)) {
                     scaleText = String(format: "%.2f", placement(id).scale * 100); showScaleValue = true
                 }.frame(minWidth: 50).monospacedDigit().accessibilityIdentifier("freeLayout.exactScale")
             } else {
-                Text("点选按键后，拖动或调整大小").font(.btCaption).foregroundStyle(Color.btTextSecondary)
+                Text(language.text(.layoutSelectHint)).font(.btCaption).foregroundStyle(Color.btTextSecondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             Button { toggleToolbar() } label: { Image(systemName: "chevron.up") }
-                .accessibilityLabel("收起布局工具")
+                .accessibilityLabel(language.text(.layoutCollapse))
                 .accessibilityIdentifier("freeLayout.collapse")
         }
     }
@@ -769,14 +935,14 @@ private struct FreeControlHost: ViewModifier {
         do {
             try store.restore(page: page, mode: mode, expectedPageRevision: revision)
             editing = false
-        } catch { self.error = error.localizedDescription }
+        } catch { self.error = .failure(error) }
     }
 
     private func use(_ template: FreeControlTemplate) {
         do {
             try store.applyLocal(template.id, page: page, mode: mode, expectedPageRevision: revision)
             editing = false
-        } catch { self.error = error.localizedDescription }
+        } catch { self.error = .failure(error) }
     }
 
     private func begin(values: FreeControlValues) {
@@ -787,7 +953,7 @@ private struct FreeControlHost: ViewModifier {
         guard let id = selected,
               let percentage = Double(scaleText.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: ",", with: ".")),
               percentage.isFinite, percentage > 0, percentage / 100 > 0 else {
-            error = "请输入大于零的有效百分比。"; return
+            error = .message(.layoutInvalidScale); return
         }
         checkpoint(); var value = placement(id); value.scale = percentage / 100; draft?[id] = value
     }
@@ -795,18 +961,13 @@ private struct FreeControlHost: ViewModifier {
         guard !editing, !busy, canMeasure, !legacyMeasurements.groups.isEmpty,
               !legacyMeasurements.controls.isEmpty else { return }
         guard UIDevice.current.userInterfaceIdiom == .pad || windowSize.width > windowSize.height else { return }
-        guard abs(legacyInput.page.width - windowSize.width) < 1,
-              abs(legacyInput.page.height - windowSize.height) < 1 else { return }
-        var input = legacyInput
-        input.defaults = mode == .twoD ? legacyMeasurements.groups.filter { $0.key != .camera } : legacyMeasurements.groups
-        input.obstacles += legacyMeasurements.obstacles
-        let domain: ControlLayoutDomain = UIDevice.current.userInterfaceIdiom == .pad
-            ? (windowSize.height > windowSize.width ? .padPortrait : .padLandscape) : .phoneLandscape
+        let (input, domain) = measuredLegacyInput()
+        let window = FreeControlWindow(width: windowSize.width, height: windowSize.height)
+        guard input.matchesWindow(window, for: page, domain: domain) else { return }
         do {
             try store.migrateMeasuredPage(page: page, pageTitle: page.layoutTitle, mode: mode, domain: domain,
-                input: input, controls: legacyMeasurements.controls,
-                window: .init(width: windowSize.width, height: windowSize.height))
-        } catch { self.error = error.localizedDescription }
+                input: input, controls: legacyMeasurements.controls, window: window)
+        } catch { self.error = .failure(error) }
     }
     private func checkpoint() { undo.append(draft ?? [:]); redo = [] }
     private func finishGesture() {
@@ -814,6 +975,15 @@ private struct FreeControlHost: ViewModifier {
         gestureStart = nil
         gestureOrigin = nil
     }
+    private var nameTitle: String {
+        modeText(sourceTemplate != nil && !saveOnly ? .layoutSaveChanges : .layoutSaveNew)
+    }
+    private var nameHint: String { modeText(saveOnly ? .layoutSaveOnlyHint : .layoutNameHint) }
+    private var swiftUINamePresentation: Binding<Bool> {
+        if #available(iOS 18.0, *) { return $showName }
+        return .constant(false)
+    }
+
     private func save() {
         guard canMeasure else { return }
         var result = draft ?? [:]
@@ -835,7 +1005,7 @@ private struct FreeControlHost: ViewModifier {
                                   sourceTemplateID: sourceTemplate?.id)
             }
             editing = false
-        } catch { conflict = error as? ControlLayoutError == .conflict; self.error = error.localizedDescription }
+        } catch { conflict = error as? ControlLayoutError == .conflict; self.error = .failure(error) }
     }
 }
 
@@ -910,6 +1080,10 @@ private struct DailyLayoutMenuAnchor: ViewModifier {
 }
 
 private struct DailyLayoutDropdown<Content: View>: View {
+    @Environment(\.cueLanguage) private var language
+    // A floating anchor can land between pixels. Keep a point of rounding headroom.
+    private let headerButtonSize: CGFloat = 45
+    private let bottomInset: CGFloat = 8
     let title: String
     let capacity: CGFloat
     let back: (() -> Void)?
@@ -920,24 +1094,32 @@ private struct DailyLayoutDropdown<Content: View>: View {
         VStack(spacing: 0) {
             HStack(spacing: 0) {
                 if let back {
-                    Button(action: back) { Image(systemName: "chevron.left").frame(width: 44, height: 44) }
-                        .accessibilityLabel("返回模板列表").accessibilityIdentifier("freeLayout.backToLibrary")
+                    Button(action: back) {
+                        Image(systemName: "chevron.left")
+                            .frame(width: headerButtonSize, height: headerButtonSize)
+                            .contentShape(Rectangle())
+                    }
+                    .accessibilityLabel(language.text(.layoutBackToList)).accessibilityIdentifier("freeLayout.backToLibrary")
                 }
                 Text(title).font(.btSubheadlineSemibold).lineLimit(1).padding(.leading, back == nil ? 12 : 0)
                 Spacer(minLength: 0)
-                Button(action: close) { Image(systemName: "xmark").frame(width: 44, height: 44) }
-                    .accessibilityLabel("关闭布局菜单").accessibilityIdentifier("freeLayout.closeTemplates")
+                Button(action: close) {
+                    Image(systemName: "xmark")
+                        .frame(width: headerButtonSize, height: headerButtonSize)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel(language.text(.layoutCloseMenu)).accessibilityIdentifier("freeLayout.closeTemplates")
             }.buttonStyle(.plain)
-            Divider().padding(.horizontal, 12)
+            .overlay(alignment: .bottom) { Divider().padding(.horizontal, 12).allowsHitTesting(false) }
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) { content() }
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
             }
             .scrollBounceBehavior(.basedOnSize)
-            .frame(height: min(contentHeight, max(44, capacity - 52)))
+            .frame(height: min(contentHeight, max(44, capacity - headerButtonSize - bottomInset)))
             .buttonStyle(DailyLayoutMenuButtonStyle())
         }
-        .padding(.bottom, 8)
+        .padding(.bottom, bottomInset)
         .font(.btSubheadline).foregroundStyle(Color.btText).tint(.btPrimary)
         .modifier(DailyLayoutEditorSurface())
         .contentShape(Rectangle()).onTapGesture {}

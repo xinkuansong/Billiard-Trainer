@@ -3,6 +3,7 @@ import SwiftData
 import SceneKit
 
 struct BankPracticeView: View {
+    @Environment(\.cueLanguage) private var language
     @StateObject private var vm: BankPracticeViewModel
     @ObservedObject private var tablePreferences = TablePreferencesStore.shared
     @ObservedObject private var owner = CurrentOwnerContext.shared
@@ -25,7 +26,7 @@ struct BankPracticeView: View {
         Group {
             switch vm.phase {
             case .loading:
-                ProgressView("正在读取练习…")
+                ProgressView(language.text(.positionLoading))
             case .settings:
                 BankPracticeSettings(configuration: vm.record?.configuration ?? .init(), restarting: vm.record != nil,
                     recoveryIssue: vm.recoveryIssue, onRetryRecovery: vm.retryRecovery,
@@ -37,7 +38,7 @@ struct BankPracticeView: View {
                     if vm.phase == .summary {
                     Button { vm.reviewLastQuestion() } label: {
                         Color.black.opacity(0.45).ignoresSafeArea()
-                    }.buttonStyle(.plain).accessibilityLabel("返回最后一题")
+                    }.buttonStyle(.plain).accessibilityLabel(language.text(.positionReviewLast))
                         .accessibilityIdentifier("bank.reviewLast")
                     if let record = vm.record {
                         TrainingFinishContent(metrics: record.finishMetrics,
@@ -60,7 +61,8 @@ struct BankPracticeView: View {
         }
         .onChange(of: vm.notice) { _, event in
             guard let event else { operationNotices.clear(); return }
-            operationNotices.show(event.text, tone: .info, priority: .ruling)
+            operationNotices.show(event.text, tone: .info, priority: .ruling,
+                                  localize: language.positionMessage)
         }
         .onDisappear { questionNotices.clear(); resultNotices.clear(); operationNotices.clear() }
         .overlay(alignment: .topLeading) {
@@ -73,12 +75,13 @@ struct BankPracticeView: View {
             #endif
         }
         .sheet(isPresented: $vm.needsSubscription, onDismiss: { vm.subscriptionDismissed() }) { SubscriptionView() }
-        .alert("练习提示", isPresented: Binding(get: { vm.message != nil }, set: { if !$0 { vm.message = nil } })) {
-            Button("知道了") { vm.message = nil }
-        } message: { Text(vm.message ?? "") }
+        .alert(language.text(.positionPracticeAlert), isPresented: Binding(get: { vm.message != nil }, set: { if !$0 { vm.message = nil } })) {
+            Button(language.text(.summaryDismiss)) { vm.message = nil }
+        } message: { Text(language.positionMessage(vm.message ?? "")) }
     }
     private var questionPrompt: String {
-        vm.record?.current?.requirementText ?? ""
+        guard let source = vm.record?.current?.source else { return "" }
+        return language.bankTask(count: source.walls.count, pocket: source.pocketType)
     }
     private var resultNoticeID: String? {
         guard (vm.phase == .result || vm.phase == .aiming || vm.phase == .saveFailed),
@@ -87,12 +90,12 @@ struct BankPracticeView: View {
     }
     private var resultNoticeText: String {
         guard let shot = vm.record?.latestShot else { return "" }
-        return (vm.record?.showingResult == false ? "上杆：" : "本杆：") + shot.resultText
+        return language.bankOutcome(previous: vm.record?.showingResult == false, failure: shot.failure)
     }
     private var information: [BTTeachingInformation] {
         var result: [BTTeachingInformation] = []
         if let notice = operationNotices.message {
-            return [.init(text: notice.text, kind: .notice, symbol: "info.circle", identifier: "bank.notice")]
+            return [.init(text: language.positionMessage(notice.text), kind: .notice, symbol: "info.circle", identifier: "bank.notice")]
         }
         if questionNotices.message != nil {
             result.append(.init(text: questionPrompt, kind: .notice, symbol: "info.circle", identifier: "bank.question"))
@@ -112,7 +115,7 @@ struct BankPracticeView: View {
             assessmentMode: true, allowsAssessmentAimCloseup: true, allowsAssessmentSpinEditing: true,
             defersStrikeAccessUntilSubmission: false,
             locksSceneInteraction: vm.isBusy, isAnimating: vm.isBusy, allowsObservationWhileAnimating: vm.isTeachingShotRolling, paletteEnabled: false,
-            allowsPocketSelection: false, primaryTitle: vm.primaryTitle,
+            allowsPocketSelection: false, primaryKind: vm.primaryKind,
             primaryEnabled: (vm.isReplaying || !vm.isBusy || vm.phase == .saveFailed)
                 && !vm.cameraTransitionBusy && !vm.temporaryTopDownActive,
             onPrimary: {
@@ -122,9 +125,9 @@ struct BankPracticeView: View {
                 else { vm.strike() }
             }, onPaletteTap: { _ in },
             menuItems: [
-                .init(id: "bank.trainingSettings", group: .practice, title: "训练设置", disclosure: true, disabled: vm.isBusy,
+                .init(id: "bank.trainingSettings", group: .practice, title: language.text(.templateSettings), disclosure: true, disabled: vm.isBusy,
                       action: { vm.openSettings() }),
-                .init(id: "bank.finish", group: .practice, title: "结束练习", disabled: vm.isBusy, action: { vm.finish() })
+                .init(id: "bank.finish", group: .practice, title: language.text(.positionFinish), disabled: vm.isBusy, action: { vm.finish() })
             ], refreshTrajectory: {}, onLayoutEditingChanged: vm.layoutEditingChanged,
             layoutEditingBlocked: vm.isBusy, onAimNudged: { vm.nudgeAim($0) },
             resolveP01AimPan: {
@@ -135,20 +138,26 @@ struct BankPracticeView: View {
             onSpinChange: { vm.setSpin($0, $1) },
             paletteKeys: vm.record?.current.map { ["_\($0.ballNumber)"] } ?? [], maximumPaletteCount: 1, paletteRoles: vm.paletteRoles,
             headerTrailing: vm.record?.configuration.showsRailColors == true
-                ? { diameter in AnyView(PracticeRailSequence(segments: vm.record?.current?.railSegments ?? [], cueDiameter: diameter, identifier: "bank.railSequence", observedBallKey: "_1", observedBallLabel: "目标球")) } : nil)
+                ? { diameter in AnyView(PracticeRailSequence(segments: vm.record?.current?.railSegments ?? [], cueDiameter: diameter, identifier: "bank.railSequence", observedBallKey: "_1")) } : nil)
     }
     private var tablePage: some View {
-        BTTeachingTablePage(vm: vm, titleLabel: vm.title, identifier: "bank", preferencePage: vm.preferencePage,
-            insufficientSpaceMessage: "扩大窗口后继续翻袋练习",
+        BTTeachingTablePage(vm: vm, titleLabel: language.text(.sceneBank), identifier: "bank", preferencePage: vm.preferencePage,
+            insufficientSpaceMessage: language.text(.bankWindow),
             onTrainingViewChange: { vm.switchTrainingView(to: $0) }, velocity: Binding(get: { Double(vm.instrumentInput.velocity) }, set: { vm.velocity = $0 }),
-            planning: controls, information: information, usesStandardTitle: true, fitsLongTitle: true, showsPalette: true,
+            planning: controls, information: information, avoidsNoticeBallOverlap: true, projectsNoticeInStage: true,
+            usesStandardTitle: true, fitsLongTitle: true, showsPalette: true,
             pairedLeftContent: { layout in
                 AnyView(VStack(spacing: layout.groupSpacing) {
                     VStack(spacing: 0) {
-                        Text("题目").foregroundStyle(HUDStyle.labelColor)
+                        Text(language.text(.positionQuestion)).foregroundStyle(HUDStyle.labelColor)
                         Text((vm.record?.configuration.freePractice == true || !subscriptionManager.isPremium)
                             ? "\(vm.record?.questionNumber ?? 1)" : "\(vm.record?.questionNumber ?? 1)/15")
-                        Text("成功率").foregroundStyle(HUDStyle.labelColor)
+                        ViewThatFits(in: .horizontal) {
+                            Text(language.text(.historySuccessRate)).fixedSize()
+                            Text(language.text(.railRateShort))
+                        }
+                        .foregroundStyle(HUDStyle.labelColor)
+                        .accessibilityLabel(language.text(.historySuccessRate))
                         Text(hidesPendingScore ? "—" : vm.record?.successRate ?? "—")
                     }.font(.btCaption2).monospacedDigit().foregroundStyle(.white)
                         .frame(height: layout.topDiameter + 14)
@@ -160,10 +169,10 @@ struct BankPracticeView: View {
                         ? AnyLayout(HStackLayout(spacing: layout.groupSpacing))
                         : AnyLayout(VStackLayout(spacing: layout.groupSpacing))
                     actions {
-                        BTHUDCompactAction(title: vm.playsStroke ? "重打" : "重试", symbol: "arrow.uturn.backward", size: layout.auxiliarySize) { vm.retry() }
+                        BTHUDCompactAction(title: vm.playsStroke ? language.text(.layoutRetryShot) : language.text(.positionRetryShort), symbol: "arrow.uturn.backward", size: layout.auxiliarySize) { vm.retry() }
                             .disabled(!vm.canRetry)
                             .accessibilityIdentifier("bank.retry")
-                            .freeControlItem("shot.undo", name: vm.playsStroke ? "重打" : "重试")
+                            .freeControlItem("shot.undo", key: vm.playsStroke ? .layoutRetryShot : .layoutRetry)
                         if vm.canReplayReference || vm.demonstrationInput != nil {
                             BTPracticeDemonstrationButton(enabled: vm.canReplayReference, size: layout.auxiliarySize,
                                 identifier: "bank.referenceReplay", action: vm.replayReference)
@@ -171,12 +180,12 @@ struct BankPracticeView: View {
                             BTGeometricReferenceButton(tool: vm.geometryReference,
                                 enabled: vm.canAdjust && !vm.cameraTransitionBusy, size: layout.auxiliarySize,
                                 identifier: "bank.geometry", prepare: { vm.prepareGeometryReference() })
-                                .freeControlItem("shot.replay", name: "测量")
+                                .freeControlItem("shot.replay", key: .layoutMeasure)
                         }
                     }
                 }.frame(width: layout.columnWidth))
             },
-            title: { Text(vm.title) }, leftContent: { _ in EmptyView() }, status: { EmptyView() })
+            title: { Text(language.text(.sceneBank)) }, leftContent: { _ in EmptyView() }, status: { EmptyView() })
             .task(id: vm.record?.current?.id) {
                 // Start the notice lifetime after the table mounts, not during settings/loading.
                 await Task.yield()
@@ -190,5 +199,42 @@ struct BankPracticeView: View {
     private var cueDistance: Float {
         guard let board = vm.record?.current?.board else { return 1 }
         return hypot(board.cue.x-board.target.x, board.cue.z-board.target.z)
+    }
+}
+
+extension CueLanguage {
+    func bankTask(count: Int, pocket: BankPocketType) -> String {
+        text(pocket == .middle ? .bankSideTask : .bankCornerTask)
+            .replacingOccurrences(of: "{count}", with: String(count))
+    }
+
+    func bankOutcome(previous: Bool, failure: BankJudgement.Failure?) -> String {
+        let reason: Key? = switch failure {
+        case .incomplete: .contactIncomplete
+        case .scratch: .multiScratch
+        case .firstContact: .bankNotDirect
+        case .secondContact: .bankDouble
+        case .jaw: .bankJaw
+        case .railCount: .bankCountMismatch
+        case .railOrder: .contactWrongOrder
+        case .pocket: .bankMissed
+        case nil: nil
+        }
+        return railPracticeOutcome(previous: previous, success: .bankSuccess, reason: reason)
+    }
+
+    func railPracticeOutcome(previous: Bool, success: Key, reason: Key?) -> String {
+        let shot: Key = previous ? .positionPrevious : .positionCurrent
+        #if DEBUG
+        let language = presentationLanguage(requiring: [.contactOutcome, shot] + (reason.map { [.contactFailure, $0] } ?? [success]))
+        #else
+        let language = self
+        #endif
+        let result = reason.map {
+            language.text(.contactFailure).replacingOccurrences(of: "{reason}", with: language.text($0))
+        } ?? language.text(success)
+        return language.text(.contactOutcome)
+            .replacingOccurrences(of: "{shot}", with: language.text(shot))
+            .replacingOccurrences(of: "{result}", with: result)
     }
 }

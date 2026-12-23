@@ -16,7 +16,7 @@ final class AvatarStore: ObservableObject {
     static let shared = AvatarStore()
     @Published private(set) var image: UIImage?
     @Published private(set) var phase: Phase = .idle
-    @Published var errorMessage: String?
+    @Published var notice: ProfileNotice?
 
     private let backend: any AvatarBackend
     private let directory: URL
@@ -37,7 +37,7 @@ final class AvatarStore: ObservableObject {
         let operation = beginOperation()
         loadedKey = key
         phase = .idle
-        errorMessage = nil
+        notice = nil
         image = nil
 
         if let data = try? Data(contentsOf: fileURL(for: key)), let cached = UIImage(data: data) {
@@ -49,21 +49,25 @@ final class AvatarStore: ObservableObject {
         defer { finishOperation(operation) }
         do {
             let data = try await backend.fetchAvatar(revision: revision)
-            guard operationGeneration == operation,
-                  loadedKey == key,
-                  let fetched = UIImage(data: data) else { return }
+            guard operationGeneration == operation, loadedKey == key else { return }
+            guard let fetched = UIImage(data: data) else {
+                notice = ProfileNotice(.avatarLoadFailed, .profileRetry)
+                loadedKey = nil
+                return
+            }
             image = fetched
             try? persist(data, key: key)
         } catch {
             guard operationGeneration == operation, loadedKey == key else { return }
-            errorMessage = "头像加载失败，可稍后重试"
+            notice = ProfileNotice(.avatarLoadFailed, error: error)
+            loadedKey = nil
         }
     }
 
     func save(_ selected: UIImage, user: AppUser?, ownerKey: String,
               authState: AuthState) async -> Bool {
         guard let jpeg = AvatarImageProcessor.jpegData(selected) else {
-            errorMessage = "无法处理这张图片，请换一张重试"
+            notice = ProfileNotice(.avatarSaveFailed, .avatarInvalidImage)
             return false
         }
         let previous = image
@@ -72,7 +76,7 @@ final class AvatarStore: ObservableObject {
         loadedKey = previousKey
         phase = .idle
         image = UIImage(data: jpeg)
-        errorMessage = nil
+        notice = nil
 
         guard let user, user.provider != .anonymous else {
             let key = cacheKey(user: user, ownerKey: ownerKey)
@@ -82,7 +86,7 @@ final class AvatarStore: ObservableObject {
                 return true
             } catch {
                 image = previous
-                errorMessage = "头像保存失败，请稍后重试"
+                notice = ProfileNotice(.avatarSaveFailed, error: error)
                 return false
             }
         }
@@ -95,7 +99,7 @@ final class AvatarStore: ObservableObject {
             guard dto.id == user.id, OwnerKey.account(dto.id) == ownerKey else {
                 restorePreview(previous, operationKey: previousKey)
                 if isCurrentAccount(userId: user.id, ownerKey: ownerKey, authState: authState) {
-                    errorMessage = "头像服务返回了不匹配的账号，本次修改未应用"
+                    notice = ProfileNotice(.avatarSaveFailed, .avatarWrongAccount)
                 }
                 return false
             }
@@ -115,7 +119,7 @@ final class AvatarStore: ObservableObject {
             guard operationGeneration == operation else { return false }
             if isCurrentAccount(userId: user.id, ownerKey: ownerKey, authState: authState) {
                 restorePreview(previous, operationKey: previousKey)
-                errorMessage = error.localizedDescription
+                notice = ProfileNotice(.avatarSaveFailed, error: error)
             } else {
                 discardPreview(operationKey: previousKey)
             }
@@ -128,7 +132,7 @@ final class AvatarStore: ObservableObject {
         let oldKey = cacheKey(user: user, ownerKey: ownerKey)
         let operation = beginOperation()
         loadedKey = oldKey
-        errorMessage = nil
+        notice = nil
         phase = .deleting
         defer { finishOperation(operation) }
 
@@ -155,7 +159,9 @@ final class AvatarStore: ObservableObject {
             } ?? authState.isAnonymous
             if stillCurrent {
                 restorePreview(oldImage, operationKey: oldKey)
-                errorMessage = error.localizedDescription
+                notice = error is AvatarStoreError
+                    ? ProfileNotice(.avatarDeleteFailed, .avatarWrongAccount)
+                    : ProfileNotice(.avatarDeleteFailed, error: error)
             } else {
                 discardPreview(operationKey: oldKey)
             }
@@ -223,7 +229,7 @@ final class AvatarStore: ObservableObject {
         guard loadedKey == operationKey else { return }
         image = nil
         loadedKey = nil
-        errorMessage = nil
+        notice = nil
     }
 
     private func beginOperation() -> UInt {
@@ -261,16 +267,13 @@ final class AvatarStore: ObservableObject {
             }
             return true
         } catch {
-            errorMessage = "本机头像缓存清理失败，请稍后重试"
+            notice = ProfileNotice(.avatarCacheFailed, error: error)
             return false
         }
     }
 }
 
-enum AvatarStoreError: LocalizedError {
-    case accountChanged
-    var errorDescription: String? { "账号已切换，本次头像未应用" }
-}
+private enum AvatarStoreError: Error { case accountChanged }
 
 enum AvatarImageProcessor {
     static func cropped(_ image: UIImage, zoom: CGFloat = 1) -> UIImage {

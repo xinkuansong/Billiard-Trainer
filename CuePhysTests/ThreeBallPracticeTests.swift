@@ -163,7 +163,7 @@ final class ThreeBallPracticeTests: XCTestCase {
         XCTAssertNil(TrainingPracticeNotice.recoverable(SeparationQuestionGenerator.Failure.incomplete))
         XCTAssertNil(TrainingPracticeNotice.recoverable(CocoaError(.fileWriteOutOfSpace)))
         XCTAssertNil(TrainingPracticeNotice.recoverable(CancellationError()))
-        let q = try XCTUnwrap(ThreeBallBank.load().questions.first)
+        let q = try XCTUnwrap(ThreeBallBank.load().auditQuestions(limit: 1).first)
         let target = q.board.target.vector
         let aim = q.board.effectiveAim.vector
         let direction = SCNVector3(aim.x-target.x, 0, aim.z-target.z)
@@ -241,7 +241,7 @@ final class ThreeBallPracticeTests: XCTestCase {
 
     private func fixture() throws -> (ThreeBallQuestion, ShotPrediction) {
         let bank = try ThreeBallBank.load()
-        for var q in bank.questions.prefix(30) {
+        for var q in try bank.auditQuestions(limit: 30) {
             q.plannedPocket = 5
             let p = try ThreeBallQuestionPreparer.solve(question: q, input: .init(),
                 surfaceY: BTTablePhysics.surfaceY, profile: AccuracyTipSelector.renderedProfile())
@@ -252,9 +252,11 @@ final class ThreeBallPracticeTests: XCTestCase {
     func testBankSourceAndAllFilters() throws {
         let bank = try ThreeBallBank.load()
         XCTAssertEqual(bank.fingerprint, try ThreeBallBank.currentFingerprint())
-        XCTAssertEqual(bank.questions.count, 111025)
-        XCTAssertEqual(Set(bank.questions.map(\.contentID)).count, bank.questions.count)
-        for q in bank.questions {
+        let questions = try bank.auditQuestions()
+        XCTAssertEqual(questions.count, 111025)
+        let allIDs = Set(questions.map(\.contentID))
+        XCTAssertEqual(allIDs.count, questions.count)
+        for q in questions {
             XCTAssertEqual(q.stage, 0); XCTAssertNil(q.plannedPocket)
             XCTAssertTrue(q.third?.isFinite == true)
             XCTAssertNotEqual(q.ballNumber, q.secondBallNumber)
@@ -263,7 +265,51 @@ final class ThreeBallPracticeTests: XCTestCase {
         }
         var c = SceneTrainingConfiguration(); c.angleSelection = [.small]
         for _ in 0..<20 { XCTAssertTrue(try bank.draw(c, excluding: []).board.matches(c)) }
-        XCTAssertThrowsError(try bank.draw(c, excluding: Set(bank.questions.map(\.contentID))))
+        XCTAssertThrowsError(try bank.draw(c, excluding: allIDs)) { error in
+            guard case ThreeBallBank.Failure.unavailable = error else { return XCTFail("\(error)") }
+        }
+        let last = try XCTUnwrap(questions.last { $0.board.matches(c) })
+        XCTAssertEqual(try bank.draw(c, excluding: allIDs.subtracting([last.contentID])).contentID, last.contentID)
+    }
+
+    func testIndexPartitionsOriginalRowsWithoutChangingAnyFilter() throws {
+        let bank = try ThreeBallBank.load()
+        let questions = try bank.auditQuestions()
+        var seen = Set<Int>()
+        for pool in bank.pools {
+            let b = pool.representative
+            let angle = SceneTrainingConfiguration.AngleRange.allCases.map {
+                $0.degrees.contains(Int((b.generationAngle ?? b.angle).rounded()))
+            }
+            let rails = SceneTrainingConfiguration.RailDistance.allCases.map {
+                SceneTrainingRailGeometry.matches(b.target.vector, selection: [$0])
+            }
+            for i in pool.ordinals {
+                guard questions.indices.contains(i), seen.insert(i).inserted else { return XCTFail("Duplicate or invalid ordinal \(i)") }
+                let q = questions[i].board
+                guard q.cueBand == b.cueBand, q.pocketBand == b.pocketBand,
+                      (q.pocketIndex < 4) == (b.pocketIndex < 4),
+                      angle == SceneTrainingConfiguration.AngleRange.allCases.map({
+                          $0.degrees.contains(Int((q.generationAngle ?? q.angle).rounded()))
+                      }), rails == SceneTrainingConfiguration.RailDistance.allCases.map({
+                          SceneTrainingRailGeometry.matches(q.target.vector, selection: [$0])
+                      }) else { return XCTFail("Filter mismatch at \(i)") }
+            }
+        }
+        XCTAssertEqual(seen.count, questions.count)
+    }
+
+    func testIndexEvictionAndReloadDoNotInvalidatePractice() throws {
+        let bank = try ThreeBallBank.load()
+        XCTAssertTrue(try ThreeBallBank.load() === bank)
+        ThreeBallBank.purge()
+        XCTAssertEqual(ThreeBallBank.loadedCount, 0)
+        let old = try bank.draw(.init(), excluding: [])
+        let fresh = try ThreeBallBank.load()
+        XCTAssertFalse(fresh === bank)
+        XCTAssertEqual(bank.fingerprint, fresh.fingerprint)
+        XCTAssertEqual(ThreeBallBank.loadedCount, 111025)
+        XCTAssertNotEqual(try fresh.draw(.init(), excluding: [old.contentID]).contentID, old.contentID)
     }
     func testPreselectionFreezeTrueContinuationAndMean() throws {
         let (q,p) = try fixture()

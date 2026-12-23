@@ -70,6 +70,66 @@ final class V29W2bTrainingDataEditTests: XCTestCase {
 
     // MARK: - 草稿构造：只暴露成绩面
 
+    #if DEBUG
+    func testOfficialLayoutNamesFollowFrozenIDsWithoutChangingEditorValues() throws {
+        let session = try makeSession()
+        let entry = try XCTUnwrap(session.drillEntries.first)
+        for (id, count) in [("drill_c022", 2), ("drill_c056", 3)] {
+            let options = TrainingDataDraft.formationOptions(for: id)
+            XCTAssertEqual(options.count, count)
+            for (index, option) in options.enumerated() {
+                entry.drillId = id
+                for model in entry.sets {
+                    model.formationName = option.name
+                    model.formationToken = option.token
+                }
+                let draft = TrainingDataDraft(session: session)
+                let set = try XCTUnwrap(draft.entries.first?.sets.first)
+                for language in [CueLanguage.english, .traditional] {
+                    let label = language.countText(.planDetailLayout, index + 1)
+                    let menu = set.correctionOptions(options, drillID: id, language: language)
+                    let item = try XCTUnwrap(menu.first { $0.token == option.token })
+                    XCTAssertEqual(item.name, option.name)
+                    XCTAssertEqual(item.displayLabel(in: language), label)
+                    XCTAssertEqual(CueRecordText.layout(option.name, drillID: id, token: option.token, language: language), label)
+                    XCTAssertEqual(CueRecordText.layout("旧球形 A", drillID: id, token: option.token, language: language), "旧球形 A")
+                    XCTAssertEqual(CueRecordText.layout(option.name, drillID: id, token: "other", language: language), option.name)
+                    XCTAssertEqual(set.formationName, option.name)
+                }
+            }
+        }
+    }
+    #endif
+
+    func testOnlyGeneratedLayoutOrdinalsFollowTheLanguage() throws {
+        let session = try makeSession()
+        let current = [DrillFormationOption(token: "manual01", name: "Original", displayName: "球形1"),
+                       DrillFormationOption(token: "manual02", name: "New name", displayName: "球形12")]
+        let choice = DrillAddSetChoice(token: "manual02", name: "New name", mode: .sequence,
+                                       shotCount: 2, targetBalls: 2, displayName: "球形12")
+        var draft = TrainingDataDraft(session: session, formationProvider: { _ in current })
+        let original = draft.entries[0].sets[0]
+        let options = original.correctionOptions(current)
+        for language in CueLanguage.allCases {
+            let expected = language.countText(.planDetailLayout, 12)
+            XCTAssertEqual(choice.menuLabel(in: language), expected)
+            XCTAssertEqual(formationDisplayLabel(token: "manual02", name: nil,
+                                                 options: options, language: language), expected)
+            XCTAssertEqual(formationDisplayLabel(token: original.recordedToken, name: original.recordedName,
+                                                 options: options, language: language), "球形1")
+            XCTAssertEqual(formationDisplayLabel(token: nil, name: "球形12",
+                                                 options: current, language: language), "球形12")
+            XCTAssertEqual(DrillFormationOption(token: "a", name: "球形12").displayLabel(in: language), "球形12")
+            XCTAssertEqual(DrillFormationOption(token: "b", name: "B", displayName: "球形02")
+                .displayLabel(in: language), "球形02")
+        }
+        let replacement = try XCTUnwrap(options.last)
+        draft.entries[0].sets[0].formationToken = replacement.token
+        draft.entries[0].sets[0].formationName = replacement.name
+        try draft.apply(to: session)
+        XCTAssertEqual(session.drillEntries.first?.sets.first { $0.setNumber == 1 }?.formationName, "New name")
+    }
+
     func test_historyCorrectionKeepsRecordedNameAfterRenameOrRemoval() throws {
         let session = try makeSession()
         let current = [DrillFormationOption(token: "manual01", name: "Renamed", displayName: "New"),
@@ -90,6 +150,47 @@ final class V29W2bTrainingDataEditTests: XCTestCase {
         try draft.apply(to: session)
         XCTAssertEqual(session.drillEntries.first?.sets.first { $0.setNumber == 1 }?.formationName, second.name)
         XCTAssertEqual(draft.entries[0].sets[0].correctionOptions(current).first?.name, Self.options[0].name)
+    }
+
+    func testDecimalTrainingInputRejectsPartialValuesAndOverflow() {
+        for raw in ["45", "４５", "٤٥", "４5", "+४५"] {
+            XCTAssertEqual(TrainingIntegerInput.parse(raw), 45, raw)
+        }
+        XCTAssertEqual(TrainingIntegerInput.parse("-２"), -2)
+        for raw in ["", " ４", "４ ", "1-２", "１.5", "４,５", "Ⅳ", "四", "①", "²", "４分", "４\n", String(Int.max) + "０"] {
+            XCTAssertNil(TrainingIntegerInput.parse(raw), raw)
+        }
+    }
+
+    func testLocalizedScoresRoundTripWithoutChangingOriginalNotes() throws {
+        let session = try makeSession()
+        var draft = makeDraft(session)
+        draft.entries[0].sets[0].madeText = " ４ "
+        draft.entries[0].sets[0].targetText = "１２"
+        draft.entries[0].sets[0].durationText = "١٥٠"
+        draft.entries[0].sets[1].madeText = ""
+        draft.entries[0].sets[1].durationText = ""
+        for language in CueLanguage.available {
+            XCTAssertTrue(draft.issues(language: language).isEmpty)
+        }
+        try draft.apply(to: session)
+        try context.save()
+        let fresh = ModelContext(container)
+        let records = try fresh.fetch(FetchDescriptor<TrainingSession>())
+        let saved = try XCTUnwrap(records.first { $0.id == session.id })
+        let entry = try XCTUnwrap(saved.drillEntries.first)
+        let sets = entry.sets.sorted { $0.setNumber < $1.setNumber }
+        XCTAssertEqual(sets.map(\.madeBalls), [4, 0])
+        XCTAssertEqual(sets.map(\.targetBalls), [12, 10])
+        XCTAssertEqual(sets.map(\.durationSeconds), [150, nil])
+        XCTAssertEqual(entry.note, "手感一般")
+        XCTAssertEqual(entry.drillNameZh, "厚球分离角控制")
+        XCTAssertEqual(sets.map(\.unitLabel), ["次", "次"])
+        for target in ["３", "-２", "①", "１.５", "９223372036854775807"] {
+            draft.entries[0].sets[0].targetText = target
+            XCTAssertThrowsError(try draft.apply(to: session), target)
+        }
+        XCTAssertEqual(session.drillEntries.first?.sets.first { $0.setNumber == 1 }?.targetBalls, 12)
     }
 
     func test_editorRejectsOverflowAcrossSetsBeforeMutatingHistory() throws {
@@ -201,6 +302,50 @@ final class V29W2bTrainingDataEditTests: XCTestCase {
 
     // MARK: - 标准 5：校验
 
+    func testRecordedScoresOnlyLabelUnambiguousUnits() {
+        for language in [CueLanguage.simplified, .traditional, .english] {
+            let copy = CueScoreText(language: language, includesNonBallScores: true)
+            for units in [[], [""], ["旧单位"], ["球", "次"], ["局", ""], ["次", "旧单位"]] {
+                XCTAssertNil(copy.unitHeading(units))
+                XCTAssertEqual(copy.recordedScore(made: 3, target: 10, units: units), "3/10")
+            }
+            XCTAssertEqual(copy.unitHeading(["球", "球"]), language == .english ? "shots" : "球")
+            XCTAssertEqual(copy.unitHeading(["次"]), language == .english ? "attempts" : "次")
+            XCTAssertEqual(copy.unitHeading(["局"]), language == .english ? "racks" : "局")
+            XCTAssertEqual(copy.recordedScore(made: 3, target: 10, units: ["球", "球"]),
+                           language == .english ? "3/10 shots" : "3/10球")
+            XCTAssertEqual(copy.recordedScore(made: 1, target: 1, units: ["局"]),
+                           language == .english ? "1/1 rack" : "1/1局")
+            XCTAssertEqual(copy.recordedScore(made: 3, target: 10, units: ["次"]),
+                           language == .english ? "3/10 attempts" : "3/10次")
+            let original = CueScoreText(language: language, includesNonBallScores: false)
+            XCTAssertEqual(original.recordedScore(made: 3, target: 10, units: ["球"]), "3/10")
+        }
+    }
+
+    func testScoreWordingOnlyFollowsKnownRecordedUnits() throws {
+        let session = try makeSession()
+        let set = try XCTUnwrap(session.drillEntries.first?.sets.min { $0.setNumber < $1.setNumber })
+        for unit in ["球", "", "旧单位", "局", "次"] {
+            set.unitLabel = unit
+            let neutral = unit == "局" || unit == "次"
+            var draft = try XCTUnwrap(makeDraft(session).entries.first?.sets.first)
+            XCTAssertEqual(draft.unitLabel, unit)
+            let score = CueScoreText(language: .simplified, includesNonBallScores: CueScoreText.isNonBall(unit))
+            XCTAssertEqual(score.metric, neutral ? "成功数" : "进球")
+            XCTAssertEqual(score.heading, neutral ? "成功" : "进球")
+            XCTAssertEqual(score.field(1), neutral ? "第1组成功数" : "第1组进球数")
+            XCTAssertEqual(score.total(6), neutral ? "累计成功数 6" : "累计进球 6")
+            draft.madeText = "abc"
+            XCTAssertEqual(TrainingDataDraft.error(for: draft)?.message,
+                           neutral ? "成功数需为 0 或正整数" : "进球数需为 0 或正整数")
+            draft.madeText = "１１"
+            XCTAssertEqual(TrainingDataDraft.error(for: draft)?.message,
+                           neutral ? "成功数不能大于总数（10）" : "进球数不能大于总数（10）")
+            XCTAssertEqual(set.madeBalls, 6)
+        }
+    }
+
     func test_validation_rejectsMadeGreaterThanTarget() throws {
         let session = try makeSession()
         var draft = makeDraft(session)
@@ -208,7 +353,7 @@ final class V29W2bTrainingDataEditTests: XCTestCase {
 
         let setId = draft.entries[0].sets[0].id
         XCTAssertFalse(draft.isValid)
-        XCTAssertEqual(draft.validationErrors[setId], "进球数不能大于总数（10）")
+        XCTAssertEqual(draft.validationErrors[setId], "成功数不能大于总数（10）")
         XCTAssertThrowsError(try draft.apply(to: session))
 
         // 被拒时模型不得被写脏
@@ -233,7 +378,7 @@ final class V29W2bTrainingDataEditTests: XCTestCase {
         var badMade = makeDraft(session)
         badMade.entries[0].sets[0].madeText = "三"
         XCTAssertEqual(badMade.validationErrors[badMade.entries[0].sets[0].id],
-                       "进球数需为 0 或正整数")
+                       "成功数需为 0 或正整数")
 
         var badDuration = makeDraft(session)
         badDuration.entries[0].sets[0].durationText = "-5"

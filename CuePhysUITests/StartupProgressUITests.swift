@@ -20,7 +20,7 @@ final class StartupProgressUITests: XCTestCase {
     }
 
     private func capture(_ app: XCUIApplication, _ name: String) {
-        let attachment = XCTAttachment(screenshot: app.screenshot())
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         attachment.name = name
         attachment.lifetime = .keepAlways
         add(attachment)
@@ -32,7 +32,7 @@ final class StartupProgressUITests: XCTestCase {
         let progress = app.descendants(matching: .any)["startup.progress"].firstMatch
         XCTAssertTrue(progress.waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["CuePhys：台球训练"].exists)
-        XCTAssertTrue(app.staticTexts["让每一杆，都更有把握。"].exists)
+        XCTAssertEqual(app.staticTexts["startup.slogan"].label, "让每一杆，都更有把握。")
         let value = progress.value as? String
         XCTAssertTrue(["50%", "75%"].contains(value ?? ""), "Actual prerequisites: \(value ?? "nil")")
         assertBottomPlacement(progress, in: app)
@@ -51,12 +51,11 @@ final class StartupProgressUITests: XCTestCase {
     private func assertBottomPlacement(_ progress: XCUIElement, in app: XCUIApplication) {
         let window = app.windows.firstMatch.frame
         let frame = progress.frame
-        let slogan = app.staticTexts["让每一杆，都更有把握。"].frame
+        let slogan = app.staticTexts["startup.slogan"].frame
         XCTAssertGreaterThan(frame.minY, slogan.maxY + 24)
         XCTAssertEqual(frame.midX, window.midX, accuracy: 2)
         // Measure the track, not the combined track-and-percentage group.
-        XCTAssertGreaterThan(frame.width, 200)
-        XCTAssertLessThanOrEqual(frame.width, 361)
+        XCTAssertEqual(frame.width, min(300, max(144, window.width * 0.43)), accuracy: 2)
         XCTAssertGreaterThan(frame.minX, window.minX + 24)
         XCTAssertLessThan(frame.maxX, window.maxX - 60)
         XCTAssertGreaterThan(window.maxY - frame.midY, 30)
@@ -68,9 +67,9 @@ final class StartupProgressUITests: XCTestCase {
     }
 
     func testWelcomeBottomPlacementLandscape() {
-        XCUIDevice.shared.orientation = .landscapeLeft
         defer { XCUIDevice.shared.orientation = .portrait }
         let app = launch(["-startup.slowContent", "-v54.forceLight"])
+        XCUIDevice.shared.orientation = .landscapeLeft
         let progress = app.descendants(matching: .any)["startup.progress"].firstMatch
         XCTAssertTrue(progress.waitForExistence(timeout: 5))
         XCTAssertGreaterThan(app.windows.firstMatch.frame.width, app.windows.firstMatch.frame.height)

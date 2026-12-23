@@ -91,12 +91,32 @@ final class TrainingMultiSelectionUITests: XCTestCase {
             XCTAssertTrue(random.label.contains("85"))
             random.tap()
             let small = app.buttons["training.range.small"], thin = app.buttons["training.range.thin"]
-            small.tap(); thin.tap()
+            // In Accuracy, shot settings put the last angle band below the
+            // viewport. XCUI can report it as existing behind the home indicator.
+            func revealRow(_ button: XCUIElement) {
+                for _ in 0..<8 {
+                    let screen = app.windows.firstMatch.frame
+                    let top = max(screen.minY + 50, app.navigationBars.firstMatch.frame.maxY)
+                    let bottom = screen.maxY - 42
+                    if button.exists, button.frame.minY >= top, button.frame.maxY <= bottom,
+                       button.isHittable { return }
+                    let up = !button.exists || button.frame.maxY > bottom
+                    let start = app.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: up ? 0.72 : 0.43))
+                    let end = app.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: up ? 0.50 : 0.65))
+                    start.press(forDuration: 0.08, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.2)
+                }
+                XCTFail("Could not reveal \(button.identifier) in \(title)")
+            }
+            revealRow(small)
+            small.tap()
+            revealRow(thin)
+            thin.tap()
+            revealRow(random)
             XCTAssertEqual(small.value as? String, "已选")
             XCTAssertEqual(thin.value as? String, "已选")
             XCTAssertEqual(random.value as? String, "未选")
             let cue = app.buttons["training.cueDistance"]
-            if !cue.isHittable { app.swipeUp() }
+            revealRow(cue)
             cue.tap()
             let short = app.buttons["training.cueDistance.short"]
             let long = app.buttons["training.cueDistance.long"]

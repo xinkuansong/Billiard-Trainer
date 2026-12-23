@@ -3,6 +3,8 @@ import SceneKit
 
 /// 浅谈凭感觉瞄准：保留厚薄参照与全宽视角对照，落到可核对的练习。
 struct BallFeelView: View {
+    @Environment(\.cueLanguage) private var language
+
     var body: some View {
         ScrollView {
             // P2.1（问题集合 v3）：水平边距由各分节自管——视角差异节全宽出血
@@ -18,8 +20,8 @@ struct BallFeelView: View {
                 trainingAdviceSection
                     .padding(.horizontal, Spacing.lg).learnDocumentWidth()
                 // 学→练导流（T-P18-51）：厚度锚点学完 → 真台俯视练几何判断。大卡 1≤2。
-                PracticeCTA(title: TrainingProject.angle.title,
-                            destination: "在球桌上练习判断厚度",
+                PracticeCTA(title: language.text(.sceneAngle),
+                            destination: language.text(.feelPractice),
                             route: .sceneAiming2D)
                     .padding(.horizontal, Spacing.lg).learnDocumentWidth()
             }
@@ -27,13 +29,13 @@ struct BallFeelView: View {
         }
         .background(.btBG)
         .background { DailyTableOrientation(landscape: false, allowsTabletRotation: true) }
-        .learnReadingNavigation(title: "浅谈凭感觉瞄准")
+        .learnReadingNavigation(title: language.text(.practiceHomeFeel))
     }
 
     // MARK: - Section 1: What is Ball Feel
 
     private var whatIsBallFeelSection: some View {
-        LearnDocSectionCard(title: "一句「凭感觉」，省略了什么") {
+        LearnDocSectionCard(title: language.text(.feelWhat)) {
             HStack {
                 Spacer()
                 Image(systemName: "brain.head.profile.fill")
@@ -42,46 +44,46 @@ struct BallFeelView: View {
                 Spacer()
             }
 
-            LearnDocText.body("问一位打球熟练的人「这一杆怎么瞄」，你可能得到一句很简单的回答：「凭感觉。」他看一眼球形，俯身、运杆，便把球打了出去。自己照着试，却总觉得差一点：有时能进，有时不能，换个位置就更没把握了。")
-            LearnDocText.body("这句「凭感觉」省略了很多东西。眼前的厚薄关系是否熟悉，站到出杆位置后该看哪里，这种力度和杆法是否需要修正，都可能包含在那个很快的判断里。球员未必每次都把它们逐项想一遍，但以往打过的球、做过的调整，已经成了判断的参照。")
-            LearnDocText.body("我们要练的，就是让这种判断逐渐可靠起来。后面的瞄准原理、瞄准方法、瞄准修正，以及旋转与加塞，都能帮助你理解和积累这份经验。")
+            LearnDocText.body(language.text(.feelAsk))
+            LearnDocText.body(language.text(.feelRecall))
+            LearnDocText.body(language.text(.feelBuild))
         }
     }
 
     private var correctionExperienceSection: some View {
-        LearnDocSectionCard(title: "熟悉的感觉，也包含修正") {
-            LearnDocText.body("基本的几何瞄准给了你一个起点。实际击球时，球与球之间的摩擦可能改变目标球的离开方向；加左右塞时，还会涉及母球的挤偏和弧线。这些影响，会让实际需要的瞄准与最初的几何参照出现差别。")
-            LearnDocText.body("因此，熟悉一个球形，还要知道自己熟悉的是哪一种打法。同样的位置，原先用一种力度打得很有把握，为了走下一颗换了力度或加了塞，原来的瞄准感觉就未必能直接照用。")
-            LearnDocText.body("「瞄准修正」会解释这些偏差从哪里来，「旋转与加塞」则帮助你理解打点、旋转与母球运动的联系。学这些内容，是为了在换打法时知道应该留意什么。至于具体需要怎样调整，还要通过相应的练习去认识，不能把一个固定的让点用在所有球上。")
-            LearnDocText.body("换了球桌、球的清洁程度或器材，原先熟悉的结果也可能变化。袋口容许的偏差有大有小，偶尔进一颗球，还不足以说明判断已经稳定。出杆若总偏向一侧，也应先检查动作，不要把迁就偏差当成必须保留的感觉。")
-            LearnDocText.body("练得熟了，你可能看见这一类球，就知道用这套打法该怎样瞄。这个快速判断里，既有对厚薄的辨认，也有已经熟悉的修正经验。")
+        LearnDocSectionCard(title: language.text(.feelAdjust)) {
+            LearnDocText.body(language.text(.feelEffects))
+            LearnDocText.body(language.text(.feelSpeed))
+            LearnDocText.body(language.text(.feelHow))
+            LearnDocText.body(language.text(.feelConditions))
+            LearnDocText.body(language.text(.feelRecognize))
         }
     }
 
     // MARK: - Section 2: Visual Anchors
 
     private var visualAnchorsSection: some View {
-        LearnDocSectionCard(title: "感觉需要有参照") {
-            LearnDocText.body("刚接触一种球形时，直接问自己「感觉该瞄哪里」，往往很难得到明确的答案。先找清目标球的进球方向，再判断母球应该怎样碰上它，才有可以核对的依据。「瞄准原理」中的进球线、接触点和假想球，就是用来理解这层关系的。")
-            LearnDocText.body("例如，一种厚薄关系练熟以后，再遇到相近的球形，你就可以比较：这一杆比熟悉的球厚一些，还是薄一些？下面是沿瞄准方向观察时的等比例重叠示意，可作为最初的参照；真实站位下的远近和透视，还需要另外熟悉。")
+        LearnDocSectionCard(title: language.text(.feelAnchor)) {
+            LearnDocText.body(language.text(.feelStart))
+            LearnDocText.body(language.text(.feelCompare))
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())],
                       spacing: Spacing.lg) {
                 ballOverlapCard(
-                    name: AngleSceneCalculator.fullBall.name,
+                    name: language.text(.sceneFull),
                     angle: "0°",
                     overlapFraction: CGFloat(AngleSceneCalculator.fullBall.overlap)
                 )
                 ballOverlapCard(
-                    name: AngleSceneCalculator.halfBall.name,
+                    name: language.text(.sceneHalf),
                     angle: "30°",
                     overlapFraction: CGFloat(AngleSceneCalculator.halfBall.overlap)
                 )
                 ballOverlapCard(
-                    name: AngleSceneCalculator.threeQuarterBall.name,
+                    name: language.text(.sceneThreeQuarter),
                     angle: String(format: "%.1f°", AngleSceneCalculator.threeQuarterBall.cutAngleDegrees),
                     overlapFraction: CGFloat(AngleSceneCalculator.threeQuarterBall.overlap)
                 )
-                ballOverlapCard(name: "薄球", angle: "75°", overlapFraction: CGFloat(1 - sin(75.0 * .pi / 180)))
+                ballOverlapCard(name: language.text(.feelThin), angle: "75°", overlapFraction: CGFloat(1 - sin(75.0 * .pi / 180)))
             }
         }
     }
@@ -93,12 +95,15 @@ struct BallFeelView: View {
                 .clipShape(RoundedRectangle(cornerRadius: BTRadius.sm))
 
             Text(name)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
                 .font(.btSubheadlineMedium)
                 .foregroundStyle(.btText)
             Text(angle)
                 .font(.btCaption)
                 .foregroundStyle(.btText)
         }
+        .accessibilityElement(children: .combine)
     }
 
     private func overlapCanvas(overlapFraction: CGFloat) -> some View {
@@ -118,21 +123,21 @@ struct BallFeelView: View {
     // MARK: - Section 3: Training Advice
 
     private var trainingAdviceSection: some View {
-        LearnDocSectionCard(title: "怎样练到凭感觉也能瞄准") {
+        LearnDocSectionCard(title: language.text(.feelRoutine)) {
             VStack(alignment: .leading, spacing: Spacing.lg) {
-                trainingStep(number: 1, title: "先把一类球练清楚",
-                            description: "选一个容易重摆、自己能够稳定出杆的球形，用一种熟悉的打法练。每杆先想清楚瞄准方向、打点和力度，观察站着与俯身时各自看到的球形，再完成击球。尽量保持观察位置和打法一致，才便于比较前后两杆的判断。")
-                trainingStep(number: 2, title: "看结果，也检查这一杆怎么打的",
-                            description: "除了看进没进，也要看目标球实际走向哪里，以及这一杆有没有按原来的打算打出去。一次没进，不能立即认定瞄准点错了；对线、出杆和打点偏差都值得检查。先弄清楚偏差可能出在哪里，再有针对性地调整，避免每打一杆就另换一个瞄法。")
-                trainingStep(number: 3, title: "先凭感觉选，再用方法核对",
-                            description: "对这个球形逐渐有把握后，可以在出杆前先凭第一感觉选一个方向，再用学过的方法核对。两者不一致时，停下来看看差在哪里。这样练，你既在尝试独立判断，也保留了检查判断的依据。")
-                trainingStep(number: 4, title: "逐渐改变球形和打法",
-                            description: "把球摆得稍厚、稍薄一些，或者改变球距，比较新球形与熟悉球形的差别。然后再练同一球形下不同力度、不同杆法的瞄准。每次先弄清改变了什么，预想是否需要修正，再用实际结果核对；把球形和打法一起记住。")
-                trainingStep(number: 5, title: "把练过的球混在一起",
-                            description: "换顺序、换位置，先自行判断，拿不准时再回到方法上检查。混合练习能帮助你发现：哪些球已经能认出来，哪些只是连续练习时暂时打顺了。")
+                trainingStep(number: 1, title: language.text(.feelRepeat),
+                            description: language.text(.feelRepeatBody))
+                trainingStep(number: 2, title: language.text(.feelCheck),
+                            description: language.text(.feelCheckBody))
+                trainingStep(number: 3, title: language.text(.feelTrust),
+                            description: language.text(.feelTrustBody))
+                trainingStep(number: 4, title: language.text(.feelVary),
+                            description: language.text(.feelVaryBody))
+                trainingStep(number: 5, title: language.text(.feelMix),
+                            description: language.text(.feelMixBody))
             }
-            LearnDocText.body("在 App 中，可以先用几何练习和 2D 球台看清球位关系，再到 3D 视角辨认同一杆球。回到真实球桌后，还要把观察、出杆和击球结果连起来核对。")
-            LearnDocText.body("从每杆都要有意识地找参照，到看到熟悉球形就能较快确定瞄准方向，中间靠的是一次次「先判断、再击球、再核对」的积累。随着你熟悉的球形和打法越来越多，需要临时推想的步骤就会越来越少。凭感觉瞄准，也就在这个过程中逐渐形成了。")
+            LearnDocText.body(language.text(.feelApp))
+            LearnDocText.body(language.text(.feelClose))
         }
     }
 
@@ -160,7 +165,7 @@ struct BallFeelView: View {
     /// 标题/正文用与 `LearnDocSectionCard` 同级 token，**不**套节卡以免破坏出血。
     private var perspectiveDifferenceSection: some View {
         VStack(alignment: .leading, spacing: Spacing.lg) {
-            Text("2D 到 3D 的视角差异")
+            Text(language.text(.feelViews))
                 .font(.btTitle)
                 .foregroundStyle(.btText)
                 .padding(.horizontal, Spacing.lg)
@@ -170,7 +175,7 @@ struct BallFeelView: View {
                     .aspectRatio(Self.tableOuterAspect, contentMode: .fit)
                     .frame(maxWidth: .infinity)
                     .overlay(alignment: .bottomLeading) {
-                        Text("俯视角度（2D）")
+                        Text(language.text(.feelAbove))
                             .font(.btCaption)
                             .foregroundStyle(.white)
                             .padding(.horizontal, Spacing.sm)
@@ -185,7 +190,7 @@ struct BallFeelView: View {
                     .frame(maxWidth: .infinity)
                     .clipped()
                     .overlay(alignment: .bottomLeading) {
-                        Text("站位视角（3D）")
+                        Text(language.text(.feelStance))
                             .font(.btCaption)
                             .foregroundStyle(.white)
                             .padding(.horizontal, Spacing.sm)
@@ -196,7 +201,7 @@ struct BallFeelView: View {
                     }
             }
 
-            LearnDocText.body("上下两图是同一杆 30° 切球。俯视时容易看清两条线的夹角；到了出杆位置，看到的是带有远近、遮挡的球形。球位没有变，画面却变了。观察位置和俯身高度也会影响你看到的样子，因此不能把一张重叠示意直接当成每个人眼前的画面。先在 2D 看懂关系，再到 3D 辨认同一杆球；「瞄准方法」会进一步介绍实际瞄准时可用的参照。")
+            LearnDocText.body(language.text(.feelPerspective))
                 .padding(.horizontal, Spacing.lg)
         }
         .padding(.vertical, Spacing.lg)
@@ -289,12 +294,30 @@ enum BallFeelPerspectiveRenderer {
         renderer.scene = scene
         renderer.pointOfView = camNode
         renderer.autoenablesDefaultLighting = false
-        let image = renderer.snapshot(atTime: 0,
-                                      with: CGSize(width: 1200, height: 400),
-                                      antialiasingMode: .multisampling4X)
+        let size = CGSize(width: 1200, height: 400)
+        let image = renderer.snapshot(atTime: 0, with: size, antialiasingMode: .multisampling4X)
         camNode.removeFromParentNode()
-        cached = image
-        return image
+
+        // Project just the playing area with the same camera. A rectangular crop
+        // in screen space would also recolor the green cushions in this view.
+        let maskScene = SCNScene()
+        maskScene.background.contents = UIColor.black
+        let bed = SCNPlane(width: CGFloat(AngleSceneCalculator.innerLength),
+                           height: CGFloat(AngleSceneCalculator.innerWidth))
+        bed.firstMaterial?.lightingModel = .constant
+        bed.firstMaterial?.diffuse.contents = UIColor.white
+        let plane = SCNNode(geometry: bed)
+        plane.eulerAngles.x = -.pi / 2
+        plane.position.y = sY
+        maskScene.rootNode.addChildNode(plane)
+        maskScene.rootNode.addChildNode(camNode)
+        renderer.scene = maskScene
+        renderer.pointOfView = camNode
+        let mask = renderer.snapshot(atTime: 0, with: size, antialiasingMode: .multisampling4X)
+        let result = ClassicGreenIllustration.render(image, bed: CGRect(origin: .zero, size: size),
+                                                     projectedBed: mask)
+        cached = result
+        return result
     }
 }
 

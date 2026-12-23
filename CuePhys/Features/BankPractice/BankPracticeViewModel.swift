@@ -196,13 +196,14 @@ final class BankPracticeViewModel: ObservableObject, TeachingTableHost {
         record.map { $0.status != .active || (!$0.configuration.freePractice && $0.totalProcessed >= 15) } == true
             || limiter.isLimitReached
     }
-    var primaryTitle: String {
-        if isReplaying { return "停止" }
+    var primaryTitle: String { primaryKind.legacyTitle }
+    var primaryKind: TeachingPrimaryAction {
+        if isReplaying { return .stop }
         switch phase {
-        case .saveFailed: return "重试保存"
-        case .result: return shouldFinish ? "查看总结" : "下一题"
-        case .playing: return "击球中"
-        default: return playsStroke ? "击球" : "提交"
+        case .saveFailed: return .retrySave
+        case .result: return shouldFinish ? .viewSummary : .nextQuestion
+        case .playing: return .shooting
+        default: return playsStroke ? .shoot : .submit
         }
     }
     var outcomeText: String { record?.latestShot?.resultText ?? "" }

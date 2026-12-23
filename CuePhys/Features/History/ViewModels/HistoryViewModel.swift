@@ -287,7 +287,7 @@ extension DrillCategory {
 
     var trainingNameZh: String {
         switch self {
-        case .fundamentals: return "基础功训练"
+        case .fundamentals: return "基本功训练"
         case .accuracy:     return "准度练习"
         case .cueAction:    return "杆法专项训练"
         case .separation:   return "分离角训练"
@@ -675,6 +675,12 @@ final class HistoryViewModel: ObservableObject {
         let version = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
         categoryMapping = mapping
         if version != readContentVersion { readContentVersion = version; resetReadPage() }
+    }
+
+    func focusSavedTraining(at date: Date) {
+        // Same-day navigation also needs the first page. Date changes reset in didSet.
+        if calendar.isDate(selectedDate, inSameDayAs: date) { resetReadPage() }
+        selectedDate = calendar.startOfDay(for: date)
     }
 
     func resetReadPage() {

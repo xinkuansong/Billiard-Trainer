@@ -67,6 +67,7 @@ struct TableEntryRenderObserver: ViewModifier {
 /// Manages gesture recognition and CADisplayLink render loop.
 /// Shares ball dragging, camera gestures and pocket tapping across table editors.
 struct AngleSceneView: UIViewRepresentable {
+    @Environment(\.cueLanguage) private var language
     @ObservedObject private var roomPreferences = UserPreferences.shared
     /// Camera/touch interaction policy.
     /// - `cameraControl`: drag eligible balls; pan empty space/pinch to control the camera.
@@ -156,15 +157,17 @@ struct AngleSceneView: UIViewRepresentable {
     var topDownContentRevision: Int = 0
     /// Fit a temporary table to the same measured stage as fixed 2D training.
     var usesStandardTemporaryTable = false
+    var hidesDiagramAnnotations = false
+    var diagramReadoutInWindow: CGRect? = nil
 
     static func requestedFPS(maximum: Int, selected: RenderFrameRate = .fps60, active: Bool, thermal: ProcessInfo.ThermalState, lowPower: Bool) -> Int {
         let ceiling = thermal == .critical ? 30 : ((thermal == .serious || lowPower) ? 60 : maximum)
-        return max(1, min(maximum, min(ceiling, active ? selected.rawValue : min(selected.rawValue, 30))))
+        return max(1, min(maximum, ceiling, active ? selected.effective.rawValue : 30))
     }
 
     func makeUIView(context: Context) -> SCNView {
         if let pocketDisplayOrientation { scene.pocketDisplayOrientation = pocketDisplayOrientation }
-        let scnView = LayoutAwareSceneView()
+        let scnView = TableResourceCache.shared.takeRenderer(for: scene) ?? LayoutAwareSceneView()
         scnView.onLayout = { [weak coordinator = context.coordinator] in
             coordinator?.synchronizeViewportAfterLayout()
         }
@@ -173,7 +176,7 @@ struct AngleSceneView: UIViewRepresentable {
             coordinator?.requestInteractiveFrames()
         }
         DailyLayoutProbe.record("viewport.make", ["renderer": String(describing: ObjectIdentifier(scnView)), "scene": String(describing: ObjectIdentifier(scene))])
-        scnView.scene = scene
+        if scnView.scene !== scene { scnView.scene = scene }
         scene.applyTableStyle(roomPreferences.tableStyle, showsSights: roomPreferences.showsTableSights)
         scene.applyClothColor(roomPreferences.clothColor)
         context.coordinator.frameDelegate.contact = scene.contactOcclusion
@@ -228,6 +231,7 @@ struct AngleSceneView: UIViewRepresentable {
         context.coordinator.topDownContentRevision = topDownContentRevision
         context.coordinator.usesStandardTemporaryTable = usesStandardTemporaryTable
         context.coordinator.fpsReadoutState = fpsReadoutState
+        context.coordinator.updateDisplayLanguage(language)
         context.coordinator.installFPSReadout(in: scnView, trailingInset: fpsReadoutTrailingInset)
         context.coordinator.onPocketTapped = onPocketTapped
         context.coordinator.updatePocketAccessibility()
@@ -270,6 +274,7 @@ struct AngleSceneView: UIViewRepresentable {
             || context.coordinator.twoViewSolverDiagnostics != twoViewSolverDiagnostics
         #endif
         context.coordinator.fpsReadoutState = fpsReadoutState
+        context.coordinator.updateDisplayLanguage(language)
         context.coordinator.positionFPSReadout(trailingInset: fpsReadoutTrailingInset)
         let gridVisible = scene.tablePreferences?.enabled(.grid) ?? roomPreferences.showTableGrid
         if context.coordinator.tableGridVisible != gridVisible
@@ -283,8 +288,14 @@ struct AngleSceneView: UIViewRepresentable {
         scene.applyClothColor(roomPreferences.clothColor)
         scene.applyBallStickerStyle(roomPreferences.ballStickerStyle)
         scene.cueStick?.applyStyle(roomPreferences.cueStyle)
+        if let cue = scene.cueStick, cue.showsBreakFinish, cue.activeBreakStyle != roomPreferences.breakCueStyle {
+            cue.applyBreakFinish(roomPreferences.breakCueStyle)
+            context.coordinator.requestInteractiveFrames()
+        }
         if scene.rootNode.childNode(withName: "reference_room", recursively: false) != nil {
-            scene.installReferenceRoom(style: roomPreferences.roomStyle)
+            let lightChanged = scene.installedRoomMainLight != roomPreferences.roomMainLight
+            scene.installReferenceRoom(style: roomPreferences.roomStyle, mainLight: roomPreferences.roomMainLight)
+            if lightChanged { context.coordinator.requestInteractiveFrames() }
         }
         if uiView.pointOfView !== scene.cameraNode, let cam = scene.cameraNode {
             uiView.pointOfView = cam
@@ -300,6 +311,14 @@ struct AngleSceneView: UIViewRepresentable {
         context.coordinator.setDaily3DDiagnostics(daily3DDiagnostics)
         context.coordinator.entryFrameAction = entryFrameAction
         context.coordinator.updateContentActivity(contentIsAnimating, cameraMode: cameraMode)
+        if context.coordinator.hidesDiagramAnnotations != hidesDiagramAnnotations {
+            context.coordinator.hidesDiagramAnnotations = hidesDiagramAnnotations
+            context.coordinator.requestInteractiveFrames()
+        }
+        if context.coordinator.diagramReadoutInWindow != diagramReadoutInWindow {
+            context.coordinator.diagramReadoutInWindow = diagramReadoutInWindow
+            context.coordinator.requestInteractiveFrames()
+        }
         if scene.usesAdaptiveDiagramLabels,
            context.coordinator.diagramLabelVisibility != scene.diagramVisibleLabelIndices {
             context.coordinator.diagramLabelVisibility = scene.diagramVisibleLabelIndices
@@ -388,6 +407,15 @@ struct AngleSceneView: UIViewRepresentable {
         let scene: AngleTrainingScene
         var cameraMode: AngleTrainingScene.CameraMode
         var diagramLabelVisibility: [Int] = []
+        var diagramReadoutInWindow: CGRect?
+        var hidesDiagramAnnotations = false {
+            didSet {
+                if hidesDiagramAnnotations {
+                    diagramLabels.hide()
+                    mergedDiagramLabels?.hide()
+                }
+            }
+        }
         var interactionMode: InteractionMode
         var locksCueBallScreenAnchor = false
         var autoFitsRotatedTable = false
@@ -414,7 +442,7 @@ struct AngleSceneView: UIViewRepresentable {
         private static let feedbackCategory = 1 << 24
         private static var foregroundHitOptions: [SCNHitTestOption: Any] {
             [.searchMode: SCNHitTestSearchMode.closest.rawValue,
-             .categoryBitMask: Int(Int32.max) ^ feedbackCategory]
+             .categoryBitMask: Int(Int32.max) & ~(feedbackCategory | BakedTrainingRoom.fixtureCategory)]
         }
         private var p01AimPanActive = false
         private var p01PanInput: P01PanInput?
@@ -836,7 +864,6 @@ struct AngleSceneView: UIViewRepresentable {
             imageView.isUserInteractionEnabled = false
             imageView.isAccessibilityElement = true
             imageView.accessibilityIdentifier = "shotCamera.temporaryTopDownOverlay"
-            imageView.accessibilityLabel = "临时俯视球桌叠层"
             imageView.image = image
             if imageView.superview == nil { view.insertSubview(imageView, at: 0) }
             temporaryTopDownImageView = imageView
@@ -847,7 +874,7 @@ struct AngleSceneView: UIViewRepresentable {
             temporaryTopDownImageContentRevision = topDownContentRevision
             temporaryTopDownCaptureCount += 1
             temporaryTopDownHoldCaptureCount = temporaryTopDownCaptureCount - temporaryTopDownCaptureStartCount
-            imageView.accessibilityValue = "静态正投影；生成\(temporaryTopDownCaptureCount)次"
+            updateCaptureSpeech(imageView)
             #if DEBUG
             // Explicit diagnostics only; exports the original snapshot including alpha.
             // "documents" resolves inside the app container; an explicit app-writable
@@ -922,6 +949,86 @@ struct AngleSceneView: UIViewRepresentable {
         weak var fpsReadoutState: TableFPSReadoutState?
         private var fpsHost: UIHostingController<FPSReadout>?
         private let diagramLabels = DiagramLabelOverlay()
+        private var displayLanguage: CueLanguage = .simplified
+        private var tableLanguage: CueLanguage = .simplified
+        private var cachedSpeech: (state: TableSpeechState, text: String)?
+        private var cachedActionOrientation: PocketDisplay.Orientation?
+        private var pocketActionLabels: [String] = []
+
+        private struct TableSpeechState: Equatable {
+            let selected: String
+            let cloth: ClothColor
+            let table: TableStyle
+            let sights: Bool
+            let rate: String?
+        }
+
+        private func tableSpeech() -> String {
+            let state = TableSpeechState(selected: scene.pocketSelectionDescription,
+                                         cloth: scene.installedClothColor, table: scene.installedTableStyle,
+                                         sights: scene.showsTableSights,
+                                         rate: cameraMode == .perspective3D ? fpsText : nil)
+            if let cachedSpeech, cachedSpeech.state == state { return cachedSpeech.text }
+            let language = tableLanguage
+            let selection = language == .simplified ? state.selected : scene.pocketSelectionDescription(in: language)
+            var text = language.text(.sceneAppearance)
+                .replacingOccurrences(of: "{selection}", with: selection)
+                .replacingOccurrences(of: "{cloth}", with: state.cloth.displayName(in: language))
+                .replacingOccurrences(of: "{table}", with: state.table.displayName(in: language))
+                .replacingOccurrences(of: "{sights}", with: language.text(state.sights ? .sceneShown : .sceneHidden))
+            if let rate = state.rate {
+                text = language.text(.scenePerspectiveSummary)
+                    .replacingOccurrences(of: "{appearance}", with: text)
+                    .replacingOccurrences(of: "{rate}", with: language.sceneFrameText(rate))
+            }
+            cachedSpeech = (state, text)
+            return text
+        }
+
+        private func pocketActionLabel(_ index: Int) -> String {
+            let orientation = scene.pocketDisplayOrientation
+            if cachedActionOrientation != orientation {
+                cachedActionOrientation = orientation
+                pocketActionLabels = (0..<6).map { i in
+                    let name = PocketDisplay.name(index: i, orientation: orientation, language: tableLanguage)
+                    return tableLanguage.text(.sceneSelectPocket).replacingOccurrences(of: "{pocket}", with: name)
+                }
+            }
+            return pocketActionLabels[index]
+        }
+
+        private func updateCaptureSpeech(_ imageView: UIImageView) {
+            imageView.accessibilityLabel = displayLanguage.text(.sceneTopView)
+            imageView.accessibilityValue = displayLanguage.text(.sceneStaticTopView)
+                .replacingOccurrences(of: "{count}", with: String(temporaryTopDownCaptureCount))
+        }
+
+        func updateDisplayLanguage(_ next: CueLanguage) {
+            guard displayLanguage != next || scene.sceneDisplayLanguage != next else { return }
+            displayLanguage = next
+            #if DEBUG
+            // Resolve a complete spoken sentence once, never per display-link callback.
+            tableLanguage = next.presentationLanguage(requiring: [
+                .sceneTable, .sceneAppearance, .scenePerspectiveSummary, .sceneIdleFPS, .sceneShown, .sceneHidden,
+                .sceneSelectPocket, .sceneNoTarget, .scenePocketRole, .sceneTarget, .sceneFirst, .sceneSecond, .sceneBoth,
+                .scenePocketTopLeft, .scenePocketTopRight, .scenePocketBottomLeft, .scenePocketBottomRight,
+                .scenePocketTop, .scenePocketBottom, .scenePocketLeft, .scenePocketRight,
+                .styleTableStandard, .styleTableWalnut, .styleTableCharcoal, .styleTableIvory, .styleTableBlossom,
+                .styleClothGreen, .styleClothTournamentBlue, .styleClothMistGray, .styleClothBurgundy,
+                .styleClothBlueGray, .styleClothCamel
+            ])
+            #else
+            tableLanguage = next
+            #endif
+            cachedSpeech = nil
+            cachedActionOrientation = nil
+            scene.applySceneDisplayLanguage(next)
+            if let image = temporaryTopDownImageView { updateCaptureSpeech(image) }
+            if fpsHost != nil { requestInteractiveFrames() }
+            fpsHost?.rootView = FPSReadout(language: next, text: fpsText, compact: fpsTrailingInset != nil,
+                                           suppressed: fpsReadoutState != nil)
+        }
+
         private var fpsText = "— FPS"
         private var fpsConstraints: [NSLayoutConstraint] = []
         private var fpsTrailingInset: CGFloat?
@@ -941,7 +1048,7 @@ struct AngleSceneView: UIViewRepresentable {
         #endif
 
         func installFPSReadout(in view: SCNView, trailingInset: CGFloat? = nil) {
-            let host = UIHostingController(rootView: FPSReadout(text: "— FPS", compact: trailingInset != nil, suppressed: fpsReadoutState != nil))
+            let host = UIHostingController(rootView: FPSReadout(language: displayLanguage, text: "— FPS", compact: trailingInset != nil, suppressed: fpsReadoutState != nil))
             host.sizingOptions = .intrinsicContentSize
             host.view.backgroundColor = .clear
             host.view.isUserInteractionEnabled = false
@@ -968,7 +1075,7 @@ struct AngleSceneView: UIViewRepresentable {
                     host.view.centerXAnchor.constraint(equalTo: view.centerXAnchor)
                 ]
             }
-            host.rootView = FPSReadout(text: fpsText, compact: trailingInset != nil, suppressed: fpsReadoutState != nil)
+            host.rootView = FPSReadout(language: displayLanguage, text: fpsText, compact: trailingInset != nil, suppressed: fpsReadoutState != nil)
             NSLayoutConstraint.activate(fpsConstraints)
         }
 
@@ -1119,7 +1226,7 @@ struct AngleSceneView: UIViewRepresentable {
             if let state = fpsReadoutState {
                 DispatchQueue.main.async { [weak state] in state?.publish(next) }
             }
-            fpsHost?.rootView = FPSReadout(text: next, compact: fpsTrailingInset != nil, suppressed: fpsReadoutState != nil)
+            fpsHost?.rootView = FPSReadout(language: displayLanguage, text: next, compact: fpsTrailingInset != nil, suppressed: fpsReadoutState != nil)
             updatePocketAccessibility()
         }
 
@@ -1321,7 +1428,6 @@ struct AngleSceneView: UIViewRepresentable {
             }
             displayLink.isPaused = eventDrivenIdle && !active
             if eventDrivenIdle {
-                displayLink.isPaused = !active
                 frameDelegate.watchesIdleInvalidation = !active
                 if wasActive != active {
                     lastTimestamp = 0
@@ -1339,7 +1445,7 @@ struct AngleSceneView: UIViewRepresentable {
             // Avoid bouncing straight back to 120 as thermal state crosses a boundary.
             let fps = min(requested, now - lastSevereThermalTime < 30 ? 60 : maximum)
             if scnView.preferredFramesPerSecond != fps { scnView.preferredFramesPerSecond = fps }
-            if TableRenderBaseline.enabled {
+            if RenderFrameRate.fps120.isSelectable && TableRenderBaseline.enabled {
                 scene.playbackCadence.configure(ObjectIdentifier(scnView),
                     requested: scene.currentCameraMode == .perspective3D ? scnView.preferredFramesPerSecond : 0)
             }
@@ -1486,12 +1592,16 @@ struct AngleSceneView: UIViewRepresentable {
         }
 
         private func updateDiagramAnnotations() {
-            guard let view = scnView else { return }
+            guard !hidesDiagramAnnotations, let view = scnView else { return }
+            // Reserve just the visible readout, not the entire width of its scroll view.
+            let renderer = mergedOverlay ?? view
+            let reserved = diagramReadoutInWindow.map { [renderer.convert($0, from: renderer.window)] } ?? []
             if let overlay = mergedOverlay {
                 diagramLabels.hide()
-                mergedDiagramLabels?.update(scene: scene, in: overlay, projectionMode: .topDown2D)
+                mergedDiagramLabels?.update(scene: scene, in: overlay, projectionMode: .topDown2D,
+                                            reservedFrames: reserved)
             } else {
-                diagramLabels.update(scene: scene, in: view)
+                diagramLabels.update(scene: scene, in: view, reservedFrames: reserved)
             }
         }
 
@@ -1796,6 +1906,7 @@ struct AngleSceneView: UIViewRepresentable {
                   abs(world.x) <= AngleSceneCalculator.innerLength / 2,
                   abs(world.z) <= AngleSceneCalculator.innerWidth / 2 else { return nil }
             let hits = view.hitTest(location, options: [.searchMode: SCNHitTestSearchMode.all.rawValue,
+                                                        .categoryBitMask: Int(Int32.max) & ~BakedTrainingRoom.fixtureCategory,
                                                         .ignoreHiddenNodes: true])
             guard let bed = scene.clothHitHeights else { return nil }
             for hit in hits {
@@ -2425,6 +2536,8 @@ struct AngleSceneView: UIViewRepresentable {
                 transform.m21, transform.m22, transform.m23, transform.m31, transform.m32, transform.m33,
                 transform.m41, transform.m42, transform.m43]]
             data["verticalFOV"] = view.pointOfView?.camera?.fieldOfView
+            // Holding the public pot line is independent of cloth-tap permissions.
+            data["previewFrames"] = scene.cameraRig?.pocketPreviewFrames
             if onClothObservation != nil, let rig = scene.cameraRig {
                 data["clothTap"] = lastClothTap
                 data["clothMoving"] = rig.isTransitioning
@@ -2565,12 +2678,8 @@ struct AngleSceneView: UIViewRepresentable {
             guard let scnView else { return }
             scnView.isAccessibilityElement = true
             scnView.accessibilityIdentifier = "table.scene"
-            scnView.accessibilityLabel = "球桌"
-            scnView.accessibilityValue = scene.pocketSelectionDescription
-                + "，台呢颜色：" + scene.installedClothColor.displayName
-                + "，球桌风格：" + scene.installedTableStyle.displayName
-                + "，颗星参考点：" + (scene.showsTableSights ? "显示" : "隐藏")
-                + (cameraMode == .perspective3D ? "，渲染帧率 " + fpsText : "")
+            scnView.accessibilityLabel = tableLanguage.text(.sceneTable)
+            scnView.accessibilityValue = tableSpeech()
             #if DEBUG
             if ProcessInfo.processInfo.arguments.contains("-renderProfileProbe") {
                 var seen=Set<ObjectIdentifier>(),reflection=0,shadow=0
@@ -2640,7 +2749,7 @@ struct AngleSceneView: UIViewRepresentable {
             if dragProbeEnabled { scnView.accessibilityValue = dragProbeValue(in: scnView) }
             #endif
             scnView.accessibilityCustomActions = onPocketTapped == nil || interactionMode == .none ? [] : (0..<6).map { index in
-                UIAccessibilityCustomAction(name: "选择\(PocketDisplay.name(index: index, orientation: scene.pocketDisplayOrientation))") { [weak self] _ in
+                UIAccessibilityCustomAction(name: pocketActionLabel(index)) { [weak self] _ in
                     guard let self, self.gesturesEnabled, self.interactionMode != .none,
                           let select = self.onPocketTapped else { return false }
                     select(index)
@@ -2654,7 +2763,7 @@ struct AngleSceneView: UIViewRepresentable {
 }
 
 /// Layout callback is only consumed for the daily page's measured readable viewport.
-private final class LayoutAwareSceneView: SCNView {
+final class LayoutAwareSceneView: SCNView {
     var onLayout: (() -> Void)?
     var onWindowChange: (() -> Void)?
     override func didMoveToWindow() {
@@ -2795,7 +2904,24 @@ final class TableFPSReadoutState: ObservableObject {
     func publish(_ value: String) { if text != value { text = value } }
 }
 
+extension CueLanguage {
+    // Keep the original sample string for diagnostics and independent readout subscribers.
+    func sceneFrameText(_ sample: String, compact: Bool = false) -> String {
+        sample == "FPS · 静止" ? text(compact ? .sceneIdle : .sceneIdleFPS) : sample
+    }
+
+    func sceneFrameLabel(_ sample: String) -> String {
+        #if DEBUG
+        let display = presentationLanguage(requiring: sample == "FPS · 静止" ? [.sceneRate, .sceneIdleFPS] : [.sceneRate])
+        #else
+        let display = self
+        #endif
+        return display.text(.sceneRate).replacingOccurrences(of: "{rate}", with: display.sceneFrameText(sample))
+    }
+}
+
 private struct FPSReadout: View {
+    let language: CueLanguage
     let text: String
     var compact = false
     var suppressed = false
@@ -2804,13 +2930,13 @@ private struct FPSReadout: View {
             // Keep only the diagnostic hosting anchor; do not retain a second AX readout.
             Color.clear.frame(width: 1, height: 1).accessibilityHidden(true)
         } else {
-        Text(compact && text == "FPS · 静止" ? "静止" : text)
+        Text(language.sceneFrameText(text, compact: compact))
             .font(compact ? .system(size: 10) : .btCaption2).monospacedDigit().fixedSize()
             .foregroundStyle(Color.btTextSecondary)
             .padding(.horizontal, compact ? 0 : Spacing.sm).padding(.vertical, Spacing.xs)
             .background(compact ? Color.clear : Color.btBGSecondary.opacity(0.85), in: Capsule())
             .environment(\.colorScheme, .dark)
-            .accessibilityLabel("渲染帧率，" + text)
+            .accessibilityLabel(language.sceneFrameLabel(text))
             .accessibilityIdentifier("table.renderFPS")
         }
     }
@@ -2820,7 +2946,7 @@ private struct FPSReadout: View {
 /// target are protected together. UI updates remain on the coordinator's main loop.
 class FrameDelegate: NSObject, SCNSceneRendererDelegate {
     func renderer(_ renderer: SCNSceneRenderer, willRenderScene scene: SCNScene, atTime time: TimeInterval) {
-        if TableRenderBaseline.enabled {
+        if RenderFrameRate.fps120.isSelectable && TableRenderBaseline.enabled {
             (scene as? AngleTrainingScene)?.playbackCadence.tick(ObjectIdentifier(renderer), at: CACurrentMediaTime())
         }
         (scene as? AngleTrainingScene)?.frameReceipt.willRender()
@@ -2921,6 +3047,15 @@ final class DiagramLabelOverlay {
     private let angleMark = CAShapeLayer()
     private var choices: [Int: Int] = [:]
     private var geometryKey: [Float] = []
+    // Resolve the best black/white contrast for each standard ball once, outside layout updates.
+    private static let quizLineStyles: [Int: (ink: UIColor, backing: UIColor)] =
+        Dictionary(uniqueKeysWithValues: (1...15).map { number in
+            let ink = TrajectoryStyle.potColor(forNumber: number, alpha: 1)
+            let luminance = CoverPalette.Glyph.relativeLuminance(of: Color(uiColor: ink))
+            let backing: UIColor = luminance < 0.179 ? .white : .black
+            return (number, (ink, backing))
+        })
+    private var labelLanguage: CueLanguage = .simplified
     private var pendingGeometryKey: [Float] = []
     private var orderedBalls: [SCNNode] = []
     private var ballMembershipRevision: UInt64?
@@ -2999,6 +3134,10 @@ final class DiagramLabelOverlay {
             #if DEBUG
             if recordsWorkForTesting { ballOrderBuilds += 1 }
             #endif
+        }
+        if labelLanguage != scene.sceneDisplayLanguage {
+            labelLanguage = scene.sceneDisplayLanguage
+            geometryKey.removeAll(keepingCapacity: true)
         }
         let labelIndices = diagram.diagramVisibleLabelIndices
         // Reuse two unique buffers. Cache hits allocate neither a sorted ball list
@@ -3099,7 +3238,7 @@ final class DiagramLabelOverlay {
         let tangentA = projected(SCNVector3(g.ghost.x - uz*radius*4, g.ghost.y, g.ghost.z + ux*radius*4)) ?? ghost
         let tangentB = projected(SCNVector3(g.ghost.x + uz*radius*4, g.ghost.y, g.ghost.z - ux*radius*4)) ?? ghost
         let lines = [(cue, rail), (pocket, back), (tangentA, tangentB)]
-        let texts = ["\(Int(g.angle.rounded()))°", "瞄准线", "进球线"]
+        let texts = ["\(Int(g.angle.rounded()))°", scene.aimLineName, scene.objectLineName]
         var layouts: [[(Int, CGRect)]] = []
         for index in labels.indices where !labelIndices.contains(index) { labels[index].isHidden = true }
         for index in labelIndices {
@@ -3107,7 +3246,13 @@ final class DiagramLabelOverlay {
             label.text = texts[index]
             label.backgroundColor = .clear
             label.layer.cornerRadius = 3
-            label.textColor = index == 2 ? TrajectoryStyle.potColor(forNumber: diagram.currentTargetNumber) : .white
+            if index == 2, scene.tablePreferencePage == .sceneAiming2D || scene.tablePreferencePage == .sceneAiming3D,
+               let number = diagram.currentTargetNumber, let style = Self.quizLineStyles[number] {
+                label.textColor = style.ink
+                label.backgroundColor = style.backing
+            } else {
+                label.textColor = index == 2 ? TrajectoryStyle.potColor(forNumber: diagram.currentTargetNumber) : .white
+            }
             let measured = label.sizeThatFits(CGSize(width: 200, height: 40))
             let size = CGSize(width: ceil(measured.width) + 4, height: ceil(measured.height) + 2)
             var candidates: [CGPoint] = []
@@ -3311,5 +3456,20 @@ final class DiagramLabelOverlay {
             }
         }
         return true
+    }
+}
+
+
+// The source calculator's names are lookup identities and its bytes are bank-pinned.
+extension AngleSceneCalculator.NamedBallThickness {
+    func displayName(in language: CueLanguage) -> String {
+        switch self {
+        case AngleSceneCalculator.fullBall: language.text(.sceneFull)
+        case AngleSceneCalculator.threeQuarterBall: language.text(.sceneThreeQuarter)
+        case AngleSceneCalculator.halfBall: language.text(.sceneHalf)
+        case AngleSceneCalculator.quarterBall: language.text(.sceneQuarter)
+        case AngleSceneCalculator.thinBall: language.text(.sceneThin)
+        default: name
+        }
     }
 }

@@ -64,6 +64,92 @@ final class DrillListViewModelTests: XCTestCase {
 
     // MARK: - Search Filtering
 
+    #if DEBUG
+    func testAllEnrolledNamesRespectCombinedFilters() async throws {
+        await viewModel.loadDrills()
+        let drills = viewModel.drillsByCategory.flatMap(\.drills)
+        XCTAssertEqual(Set(drills.map(\.id)), Set(CueDrillText.reviewed.lessons.keys))
+        XCTAssertEqual(drills.count, 74)
+        let levels: [String: DrillLevelFilter] = [
+            "L0": .beginner, "L1": .elementary, "L2": .intermediate, "L3": .advanced, "L4": .advanced
+        ]
+        for drill in drills {
+            let original = drill.nameZh
+            let english = CueDrillText.resolve(drill: drill, language: .english)
+            let traditional = CueDrillText.resolve(drill: drill, language: .traditional)
+            XCTAssertTrue(english.isLocalized && traditional.isLocalized, drill.id)
+            let category = try XCTUnwrap(DrillCategory(rawValue: drill.category))
+            let level = try XCTUnwrap(levels[drill.level])
+            let badge: DrillBadgeFilter
+            switch try XCTUnwrap(drill.tutorial?.tutorialKind) {
+            case .singleShot: badge = .singleShotTutorial
+            case .multiShot: badge = .multiShotTutorial
+            case .ruleset: badge = .rulesetTutorial
+            }
+            viewModel.categoryFilter = category
+            viewModel.badgeFilter = badge
+            for ball in [BallTypeFilter.chinese8, .nineBall] {
+                viewModel.ballTypeFilter = ball
+                let allowed = drill.ballType.contains("universal")
+                    || drill.ballType.contains(ball == .chinese8 ? "chinese8" : "nineBall")
+                for term in [original, drill.nameEn, traditional.name, english.name] {
+                    XCTAssertFalse(term.isEmpty, drill.id)
+                    viewModel.searchText = term
+                    viewModel.levelFilter = level
+                    viewModel.applyFiltersSync()
+                    let group = viewModel.drillsByCategory.first { $0.category == category }
+                    let matches = group?.drills.filter { $0.id == drill.id } ?? []
+                    XCTAssertEqual(matches.map(\.nameZh), allowed ? [original] : [], "\(drill.id) \(term) \(ball)")
+                    viewModel.levelFilter = level == .beginner ? .advanced : .beginner
+                    viewModel.applyFiltersSync()
+                    XCTAssertFalse(viewModel.drillsByCategory.flatMap(\.drills).contains { $0.id == drill.id }, term)
+                }
+            }
+        }
+    }
+
+    func test_searchFilter_englishAliasesAndLocalKeyboardsResolveSameIDs() async {
+        await viewModel.loadDrills()
+        let drills = viewModel.drillsByCategory.flatMap(\.drills)
+        let index = drills.map { ($0.id, DrillListViewModel.searchableNames($0)) }
+        for region in ["tr_TR", "az_AZ", "zh_CN", "zh_TW", "zh_HK", "en_US"] {
+            let locale = Locale(identifier: region)
+            for drill in drills {
+                let query = DrillNameQuery(drill.nameEn, locale: locale)
+                let hits = index.filter { query.matches($0.1) }.map { $0.0 }
+                XCTAssertTrue(hits.contains(drill.id), "\(region) \(drill.id) \(drill.nameEn)")
+            }
+            for (text, id) in [("STRAIGHT", "drill_c001"), ("Intermediate", "drill_c069"),
+                               ("Increases", "drill_c028"), ("定桿停點", "drill_c010")] {
+                let query = DrillNameQuery(text, locale: locale)
+                XCTAssertTrue(index.contains { $0.0 == id && query.matches($0.1) }, "\(region) \(text)")
+            }
+            XCTAssertFalse(DrillNameQuery("unrelated", locale: locale).matches(["straight"]))
+        }
+        let turkish = Locale(identifier: "tr_TR")
+        XCTAssertTrue(DrillNameQuery("İntermediate", locale: turkish).matches(["intermediate snake"]))
+    }
+
+    func test_searchFilter_pilotAliasesPreserveFiltersAndDrillIdentity() async {
+        await viewModel.loadDrills()
+        viewModel.categoryFilter = .fundamentals
+        for (id, aliases) in [
+            ("drill_c001", ["半台直线球", "半檯直線球", "Half-Table Straight Shots", "Half-Table Straight Shot"]),
+            ("drill_c010", ["定杆停点", "定桿停點", "sToP ShOtS", "Stop-Shot Hold (Fundamentals)"])
+        ] {
+            for alias in aliases {
+                viewModel.searchText = alias
+                viewModel.applyFiltersSync()
+                XCTAssertEqual(viewModel.drillsByCategory.flatMap { $0.drills.map(\.id) }, [id], alias)
+                XCTAssertEqual(viewModel.categoryFilter, .fundamentals)
+            }
+        }
+        viewModel.categoryFilter = .accuracy
+        viewModel.applyFiltersSync()
+        XCTAssertTrue(viewModel.drillsByCategory.isEmpty)
+    }
+    #endif
+
     func test_searchFilter_narrowsResults() async {
         await viewModel.loadDrills()
 
@@ -83,6 +169,24 @@ final class DrillListViewModelTests: XCTestCase {
 
         XCTAssertTrue(viewModel.drillsByCategory.isEmpty,
                       "Nonsense search should return no results")
+    }
+
+    func testEnglishClearRestoresCurrentFiltersSynchronously() async {
+        await viewModel.loadDrills()
+        viewModel.levelFilter = .beginner
+        viewModel.applyFiltersSync()
+        let expected = viewModel.drillsByCategory.flatMap(\.drills).map(\.id)
+        XCTAssertFalse(expected.isEmpty)
+
+        viewModel.setEnglishSearchText("zzzzz_nonexistent")
+        viewModel.applyFiltersSync()
+        XCTAssertTrue(viewModel.drillsByCategory.isEmpty)
+
+        // No run-loop turn or manual refresh between clearing and reading the cards.
+        viewModel.setEnglishSearchText("")
+        XCTAssertEqual(viewModel.searchText, "")
+        XCTAssertEqual(viewModel.levelFilter, .beginner)
+        XCTAssertEqual(viewModel.drillsByCategory.flatMap(\.drills).map(\.id), expected)
     }
 
     func test_searchFilter_clearRestoresAll() async {
@@ -206,12 +310,26 @@ final class DrillListViewModelTests: XCTestCase {
     func test_ballTypeFilter_combinedWithSearch() async {
         await viewModel.loadDrills()
 
+        func results() -> [String] {
+            viewModel.applyFiltersSync()
+            return viewModel.drillsByCategory.flatMap(\.drills).map(\.id).sorted()
+        }
+
         viewModel.ballTypeFilter = .chinese8
         viewModel.searchText = "直线"
-        viewModel.applyFiltersSync()
+        XCTAssertEqual(results(), ["drill_c001", "drill_c009", "drill_c012", "drill_c022", "drill_c039", "drill_c072"])
 
-        let total = viewModel.drillsByCategory.reduce(0) { $0 + $1.drills.count }
-        XCTAssertGreaterThanOrEqual(total, 0)
+        viewModel.ballTypeFilter = .nineBall
+        XCTAssertEqual(results(), ["drill_c009", "drill_c022", "drill_c072"])
+        viewModel.categoryFilter = .fundamentals
+        viewModel.levelFilter = .beginner
+        viewModel.badgeFilter = .multiShotTutorial
+        XCTAssertEqual(results(), ["drill_c009"])
+
+        viewModel.searchText = "77777"
+        XCTAssertTrue(results().isEmpty)
+        viewModel.searchText = ""
+        XCTAssertEqual(results(), ["drill_c009", "drill_c010"])
     }
 
     // MARK: - v31 W2: 副分类（契约 §3.3）

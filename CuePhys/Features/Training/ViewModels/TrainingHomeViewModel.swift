@@ -15,6 +15,8 @@ struct TodayDrillItem: Identifiable {
     /// 展示文案（同构「N 轮 × N 球/杆」，异构多球形出汇总），口径见 `ResolvedDose`。
     let volumeText: String
     let isCompleted: Bool
+    /// 仅当前官方建议的多球形计量。历史条目保留记录原文。
+    var suggestedDose: (resolved: ResolvedDose, unit: String)? = nil
 
     var setCount: Int { plannedSets.count }
     var totalBalls: Int { plannedSets.reduce(0) { $0 + $1.targetBalls } }
@@ -434,6 +436,7 @@ final class TrainingHomeViewModel: ObservableObject {
                 phaseBalls += resolved.totalBalls
                 let completed = completedCounts[ref.drillId, default: 0] > 0
                 if completed { completedCounts[ref.drillId, default: 0] -= 1 }
+                let unit = Self.unitLabel(for: content)
                 items.append(TodayDrillItem(
                     id: "\(session.id)_\(items.count)",
                     drillId: ref.drillId,
@@ -442,8 +445,9 @@ final class TrainingHomeViewModel: ObservableObject {
                     phaseZh: phase.typeZh,
                     phaseIcon: phase.icon,
                     plannedSets: resolved.plannedSets,
-                    volumeText: resolved.volumeText(unitLabel: Self.unitLabel(for: content)),
-                    isCompleted: completed
+                    volumeText: resolved.volumeText(unitLabel: unit),
+                    isCompleted: completed,
+                    suggestedDose: resolved.groups.count > 1 ? (resolved, unit) : nil
                 ))
             }
             if phase.countsTowardSessionMinutes {
@@ -580,4 +584,134 @@ enum TemplatePracticeCounts {
         }
         return counts
     }
+}
+
+/// Only validated, still-current presentation names. A saved or migrated
+/// schedule always retains its original wording. No changes to the payload.
+@MainActor
+struct CueScheduledDrillNames {
+    private(set) var planID: String?
+
+    func planText(language: CueLanguage) -> CuePlanText {
+        .resolve(planID: planID ?? "", language: language)
+    }
+
+    private var rows: [Int: [CueLanguage: String]] = [:]
+
+    func name(at index: Int, language: CueLanguage) -> String? {
+        rows[index]?[language]
+    }
+
+    nonisolated static func allowsCurrentNames(_ item: TodayScheduleItem, hasLinkedSession: Bool) -> Bool {
+        (item.state == TodayScheduleItemState.pending || item.state == TodayScheduleItemState.inProgress)
+            && !hasLinkedSession && item.trainingSessionId == nil && item.completedAt == nil && item.migrationKey == nil
+    }
+
+    init(block: ScheduledTrainingBlock, content: BundleContentReadContext? = nil) {
+        self.init(eligible: block.allowsCurrentDrillNames, content: content,
+                  kind: block.sourceKind, id: block.sourceID, title: block.sourceTitle,
+                  subtitle: block.sourceSubtitle, parent: block.sourceParentID,
+                  role: block.progressRole, plan: block.planID, lesson: block.lessonID,
+                  version: block.payloadVersion, snapshot: block.payloadSnapshot, projected: block.drills)
+    }
+
+    init(item: TodayScheduleItem, projected: [ScheduledDrillSnapshot], content: BundleContentReadContext? = nil) {
+        self.init(eligible: Self.allowsCurrentNames(item, hasLinkedSession: false), content: content,
+                  kind: item.sourceKind, id: item.sourceId, title: item.sourceTitleSnapshot,
+                  subtitle: item.sourceSubtitleSnapshot, parent: item.sourceParentId,
+                  role: item.progressRole, plan: item.planId, lesson: item.lessonId,
+                  version: item.payloadVersion, snapshot: item.payloadSnapshot, projected: projected)
+    }
+
+    private init(eligible: Bool, content: BundleContentReadContext?, kind: String, id: String, title: String, subtitle: String?, parent: String?,
+                 role: String, plan: String?, lesson: String?, version: Int, snapshot: Data,
+                 projected: [ScheduledDrillSnapshot]) {
+        #if DEBUG
+        guard eligible, version == 1, !projected.isEmpty else { return }
+        if kind == TodayScheduleSourceKind.officialLesson {
+            // An ID can survive a lesson revision. Never map historical rows by ID alone.
+            guard let plan, parent == plan, lesson == id,
+                  [TodayScheduleProgressRole.review, TodayScheduleProgressRole.preview,
+                   TodayScheduleProgressRole.advanceEligible].contains(role),
+                  let payload = try? JSONDecoder().decode(ScheduledLessonPayload.self, from: snapshot),
+                  payload.version == version, payload.planID == plan, payload.lesson.id == id,
+                  payload.lesson.title == title, payload.drills == projected,
+                  CueDrillText.contentIndex[plan]?.drills != nil,
+                  let source = PlanContentService.decodePlanFromBundle(id: plan), source.id == plan,
+                  source.nameZh == payload.planTitle, payload.requiresPremium == source.isPremium,
+                  let stage = source.stages.first(where: { $0.id == payload.stageID }),
+                  stage.title == payload.stageTitle, stage.lessons.contains(payload.lesson),
+                  subtitle == "\(stage.title) · 第 \(payload.lesson.order) 课",
+                  TodayTrainingScheduleService.snapshots(for: payload.lesson, content: content ?? BundleContentReadContext()) == projected
+            else { return }
+            planID = plan
+            for language in [CueLanguage.traditional, .english] {
+                let text = planText(language: language)
+                for (index, drill) in projected.enumerated() {
+                    if let name = text.localizedDrillName(id: drill.drillID, original: drill.name, language: language) {
+                        rows[index, default: [:]][language] = name
+                    }
+                }
+            }
+            return
+        }
+        guard role == TodayScheduleProgressRole.neutral, plan == nil, lesson == nil, parent == nil else { return }
+        // The projection may have filled legacy payloads with current content.
+        // Require complete original rows, including the original dose and name.
+        do {
+            let decoder = JSONDecoder()
+            switch kind {
+            case TodayScheduleSourceKind.libraryDrill:
+                let payload = try decoder.decode(ScheduledLibraryDrillPayload.self, from: snapshot)
+                guard subtitle == nil, payload.version == 1, payload.drillID == id, payload.title == title,
+                      projected.count == 1, payload.resolvedDrill == projected[0] else { return }
+                rows[0] = Self.current(projected[0], id: id, original: title,
+                                        rounds: payload.roundsPerFormation, phase: "动作库")
+            case TodayScheduleSourceKind.template:
+                let payload = try decoder.decode(ScheduledTemplatePayload.self, from: snapshot)
+                guard payload.version == 1, payload.templateID == id, payload.title == title,
+                      payload.resolvedDrills == projected, payload.drills.count == projected.count else { return }
+                for (index, drill) in payload.drills.enumerated() {
+                    rows[index] = Self.current(projected[index], id: drill.drillID, original: drill.drillName,
+                                                rounds: drill.roundsPerFormation, phase: "专项训练")
+                }
+            default: break
+            }
+        } catch {
+            // A malformed snapshot has no trustworthy translation identity.
+            return
+        }
+        #endif
+    }
+
+    #if DEBUG
+    private static func current(_ row: ScheduledDrillSnapshot, id: String, original: String,
+                                rounds: Int, phase: String) -> [CueLanguage: String]? {
+        guard row.drillID == id, row.name == original, rounds > 0 else { return nil }
+        var names: [CueLanguage: String] = [:]
+        for language in [CueLanguage.traditional, .english] {
+            guard let source = CueDrillText.currentSource(id: id, language: language),
+                  source.id == id, source.nameZh == original else { continue }
+            // Bound the multiplier by the stored set count before expanding it.
+            // The scheduler repeats each formation in place (AABB, not ABAB).
+            let options = TrainingDoseResolver.formationOptions(forDrillId: id)
+            let base = TrainingDoseResolver.resolve(content: source, formationOptions: options).totalRounds
+            guard base > 0, row.sets.count.isMultiple(of: base),
+                  row.sets.count / base == rounds else { continue }
+            let resolved = TrainingDoseResolver.resolve(
+                content: source, dose: PlanDrillDose(roundsPerFormation: rounds), formationOptions: options
+            )
+            let expected = ScheduledDrillSnapshot(
+                drillID: id, name: original, description: source.description, coachingPoints: source.coachingPoints,
+                sets: resolved.plannedSets.map(ScheduledSetSnapshot.init),
+                phaseType: "focused", phaseTitle: phase, animation: source.animation,
+                level: source.level, category: source.category, subcategory: source.subcategory,
+                standardCriteria: source.standardCriteria, requiresPremium: source.isPremium
+            )
+            guard row == expected else { continue }
+            names[language] = CueDrillText.localizedName(id: id, original: original, language: language)
+        }
+        return names.isEmpty ? nil : names
+    }
+    #endif
 }

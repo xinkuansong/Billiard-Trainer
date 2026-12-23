@@ -132,3 +132,120 @@ final class ModelAssetTrialTests: XCTestCase {
         }
     }
 }
+
+extension ModelAssetTrialTests {
+    @MainActor
+    func testPendantIsLazyAndExcludedFromPlansAndReflections() throws {
+        let scene = AngleTrainingScene()
+        scene.tablePreferencePage = TrainingProject.accuracy.page2D
+        scene.setupScene(recipe: .liveReference, roomStyle: .tournament)
+        XCTAssertTrue(scene.usesSceneFloorInTopDown)
+        func fixture(in root: SCNNode) -> SCNNode? {
+            root.childNode(withName: BakedTrainingRoom.fixtureName, recursively: true)
+        }
+        XCTAssertNil(fixture(in: scene.rootNode))
+        scene.setCameraMode(.topDown2DRotated, animated: false)
+        XCTAssertNil(fixture(in: scene.rootNode))
+        scene.setCameraMode(.perspective3D, animated: false)
+        let first = try XCTUnwrap(fixture(in: scene.rootNode))
+        let mesh = try XCTUnwrap(first.geometry)
+        XCTAssertNil(first.light)
+        XCTAssertFalse(first.castsShadow)
+        XCTAssertEqual(first.categoryBitMask, BakedTrainingRoom.fixtureCategory)
+        XCTAssertEqual(mesh.elements.count, 1)
+        XCTAssertLessThan(mesh.elements[0].primitiveCount, 1_000)
+        XCTAssertEqual(mesh.materials.count, 1)
+        let (lo, hi) = mesh.boundingBox
+        XCTAssertEqual(lo.y, 2.15, accuracy: 0.001)
+        XCTAssertEqual(hi.y, BakedTrainingRoom.ceilingHeight, accuracy: 0.001)
+        XCTAssertEqual(hi.x - lo.x, 2.36, accuracy: 0.001)
+        XCTAssertEqual(hi.z - lo.z, 1.0, accuracy: 0.002)
+        // SceneKit queries the committed hierarchy, not pending additions.
+        SCNTransaction.flush()
+        let origin = SCNVector3(0.4, 3.3, 0.25)
+        let end = SCNVector3(0.4, 0.7, 0.25)
+        func intersectsPendant(mask: Int) -> Bool {
+            scene.rootNode.hitTestWithSegment(from: origin, to: end, options: [
+                SCNHitTestOption.categoryBitMask.rawValue: mask,
+                SCNHitTestOption.backFaceCulling.rawValue: false
+            ]).contains { $0.node === first }
+        }
+        XCTAssertTrue(intersectsPendant(mask: Int(Int32.max)))
+        XCTAssertFalse(intersectsPendant(mask: Int(Int32.max) & ~BakedTrainingRoom.fixtureCategory))
+
+        let rig = try XCTUnwrap(scene.cameraRig)
+        rig.usesTwoViewCameraControls = true
+        rig.viewportSize = CGSize(width: 874, height: 402)
+        XCTAssertTrue(rig.beginTemporaryTopDown(aim: SCNVector3(1, 0, 0)))
+        XCTAssertTrue(first.isHidden)
+        scene.installReferenceRoom(style: .walnut)
+        XCTAssertNil(fixture(in: scene.rootNode))
+        rig.endTemporaryTopDown()
+        XCTAssertEqual(fixture(in: scene.rootNode)?.isHidden, false)
+
+        for style in RoomStyle.allCases {
+            scene.installReferenceRoom(style: style, mainLight: .off)
+            let room = try XCTUnwrap(scene.rootNode.childNode(withName: "reference_room", recursively: false))
+            let lamp = try XCTUnwrap(fixture(in: room))
+            XCTAssertTrue(lamp.geometry === mesh)
+            XCTAssertFalse(lamp.isHidden)
+            let probe = scene.roomReflectionProbe
+            scene.installReferenceRoom(style: style, mainLight: .on)
+            XCTAssertTrue(scene.roomReflectionProbe === probe)
+            XCTAssertTrue(fixture(in: room) === lamp)
+            XCTAssertNil(fixture(in: scene.makeTemporaryTopDownRenderScene().rootNode))
+            XCTAssertNil(fixture(in: BakedTrainingRoom.make(style: style)))
+            let capture = BakedTrainingRoom.reflectionSource(style: style, textures: .init(room: room))
+            XCTAssertNil(fixture(in: capture))
+            for mode in [AngleTrainingScene.CameraMode.topDown2D, .topDown2DRotated] {
+                scene.setCameraMode(mode, animated: false)
+                XCTAssertFalse(room.isHidden)
+                XCTAssertTrue(lamp.isHidden)
+                scene.setCameraMode(.perspective3D, animated: false)
+                XCTAssertFalse(lamp.isHidden)
+                XCTAssertEqual(room.childNodes.filter { $0.name == BakedTrainingRoom.fixtureName }.count, 1)
+            }
+        }
+    }
+
+    @MainActor
+    func testPendantOnlyRendersBelowTheFixtureInPerspective() throws {
+        let scene = AngleTrainingScene()
+        scene.setupScene(recipe: .liveReference, roomStyle: .tournament)
+        scene.setCameraMode(.perspective3D, animated: false)
+        let lamp = try XCTUnwrap(scene.rootNode.childNode(withName: BakedTrainingRoom.fixtureName, recursively: true))
+        let renderer = SCNRenderer(device: try XCTUnwrap(MTLCreateSystemDefaultDevice()), options: nil)
+        renderer.scene = scene
+        let camera = SCNNode()
+        let lens = SCNCamera()
+        lens.zNear = 0.01
+        lens.fieldOfView = 60
+        lens.orthographicScale = 1.4
+        camera.camera = lens
+        renderer.pointOfView = camera
+        func capture(hidden: Bool) throws -> Data {
+            SCNTransaction.begin()
+            SCNTransaction.disableActions = true
+            lamp.isHidden = hidden
+            SCNTransaction.commit()
+            SCNTransaction.flush()
+            let frame = renderer.snapshot(atTime: 1, with: CGSize(width: 640, height: 400), antialiasingMode: .none)
+            return try XCTUnwrap(frame.pngData())
+        }
+        for (eye, orthographic, visible) in [
+            (SCNVector3(-3.2, 1.8, -1.2), false, true),
+            (SCNVector3(-3.2, 1.8, -1.2), true, false),
+            (SCNVector3(-1.58, 3.42, -0.19), false, false),
+            (SCNVector3(0, 2.16, 0.08), false, false),
+            (SCNVector3(-3.2, 1.8, -1.2), false, true)
+        ] {
+            camera.position = eye
+            camera.look(at: SCNVector3(0, 1.15, 0), up: SCNVector3(0, 1, 0), localFront: SCNVector3(0, 0, -1))
+            lens.usesOrthographicProjection = orthographic
+            _ = try capture(hidden: true)
+            let reference = try capture(hidden: true)
+            let result = try capture(hidden: false)
+            XCTAssertEqual(reference != result, visible, "eye=\(eye), orthographic=\(orthographic)")
+        }
+    }
+}

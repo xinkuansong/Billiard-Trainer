@@ -173,3 +173,234 @@ final class V30W4TheoryPageUITests: XCTestCase {
         )
     }
 }
+
+/// Physical article links with the current app language. Keep the original light/dark suite independent.
+final class TheoryRoutineLanguageUITests: XCTestCase {
+    func testSimplifiedRoutineAndReferences() { checkRoutine("zh-Hans") }
+    func testTraditionalRoutineAndReferences() { checkRoutine("zh-Hant") }
+    func testEnglishRoutineAndReferences() { checkRoutine("en") }
+
+    func testSimplifiedFlowStepsAndRiskTable() { checkRoutine("zh-Hans", inspectSteps: true) }
+    func testTraditionalFlowStepsAndRiskTable() { checkRoutine("zh-Hant", inspectSteps: true) }
+    func testEnglishFlowStepsAndRiskTable() { checkRoutine("en", inspectSteps: true) }
+
+    private func readSteps(_ app: XCUIApplication, title: String, word: (String, String, String) -> String,
+                           capture: (String) -> Void) {
+        let headings = [
+            word("第 1 步 · 全桌扫描", "第 1 步 · 觀察全檯", "1 · Scan the table"),
+            word("第 2 步 · 反向规划", "第 2 步 · 反向規劃", "2 · Plan backward"),
+            word("第 3 步 · 风险评估", "第 3 步 · 評估風險", "3 · Assess the risk"),
+            word("第 4 步 · 执行", "第 4 步 · 執行", "4 · Execute"),
+            word("第 5 步 · 复盘", "第 5 步 · 回顧", "5 · Review")
+        ]
+        func text(_ label: String) -> XCUIElement {
+            app.staticTexts.matching(NSPredicate(format: "label == %@", label)).firstMatch
+        }
+        let viewport = TheoryFigureEvidence.viewport(of: app, navigationTitle: title)
+        func show(_ item: XCUIElement) {
+            XCTAssertTrue(item.waitForExistence(timeout: 6))
+            XCTAssertTrue(TheoryFigureEvidence.scrollFullyIntoView(item, app: app, navigationTitle: title, maxAttempts: 36))
+            XCTAssertTrue(viewport.contains(item.frame), item.debugDescription)
+        }
+        for (index, label) in headings.enumerated() {
+            let heading = text(label)
+            show(heading)
+            if index > 0 {
+                XCTAssertGreaterThan(heading.frame.minY, text(headings[index - 1]).frame.maxY)
+            }
+            capture("step-" + String(index + 1))
+            guard index == 2 else { continue }
+
+            let first = text(word("重点看", "先看", "Check first"))
+            let last = text(word("别只看", "別只看", "Look beyond"))
+            let pressure = text(word("压力较大", "壓力較大", "Pressure"))
+            let compare = text(word("再比较", "再比較", "Compare"))
+            let control = text(word("实际执行把握", "實際把握", "Reliability"))
+            let confidence = text(word("一时的信心", "一時的信心", "Confidence alone"))
+            let blocked = text(word("会被挡住吗？", "會被擋住嗎？", "Could I get blocked?"))
+            show(blocked)
+            let top = heading.frame.maxY
+            let bottom = first.frame.minY
+            let numbers = app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", "^[0-9]+$"))
+                .allElementsBoundByIndex.filter { (top..<bottom).contains($0.frame.midY) }
+            XCTAssertEqual(numbers.map(\.label), ["1", "2", "3"])
+            let prompts = [
+                word("进得了吗？", "打得進嗎？", "Can I make it?"),
+                word("走得到位吗？", "走得到位嗎？", "Can I get position?"),
+                word("打不进的代价扛得住吗？", "打不進的代價能承受嗎？", "Can I afford the miss?")
+            ]
+            for (number, prompt) in zip(numbers, prompts) {
+                let frame = text(prompt).frame
+                XCTAssertEqual(number.frame.midY, frame.midY, accuracy: 2)
+                XCTAssertLessThan(frame.maxY, blocked.frame.minY)
+            }
+            XCTAssertLessThan(blocked.frame.maxY, bottom)
+            capture("checks")
+            show(first)
+            XCTAssertTrue(last.exists && pressure.exists && confidence.exists)
+            let table = app.scrollViews.allElementsBoundByIndex.first {
+                $0.frame.width < viewport.width && $0.frame.contains(first.frame)
+            }
+            if let table { show(table) }
+            let visible = table?.frame ?? viewport
+            let start = first.frame
+            // Read the row label before it scrolls outside the accessibility viewport.
+            let startRow = pressure.frame
+            XCTAssertTrue(visible.contains(start) && visible.contains(startRow))
+            capture("risk-first")
+            if let table { table.swipeLeft(velocity: .slow) }
+            capture("risk-last")
+            XCTAssertTrue(visible.contains(last.frame) && visible.contains(confidence.frame))
+            XCTAssertTrue(visible.contains(compare.frame) && visible.contains(control.frame))
+            XCTAssertGreaterThan(last.frame.minX, compare.frame.maxX)
+            XCTAssertEqual(start.minY, last.frame.minY, accuracy: 2)
+            XCTAssertEqual(startRow.minY, confidence.frame.minY, accuracy: 2)
+            XCTAssertEqual(control.frame.minY, confidence.frame.minY, accuracy: 2)
+            if let table { table.swipeRight(velocity: .slow) }
+            XCTAssertEqual(first.frame.minX, start.minX, accuracy: 1)
+            XCTAssertTrue(visible.contains(pressure.frame))
+            XCTAssertEqual(pressure.frame.minY, startRow.minY, accuracy: 2)
+            capture("risk-back")
+        }
+    }
+
+    private func checkRoutine(_ code: String, inspectSteps: Bool = false) {
+        continueAfterFailure = false
+        func word(_ hans: String, _ hant: String, _ english: String) -> String {
+            code == "en" ? english : code == "zh-Hant" ? hant : hans
+        }
+        let reference = word("清台速查手册", "清檯速查手冊", "Runout quick reference")
+        let flow = word("清台 5 步决策流程", "清檯決策 5 步驟", "5 steps to plan a runout")
+        let targets = [
+            ("flow", flow), ("t01", word("30° 法则", "30° 法則", "The 30° rule")),
+            ("t02", word("90° 法则", "90° 法則", "The 90° rule")),
+            ("t03", word("切线法则", "切線法則", "The tangent line")),
+            ("t04", word("母球速度分级", "母球速度分級", "Cue ball speed levels")),
+            ("t09", word("最少加塞原则", "最少加塞原則", "Minimum sidespin")),
+            ("t05", word("反向规划", "反向規劃", "Planning backward")),
+            ("t06", word("关键球原理", "關鍵球原理", "The key ball")),
+            ("t07", word("球团管理", "處理球堆", "Managing clusters")),
+            ("t08", word("风险报酬决策矩阵", "風險與回報決策表", "Risk and reward matrix")),
+            ("t10", word("安全球三维度模型", "安全球的三個面向", "Three factors in safety play"))
+        ]
+        let app = XCUIApplication.launchClean(extraArgs: [
+            "-v50.inMemoryStore", "-auth.deviceGuestID", UUID().uuidString,
+            "-app.language.v1", code, "-forcePremium", "-v51.followSystemAppearance"
+        ])
+        defer { app.terminate() }
+
+        func element(_ id: String) -> XCUIElement {
+            app.descendants(matching: .any).matching(identifier: id).firstMatch
+        }
+
+        func capture(_ state: String) {
+            let stem = "routine-\(code)-\(state)"
+            let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            let tree = XCTAttachment(string: app.debugDescription)
+            shot.name = stem
+            tree.name = stem + "-tree"
+            for item in [shot, tree] {
+                item.lifetime = .keepAlways
+                add(item)
+            }
+        }
+
+        func reveal(_ target: XCUIElement, in area: XCUIElement) {
+            for _ in 0..<20 {
+                if target.exists && target.isHittable { return }
+                if target.exists && target.frame.midY < area.frame.midY {
+                    area.swipeDown(velocity: .slow)
+                } else {
+                    area.swipeUp(velocity: .slow)
+                }
+            }
+            XCTAssertTrue(target.isHittable, target.debugDescription)
+        }
+
+        func showFigure(_ id: String, in article: String, prefix: String) {
+            let figure = element(id)
+            XCTAssertTrue(figure.waitForExistence(timeout: 8))
+            XCTAssertTrue(TheoryFigureEvidence.scrollFullyIntoView(
+                figure, app: app, navigationTitle: article, maxAttempts: 42), id)
+            XCTAssertTrue(figure.label.hasPrefix(prefix), figure.label)
+            capture(id)
+        }
+
+        let tab = word("练习", "練習", "Practice")
+        let practice = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", tab)).firstMatch
+        XCTAssertTrue(practice.waitForExistence(timeout: 15))
+        practice.tap()
+        PracticeHomeNavigation.select("策略", in: app)
+        let area = app.scrollViews.allElementsBoundByIndex
+            .filter { $0.exists }.max { $0.frame.width < $1.frame.width } ?? app
+        let card = app.buttons["清台速查手册"]
+        reveal(card, in: area)
+        XCTAssertTrue(card.label.hasPrefix(reference), card.label)
+        card.tap()
+        let bar = app.navigationBars[reference]
+        XCTAssertTrue(bar.waitForExistence(timeout: 8))
+        XCTAssertFalse(element("theoryLanguageNotice_quickRef").exists)
+        XCTAssertTrue(app.staticTexts[word("上场前，回想这些判断要点", "上檯前，先想想這些判斷重點", "A quick check before you play")].firstMatch.exists)
+        if inspectSteps {
+            let link = element("quickRefLink_flow")
+            XCTAssertTrue(link.waitForExistence(timeout: 6))
+            XCTAssertTrue(TheoryFigureEvidence.scrollFullyIntoView(link, app: app, navigationTitle: reference))
+            XCTAssertTrue(link.isHittable)
+            XCTAssertEqual(link.label, flow)
+            let origin = link.frame
+            capture("steps-link")
+            link.tap()
+            let article = app.navigationBars[flow]
+            XCTAssertTrue(article.waitForExistence(timeout: 8))
+            readSteps(app, title: flow, word: word, capture: capture)
+            article.buttons.firstMatch.tap()
+            XCTAssertTrue(bar.waitForExistence(timeout: 8))
+            XCTAssertTrue(article.waitForNonExistence(timeout: 6))
+            XCTAssertTrue(link.isHittable)
+            XCTAssertEqual(link.frame.minY, origin.minY, accuracy: 1)
+            capture("steps-back")
+            return
+        }
+        showFigure("theoryQuickRef.routeFigure", in: reference,
+                   prefix: word("五步流程", "觀察全檯", "Scan for clusters"))
+        for (id, title) in targets {
+            let link = element("quickRefLink_" + id)
+            reveal(link, in: app)
+            XCTAssertEqual(link.label, title)
+            let summary = link.value as? String ?? ""
+            XCTAssertFalse(summary.isEmpty, id)
+            if code == "en" { XCTAssertNil(summary.range(of: #"\p{Han}"#, options: .regularExpression)) }
+            if id == "t04" { XCTAssertTrue(summary.contains("9")) }
+            link.tap()
+            let target = app.navigationBars[title]
+            XCTAssertTrue(target.waitForExistence(timeout: 8), title)
+            XCTAssertFalse(element("theoryLanguageNotice_" + id).exists)
+            if id == "flow" {
+                showFigure("theoryFlow.stepsFigure", in: flow,
+                           prefix: word("五步主链", "五個步驟", "Scan the table"))
+                showFigure("theoryFlow.timeFigure", in: flow,
+                           prefix: word("练习用时", "三種練習", "Three examples"))
+                for seconds in [80, 43, 28] {
+                    XCTAssertTrue(element("theoryFlow.timeFigure").label.contains(String(seconds)))
+                    XCTAssertTrue(app.staticTexts["\(seconds) " + (code == "en" ? "s" : "秒")].firstMatch.exists)
+                }
+                let total = app.staticTexts[word("总计", "總計", "Total")].firstMatch
+                reveal(total, in: app)
+                capture("totals")
+                let backLink = app.buttons[word("把五步压成一页带上场", "一頁掌握上場要用的五個步驟", "Take all five steps to the table on one page")].firstMatch
+                reveal(backLink, in: app)
+                backLink.tap()
+                XCTAssertTrue(bar.waitForExistence(timeout: 8))
+                bar.buttons.firstMatch.tap()
+                XCTAssertTrue(target.waitForExistence(timeout: 8))
+            }
+            target.buttons.firstMatch.tap()
+            XCTAssertTrue(bar.waitForExistence(timeout: 8))
+        }
+        let notes = app.staticTexts[word("分清这几个参照", "分清楚這些參照", "What the numbers mean")].firstMatch
+        reveal(notes, in: app)
+        XCTAssertTrue(app.staticTexts["33.7°"].firstMatch.exists)
+        XCTAssertTrue(app.staticTexts[word("5/7 与 2/7", "5/7 和 2/7", "5/7 and 2/7")].firstMatch.exists)
+        capture("reference-values")
+    }
+}

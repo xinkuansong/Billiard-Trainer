@@ -6,10 +6,10 @@ enum PracticeRecoveryIssue: Equatable {
     case cannotContinue
     case readFailed
 
-    var message: String {
+    var messageKey: CueLanguage.Key {
         switch self {
-        case .cannotContinue: "本次练习无法继续，可开始新练习。"
-        case .readFailed: "未能读取练习，请重试。"
+        case .cannotContinue: .practiceCannotContinue
+        case .readFailed: .practiceReadFailed
         }
     }
     var permitsNewPractice: Bool { self != .readFailed }
@@ -17,20 +17,21 @@ enum PracticeRecoveryIssue: Equatable {
 
 /// Shared native form content. The host owns retries and starting/cancelling.
 struct PracticeRecoverySection: View {
+    @Environment(\.cueLanguage) private var language
     let issue: PracticeRecoveryIssue?
     let onRetry: (() -> Void)?
     var onNewPractice: (() -> Void)? = nil
     var body: some View {
         if let issue {
             Section {
-                BTTrainingSettingsNote(onNewPractice == nil ? issue.message : "暂时无法继续上次练习，请重试或重新设置。")
+                BTTrainingSettingsNote(language.text(onNewPractice == nil ? issue.messageKey : .practiceRetryOrReset))
                     .accessibilityIdentifier("training.recoveryIssue")
                 if let onNewPractice {
-                    Button("重新设置", action: onNewPractice)
+                    Button(language.text(.practiceSetUpAgain), action: onNewPractice)
                         .accessibilityIdentifier("training.newRecovery")
                 }
                 if issue == .readFailed, let onRetry {
-                    Button("重试", action: onRetry)
+                    Button(language.text(.accountRetry), action: onRetry)
                         .accessibilityIdentifier("training.retryRecovery")
                 }
             }

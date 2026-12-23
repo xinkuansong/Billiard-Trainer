@@ -15,6 +15,7 @@ import SwiftUI
 ///   `BTTableFigure(orientation: .landscape)` ⇒ 屏幕右 = +X、屏幕上 = −Z。
 ///   世界 → 视图为均匀缩放线性映射 ⇒ 世界夹角在屏上保持。
 struct TheoryT01View: View {
+    @Environment(\.cueLanguage) private var language
     @State private var cutAngleDeg: Double = AngleSceneCalculator.halfBall.cutAngleDegrees
 
     /// 当前切角下的实际偏折角（contract T01 `key_formula`），图与文案同取一处。
@@ -32,16 +33,18 @@ struct TheoryT01View: View {
             VStack(spacing: Spacing.xxl) {
                 TheoryPageHeader(
                     pageID: .t01,
-                    headline: "自然滚动的母球，在合适厚度里碰后偏约 30°",
-                    detail: "母球碰到目标球时已经自然滚动，击球厚度又在四分之一球到四分之三球之间，就可以用约 30° 预估它接下来的走向。这个角度从母球碰前的行进方向量起。",
-                    caption: "先以不加左右塞的常规击球理解。自然滚动是碰球时的状态，不由高杆或中杆的名称决定。"
+                    headline: language.text(.theoryT01Heading),
+                    detail: language.text(.theoryT01Lead),
+                    caption: language.text(.theoryT01Caption)
                 )
 
                 LearnControlStrip.Theta(
                     cutAngleDeg: $cutAngleDeg,
                     caption: isInConstantRange
-                        ? String(format: "切角在约 14°–49° 的适用范围内，图中理想模型的偏折角为 %.0f°。30° 是便于判断的近似值。", deflectionDeg)
-                        : String(format: "切角已超出口诀的常用范围，图中理想模型的偏折角为 %.0f°。角度连续变化，不会在边界突然改变。", deflectionDeg),
+                        ? language.text(.theoryT01InRange)
+                            .replacingOccurrences(of: "{angle}", with: String(format: "%.0f", deflectionDeg))
+                        : language.text(.theoryT01OutOfRange)
+                            .replacingOccurrences(of: "{angle}", with: String(format: "%.0f", deflectionDeg)),
                     accessibilityIdentifier: "theoryT01.thetaSlider"
                 )
 
@@ -51,7 +54,7 @@ struct TheoryT01View: View {
                 hangerHalfBall
                 scope
 
-                TheoryMistakeCard(mistakes: Self.mistakes)
+                TheoryMistakeCard(mistakes: mistakes)
 
                 footerLinks
             }
@@ -60,47 +63,48 @@ struct TheoryT01View: View {
             .learnDocumentWidth()
         }
         .background { DailyTableOrientation(landscape: false, allowsTabletRotation: true) }
-        .theoryPageChrome(title: "30° 法则", stableReadingNavigation: true)
+        .theoryPageChrome(title: language.text(.theoryNaturalAngle), stableReadingNavigation: true)
         .accessibilityIdentifier("theoryPage_t01")
     }
 
     // MARK: - 为什么会偏约 30°
 
     private var whyItWorks: some View {
-        LearnDocSectionCard(title: "为什么会偏约 30°") {
-            LearnDocText.body("自然滚动时，母球的前进速度与转动相匹配，接触台呢的位置没有相对滑动。碰撞改变了它的前进速度，原有的前旋却仍在起作用。母球随后与台呢发生摩擦，路线从接近切线的方向逐渐弯向前方。")
+        LearnDocSectionCard(title: language.text(.theoryT01Why)) {
+            LearnDocText.body(language.text(.theoryT01Friction))
 
-            RollThirtyDegreeFigure(cutAngleDeg: CGFloat(cutAngleDeg))
-                .frame(height: 250)
-                .clipShape(RoundedRectangle(cornerRadius: BTRadius.md))
-                .accessibilityElement(children: .contain)
-                .accessibilityIdentifier("theoryT01.rollFigure")
+            TheoryCutFigureLayout {
+                RollThirtyDegreeFigure(cutAngleDeg: CGFloat(cutAngleDeg))
+            }
+            .clipShape(RoundedRectangle(cornerRadius: BTRadius.md))
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("theoryT01.rollFigure")
 
-            LearnDocText.footnote("白实线 = 母球到假想球的原瞄准线，白虚线是它过假想球后的延长——偏折角就是从这条延长线量起；绿色线 = 自然滚动碰后的走向。拖上面的切角，两条线的夹角会跟着变。")
+            LearnDocText.footnote(language.text(.theoryT01Legend))
 
-            LearnDocText.body("在这段常见厚度里，重新进入滚动后的走向变化相对不大，所以能用约 30° 作快速参照。图中画的是这个稳定方向；母球刚碰完时的弯曲过程，需要在实际路线中另留余量。")
+            LearnDocText.body(language.text(.theoryT01Curve))
         }
     }
 
     // MARK: - 30° 恒定区间与半球
 
     private var constantRange: some View {
-        LearnDocSectionCard(title: "30° 在哪一段靠得住") {
-            LearnDocText.body("不是任何厚度都记 30°。只在球厚度 1/4–3/4（切角 14°–49°）这一段，偏折角才大致贴着 30° 走。")
+        LearnDocSectionCard(title: language.text(.theoryT01Range)) {
+            LearnDocText.body(language.text(.theoryT01Overlap))
 
             TheoryMatrixTable(
-                columnTitles: ["切角", "偏折角约"],
+                columnTitles: [language.text(.dynamicCut), language.text(.theoryT01TurnColumn)],
                 rows: [
-                    .init("1/4 球", ["约 48.6°", "约 27°"]),
-                    .init("半球附近", ["约 28.1°", "33.7°（极值）"]),
-                    .init("半球", ["30°", "约 34°"]),
-                    .init("3/4 球", ["约 14.5°", "约 27°"]),
+                    .init(language.text(.theoryT01Quarter), [language.text(.theoryT01CutQuarter), language.text(.theoryT01NearLimit)]),
+                    .init(language.text(.theoryT01NearHalf), [language.text(.theoryT01CutPeak), language.text(.theoryT01Peak)]),
+                    .init(language.text(.theoryT01Half), ["30°", language.text(.theoryT01TurnHalf)]),
+                    .init(language.text(.theoryT01ThreeQuarters), [language.text(.theoryT01CutThreeQuarters), language.text(.theoryT01NearLimit)]),
                 ]
             )
-            LearnDocText.footnote("表中数值来自等质量、理想碰撞模型，极值约 33.7°，出现在切角约 28.1°。超出范围后仍要看自然滚动的实际走向，不能只因厚度变了就改套 90° 法则。")
+            LearnDocText.footnote(language.text(.theoryT01Model))
 
-            LearnDocFormulaNest(title: "更准一点的记法（可选）") {
-                LearnDocText.footnote("理想模型中，恢复滚动后的速度向量 = 5/7 × 碰后瞬间速度向量 + 2/7 × 碰前速度向量。前一项沿切线，但大小随切角变化；这不是把两条等长方向线按 5∶2 拼起来，也不是最终停点公式。")
+            LearnDocFormulaNest(title: language.text(.theoryT01VectorTitle)) {
+                LearnDocText.footnote(language.text(.theoryT01Vector))
             }
         }
     }
@@ -108,23 +112,23 @@ struct TheoryT01View: View {
     // MARK: - 怎么用
 
     private var howToUse: some View {
-        LearnDocSectionCard(title: "台上怎么用") {
+        LearnDocSectionCard(title: language.text(.theoryOnTable)) {
             TheoryNumberedList(steps: [
                 .init(
-                    "先看是不是自然滚动",
-                    detail: "判断到达目标球时是否已经滚起来。打点、力度、距离和台呢都会影响这个状态，不能只凭两球相隔多远来决定。"
+                    language.text(.theoryT01CheckRoll),
+                    detail: language.text(.theoryT01CheckRollDetail)
                 ),
                 .init(
-                    "估厚度",
-                    detail: "在脑子里看一眼瞄准线会撞到目标球多厚：1/4、半球还是 3/4。"
+                    language.text(.theoryT01GaugeHit),
+                    detail: language.text(.theoryT01GaugeHitDetail)
                 ),
                 .init(
-                    "V 字手势",
-                    detail: "先练熟约 30° 的手势夹角。一指沿母球碰前方向，另一指提示碰后的大致走向；手势是估计，不是精密量角。"
+                    language.text(.theoryT01Gesture),
+                    detail: language.text(.theoryT01GestureDetail)
                 ),
                 .init(
-                    "力度修正",
-                    detail: "同样的到球旋转状态下，速度越快，弯向稳定方向前经过的距离通常越长。附近有障碍或袋口时，要看整段路线，不能只看最后朝向。"
+                    language.text(.theoryT01Speed),
+                    detail: language.text(.theoryT01SpeedDetail)
                 ),
             ])
         }
@@ -133,82 +137,85 @@ struct TheoryT01View: View {
     // MARK: - 袋口球半球双规则
 
     private var hangerHalfBall: some View {
-        LearnDocSectionCard(title: "袋口球：用半球找走位参照") {
-            LearnDocText.body("袋口球能从较宽的方向打进，难点往往在母球接下来去哪。下面两种接近方向可以帮助记忆，但要先确认目标球在袋口的实际位置、击球厚度和母球旋转。")
+        LearnDocSectionCard(title: language.text(.theoryT01Hanger)) {
+            LearnDocText.body(language.text(.theoryT01HangerDetail))
             TheoryMatrixTable(
-                columnTitles: ["半球打完后母球往哪走"],
+                columnTitles: [language.text(.theoryT01HangerColumn)],
                 rows: [
-                    .init("接近沿库朝角袋", ["可向斜穿台面的方向找走位"]),
-                    .init("斜向接近角袋", ["可向沿库的方向找走位"]),
+                    .init(language.text(.theoryT01HangerRail), [language.text(.theoryT01HangerRailResult)]),
+                    .init(language.text(.theoryT01HangerAcross), [language.text(.theoryT01HangerAcrossResult)]),
                 ]
             )
-            LearnDocText.footnote("这两行是观察方向，不保证母球必到某个袋或严格平行库边。袋口球能否作关键球，要看能不能稳定给下一颗留下合适位置。")
+            LearnDocText.footnote(language.text(.theoryT01HangerLimit))
         }
     }
 
     // MARK: - 适用边界
 
     private var scope: some View {
-        LearnDocSectionCard(title: "什么时候成立") {
-            LearnDocText.body("先确认碰球时自然滚动，再看厚度是否在常用范围内。约 30° 帮你估方向，不能单独告诉你母球会走多远，也不能替代吃库和障碍判断。")
-            LearnDocFormulaNest(title: "容易失效的几处") {
-                LearnDocText.footnote("极薄或极厚（切角小于约 10° 或大于约 60°）：偏折角会明显离开 30°，往 0° 靠。")
-                LearnDocText.footnote("仍带后旋、前旋不足或前旋过强时，都不属于自然滚动。只有到球时几乎没有前后旋的斯登状态，才用 90° 法则作参照。")
-                LearnDocText.footnote("加了塞：挤偏和弧线会先改掉母球实际入射方向，30° 仍可当参考，但要先校正那条入射线。")
-                LearnDocText.footnote("自然滚动的正撞直球，母球碰后会继续向前跟进，不向侧面偏 30°。")
+        LearnDocSectionCard(title: language.text(.theoryRuleScope)) {
+            LearnDocText.body(language.text(.theoryT01Limits))
+            LearnDocFormulaNest(title: language.text(.theoryT01Exceptions)) {
+                LearnDocText.footnote(language.text(.theoryT01Extreme))
+                LearnDocText.footnote(language.text(.theoryT01Spin))
+                LearnDocText.footnote(language.text(.theoryT01Sidespin))
+                LearnDocText.footnote(language.text(.theoryT01FullHit))
             }
         }
     }
 
     // MARK: - 常见误区（contracts T01.common_errors）
 
-    private static let mistakes: [TheoryMistakeCard.Mistake] = [
-        .init(
-            wrong: "半球撞一下，以为母球会停住",
-            right: "半球自然滚动时，母球碰后仍会向侧前方走。直球停球需要到球时几乎没有前后旋，是另一种状态。"
-        ),
-        .init(
-            wrong: "以为母球一碰完就立刻偏 30°",
-            right: "30° 说的是恢复滚动后的大致方向。障碍很近时，还要检查碰后最初那段路线；只看远处朝向可能漏掉碰球或落袋风险。"
-        ),
-    ]
+    private var mistakes: [TheoryMistakeCard.Mistake] {
+        [
+            .init(
+                wrong: language.text(.theoryT01MistakeStop),
+                right: language.text(.theoryT01ExplainStop)
+            ),
+            .init(
+                wrong: language.text(.theoryT01MistakeInstant),
+                right: language.text(.theoryT01ExplainInstant)
+            ),
+        ]
+    }
 
     // MARK: - 页尾互链
 
     private var footerLinks: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
-            Text("相关页面")
+            Text(language.text(.theoryRelatedPages))
                 .font(.btTitle)
                 .foregroundStyle(.btText)
 
             PracticeCTA(
-                title: "看分离角怎么随杆法变",
-                destination: "分离角与走位：换杆法看母球碰后走向",
+                title: language.text(.theoryLinkSpinChange),
+                destination: language.text(.theoryLinkShotPath)
+                    .replacingOccurrences(of: "{page}", with: language.text(.practiceHomeComposer)),
                 route: .shotSimulation
             )
 
             LearnDocTextLink(
-                title: "90° 法则",
-                subtitle: "到球时几乎没有前后旋，用近似 90° 判断分离方向",
+                title: language.text(.theoryStun),
+                subtitle: language.text(.theoryLinkStunAngle),
                 route: .theoryPage(.t02)
             )
             LearnDocTextLink(
-                title: "切线法则",
-                subtitle: "先找切线参照，再理解前旋如何改变路线",
+                title: language.text(.theoryTangent),
+                subtitle: language.text(.theoryLinkTangentFollow),
                 route: .theoryPage(.t03)
             )
             LearnDocTextLink(
-                title: "分离角图谱",
-                subtitle: "同一杆换高低杆，看碰后轨迹怎么从切线偏开",
+                title: language.text(.practiceHomeSeparationChart),
+                subtitle: language.text(.theoryLinkTipHeight),
                 route: .separationAngleAtlas
             )
             LearnDocTextLink(
-                title: "瞄准原理",
-                subtitle: "厚度、假想球与切角怎么对上",
+                title: language.text(.practiceHomeAiming),
+                subtitle: language.text(.theoryLinkAim),
                 route: .aimingPrinciple
             )
 
-            LearnDocText.footnote("这一条还没有绑定专门的跟练题目，先用上面的演示页换着杆法看母球怎么走最直接。")
+            LearnDocText.footnote(language.text(.theoryT01PracticeNote))
         }
     }
 }
@@ -225,6 +232,7 @@ struct TheoryT01View: View {
 ///   「5/7 切线 + 2/7 瞄准线」向量法）；⛔ 不写死 30°，否则非半球档标签与图形自相矛盾
 /// - 进球线 ← `objectBallEnd`；球形 ← `AimingMethodsGeometry.scene`
 private struct RollThirtyDegreeFigure: View {
+    @Environment(\.cueLanguage) private var language
     let cutAngleDeg: CGFloat
 
     /// 纯视觉长度（世界米）：只决定线画多长 / 角弧画多大，不参与几何断言。
@@ -235,7 +243,7 @@ private struct RollThirtyDegreeFigure: View {
         /// 角标锚点：沿角平分线外推 + 朝滚动线一侧让位。
         /// 小切角时夹角只有十几度，标签放在角平分线上会压到目标球与进球线，故必须侧让。
         static let angleTagRadius: CGFloat = 0.105
-        static let angleTagSideShift: CGFloat = 0.058
+        static let angleTagSideShift: CGFloat = 0.076
     }
 
     var body: some View {
@@ -309,16 +317,26 @@ private struct RollThirtyDegreeFigure: View {
                 BTFigureBall(diameter: d).position(cue)
                 BTContactDot(diameter: max(4, d * 0.22)).position(q)
 
-                BTFigureTag(text: String(format: "偏 %.0f°", deflection),
-                            color: FigureLine.separation)
-                    .position(arcTag)
-                BTFigureTag(text: "瞄准线")
-                    .position(Self.alongLabel(from: cue, to: ghost, t: 0.5, offset: -13))
-                BTFigureTag(text: "滚动线", color: FigureLine.separation)
-                    .position(Self.alongLabel(from: ghost, to: rollEnd, t: 0.85, offset: 14))
-                BTFigureTag(text: "进球线", color: FigureLine.pot(number: 1))
-                    .position(Self.alongLabel(from: target, to: potFar, t: 0.72, offset: -14))
-                BTFigureTag(text: "母球").position(x: cue.x, y: cue.y + d / 2 + 12)
+                let turn = String(format: "%.0f", deflection)
+                BTFigureTag(
+                    text: language.text(.theoryT01TurnTag).replacingOccurrences(of: "{angle}", with: turn),
+                    color: FigureLine.separation
+                )
+                .accessibilityLabel(language.text(.theoryT01TurnValue).replacingOccurrences(of: "{angle}", with: turn))
+                .position(arcTag)
+                BTFigureTag(text: language.text(.settingsAimLine))
+                    .position(Self.alongLabel(from: cue, to: ghost, t: 0.59, offset: -25))
+                BTFigureTag(text: language.text(.theoryT01RollTag), color: FigureLine.separation)
+                    .accessibilityLabel(language.text(.theoryT01RollPath))
+                    .position(Self.alongLabel(from: ghost, to: rollEnd, t: 1.0, offset: 14))
+                BTFigureTag(text: language.text(.theoryObjectTag), color: FigureLine.pot(number: 1))
+                    .accessibilityLabel(language.text(.sceneObjectLine))
+                    .position(Self.alongLabel(from: target, to: potFar, t: 0.72, offset: -22))
+                let clearance = min(12, max(0, (ghost.y - cue.y) * 0.4))
+                TheoryCueLabelLayout(target: CGPoint(x: cue.x, y: cue.y + d / 2 + 12 + clearance)) {
+                    BTFigureTag(text: language.text(.tableCueBall))
+                }
+                .frame(width: proj.size.width, height: proj.size.height)
             }
         }
     }
@@ -343,6 +361,46 @@ private struct RollThirtyDegreeFigure: View {
         let dx = b.x - a.x, dy = b.y - a.y
         let len = max(sqrt(dx * dx + dy * dy), 0.001)
         return CGPoint(x: pt.x - dy / len * offset, y: pt.y + dx / len * offset)
+    }
+}
+
+// Both close-ups use a 0.36 m half-height. At the widest point of the cue ball’s
+// sweep, its outer edge is 0.447 m from the view center. Keep that edge in frame.
+struct TheoryCutFigureLayout: Layout {
+    static func height(for width: CGFloat) -> CGFloat {
+        min(250, width / 1.26)
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.width.flatMap { $0.isFinite ? $0 : nil } ?? 315
+        return CGSize(width: width, height: Self.height(for: width))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(bounds.size))
+    }
+}
+
+// Place the cue label below the ball, allowing for the measured capsule in each language.
+struct TheoryCueLabelLayout: Layout {
+    let target: CGPoint
+
+    static func center(for target: CGPoint, label: CGSize, in size: CGSize) -> CGPoint {
+        let dx = label.width / 2 + 2
+        let dy = label.height / 2 + 2
+        return CGPoint(x: min(max(dx, target.x), size.width - dx),
+                       y: min(max(dy, target.y), size.height - dy))
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        proposal.replacingUnspecifiedDimensions()
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard let label = subviews.first else { return }
+        let point = Self.center(for: target, label: label.sizeThatFits(.unspecified), in: bounds.size)
+        label.place(at: CGPoint(x: bounds.minX + point.x, y: bounds.minY + point.y),
+                    anchor: .center, proposal: .unspecified)
     }
 }
 

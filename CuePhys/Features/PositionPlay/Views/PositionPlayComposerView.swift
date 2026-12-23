@@ -45,8 +45,9 @@ struct PositionPlayComposerView: View {
         self.onBack = onBack
     }
 
-    @StateObject private var vm = PositionPlayViewModel(trajectoryWidths: .interactiveTable)
+    @StateObject private var vm = PositionPlayViewModel(trajectoryWidths: .interactiveTable, liveEntry: true)
     @ObservedObject private var memoryOwner = CurrentOwnerContext.shared
+    @Environment(\.cueLanguage) private var language
     @Environment(\.dismiss) private var dismiss
     @State private var tryoutBoard: BoardSnapshot?
     @State private var tryoutAimPreference: PositionPlayViewModel.AimMode = .pocket
@@ -78,10 +79,12 @@ struct PositionPlayComposerView: View {
             restoreDefaultBoard()
             vm.beginBoardMemory()
         }
-        .confirmationDialog(vm.isRecording ? "清空桌面将丢弃录制中的 \(vm.stepCount) 杆。" : "清空桌面上所有球？",
+        .confirmationDialog(vm.isRecording
+                            ? language.countText(vm.stepCount == 1 ? .composerDiscardOne : .composerDiscardMany, vm.stepCount)
+                            : language.text(.tableClearPrompt),
                             isPresented: $showClearTableConfirm, titleVisibility: .visible) {
-            Button("取消", role: .cancel) {}
-            Button("清空桌面", role: .destructive) { vm.clearTable(); vm.placeFromPalette(PositionPlayBall.cueKey) }
+            Button(language.text(.layoutCancel), role: .cancel) {}
+            Button(language.text(.tableClear), role: .destructive) { vm.clearTable(); vm.placeFromPalette(PositionPlayBall.cueKey) }
         }
         .toolUsageSession(isTryout ? .drillTryout : .freePosition)
     }
@@ -95,8 +98,8 @@ struct PositionPlayComposerView: View {
     ])
 
     private var navTitleText: String {
-        if let sourceDrill { return sourceDrill.nameZh }
-        return TablePreferencePage.composer.layoutTitle
+        if let sourceDrill { return CueDrillText.resolve(drill: sourceDrill, language: language).name }
+        return language.text(.practiceHomeComposer)
     }
 
     private func setupBoard() {
@@ -149,7 +152,7 @@ struct PositionPlayComposerView: View {
     @ViewBuilder private var briefOverlay: some View {
         if showBrief, let sourceDrill {
             DrillTryoutBriefCard(drill: sourceDrill, formation: currentTryoutFormation,
-                footnote: hasSeenGestureHint ? nil : "拖球摆位 · 设置中切换模式 · 点主按钮试打",
+                footnote: hasSeenGestureHint ? nil : language.text(.composerFirstUse),
                 onClose: dismissBriefOnInteraction)
                 .frame(maxWidth: 460)
                 .padding(.horizontal, 8)
@@ -158,11 +161,11 @@ struct PositionPlayComposerView: View {
 
     private var editorMenuItems: [DailyHUDMenuItem] {
         if isTryout {
-            return [.init(id: "tryout.info", group: .help, title: "试打说明", disclosure: true, action: { showBrief.toggle() })]
+            return [.init(id: "tryout.info", group: .help, title: language.text(.composerTryoutInfo), disclosure: true, action: { showBrief.toggle() })]
         }
         let busy = vm.isPlaying || vm.isBreakMode
-        return [.init(id: "composer.clear", group: .formation, title: "清空桌面", disabled: busy, action: { showClearTableConfirm = true }),
-                .init(id: "composer.reset", group: .formation, title: "恢复默认球形", disabled: vm.isPlaying,
+        return [.init(id: "composer.clear", group: .formation, title: language.text(.tableClear), disabled: busy, action: { showClearTableConfirm = true }),
+                .init(id: "composer.reset", group: .formation, title: language.text(.tableResetBalls), disabled: vm.isPlaying,
                       action: { vm.boardMemory.reset { restoreDefaultBoard() } })]
     }
 
@@ -177,8 +180,8 @@ struct PositionPlayComposerView: View {
 
     private var tryoutModeItem: DailyHUDMenuItem? {
         guard isTryout else { return nil }
-        return .init(id: "tryout.mode", group: .tryout, title: "击球模式", detail: vm.isSequenceMode ? "序列" : "自由",
-                     segments: ["序列", "自由"], disabled: !vm.hasSequence || vm.isPlaying || vm.isSequencePlaying,
+        return .init(id: "tryout.mode", group: .tryout, title: language.text(.composerMode), detail: vm.isSequenceMode ? language.text(.composerSequence) : language.text(.composerFree),
+                     segments: [language.text(.composerSequence), language.text(.composerFree)], disabled: !vm.hasSequence || vm.isPlaying || vm.isSequencePlaying,
                      action: {
             dismissBriefOnInteraction()
             if vm.isSequenceMode {
@@ -193,7 +196,8 @@ struct PositionPlayComposerView: View {
     private var tryoutAimItems: [DailyHUDMenuItem]? {
         guard isTryout else { return nil }
         return [("进袋", PositionPlayViewModel.AimMode.pocket), ("自由", .free)].map { title, mode in
-            .init(id: "tryoutAim_\(title)", title: title, selected: vm.preferredAimMode == mode,
+            .init(id: "tryoutAim_\(title)", title: language.text(mode == .pocket ? .tablePocketMode : .tableFreeMode),
+                  selected: vm.preferredAimMode == mode,
                   disabled: vm.isSequenceMode || vm.isPlaying || vm.isSequencePlaying, action: {
                 tryoutAimPreference = mode
                 vm.setPreferredAimMode(mode)

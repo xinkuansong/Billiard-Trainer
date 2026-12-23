@@ -284,9 +284,11 @@ final class StatisticsViewModel: ObservableObject {
 
     // MARK: - Duration Bar Chart Data
 
-    var durationBarData: [DurationBarData] {
+    var durationBarData: [DurationBarData] { durationBars(language: .simplified) }
+
+    func durationBars(language: CueLanguage) -> [DurationBarData] {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "zh_CN")
+        formatter.locale = language == .simplified ? Locale(identifier: "zh_CN") : language.historyLocale
         formatter.calendar = calendar; formatter.timeZone = calendar.timeZone
         formatter.dateFormat = timeRange == .week ? "E" : (timeRange == .month ? "M/d" : "yy/M")
         if let readSummary {

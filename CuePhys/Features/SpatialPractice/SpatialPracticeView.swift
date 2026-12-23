@@ -2,6 +2,7 @@ import SwiftUI
 import SceneKit
 
 struct SpatialPracticeView: View {
+    @Environment(\.cueLanguage) private var language
     @StateObject private var vm:SpatialPracticeViewModel
     init() {
         #if DEBUG
@@ -34,7 +35,7 @@ struct SpatialPracticeView: View {
             defersStrikeAccessUntilSubmission:false,locksSceneInteraction:detail != nil || confirmation != nil,
             isAnimating:vm.busy,allowsObservationWhileAnimating:true, allowsClothObservation: !vm.isBreakMode,paletteEnabled:boardEnabled && !vm.isBreakMode,
             showsPlacementHint:vm.message == nil && vm.archiveMessage == nil,allowsPocketSelection:false,
-            primaryTitle:vm.busy ? "停止" : (missingCue ? "放回母球" : (vm.isBreakMode ? "开球" : "击球")),
+            primaryKind: vm.busy ? .stop : (missingCue ? .returnCueBall : (vm.isBreakMode ? .breakShot : .shoot)),
             primaryEnabled:vm.busy || (enabled && (missingCue || vm.canStrike)),
             onPrimary:{
                 if vm.busy { vm.stopPlayback() }
@@ -57,41 +58,45 @@ struct SpatialPracticeView: View {
             },
             breakGameSelection:Binding(get:{ vm.breakGameBallCount },set:{ vm.prepareBreak(ballCount:$0) }),
             breakGameDisabled:!vm.canPrepareBreak,
-            secondaryMenu:.init(id:"masseJump.lastShot",title:"上一杆",disabled:vm.busy || vm.record.lastShot == nil,items:historyMenu))
+            secondaryMenu:.init(id:"masseJump.lastShot",title:language.text(.layoutPreviousShot),disabled:vm.busy || vm.record.lastShot == nil,items:historyMenu))
     }
     private var menu:[DailyHUDMenuItem] {
         [
-            .init(id:"masseJump.clear", group: .formation, title:"清空桌面",disabled:!boardEnabled,action:{ confirmation = .clear }),
-            .init(id:"masseJump.reset", group: .formation, title:"恢复默认",disabled:!enabled,action:{ confirmation = .reset })
+            .init(id:"masseJump.clear", group: .formation, title:language.text(.tableClear),disabled:!boardEnabled,action:{ confirmation = .clear }),
+            .init(id:"masseJump.reset", group: .formation, title:language.text(.tableRestore),disabled:!enabled,action:{ confirmation = .reset })
         ]
     }
     private var historyMenu:[DailyHUDMenuItem] {
         [
-            .init(id:"masseJump.route",title:"上一杆路线",selected:vm.showsLastRoute,action:{ vm.toggleLastRoute() }),
-            .init(id:"masseJump.details",title:"上一杆详情",action:{ detail=shotDetails }),
-            .init(id:"masseJump.speed.normal",title:"正常速度",selected:vm.playbackSpeed == 1,action:{ vm.playbackSpeed=1 }),
-            .init(id:"masseJump.speed.slow",title:"1/4 慢放",selected:vm.playbackSpeed == 0.25,action:{ vm.playbackSpeed=0.25 })
+            .init(id:"masseJump.route",title:language.text(.spatialRoute),selected:vm.showsLastRoute,action:{ vm.toggleLastRoute() }),
+            .init(id:"masseJump.details",title:language.text(.spatialDetails),action:{ detail=shotDetails }),
+            .init(id:"masseJump.speed.normal",title:language.text(.spatialNormal),selected:vm.playbackSpeed == 1,action:{ vm.playbackSpeed=1 }),
+            .init(id:"masseJump.speed.slow",title:language.text(.spatialSlow),selected:vm.playbackSpeed == 0.25,action:{ vm.playbackSpeed=0.25 })
         ]
     }
     private var shotDetails:String {
-        guard let shot=vm.record.lastShot else { return "暂无上一杆" }
+        guard let shot=vm.record.lastShot else { return language.text(.spatialNoShot) }
         return [
-            "最高离台　"+String(format:"%.1f cm",shot.maximumHeight*100),
-            "首次落台　"+(shot.landing == nil ? "未发生" : "已标记在台面"),
-            "进袋球　"+labels(shot.after.filter { $0.value.disposition == "pocket" && shot.before[$0.key]?.disposition != "pocket" }.keys.sorted()),
-            "飞出台面　"+labels(shot.after.filter { ["outside","escaped"].contains($0.value.disposition) }.keys.sorted())
+            language.text(.spatialHeight).replacingOccurrences(of: "{value}", with: String(format:"%.1f",shot.maximumHeight*100)),
+            language.text(shot.landing == nil ? .spatialLandingNone : .spatialLandingMarked),
+            language.text(.spatialPotted).replacingOccurrences(of: "{balls}", with: labels(shot.after.filter {
+                $0.value.disposition == "pocket" && shot.before[$0.key]?.disposition != "pocket"
+            }.keys.sorted())),
+            language.text(.spatialOutside).replacingOccurrences(of: "{balls}", with: labels(shot.after.filter {
+                ["outside","escaped"].contains($0.value.disposition)
+            }.keys.sorted()))
         ].joined(separator:"\n")
     }
     private var information:[BTTeachingInformation] {
-        if let message=vm.message ?? vm.archiveMessage { return [.init(text:message,kind:.notice,symbol:"info.circle",identifier:"masseJump.notice")] }
-        if !vm.busy,missingCue { return [.init(text:"点“放回母球”后继续练习",kind:.notice,symbol:"info.circle",identifier:"masseJump.missingCue")] }
-        if !vm.busy,!vm.cueAccessible { return [.init(text:"球杆受阻，请调整打点、方向或抬杆角度",kind:.notice,symbol:"info.circle",identifier:"masseJump.blocked")] }
+        if let message=vm.message ?? vm.archiveMessage { return [.init(text:language.spatialPracticeMessage(message),kind:.notice,symbol:"info.circle",identifier:"masseJump.notice")] }
+        if !vm.busy,missingCue { return [.init(text:language.text(.spatialReturnCue),kind:.notice,symbol:"info.circle",identifier:"masseJump.missingCue")] }
+        if !vm.busy,!vm.cueAccessible { return [.init(text:language.text(.spatialBlocked),kind:.notice,symbol:"info.circle",identifier:"masseJump.blocked")] }
         return []
     }
     var body:some View {
-        BTTeachingTablePage(vm:vm,titleLabel:"扎杆与跳球",identifier:"masseJump",preferencePage:.masseJump,
+        BTTeachingTablePage(vm:vm,titleLabel:language.text(.practiceHomeMasseJump),identifier:"masseJump",preferencePage:.masseJump,
             fixedView3D:true,velocity:Binding(get:{ vm.displayedInput.speed },set:{ value in vm.updateInput { $0.speed=value } }),
-            planning:controls,supplementalDetail:$detail,supplementalDetailTitle:"上一杆详情",
+            planning:controls,supplementalDetail:$detail,supplementalDetailTitle:language.text(.spatialDetails),
             information:information,usesStandardTitle:true,fitsLongTitle:true,
             pairedLeftContent:{ layout in
                 AnyView(VStack(spacing:layout.groupSpacing) {
@@ -101,20 +106,21 @@ struct SpatialPracticeView: View {
                                 .btHUDActionContent().frame(width:layout.topDiameter,height:layout.topDiameter)
                                 .background { BTHUDControlBackground(shape:Circle()) }
                                 .overlay(Circle().stroke(HUDStyle.hairline,lineWidth:1))
-                            Text(vm.isBreakMode ? "重开" : "开球").font(.btMicro).btHUDActionContent()
+                            Text(language.text(vm.isBreakMode ? .spatialRackShort : .layoutBreak)).font(.btMicro).btHUDActionContent()
                         }.contentShape(Rectangle())
                     }.buttonStyle(BTHUDPressStyle()).disabled(!enabled || !vm.canPrepareBreak)
-                        .accessibilityElement(children:.ignore).accessibilityLabel(vm.isBreakMode ? "重开" : "开球")
+                        .accessibilityElement(children:.ignore).accessibilityLabel(language.text(vm.isBreakMode ? .layoutRerack : .layoutBreak))
                         .accessibilityIdentifier(vm.isBreakMode ? "break.rerack" : "break.entry")
-                        .freeControlItem(vm.isBreakMode ? "break.rerack" : "break.entry",name:vm.isBreakMode ? "重开" : "开球")
+                        .freeControlItem(vm.isBreakMode ? "break.rerack" : "break.entry", key: vm.isBreakMode ? .layoutRerack : .layoutBreak)
                     BTTeachingAimRuler(layout:layout,enabled:enabled,onNudge:{ vm.nudgeAim($0) },degreesPerPoint:0.2)
                         .accessibilityIdentifier("masseJump.aimWheel")
                     let actions=layout.horizontalActions ? AnyLayout(HStackLayout(spacing:layout.groupSpacing)) : AnyLayout(VStackLayout(spacing:layout.groupSpacing))
                     actions {
-                        BTHUDCompactAction(title:"重打",symbol:"arrow.uturn.backward",size:layout.auxiliarySize) { vm.retry() }
-                            .disabled(!enabled || vm.record.lastShot == nil).accessibilityIdentifier("masseJump.retry").freeControlItem("shot.undo",name:"重打")
-                        BTHUDCompactAction(title:"回放",symbol:"play.rectangle",size:layout.auxiliarySize) { vm.replay() }
-                            .disabled(!enabled || vm.record.lastShot == nil).accessibilityIdentifier("masseJump.replay").freeControlItem("shot.replay",name:"回放")
+                        BTHUDCompactAction(title:language.text(.tableRetryShort),symbol:"arrow.uturn.backward",size:layout.auxiliarySize) { vm.retry() }
+                            .disabled(!enabled || vm.record.lastShot == nil).accessibilityIdentifier("masseJump.retry").accessibilityLabel(language.text(.layoutRetryShot))
+                            .freeControlItem("shot.undo", key: .layoutRetryShot)
+                        BTHUDCompactAction(title:language.text(.layoutReplay),symbol:"play.rectangle",size:layout.auxiliarySize) { vm.replay() }
+                            .disabled(!enabled || vm.record.lastShot == nil).accessibilityIdentifier("masseJump.replay").freeControlItem("shot.replay", key: .layoutReplay)
                     }
                     .overlay(alignment:.bottomTrailing) {
                         BTSpatialElevationWheel(value:vm.displayedInput.elevation,enabled:enabled,
@@ -122,16 +128,16 @@ struct SpatialPracticeView: View {
                             .alignmentGuide(.trailing) { _ in -layout.groupSpacing }
                     }
                 }.frame(width:layout.columnWidth))
-            },title:{ Text("扎杆与跳球") },leftContent:{ _ in EmptyView() },status:{ EmptyView() },
+            },title:{ Text(language.text(.practiceHomeMasseJump)) },leftContent:{ _ in EmptyView() },status:{ EmptyView() },
             onPalettePlace:{ vm.place($0,at:$1) })
         .onChange(of:owner.ownerKey) { _,_ in vm.ownerChanged() }
         .onChange(of:detail) { _,value in vm.showLandingMarker(value != nil) }
-        .confirmationDialog(confirmation == .clear ? "清空桌面？" : "恢复本页默认输入与显示？",
+        .confirmationDialog(language.text(confirmation == .clear ? .spatialClearPrompt : .spatialResetPrompt),
             isPresented:Binding(get:{ confirmation != nil },set:{ if !$0 { confirmation=nil } }),titleVisibility:.visible) {
             if confirmation == .clear {
-                Button("清空桌面",role:.destructive) { vm.clear();confirmation=nil }
+                Button(language.text(.tableClear),role:.destructive) { vm.clear();confirmation=nil }
             } else {
-                Button("恢复默认",role:.destructive) {
+                Button(language.text(.tableRestore),role:.destructive) {
                     vm.resetInputs()
                     for field in TablePreferencePage.masseJump.fields {
                         preferences.apply(field,value:field.initialValue(for:.masseJump),to:.masseJump)
@@ -139,7 +145,7 @@ struct SpatialPracticeView: View {
                     confirmation=nil
                 }
             }
-            Button("取消",role:.cancel) { confirmation=nil }
+            Button(language.text(.layoutCancel),role:.cancel) { confirmation=nil }
         }
         .overlay(alignment:.topLeading) {
             #if DEBUG
@@ -175,7 +181,30 @@ struct SpatialPracticeView: View {
             #endif
         }
     }
-    private func labels(_ keys:[String])->String { keys.isEmpty ? "无" : keys.map { PositionPlayBall.isCue($0) ? "母球" : PositionPlayBall.shortLabel(for:$0)+"号" }.joined(separator:"、") }
+    private func labels(_ keys: [String]) -> String {
+        guard !keys.isEmpty else { return language.text(.spatialEmptyList) }
+        return keys.map { key in
+            PositionPlayBall.isCue(key) ? language.text(.tableCueBall)
+                : language.text(.spatialBall).replacingOccurrences(of: "{number}", with: PositionPlayBall.shortLabel(for: key))
+        }.joined(separator: language == .english ? ", " : "、")
+    }
+}
+
+private extension CueLanguage {
+    // Storage and trajectory errors are still recorded in their original form.
+    static let spatialPracticeKeys: [String: Key] = {
+        let keys: [Key] = [
+            .spatialReadPath, .spatialReadPractice, .spatialReadLegacy, .spatialInvalidLayout,
+            .spatialSaveLayout, .spatialSaveShot, .spatialIncomplete, .spatialPlaybackFailed,
+            .spatialNoRoom, .spatialAngleLimit, .spatialRecommendationFailed
+        ]
+        return Dictionary(uniqueKeysWithValues: keys.map { (CueLanguage.simplified.text($0), $0) })
+    }()
+
+    func spatialPracticeMessage(_ source: String) -> String {
+        guard self != .simplified, let key = Self.spatialPracticeKeys[source] else { return source }
+        return text(key)
+    }
 }
 
 

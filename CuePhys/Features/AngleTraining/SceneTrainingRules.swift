@@ -584,3 +584,19 @@ struct SceneTrainingSample: Codable {
     let signedError: Double?
     let assisted: Bool
 }
+
+extension SceneTrainingConfiguration.AngleRange {
+    // The training bank stops at 85°. Scored history separately includes angles up to 90°.
+    var displayKey: CueLanguage.Key {
+        switch self {
+        case .straight: .sceneStraightBand
+        case .small: .sceneSmallBand
+        case .medium: .sceneMediumBand
+        case .large: .sceneLargeBand
+        case .thin: .sceneThinBand
+        case .mixed: .sceneMixedBand
+        }
+    }
+
+    func displayLabel(in language: CueLanguage) -> String { language.text(displayKey) }
+}

@@ -3,6 +3,27 @@ import SwiftData
 import Combine
 import SwiftUI
 
+/// Both pickers index lowercase titles, including English aliases regardless of the device region.
+struct DrillNameQuery {
+    private let original: String
+    private let lowercase: String
+    private let locale: Locale
+
+    init(_ text: String, locale: Locale = .current) {
+        original = text
+        lowercase = text.lowercased()
+        self.locale = locale
+    }
+
+    func matches(_ indexedNames: [String]) -> Bool {
+        // Always accept the same fold used to build the index (e.g. English I in Türkiye).
+        // Also keep the device's casing rules for text entered on a local keyboard.
+        original.isEmpty || indexedNames.contains {
+            $0.contains(lowercase) || $0.range(of: original, options: .caseInsensitive, locale: locale) != nil
+        }
+    }
+}
+
 enum BallTypeFilter: String, CaseIterable, Identifiable {
     case all = "全部"
     case chinese8 = "中式台球"
@@ -104,6 +125,17 @@ final class DrillListViewModel: ObservableObject {
     @Published private(set) var practiceCounts: [String: Int] = [:]
     @Published var isLoading = true
 
+    // Built from the loaded DTOs once, so typing does not decode lesson packets.
+    private var searchNames: [String: [String]] = [:]
+
+    static func searchableNames(_ drill: DrillContent) -> [String] {
+        var names = [drill.nameZh, drill.nameEn]
+        #if DEBUG
+        names += CueDrillText.searchAliases(drill)
+        #endif
+        return names.map { $0.lowercased() }
+    }
+
     private var allDrills: [DrillContent] = []
     private var cancellables = Set<AnyCancellable>()
 
@@ -124,12 +156,23 @@ final class DrillListViewModel: ObservableObject {
         isLoading = true
         let service = DrillContentService.shared
         let drills = await service.loadFallbackDrills()
+        searchNames = drills.reduce(into: [:]) { names, drill in
+            names[drill.id] = Self.searchableNames(drill)
+        }
         allDrills = drills
         applyFilters()
         // F-ST-03: drive the opacity transition declared on DrillListView.
         withAnimation(BTMotion.easeFast) {
             isLoading = false
         }
+    }
+
+    // A clear must publish the unsearched groups in the same update as the field.
+    // The existing debounce always reads current filters, never a captured query.
+    func setEnglishSearchText(_ text: String) {
+        guard searchText != text else { return }
+        searchText = text
+        if text.isEmpty { applyFilters() }
     }
 
     func updatePracticeCounts(_ counts: [String: Int]) {
@@ -145,11 +188,8 @@ final class DrillListViewModel: ObservableObject {
         var filtered = allDrills
 
         if !searchText.isEmpty {
-            let query = searchText.lowercased()
-            filtered = filtered.filter {
-                $0.nameZh.lowercased().contains(query) ||
-                $0.nameEn.lowercased().contains(query)
-            }
+            let query = DrillNameQuery(searchText)
+            filtered = filtered.filter { query.matches(searchNames[$0.id] ?? []) }
         }
 
         filtered = filtered.filter { ballTypeFilter.matches($0) }
@@ -192,5 +232,34 @@ enum DrillPracticeCounts {
             }
         }
         return counts
+    }
+}
+
+extension CueLanguage {
+    func libraryCategory(_ category: DrillCategory) -> String {
+        switch category {
+        case .fundamentals: text(.historyBasicsShort)
+        case .accuracy: text(.libraryAccuracy)
+        case .cueAction: text(.libraryStroke)
+        case .separation: text(.libraryAngles)
+        case .positioning: text(.libraryPosition)
+        case .forceControl: text(.librarySpeed)
+        case .specialShots: text(.librarySpecial)
+        case .combined: text(.libraryMixed)
+        }
+    }
+
+    func libraryLevel(_ level: DrillLevel) -> String {
+        switch level {
+        case .L0: text(.summaryLevel0)
+        case .L1: text(.summaryLevel1)
+        case .L2: text(.summaryLevel2)
+        case .L3: text(.summaryLevel3)
+        case .L4: text(.summaryLevel4)
+        }
+    }
+
+    func libraryTitle(_ key: Key, _ title: String) -> String {
+        text(key).replacingOccurrences(of: "{title}", with: title)
     }
 }

@@ -3,6 +3,7 @@ import SwiftUI
 /// The reference header is shared by shot pages and interactive teaching pages.
 /// Callers supply capabilities and ball actions; layout, palette and telemetry stay identical.
 struct DailyTemplateHeader<Title: View, Actions: View, Ball: View, Marker: View>: View {
+    @Environment(\.cueLanguage) private var language
     let size: CGSize
     let safe: CGFloat
     let foundation: DailyLayoutMetrics.Foundation
@@ -68,10 +69,10 @@ struct DailyTemplateHeader<Title: View, Actions: View, Ball: View, Marker: View>
                         targetRow(Array(grid.prefix(split)), plan: plan)
                         targetRow(Array(grid.dropFirst(split)), plan: plan)
                     }
-                    .background(Color.clear.accessibilityElement().accessibilityLabel("球库区域").accessibilityIdentifier("dailyClearance.twoRowPalette"))
+                    .background(Color.clear.accessibilityElement().accessibilityLabel(language.text(.dailyRulePalette)).accessibilityIdentifier("dailyClearance.twoRowPalette"))
                 } else {
                     targetRow(targets, plan: plan)
-                        .background(Color.clear.accessibilityElement().accessibilityLabel("球库区域").accessibilityIdentifier("dailyClearance.singleRowPalette"))
+                        .background(Color.clear.accessibilityElement().accessibilityLabel(language.text(.dailyRulePalette)).accessibilityIdentifier("dailyClearance.singleRowPalette"))
                 }
             }
             .frame(width: paletteWidth, height: paletteHeight)

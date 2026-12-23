@@ -1,18 +1,19 @@
 import SwiftUI
 
 struct BallStickerSettingsView: View {
+    @Environment(\.cueLanguage) private var language
     @ObservedObject private var prefs = UserPreferences.shared
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.lg) {
-                Text("选择喜欢的号码与花纹，应用于球桌上的编号球。")
-                    .font(.btFootnote).foregroundStyle(.btTextSecondary)
+                Text(language.text(.styleBallHint))
+                    .font(.btSettingsFootnote).foregroundStyle(.btTextSecondary)
                 ForEach(BallStickerStyle.allCases) { style in
                     Button { prefs.ballStickerStyle = style } label: {
                         VStack(alignment: .leading, spacing: Spacing.sm) {
                             HStack {
-                                Text(style.displayName).font(.btHeadline).foregroundStyle(.btText)
+                                Text(style.displayName(in: language)).font(.btSettingsHeading).foregroundStyle(.btText)
                                 Spacer(minLength: Spacing.sm)
                                 BTSelectionIndicator(isSelected: prefs.ballStickerStyle == style)
                             }
@@ -21,7 +22,7 @@ struct BallStickerSettingsView: View {
                                     .frame(maxWidth: .infinity).frame(height: 88)
                                     .accessibilityHidden(true)
                             }
-                            Text(style.subtitle).font(.btFootnote).foregroundStyle(.btTextSecondary)
+                            Text(style.subtitle(in: language)).font(.btSettingsFootnote).foregroundStyle(.btTextSecondary)
                         }
                         .padding(Spacing.lg).frame(maxWidth: .infinity, alignment: .leading)
                         .background(Color.btBGSecondary)
@@ -30,13 +31,14 @@ struct BallStickerSettingsView: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("settings.ballSticker." + style.rawValue)
-                    .accessibilityLabel(style.displayName + "，" + style.subtitle)
-                    .accessibilityValue(prefs.ballStickerStyle == style ? "已选择" : "未选择")
+                    .accessibilityLabel(style.accessibilityLabel(in: language))
+                    .accessibilityValue(language.text(prefs.ballStickerStyle == style ? .planDetailSelected : .planDetailUnselected))
+                    .accessibilityAddTraits(prefs.ballStickerStyle == style ? .isSelected : [])
                 }
             }.padding(Spacing.lg)
         }
         .background(Color.btBG.ignoresSafeArea())
-        .navigationTitle("球贴纸")
+        .navigationTitle(language.text(.styleBall))
         .navigationBarTitleDisplayMode(.inline)
         .accessibilityIdentifier("settings.ballStickers")
     }

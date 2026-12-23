@@ -3,6 +3,7 @@ import SwiftData
 import SceneKit
 
 struct KickPracticeView: View {
+    @Environment(\.cueLanguage) private var language
     @StateObject private var vm: KickPracticeViewModel
     @ObservedObject private var tablePreferences = TablePreferencesStore.shared
     @ObservedObject private var owner = CurrentOwnerContext.shared
@@ -26,7 +27,7 @@ struct KickPracticeView: View {
         Group {
             switch vm.phase {
             case .loading:
-                ProgressView("正在读取练习…")
+                ProgressView(language.text(.positionLoading))
             case .settings:
                 KickPracticeSettings(configuration: vm.record?.configuration ?? .init(), restarting: vm.record != nil,
                     recoveryIssue: vm.recoveryIssue, onRetryRecovery: vm.retryRecovery,
@@ -38,7 +39,7 @@ struct KickPracticeView: View {
                     if vm.phase == .summary {
                     Button { vm.reviewLastQuestion() } label: {
                         Color.black.opacity(0.45).ignoresSafeArea()
-                    }.buttonStyle(.plain).accessibilityLabel("返回最后一题")
+                    }.buttonStyle(.plain).accessibilityLabel(language.text(.positionReviewLast))
                         .accessibilityIdentifier("kick.reviewLast")
                     if let record = vm.record {
                         TrainingFinishContent(metrics: record.finishMetrics,
@@ -61,7 +62,8 @@ struct KickPracticeView: View {
         }
         .onChange(of: vm.notice) { _, event in
             guard let event else { operationNotices.clear(); return }
-            operationNotices.show(event.text, tone: .info, priority: .ruling)
+            operationNotices.show(event.text, tone: .info, priority: .ruling,
+                                  localize: language.positionMessage)
         }
         .onDisappear { questionNotices.clear(); resultNotices.clear(); operationNotices.clear() }
         .overlay(alignment: .topLeading) {
@@ -74,12 +76,13 @@ struct KickPracticeView: View {
             #endif
         }
         .sheet(isPresented: $vm.needsSubscription, onDismiss: { vm.subscriptionDismissed() }) { SubscriptionView() }
-        .alert("练习提示", isPresented: Binding(get: { vm.message != nil }, set: { if !$0 { vm.message = nil } })) {
-            Button("知道了") { vm.message = nil }
-        } message: { Text(vm.message ?? "") }
+        .alert(language.text(.positionPracticeAlert), isPresented: Binding(get: { vm.message != nil }, set: { if !$0 { vm.message = nil } })) {
+            Button(language.text(.summaryDismiss)) { vm.message = nil }
+        } message: { Text(language.positionMessage(vm.message ?? "")) }
     }
     private var questionPrompt: String {
-        vm.record?.current?.requirementText ?? ""
+        guard let question = vm.record?.current else { return "" }
+        return language.kickTask(count: question.source.walls.count, lastOptional: question.isLastRailOptional)
     }
     private var resultNoticeID: String? {
         guard (vm.phase == .result || vm.phase == .aiming || vm.phase == .saveFailed),
@@ -88,12 +91,12 @@ struct KickPracticeView: View {
     }
     private var resultNoticeText: String {
         guard let shot = vm.record?.latestShot else { return "" }
-        return (vm.record?.showingResult == false ? "上杆：" : "本杆：") + shot.resultText
+        return language.kickOutcome(previous: vm.record?.showingResult == false, failure: shot.failure)
     }
     private var information: [BTTeachingInformation] {
         var result: [BTTeachingInformation] = []
         if let notice = operationNotices.message {
-            return [.init(text: notice.text, kind: .notice, symbol: "info.circle", identifier: "kick.notice")]
+            return [.init(text: language.positionMessage(notice.text), kind: .notice, symbol: "info.circle", identifier: "kick.notice")]
         }
         if questionNotices.message != nil {
             result.append(.init(text: questionPrompt, kind: .notice, symbol: "info.circle", identifier: "kick.question"))
@@ -113,7 +116,7 @@ struct KickPracticeView: View {
             assessmentMode: true, allowsAssessmentSpinEditing: true,
             defersStrikeAccessUntilSubmission: false,
             locksSceneInteraction: vm.isBusy, isAnimating: vm.isBusy, allowsObservationWhileAnimating: vm.isTeachingShotRolling, paletteEnabled: false,
-            allowsPocketSelection: false, primaryTitle: vm.primaryTitle,
+            allowsPocketSelection: false, primaryKind: vm.primaryKind,
             primaryEnabled: (vm.isReplaying || !vm.isBusy || vm.phase == .saveFailed)
                 && !vm.cameraTransitionBusy && !vm.temporaryTopDownActive,
             onPrimary: {
@@ -123,9 +126,9 @@ struct KickPracticeView: View {
                 else { vm.strike() }
             }, onPaletteTap: { _ in },
             menuItems: [
-                .init(id: "kick.trainingSettings", group: .practice, title: "训练设置", disclosure: true, disabled: vm.isBusy,
+                .init(id: "kick.trainingSettings", group: .practice, title: language.text(.templateSettings), disclosure: true, disabled: vm.isBusy,
                       action: { vm.openSettings() }),
-                .init(id: "kick.finish", group: .practice, title: "结束练习", disabled: vm.isBusy, action: { vm.finish() })
+                .init(id: "kick.finish", group: .practice, title: language.text(.positionFinish), disabled: vm.isBusy, action: { vm.finish() })
             ], refreshTrajectory: {}, onLayoutEditingChanged: vm.layoutEditingChanged,
             layoutEditingBlocked: vm.isBusy, onAimNudged: { vm.nudgeAim($0) },
             resolveP01AimPan: {
@@ -138,17 +141,23 @@ struct KickPracticeView: View {
                 ? { diameter in AnyView(PracticeRailSequence(segments: vm.record?.current?.railSegments ?? [], cueDiameter: diameter, identifier: "kick.railSequence", lastRailOptional: vm.record?.current?.isLastRailOptional == true)) } : nil)
     }
     private var tablePage: some View {
-        BTTeachingTablePage(vm: vm, titleLabel: vm.title, identifier: "kick", preferencePage: vm.preferencePage,
+        BTTeachingTablePage(vm: vm, titleLabel: language.text(.sceneKick), identifier: "kick", preferencePage: vm.preferencePage,
             onTrainingViewChange: { vm.switchTrainingView(to: $0) }, velocity: Binding(get: { Double(vm.instrumentInput.velocity) }, set: { vm.velocity = $0 }),
-            planning: controls, information: information, usesStandardTitle: true, fitsLongTitle: true, showsPalette: true,
+            planning: controls, information: information, avoidsNoticeBallOverlap: true, projectsNoticeInStage: true,
+            usesStandardTitle: true, fitsLongTitle: true, showsPalette: true,
             onPocketOrientationChange: { pocketOrientation = $0 },
             pairedLeftContent: { layout in
                 AnyView(VStack(spacing: layout.groupSpacing) {
                     VStack(spacing: 0) {
-                        Text("题目").foregroundStyle(HUDStyle.labelColor)
+                        Text(language.text(.positionQuestion)).foregroundStyle(HUDStyle.labelColor)
                         Text((vm.record?.configuration.freePractice == true || !subscriptionManager.isPremium)
                             ? "\(vm.record?.questionNumber ?? 1)" : "\(vm.record?.questionNumber ?? 1)/15")
-                        Text("成功率").foregroundStyle(HUDStyle.labelColor)
+                        ViewThatFits(in: .horizontal) {
+                            Text(language.text(.historySuccessRate)).fixedSize()
+                            Text(language.text(.railRateShort))
+                        }
+                        .foregroundStyle(HUDStyle.labelColor)
+                        .accessibilityLabel(language.text(.historySuccessRate))
                         Text(hidesPendingScore ? "—" : vm.record?.successRate ?? "—")
                     }.font(.btCaption2).monospacedDigit().foregroundStyle(.white)
                         .frame(height: layout.topDiameter + 14)
@@ -160,10 +169,10 @@ struct KickPracticeView: View {
                         ? AnyLayout(HStackLayout(spacing: layout.groupSpacing))
                         : AnyLayout(VStackLayout(spacing: layout.groupSpacing))
                     actions {
-                        BTHUDCompactAction(title: vm.playsStroke ? "重打" : "重试", symbol: "arrow.uturn.backward", size: layout.auxiliarySize) { vm.retry() }
+                        BTHUDCompactAction(title: vm.playsStroke ? language.text(.layoutRetryShot) : language.text(.positionRetryShort), symbol: "arrow.uturn.backward", size: layout.auxiliarySize) { vm.retry() }
                             .disabled(!vm.canRetry)
                             .accessibilityIdentifier("kick.retry")
-                            .freeControlItem("shot.undo", name: vm.playsStroke ? "重打" : "重试")
+                            .freeControlItem("shot.undo", key: vm.playsStroke ? .layoutRetryShot : .layoutRetry)
                         if vm.canReplayReference || vm.demonstrationInput != nil {
                             BTPracticeDemonstrationButton(enabled: vm.canReplayReference, size: layout.auxiliarySize,
                                 identifier: "kick.referenceReplay", action: vm.replayReference)
@@ -171,12 +180,12 @@ struct KickPracticeView: View {
                             BTGeometricReferenceButton(tool: vm.geometryReference,
                                 enabled: vm.canAdjust && !vm.cameraTransitionBusy, size: layout.auxiliarySize,
                                 identifier: "kick.geometry", prepare: { vm.prepareGeometryReference() })
-                                .freeControlItem("shot.replay", name: "测量")
+                                .freeControlItem("shot.replay", key: .layoutMeasure)
                         }
                     }
                 }.frame(width: layout.columnWidth))
             },
-            title: { Text(vm.title) }, leftContent: { _ in EmptyView() }, status: { EmptyView() })
+            title: { Text(language.text(.sceneKick)) }, leftContent: { _ in EmptyView() }, status: { EmptyView() })
             .task(id: vm.record?.current?.id) {
                 // Start the notice lifetime after the table mounts, not during settings/loading.
                 await Task.yield()
@@ -190,5 +199,28 @@ struct KickPracticeView: View {
     private var cueDistance: Float {
         guard let board = vm.record?.current?.board else { return 1 }
         return hypot(board.cue.x-board.target.x, board.cue.z-board.target.z)
+    }
+}
+
+extension CueLanguage {
+    func kickTask(count: Int, lastOptional: Bool) -> String {
+        guard lastOptional else { return text(.kickSingleTask) }
+        let required = count - 1
+        return text(required == 1 ? .kickPairTask : .kickManyTask)
+            .replacingOccurrences(of: "{count}", with: String(required))
+    }
+
+    func kickOutcome(previous: Bool, failure: KickJudgement.Failure?) -> String {
+        let reason: Key? = switch failure {
+        case .incomplete: .contactIncomplete
+        case .firstContact: .kickNoContact
+        case .rail: .contactWrongOrder
+        case .directContact: .kickDirect
+        case .railFacts: .kickUnknown
+        case .scratch: .multiScratch
+        case .noRailAfterContact: .kickNoRail
+        case nil: nil
+        }
+        return railPracticeOutcome(previous: previous, success: .kickSuccess, reason: reason)
     }
 }

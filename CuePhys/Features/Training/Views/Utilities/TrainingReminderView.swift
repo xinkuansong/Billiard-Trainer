@@ -10,21 +10,24 @@ struct TrainingReminderView: View {
     @State private var weekdays = UserPreferences.shared.reminderWeekdays
     @State private var authorization: TrainingReminderAuthorization = .notDetermined
     @State private var saving = false
-    @State private var error: String?
-    private let days = [(2, "周一"), (3, "周二"), (4, "周三"), (5, "周四"), (6, "周五"), (7, "周六"), (1, "周日")]
+    @State private var error: TrainingReminderScheduler.EnableResult?
+    @Environment(\.cueLanguage) private var language
+    private var days: [(Int, String)] { language.reminderDays }
+
 
     var body: some View {
         Form {
             Section {
-                Toggle("开启训练提醒", isOn: $enabled).accessibilityIdentifier("trainingReminder.enabled")
+                Toggle(language.text(.goalReminderToggle), isOn: $enabled).accessibilityIdentifier("trainingReminder.enabled")
                 if enabled {
-                    DatePicker("提醒时间", selection: $time, displayedComponents: .hourAndMinute)
+                    DatePicker(language.text(.goalReminderTime), selection: $time, displayedComponents: .hourAndMinute)
+                        .environment(\.locale, language.historyLocale)
                 }
-            } footer: { Text("仅在这台设备上提醒。按选定日期的当地时间提醒一次。") }
+            } footer: { Text(language.text(.goalReminderDevice)) }
             if enabled {
-                Section("重复日期") {
+                Section(language.text(.goalReminderRepeat)) {
                     ViewThatFits(in: .horizontal) {
-                        HStack(spacing: Spacing.xs) { weekdayButtons }
+                        HStack(spacing: Spacing.xs) { weekdayButtons }.fixedSize(horizontal: true, vertical: false)
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 56))], spacing: Spacing.sm) { weekdayButtons }
                     }.padding(.vertical, Spacing.xs)
 
@@ -32,43 +35,45 @@ struct TrainingReminderView: View {
             }
             if enabled, !weekdays.isEmpty {
                 Section {
-                    Text(days.filter { weekdays.contains($0.0) }.map(\.1).joined(separator: "、"))
+                    Text(language.reminderSummary(weekdays))
+                        .accessibilityIdentifier("trainingReminder.days")
                     if let nextDate {
-                        Text("下次提醒：\(nextDate.formatted(date: .abbreviated, time: .shortened))")
-                            .font(.btFootnote).foregroundStyle(.btTextSecondary)
+                        Text(language.reminderNext(nextDate))
+                            .accessibilityIdentifier("trainingReminder.next")
+                            .font(.btFootnote).foregroundStyle(.btTextAnnotation)
                     }
                 }
             }
             Section {
                 if authorization == .denied {
-                    Text("系统通知权限未开启").foregroundStyle(.btTextSecondary)
+                    Text(language.text(.goalNotificationsDenied)).foregroundStyle(.btTextAnnotation)
                         .accessibilityIdentifier("trainingReminder.authorization")
-                    Button("前往系统设置") {
+                    Button(language.text(.goalNotificationsOpen)) {
                         if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
                     }
                 } else {
-                    Text(authorization == .allowed ? "系统通知权限已开启" : "保存并开启提醒时，将请求系统通知权限。")
+                    Text(authorization == .allowed ? language.text(.goalNotificationsAllowed) : language.text(.goalNotificationsPrompt))
                         .accessibilityIdentifier("trainingReminder.authorization")
-                        .font(.btFootnote).foregroundStyle(.btTextSecondary)
+                        .font(.btFootnote).foregroundStyle(.btTextAnnotation)
                 }
             }
         }.font(.btBody).tint(.btPrimary)
-        .navigationTitle("训练提醒").navigationBarTitleDisplayMode(.inline)
+        .navigationTitle(language.text(.homeReminder)).navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .tabBar)
         .navigationBarBackButtonHidden(saving)
         .interactiveDismissDisabled(saving)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button("保存") { Task { await save() } }.disabled(saving || (enabled && weekdays.isEmpty))
+                Button(language.text(.layoutSave)) { Task { await save() } }.disabled(saving || (enabled && weekdays.isEmpty))
             }
         }
         .task { authorization = await TrainingReminderScheduler.shared.authorization() }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { Task { authorization = await TrainingReminderScheduler.shared.authorization() } }
         }
-        .alert("提醒设置", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
-            Button("知道了", role: .cancel) {}
-        } message: { Text(error ?? "") }
+        .alert(language.text(.goalReminderAlert), isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
+            Button(language.text(.summaryDismiss), role: .cancel) {}
+        } message: { Text(error?.message(in: language) ?? "") }
     }
 
     private var weekdayButtons: some View {
@@ -77,12 +82,14 @@ struct TrainingReminderView: View {
                 if weekdays.contains(day.0) { weekdays.remove(day.0) } else { weekdays.insert(day.0) }
             } label: {
                 Text(day.1).font(.btSubheadlineMedium)
-                    .foregroundStyle(weekdays.contains(day.0) ? Color.btPrimary : .btTextSecondary)
+                    .foregroundStyle(weekdays.contains(day.0) ? Color.btPrimary : .btTextAnnotation)
                     .frame(minWidth: 44, minHeight: 44)
                     .background(weekdays.contains(day.0) ? Color.btPrimaryMuted : .btBG)
                     .clipShape(RoundedRectangle(cornerRadius: BTRadius.sm))
             }.buttonStyle(.plain)
-                .accessibilityValue(weekdays.contains(day.0) ? "已选择" : "未选择")
+                .accessibilityIdentifier("trainingReminder.weekday." + String(day.0))
+                .accessibilityAddTraits(weekdays.contains(day.0) ? .isSelected : [])
+                .accessibilityValue(weekdays.contains(day.0) ? language.text(.planDetailSelected) : language.text(.planDetailUnselected))
         }
     }
 
@@ -102,7 +109,8 @@ struct TrainingReminderView: View {
             dismiss()
             return
         }
-        switch await TrainingReminderScheduler.shared.enable(at: time, weekdays: weekdays) {
+        let result = await TrainingReminderScheduler.shared.enable(at: time, weekdays: weekdays)
+        switch result {
         case .scheduled:
             prefs.reminderWeekdays = weekdays
             prefs.persistReminder(enabled: true, time: time)
@@ -112,11 +120,33 @@ struct TrainingReminderView: View {
             authorization = .denied
             TrainingReminderScheduler.shared.disable()
             prefs.persistReminder(enabled: false)
-            error = "请在系统设置中允许 \(AppMetadata.displayName) 发送通知，然后返回保存。"
-        case .failed(let message): error = message
+            error = result
+        case .failed:
+            error = result
         }
     }
 }
 
 #Preview("Light") { NavigationStack { TrainingReminderView() } }
 #Preview("Dark") { NavigationStack { TrainingReminderView() }.preferredColorScheme(.dark) }
+
+extension CueLanguage {
+    // Calendar weekday numbers stay Sunday = 1 ... Saturday = 7.
+    // The reminder editor and its preview always start on Monday.
+    var reminderDays: [(Int, String)] {
+        let template = text(.homeWeekday)
+        return zip([2, 3, 4, 5, 6, 7, 1], homeWeekdays).map { number, abbreviation in
+            (number, template.replacingOccurrences(of: "{day}", with: abbreviation))
+        }
+    }
+
+    func reminderSummary(_ selected: Set<Int>) -> String {
+        reminderDays.filter { selected.contains($0.0) }.map(\.1)
+            .joined(separator: self == .english ? ", " : "、")
+    }
+
+    func reminderNext(_ date: Date) -> String {
+        let format = Date.FormatStyle(date: .abbreviated, time: .shortened, locale: historyLocale)
+        return text(.goalReminderNext).replacingOccurrences(of: "{date}", with: date.formatted(format))
+    }
+}

@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct ContactPointTableView: View {
+    @Environment(\.cueLanguage) private var language
     @State private var sliderAngle: Double = 30
     /// 估角演示：母球沿真实瞄准线到假想球的距离（米）。
     @State private var estimationDistance: Double = 0.55
@@ -48,7 +49,7 @@ struct ContactPointTableView: View {
                 LearnControlStrip.Theta(
                     cutAngleDeg: $sliderAngle,
                     range: 0...90,
-                    caption: "从 0° 正球拖到 90° 擦边极限，比较瞄准点、接触点和偏移量。90° 只表示几何边界。",
+                    caption: language.text(.chartControls),
                     accessibilityIdentifier: "contactPointTable.thetaSlider"
                 )
                 principleSection
@@ -61,7 +62,7 @@ struct ContactPointTableView: View {
         }
         .background(.btBG)
         .background { DailyTableOrientation(landscape: false, allowsTabletRotation: true) }
-        .navigationTitle("瞄准点对照表")
+        .navigationTitle(language.text(.practiceHomeAimChart))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .tabBar)
     }
@@ -69,8 +70,8 @@ struct ContactPointTableView: View {
     // MARK: - Interactive slider + ball
 
     private var interactiveSection: some View {
-        LearnDocSectionCard(title: "拖动查看瞄准点与接触点", titleLevel: .subsection) {
-            LearnDocText.body("先选一个切角，看红色瞄准点离目标球心多远，再与绿色接触点比较。它们作用不同：红点帮助确定母球球心的行进方向，绿点表示两球应该在哪里相碰。这里先看几何关系，不包含力度和加塞后的修正。")
+        LearnDocSectionCard(title: language.text(.chartCompare), titleLevel: .subsection) {
+            LearnDocText.body(language.text(.chartGuide))
             // P3.1（问题集合 v3）：卡片加高 220→260，配合图内几何调整（目标球下移、
             // 进球线延伸缩短），拖动全程「袋口方向」标签不再超出卡片。
             aimFigure
@@ -79,7 +80,7 @@ struct ContactPointTableView: View {
 
             VStack(alignment: .leading, spacing: Spacing.sm) {
                 LearnControlStrip.ReadoutRow(
-                    label: "偏移 / 球径",
+                    label: language.text(.chartRatio),
                     value: String(format: "%.0f%%", sin(sliderAngle * .pi / 180) * 100),
                     labelEmphasis: .secondary,
                     valueSize: 14
@@ -91,7 +92,7 @@ struct ContactPointTableView: View {
                     valueSize: 14
                 )
                 if let name = commonName(for: sliderAngle) {
-                    Text(name)
+                    Text(language.dynamicThickness(name))
                         .font(.btCaption)
                         .foregroundStyle(.btPrimary)
                         .padding(.horizontal, Spacing.md)
@@ -167,7 +168,7 @@ struct ContactPointTableView: View {
                 // G1 瞄准点（红点）：在垂线与瞄准线的交点处。
                 BTAimPointDot(diameter: max(4, d * 0.14)).position(aimPoint)
 
-                BTFigureTag(text: "袋口方向", color: FigureLine.pot(number: 1))
+                BTFigureTag(text: language.text(.chartPocket), color: FigureLine.pot(number: 1))
                     .position(x: potEnd.x, y: potEnd.y - 12)
                 // G1：瞄准点 = 垂足（红），接触点 = 两球相切处（绿）。
                 // Q3（问题集合 v5 V4）：瞄准点标签放瞄准点「左上」、接触点标签放接触点
@@ -175,9 +176,9 @@ struct ContactPointTableView: View {
                 // 数值核验，非单帧调偏移：瞄准点标签框与 1 号球/假想球圆区最小间隙
                 // 4.2pt@0°、接触点 6.4pt@8°，均 >0。关键最坏帧 = 90° 时假想球心与瞄准点
                 // 重合，标签「左上」偏移用空的上半区避让，不压假想球。
-                BTFigureTag(text: "瞄准点", color: FigureLine.aimPoint)
+                BTFigureTag(text: language.text(.chartAim), color: FigureLine.aimPoint)
                     .position(x: aimPoint.x - d * 0.95, y: aimPoint.y - d * 0.40)
-                BTFigureTag(text: "接触点", color: FigureLine.contact)
+                BTFigureTag(text: language.text(.aimContactTag), color: FigureLine.contact)
                     .position(x: contact.x + CGFloat(cos(rad)) * d * 0.95,
                               y: contact.y + CGFloat(sin(rad)) * d * 0.95)
             }
@@ -188,13 +189,13 @@ struct ContactPointTableView: View {
     // MARK: - Principle
 
     private var principleSection: some View {
-        LearnDocSectionCard(title: "原理说明", titleLevel: .subsection) {
+        LearnDocSectionCard(title: language.text(.tablePrinciple), titleLevel: .subsection) {
             Text("d = 2R × sin(θ)")
                 .font(.system(.body, design: .monospaced))
                 .foregroundStyle(.btPrimary)
-            LearnDocText.body("d 是目标球心到瞄准线的垂直距离，也就是球心到红点的距离。θ 是切角，R 是球半径。注意量取方向垂直于瞄准线，不是垂直于进球线。")
-            LearnDocText.body("表中的「偏移%」以一个球的直径为 100%，即 d ÷ 2R；d/R 则以半径为单位。比如 30° 时，偏移为 50%，d/R = 1，表示瞄准点偏离球心一个半径。等比例投影下，重叠厚度 = 100% − 偏移%，所以此时是半球。")
-            LearnDocText.footnote("「d(mm)」按球径 57.15 mm 计算。换用其他球径时，毫米数会变，但 d/R、偏移百分比和对应切角不变。完整推导见「瞄准原理」。")
+            LearnDocText.body(language.text(.chartOffset))
+            LearnDocText.body(language.text(.chartDiameter))
+            LearnDocText.footnote(language.text(.chartSize))
         }
     }
 
@@ -203,32 +204,34 @@ struct ContactPointTableView: View {
     /// 实战中看不见假想球，常用「母球–目标球中心连线」代替真实瞄准线来估角。
     /// 本节交互演示：两线夹角 Δ 随母球距离增大而变小 → 远台估角更可靠。
     private var estimationSection: some View {
-        LearnDocSectionCard(title: "实战估角：中心连线法", titleLevel: .subsection) {
-            LearnDocText.body("实际球桌上没有画出的假想球，可以先用母球与目标球的球心连线，和进球线比较，大致估计切角。但球心连线不是正确的切球瞄准线，两者有一个角度差。下面固定为 30° 球形，只改变母球到假想球的距离，看看这个近似差在哪里。")
+        LearnDocSectionCard(title: language.text(.chartEstimate), titleLevel: .subsection) {
+            LearnDocText.body(language.text(.chartEstimateGuide))
 
             estimationFigure
                 .frame(height: 190)
                 .clipShape(RoundedRectangle(cornerRadius: BTRadius.md))
 
             LearnControlStrip.ReadoutRow(
-                label: "估角误差 Δ",
+                label: language.text(.chartError),
                 value: String(format: "%.1f°", estimationErrorDegrees),
                 labelEmphasis: .primary,
                 valueSize: 16
             )
-            LearnDocText.footnote("两线夹角 = 用中心连线估角时引入的角度误差")
+            LearnDocText.footnote(language.text(.chartErrorGuide))
 
             LearnControlStrip.ReadoutRow(
-                label: "到假想球的距离",
+                label: language.text(.chartDistance),
                 value: String(format: "%.2f m", estimationDistance),
                 labelEmphasis: .secondary,
                 valueSize: 14
             )
             Slider(value: $estimationDistance, in: 0.30...1.60)
                 .tint(.btPrimary)
+                .accessibilityLabel(language.text(.chartDistance))
+                .accessibilityValue(String(format: "%.2f m", estimationDistance))
                 .accessibilityIdentifier("contactPointTable.estimationSlider")
 
-            LearnDocText.body("把母球移远，白色瞄准线与金色球心连线的夹角会缩小；移近，差别就更明显。因此球心连线更适合用来粗估较远球形，近距离切球需要更仔细地找假想球或接触点关系。这里只说明估角近似变得更接近，并不表示远台更容易打进。")
+            LearnDocText.body(language.text(.chartEstimateNote))
         }
     }
 
@@ -292,11 +295,11 @@ struct ContactPointTableView: View {
                 BTFigureBall(number: 1, diameter: d).position(target)
                 BTFigureBall(diameter: d).position(cue)
 
-                BTFigureTag(text: "真实瞄准线")
+                BTFigureTag(text: language.text(.chartAimLine))
                     .position(x: (cue.x + ghost.x) / 2, y: (cue.y + ghost.y) / 2 - 14)
-                BTFigureTag(text: "中心连线", color: .btTeachingGuide)
+                BTFigureTag(text: language.text(.chartCenters), color: .btTeachingGuide)
                     .position(x: (cue.x + target.x) / 2, y: (cue.y + target.y) / 2 + 14)
-                BTFigureTag(text: "进球线", color: FigureLine.pot(number: 1))
+                BTFigureTag(text: language.text(.theoryObjectTag), color: FigureLine.pot(number: 1))
                     .position(x: (target.x + pocket.x) / 2 + 10,
                               y: (target.y + pocket.y) / 2 + 14)
             }
@@ -307,26 +310,43 @@ struct ContactPointTableView: View {
     // MARK: - Static table (expanded)
 
     private var staticTable: some View {
-        LearnDocSectionCard(title: "对照表", titleLevel: .subsection) {
-            VStack(spacing: 0) {
-                headerRow
-                ForEach(standardAngles) { entry in
-                    tableRow(entry: entry)
+        LearnDocSectionCard(title: language.text(.chartTable), titleLevel: .subsection) {
+            if language == .english {
+                ViewThatFits(in: .horizontal) {
+                    chartRows
+                    narrowEnglishTable(wrapWords: false)
+                    narrowEnglishTable(wrapWords: true)
+                    ScrollView(.horizontal) { chartRows }
+                }
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    chartRows
+                    ScrollView(.horizontal) { chartRows }
                 }
             }
-            .clipShape(RoundedRectangle(cornerRadius: BTRadius.md))
         }
+    }
+
+    private var chartRows: some View {
+        VStack(spacing: 0) {
+            headerRow
+            ForEach(standardAngles) { entry in
+                tableRow(entry: entry)
+            }
+        }
+        .frame(minWidth: language == .english ? 344 : 300)
+        .clipShape(RoundedRectangle(cornerRadius: BTRadius.md))
     }
 
     private var headerRow: some View {
         HStack(spacing: 0) {
-            Text("切角").font(.btCaption2).frame(width: 44, alignment: .leading)
+            Text(language.text(.atlasCutShort)).font(.btCaption2).frame(width: 44, alignment: .leading)
             Text("sin(θ)").font(.btCaption2).frame(width: 44)
             Text("d/R").font(.btCaption2).frame(width: 36)
-            Text("偏移%").font(.btCaption2).frame(width: 40)
+            Text(language.text(.chartPercentage)).font(.btCaption2).frame(width: language == .english ? 58 : 40)
             Text("d(mm)").font(.btCaption2).frame(width: 44)
             Spacer()
-            Text("通称").font(.btCaption2).frame(width: 56, alignment: .trailing)
+            Text(language.text(.chartName)).font(.btCaption2).frame(width: language == .english ? 76 : 56, alignment: .trailing)
         }
         .foregroundStyle(.btText)
         .padding(.horizontal, Spacing.sm)
@@ -362,23 +382,24 @@ struct ContactPointTableView: View {
             Text(String(format: "%.0f%%", sinA * 100))
                 .font(.btCaption)
                 .foregroundStyle(.btText)
-                .frame(width: 40)
+                .frame(width: language == .english ? 58 : 40)
             Text(String(format: "%.1f", dMM))
                 .font(.system(size: 13, design: .monospaced))
                 .foregroundStyle(.btText)
                 .frame(width: 44)
             Spacer()
             if let name = entry.commonName {
-                Text(name)
+                Text(language.dynamicThickness(name, compact: true))
+                    .accessibilityLabel(language.dynamicThickness(name))
                     .font(.btCaption)
                     .foregroundStyle(.btPrimary)
                     .fontWeight(.bold)
-                    .frame(width: 56, alignment: .trailing)
+                    .frame(width: language == .english ? 76 : 56, alignment: .trailing)
             } else {
                 Text("—")
                     .font(.btCaption)
                     .foregroundStyle(.btTextTertiary)
-                    .frame(width: 56, alignment: .trailing)
+                    .frame(width: language == .english ? 76 : 56, alignment: .trailing)
             }
         }
         .foregroundStyle(.btText)
@@ -387,11 +408,72 @@ struct ContactPointTableView: View {
         .background(highlighted ? Color.btPrimaryMuted : .btBGSecondary)
     }
 
+    // Keep all six columns in view. Let the longest hit set its ideal width
+    // before allowing the header and hit names to break at word boundaries.
+    private func narrowEnglishTable(wrapWords: Bool) -> some View {
+        let inset = wrapWords ? Spacing.xs : Spacing.sm
+        let percentage: CGFloat = wrapWords ? 40 : 50
+        let hit: CGFloat? = wrapWords ? 36 : nil
+        return VStack(spacing: 0) {
+            HStack(spacing: 0) {
+                Text(language.text(.atlasCutShort)).frame(width: 44, alignment: .leading)
+                Text("sin(θ)").frame(width: 44)
+                Text("d/R").frame(width: 36)
+                Text(language.text(.chartPercentage)).frame(width: percentage)
+                Text("d(mm)").frame(width: 40)
+                Spacer(minLength: Spacing.xs)
+                Text(language.text(.chartName)).frame(width: hit, alignment: .trailing)
+            }
+            .font(.btCaption2)
+            .foregroundStyle(.btText)
+            .padding(.horizontal, inset)
+            .padding(.vertical, Spacing.sm)
+            .background(.btBGTertiary)
+
+            ForEach(standardAngles) { entry in
+                let sinA = sin(entry.angle * .pi / 180)
+                let dOverR = 2.0 * sinA
+                let dMM = dOverR * ballRadiusMM
+                let highlighted = entry.commonName != nil
+                let angleText = abs(entry.angle - entry.angle.rounded()) > 0.01
+                    ? String(format: "%.1f°", entry.angle) : "\(Int(entry.angle))°"
+                HStack(spacing: 0) {
+                    Text(angleText)
+                        .font(highlighted ? .btBodyMedium : .btBody)
+                        .frame(width: 44, alignment: .leading)
+                    Text(String(format: "%.3f", sinA)).frame(width: 44)
+                    Text(String(format: "%.2f", dOverR)).foregroundStyle(.btPrimary).frame(width: 36)
+                    Text(String(format: "%.0f%%", sinA * 100)).font(.btCaption).frame(width: percentage)
+                    Text(String(format: "%.1f", dMM)).frame(width: 40)
+                    Spacer(minLength: Spacing.xs)
+                    if let name = entry.commonName {
+                        Text(language.dynamicThickness(name, compact: true))
+                            .accessibilityLabel(language.dynamicThickness(name))
+                            .font(.btCaption)
+                            .foregroundStyle(.btPrimary)
+                            .fontWeight(.bold)
+                            .frame(width: hit, alignment: .trailing)
+                    } else {
+                        Text("—").font(.btCaption).foregroundStyle(.btTextTertiary)
+                            .frame(width: hit, alignment: .trailing)
+                    }
+                }
+                .font(.system(size: 13, design: .monospaced))
+                .foregroundStyle(.btText)
+                .padding(.horizontal, inset)
+                .padding(.vertical, Spacing.sm)
+                .background(highlighted ? Color.btPrimaryMuted : .btBGSecondary)
+            }
+        }
+        .multilineTextAlignment(.center)
+        .clipShape(RoundedRectangle(cornerRadius: BTRadius.md))
+    }
+
     // MARK: - Sine Curve Section
 
     private var sineCurveSection: some View {
-        LearnDocSectionCard(title: "d/R = 2sin(θ) 曲线", titleLevel: .subsection) {
-            LearnDocText.body("偏移量随切角增大而增加，但不是每增加 5° 就移动相同的距离。曲线前段上升较快，靠近 90° 时逐渐变平。可以用它核对趋势，再回到上面的图看具体位置。")
+        LearnDocSectionCard(title: language.text(.chartCurve), titleLevel: .subsection) {
+            LearnDocText.body(language.text(.chartCurveNote))
             sineCurveCanvas
                 .frame(height: 220)
                 .clipShape(RoundedRectangle(cornerRadius: BTRadius.md))
@@ -457,7 +539,7 @@ struct ContactPointTableView: View {
             // Special angle markers (classic named thicknesses, single truth source).
             let specialAngles: [(Double, String)] =
                 AngleSceneCalculator.namedBallThicknesses.map {
-                    ($0.cutAngleDegrees, $0.name.replacingOccurrences(of: " ", with: ""))
+                    ($0.cutAngleDegrees, language.aimChartTick($0.name))
                 }
             for (angle, label) in specialAngles {
                 let x = padding.leading + plotW * angle / 90.0
@@ -471,7 +553,8 @@ struct ContactPointTableView: View {
                 let labelY = y - 12
                 context.draw(
                     Text(label).font(.system(size: 9, weight: .medium)).foregroundColor(.btText),
-                    at: CGPoint(x: x, y: max(padding.top + 6, labelY))
+                    at: CGPoint(x: x, y: max(padding.top + 6, labelY)),
+                    anchor: angle == 90 ? .trailing : .center
                 )
             }
         }
@@ -488,4 +571,11 @@ struct ContactPointTableView: View {
 #Preview("Dark") {
     NavigationStack { ContactPointTableView() }
         .preferredColorScheme(.dark)
+}
+
+extension CueLanguage {
+    func aimChartTick(_ name: String) -> String {
+        let label = dynamicThickness(name, compact: true)
+        return self == .english ? label : label.replacingOccurrences(of: " ", with: "")
+    }
 }

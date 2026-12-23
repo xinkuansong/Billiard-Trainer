@@ -3,13 +3,15 @@ import Photos
 import SwiftData
 
 struct RootView: View {
+    @Environment(\.cueLanguage) private var language
     @EnvironmentObject private var authState: AuthState
     @EnvironmentObject private var ownerContext: CurrentOwnerContext
     @EnvironmentObject private var firstRunProfile: FirstRunProfileFlow
     @State private var showsWelcome = true
     @State private var showsMembershipAfterLogin = false
+    @State private var membershipConsentReady = false
     @State private var welcomeDismissalCompleted = false
-    @State private var minimumWelcomeDurationElapsed = false
+    @State private var welcomePresentationFinished = false
     @State private var startupProgress = StartupProgress()
     @Environment(\.startupServicesReady) private var startupServicesReady
     @Environment(AppRouter.self) private var appRouter
@@ -45,13 +47,26 @@ struct RootView: View {
             normalContent
             #endif
         }
+        // Changing owner removes the guest paywall. On iOS 17 the root can
+        // still be presenting that sheet when the sign-in publishes consent.
+        .background {
+            if authState.returnToMembershipAfterLogin && !membershipConsentReady {
+                MembershipDismissalObserver { membershipConsentReady = true }
+                    .frame(width: 0, height: 0)
+                    .accessibilityHidden(true)
+            }
+        }
+        .onChange(of: authState.returnToMembershipAfterLogin) { _, requested in
+            if !requested { membershipConsentReady = false }
+        }
+        .modifier(AccountConsentAlerts(isActive: !showsMembershipAfterLogin &&
+            (!authState.returnToMembershipAfterLogin || membershipConsentReady)))
+        .modifier(MembershipPresentation(isPresented: $showsMembershipAfterLogin,
+                                         initialProductID: authState.membershipProductBeforeLogin,
+                                         handlesAccountConsent: true))
         #if DEBUG
         .modifier(CueLanguageEnvironment())
         #endif
-        .modifier(AccountConsentAlerts(isActive: !showsMembershipAfterLogin))
-        .sheet(isPresented: $showsMembershipAfterLogin) {
-            SubscriptionView(initialProductID: authState.membershipProductBeforeLogin, handlesAccountConsent: true)
-        }
         .task(id: canReturnToMembership) {
             guard canReturnToMembership else { return }
             // Let the login sheet / consent alert finish dismissing before presenting.
@@ -72,7 +87,7 @@ struct RootView: View {
     }
 
     private var canReturnToMembership: Bool {
-        authState.isLoggedIn && authState.returnToMembershipAfterLogin
+        authState.isLoggedIn && authState.returnToMembershipAfterLogin && membershipConsentReady
             && !authState.showCloudSyncPrompt && !authState.pendingMigration
             && !authState.showMigrationPrompt && authState.errorMessage == nil
     }
@@ -96,36 +111,45 @@ struct RootView: View {
                                 startupProgress.record(.presented, for: destination)
                             }
                         }
+                        .environment(\.brandFilmVisible, welcomeDismissalCompleted)
                         .opacity(showsWelcome ? 0 : 1)
                         .allowsHitTesting(welcomeDismissalCompleted)
                         .accessibilityHidden(!welcomeDismissalCompleted)
                 }
                 if showsWelcome {
                     IntroWelcomeView(percentage: startupProgress.percentage(
-                        for: destination, servicesReady: startupServicesReady))
+                        for: destination, servicesReady: startupServicesReady),
+                        onFilmEnded: { welcomePresentationFinished = true })
                         // Keep the departing brand surface dark while the home
                         // restores the user's appearance beneath it.
                         .environment(\.colorScheme, .dark)
                         .transition(.opacity)
                         .zIndex(1)
                         .task {
-                            // Run alongside preparation, not after it finishes.
+                            // Also handles the static poster and missing or stalled video.
                             do {
-                                try await Task.sleep(for: .seconds(2))
+                                try await Task.sleep(for: welcomeTimeout(for: destination))
                             } catch {
                                 // Removing the welcome cancels its presentation timer.
                                 return
                             }
                             guard !Task.isCancelled else { return }
-                            minimumWelcomeDurationElapsed = true
+                            welcomePresentationFinished = true
                         }
                 }
             }
             // The mounted home can prefer Light; the welcome and first-run
             // surfaces still own Dark, including the hosting status bar.
+            .background {
+                // A single orientation owner spans the welcome and first-run handoff.
+                if UIDevice.current.userInterfaceIdiom == .pad,
+                   showsWelcome || (!authState.isLoggedIn && (firstRunProfile.stage == .introduction || firstRunProfile.stage == .profile)) {
+                    DailyTableOrientation(landscape: false, allowsTabletRotation: true)
+                }
+            }
             .preferredColorScheme(showsWelcome || (firstRunProfile.stage != .completed && !authState.isLoggedIn)
                 ? .dark : mainColorScheme)
-            .onChange(of: minimumWelcomeDurationElapsed
+            .onChange(of: welcomePresentationFinished
                 && startupProgress.canEnter(destination, servicesReady: startupServicesReady), initial: true) { _, ready in
                 guard ready, showsWelcome else { return }
                 if reduceMotion {
@@ -143,6 +167,7 @@ struct RootView: View {
     }
 
     private var startupDestination: StartupProgress.Destination {
+        if authState.hasExitedGuestMode { return authState.isLoading ? .resolvingFirstRun : .login }
         guard firstRunProfile.stage != .completed && !authState.isLoggedIn else {
             // A notification can route directly into an existing destination.
             // Its hidden training tab must not hold that destination's cover.
@@ -159,9 +184,16 @@ struct RootView: View {
 
     @ViewBuilder
     private var entryContent: some View {
-        if firstRunProfile.stage != .completed && !authState.isLoggedIn {
+        if authState.hasExitedGuestMode {
             if authState.isLoading {
-                ProgressView("正在准备…")
+                ProgressView(language.text(.startupPreparing))
+            } else {
+                LoginView()
+                    .preferredColorScheme(mainColorScheme)
+            }
+        } else if firstRunProfile.stage != .completed && !authState.isLoggedIn {
+            if authState.isLoading {
+                ProgressView(language.text(.startupPreparing))
             } else if firstRunProfile.stage == .introduction {
                 OnboardingView(onFinish: firstRunProfile.finishIntroduction, initialPage: returningToIntroduction ? 5 : 0)
             } else if firstRunProfile.stage == .login {
@@ -247,6 +279,8 @@ struct RootView: View {
             case "separation": return AnyView(NavigationStack { SeparationAngleAtlasView() })
             case "composer": return AnyView(NavigationStack { PositionPlayComposerView() })
             #if targetEnvironment(simulator)
+            case "batchExtract": return AnyView(BatchExtractionTestHost())
+            case "extract": return AnyView(NavigationStack { BallExtractionView(ownerKey: "palette-ui-test") })
             case "batch": return AnyView(NavigationStack { BatchAuthoringView(context: BatchAuthoringContext()) })
             #endif
             case "anglequiz2d": return AnyView(NavigationStack { SceneAimingView(initialCameraMode: .topDown2D) })
@@ -261,7 +295,8 @@ struct RootView: View {
         }
         if args.contains("-intro.preview") {
             let page = args.first(where: { $0.hasPrefix("-intro.page=") })?.split(separator: "=").last.flatMap { Int($0) } ?? 0
-            return AnyView(OnboardingView(initialPage: page))
+            return AnyView(OnboardingView(initialPage: page)
+                .background { DailyTableOrientation(landscape: false, allowsTabletRotation: true) })
         }
         if args.contains("-subscription.preview") {
             return AnyView(SubscriptionView())
@@ -315,6 +350,14 @@ struct RootView: View {
                 }
             )
         }
+        #if DEBUG && targetEnvironment(simulator)
+        // The disk-backed account test needs the normal startup gate. The v54
+        // shortcut constructs its tab root before bootstrap resolves the owner.
+        if args.contains("-v53.authenticatedProfileFixture"), args.contains("-languagePilot.lesson"),
+           ProcessInfo.processInfo.environment["CUEPHYS_LANGUAGE_TEST_STORE"] != nil {
+            return nil
+        }
+        #endif
         if args.contains(where: { $0.hasPrefix("-v54.todayState=") }) {
             return AnyView(
                 MainTabView(ownerKey: CurrentOwnerContext.shared.ownerKey)
@@ -342,7 +385,7 @@ struct RootView: View {
             return AnyView(
                 ZStack {
                     Color.black.ignoresSafeArea()
-                    BTDailyLimitGate {}
+                    BTDailyLimitGate(dailyLimit: TrainingProject.ordinaryFreeDailyLimit) {}
                         .padding(Spacing.lg)
                 }
                 .preferredColorScheme(.dark)
@@ -650,6 +693,40 @@ private struct V51ResponsiveComponentProbe: View {
     }
 }
 
+/// The temporary view belongs to this scene. It does not retain the guest sheet
+/// or choose a global key window. Removing the observer cancels the pending check.
+private struct MembershipDismissalObserver: UIViewRepresentable {
+    let onReady: () -> Void
+
+    func makeUIView(context: Context) -> Probe {
+        let view = Probe()
+        view.onReady = onReady
+        return view
+    }
+
+    func updateUIView(_ view: Probe, context: Context) { view.onReady = onReady }
+
+    final class Probe: UIView {
+        var onReady: (() -> Void)?
+        private var observation: Task<Void, Never>?
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            observation?.cancel()
+            guard window != nil else { return }
+            observation = Task { @MainActor [weak self] in
+                while !Task.isCancelled, let root = self?.window?.rootViewController {
+                    if root.presentedViewController == nil && root.transitionCoordinator == nil {
+                        self?.onReady?()
+                        return
+                    }
+                    do { try await Task.sleep(for: .milliseconds(50)) } catch { return }
+                }
+            }
+        }
+    }
+}
+
 #Preview("Light") {
     RootView()
         .environmentObject(FirstRunProfileFlow(defaults: UserDefaults(suiteName: "firstRun.preview")!, hasExistingData: true))
@@ -739,6 +816,28 @@ private struct V57PracticeCountFixtureHost: View {
         context.deleteTrainingModel(entry)
         do { try context.saveTrainingChanges() }
         catch { failure = "删除动作条目失败：\(error)" }
+    }
+}
+#endif
+
+private extension RootView {
+    func welcomeTimeout(for destination: StartupProgress.Destination) -> Duration {
+        // Normal dismissal follows AVPlayer's end event. Allow a short startup
+        // margin beyond the three-second film without blocking entry on a decoder.
+        if !reduceMotion { return .milliseconds(3350) }
+        // Reduce Motion uses the original static welcome timing.
+        guard case .home = destination, TableResourceCache.canPrimeRenderer else { return .seconds(2) }
+        return .milliseconds(2250)
+    }
+}
+
+#if DEBUG && targetEnvironment(simulator)
+private struct BatchExtractionTestHost: View {
+    // Rebuilding the root must not send a new pickerResetToken to the current step.
+    @StateObject private var context = BatchAuthoringContext()
+
+    var body: some View {
+        NavigationStack { BatchBallExtractionView(context: context) }
     }
 }
 #endif

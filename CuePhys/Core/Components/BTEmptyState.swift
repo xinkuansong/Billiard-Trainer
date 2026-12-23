@@ -20,7 +20,6 @@ struct BTEmptyState: View {
                 Button(action: action) { iconBadge }
                     .buttonStyle(.plain)
                     .accessibilityLabel(actionTitle ?? title)
-                    .accessibilityHint(actionTitle.map { "点击\($0)" } ?? "点击\(title)")
             } else {
                 iconBadge
             }

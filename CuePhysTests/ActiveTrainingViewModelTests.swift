@@ -6,6 +6,134 @@ import UserNotifications
 @MainActor
 final class ActiveTrainingViewModelTests: XCTestCase {
 
+    func testRecordOptionsBelongToOneOccurrenceAndSession() {
+        let vm = makeVMWithDrills(count: 2)
+        let first = vm.drills[0]
+        let repeated = ActiveDrill(drillId: first.drillId, nameZh: first.nameZh, sets: 3, ballsPerSet: 10)
+        vm.drills[1] = repeated
+        let original = vm.recordOptions(for: first)
+        original.showSetTimer = false
+        original.showSuccessRate = false
+        original.showBallTable = false
+        original.disappear(minimized: true)
+        let restored = vm.recordOptions(for: first)
+        restored.appear()
+        XCTAssertTrue(restored === original)
+        XCTAssertFalse(restored.showSuccessRate || restored.showBallTable || restored.showSetTimer)
+        XCTAssertNil(restored.finishInterval())
+        let second = vm.recordOptions(for: repeated)
+        XCTAssertTrue(second.showSuccessRate && second.showBallTable && second.showSetTimer)
+        let fresh = makeVMWithDrills(count: 0).recordOptions(for: first)
+        XCTAssertTrue(fresh.showSetTimer && fresh.showSuccessRate && fresh.showBallTable)
+        vm.removeDrill(at: IndexSet(integer: 0))
+        XCTAssertTrue(vm.recordOptions(for: vm.drills[0]) === second)
+        XCTAssertFalse(vm.recordOptions(for: first) === original)
+    }
+
+    func testRecordIntervalKeepsOriginOnlyAcrossMinimization() {
+        let vm = makeVMWithDrills(count: 1)
+        let drill = vm.drills[0]
+        let start = Date(timeIntervalSinceReferenceDate: 100)
+        let before = vm.recordOptions(for: drill)
+        before.appear(now: start)
+        before.disappear(minimized: true)
+        let resumed = vm.recordOptions(for: drill)
+        resumed.appear(now: start.addingTimeInterval(17))
+        XCTAssertEqual(resumed.finishInterval(now: start.addingTimeInterval(20)), 20)
+        XCTAssertEqual(resumed.finishInterval(now: start.addingTimeInterval(24)), 4)
+        resumed.disappear(minimized: false)
+        resumed.appear(now: start.addingTimeInterval(55))
+        XCTAssertEqual(resumed.finishInterval(now: start.addingTimeInterval(61)), 6)
+        resumed.showSetTimer = false
+        XCTAssertNil(resumed.finishInterval())
+        resumed.showSetTimer = true
+        XCTAssertNotNil(resumed.finishInterval())
+    }
+
+    func testEditingTotalKeepsMadeAndBlocksCompletionUntilCorrected() async throws {
+        let vm = makeVMWithDrills(count: 2, sets: 7, ballsPerSet: 15)
+        vm.restDuration = 0
+        let rows = vm.setsBinding(for: 0)
+        rows.wrappedValue[0].madeBalls = 2
+        rows.wrappedValue[0].editTarget("1")
+        let first = rows.wrappedValue[0]
+        XCTAssertEqual(first.displayedTarget, "1")
+        XCTAssertEqual(first.targetBalls, 15)
+        XCTAssertEqual(first.madeBalls, 2)
+        XCTAssertEqual(first.scoreError(in: .simplified), "进球数不能大于总数（1）")
+        XCTAssertEqual(first.scoreError(in: .traditional), "成功數不能超過總數（1）")
+        XCTAssertEqual(first.scoreError(in: .english), "Successes can’t exceed the total (1).")
+        XCTAssertEqual(vm.invalidScoreCount, 1)
+        vm.completeCurrentSet()
+        vm.completeSet(drillIndex: 0, setIndex: 0)
+        XCTAssertFalse(rows.wrappedValue[0].isCompleted)
+        XCTAssertFalse(vm.isRestTimerActive)
+        vm.currentDrillIndex = 1
+        vm.endTraining()
+        XCTAssertEqual(vm.currentDrillIndex, 0)
+        XCTAssertFalse(vm.showingOverview)
+        XCTAssertEqual(vm.trainingPhase, .active)
+        let store = ModelContainerFactory.makeInMemoryContainer()
+        await vm.saveTraining(context: store.mainContext)
+        XCTAssertFalse(vm.didSaveSuccessfully)
+        XCTAssertEqual(vm.saveFailure?.text(in: .english), "Correct the 1 highlighted set before saving.")
+        XCTAssertEqual(try store.mainContext.fetchCount(FetchDescriptor<TrainingSession>()), 0)
+        vm.saveFailure = nil
+        for partial in ["", "0", "０"] {
+            rows.wrappedValue[0].editTarget(partial)
+            XCTAssertEqual(rows.wrappedValue[0].scoreError(in: .english), "Enter a whole number greater than 0 for the total.")
+        }
+        rows.wrappedValue[0].editTarget("１٢")
+        XCTAssertEqual(vm.invalidScoreCount, 0)
+        XCTAssertEqual(rows.wrappedValue[0].targetBalls, 12)
+        XCTAssertEqual(rows.wrappedValue[0].madeBalls, 2)
+        XCTAssertNil(rows.wrappedValue[0].targetDraft)
+        vm.completeSet(drillIndex: 0, setIndex: 0)
+        XCTAssertTrue(rows.wrappedValue[0].isCompleted)
+        XCTAssertFalse(rows.wrappedValue[1].isCompleted)
+        vm.endTraining()
+        XCTAssertEqual(vm.trainingPhase, .note)
+    }
+
+    func testOverflowingDraftRecheckedWhenAnotherTotalShrinksOrIsRemoved() {
+        for deleting in [false, true] {
+            let vm = makeVMWithDrills(count: 2, sets: 1, ballsPerSet: 15)
+            let first = vm.setsBinding(for: 0)
+            first.wrappedValue[0].editTarget(String(Int.max - 1))
+            XCTAssertEqual(vm.invalidScoreCount, 1)
+            if deleting {
+                vm.deleteSet(drillIndex: 1, setIndex: 0)
+            } else {
+                vm.setsBinding(for: 1).wrappedValue[0].editTarget("1")
+            }
+            XCTAssertEqual(first.wrappedValue[0].targetBalls, Int.max - 1)
+            XCTAssertEqual(vm.invalidScoreCount, 0)
+            XCTAssertEqual(vm.overallSuccessRate, 0)
+        }
+    }
+
+    func testEditingTotalProtectsWholeSessionFromOverflow() {
+        let vm = makeVMWithDrills(count: 2, sets: 1, ballsPerSet: 15)
+        let rows = vm.setsBinding(for: 0)
+        for tooLarge in [String(Int.max), String(Int.max) + "9"] {
+            rows.wrappedValue[0].editTarget(tooLarge)
+            XCTAssertEqual(rows.wrappedValue[0].displayedTarget, tooLarge)
+            XCTAssertEqual(rows.wrappedValue[0].targetBalls, 15)
+            XCTAssertEqual(rows.wrappedValue[0].scoreError(in: .english),
+                           "The session total is too large. Check the total for each set.")
+            XCTAssertEqual(vm.overallSuccessRate, 0)
+        }
+        rows.wrappedValue[0].editTarget(String(Int.max - 15))
+        XCTAssertEqual(rows.wrappedValue[0].targetBalls, Int.max - 15)
+        XCTAssertEqual(vm.invalidScoreCount, 0)
+        vm.addSet(drillIndex: 0)
+        XCTAssertEqual(rows.wrappedValue.count, 1)
+        XCTAssertEqual(vm.overallSuccessRate, 0)
+        rows.wrappedValue[0].editTarget("15")
+        vm.addSet(drillIndex: 0)
+        XCTAssertEqual(rows.wrappedValue.count, 2)
+    }
+
     func test_unstartedTraining_selectedDrillsCanExitWithoutNoteFlow() {
         let vm = makeVMWithDrills(count: 2)
         XCTAssertFalse(vm.hasStartedTraining)
@@ -20,6 +148,26 @@ final class ActiveTrainingViewModelTests: XCTestCase {
         vm.startTimer()
         vm.pauseTimer()
         XCTAssertTrue(vm.hasStartedTraining)
+    }
+
+    func test_courseTimerKeepsFractionalSecondsAcrossPausesAndIgnoresWallTime() {
+        let vm = makeVMWithDrills(count: 1)
+        let base = ContinuousClock.now
+        var instant = base
+        vm.trainingNow = { instant }
+        vm.startTimer()
+        instant = base + .milliseconds(29_750)
+        vm.refreshTimers(now: .distantPast)
+        XCTAssertEqual(vm.elapsedSeconds, 29)
+        vm.pauseTimer()
+        vm.pauseTimer()
+        instant = base + .seconds(40)
+        vm.startTimer()
+        instant += .milliseconds(30_750)
+        vm.refreshTimers(now: .distantFuture)
+        XCTAssertEqual(vm.elapsedSeconds, 60)
+        vm.pauseTimer()
+        XCTAssertEqual(vm.elapsedSeconds, 60)
     }
 
     func test_trainingWithoutTimer_detectsRecordedActivity() {
@@ -1010,6 +1158,41 @@ final class ActiveTrainingViewModelTests: XCTestCase {
 
     /// W4 唯一硬证据：一次真实 `saveTraining` 后，读回的 session/entry/set
     /// 必须在每个新字段上都拿到**非默认值**（不是「编译过了」也不是「UI 上看着对」）。
+    func testSetTimeMatchesSavedHistoryAndSyncAtMinuteBoundary() async throws {
+        let container = ModelContainerFactory.makeInMemoryContainer()
+        SyncQueueManager.shared.configure(context: container.mainContext)
+        let vm = makeVMWithDrills(count: 1, sets: 6, ballsPerSet: 15)
+        let intervals: [TimeInterval?] = [nil, 0.4, 59.49, 59.50, 59.75, 60]
+        let expected: [Int?] = [nil, 0, 59, 60, 60, 60]
+        let sets = intervals.enumerated().map { index, interval in
+            DrillSetData(id: index + 1, madeBalls: 2, targetBalls: 15,
+                         isCompleted: true, duration: interval)
+        }
+        XCTAssertNil(DrillSetData(id: 1, duration: 59.75).completedTimeText)
+        XCTAssertEqual(sets.map(\.completedTimeText), [nil, "0:00", "0:59", "1:00", "1:00", "1:00"])
+        XCTAssertEqual(sets.map(\.durationSeconds), expected)
+        XCTAssertEqual(sets.map(\.duration), intervals)
+        vm.drillSetsData = [sets]
+        vm.elapsedSeconds = 300
+        await vm.saveTraining(context: container.mainContext)
+        XCTAssertTrue(vm.didSaveSuccessfully)
+
+        let fresh = ModelContext(container)
+        let sessions = try fresh.fetch(FetchDescriptor<TrainingSession>())
+        XCTAssertEqual(sessions.count, 1)
+        let session = try XCTUnwrap(sessions.first)
+        let entry = try XCTUnwrap(session.drillEntries.first)
+        let saved = entry.sets.sorted { $0.setNumber < $1.setNumber }
+        XCTAssertEqual(saved.map(\.durationSeconds), expected)
+        let draft = TrainingDataDraft(session: session, formationProvider: { _ in [] })
+        let edited = try XCTUnwrap(draft.entries.first)
+        XCTAssertEqual(edited.sets.map(\.durationText), ["", "0", "59", "60", "60", "60"])
+        let encoded = try JSONEncoder().encode(TrainingSessionDTO(from: session))
+        let decoded = try JSONDecoder().decode(TrainingSessionDTO.self, from: encoded)
+        let synced = try XCTUnwrap(decoded.drillEntries.first)
+        XCTAssertEqual(synced.sets.sorted { $0.setNumber < $1.setNumber }.map(\.durationSeconds), expected)
+    }
+
     func test_saveTraining_persistsW4Fields_withNonDefaultValues() async throws {
         let container = ModelContainerFactory.makeInMemoryContainer()
         let context = container.mainContext
@@ -1654,5 +1837,88 @@ final class NoteNumberingTests: XCTestCase {
     func testSelectionReplacementAndMidLineReturnKeepRemainingText() {
         XCTAssertEqual(replace("1. abcd", at: 5, length: 0, with: "\n"), "1. ab\n2. cd")
         XCTAssertEqual(replace("1. abcd", at: 5, length: 2, with: "\n"), "1. ab\n2. ")
+    }
+}
+
+extension ActiveTrainingViewModelTests {
+    func testHandbookPausedCoursePersistsOnlyActiveMinutes() async throws {
+        let container = ModelContainerFactory.makeInMemoryContainer()
+        let vm = makeVMWithDrills(count: 1, sets: 1)
+        var instant = ContinuousClock.now
+        vm.trainingNow = { instant }
+        vm.startTimer()
+        instant += .milliseconds(59_750)
+        vm.pauseTimer()
+        instant += .seconds(185)
+        vm.refreshTimers()
+        XCTAssertEqual(vm.formattedTime, "00:00:59")
+        vm.startTimer()
+        instant += .milliseconds(60_500)
+        vm.endTraining()
+        vm.skipNote()
+        XCTAssertEqual(vm.elapsedSeconds, 120)
+        XCTAssertEqual(vm.formattedTime, "00:02:00")
+        await vm.saveTraining(context: container.mainContext)
+        XCTAssertTrue(vm.didSaveSuccessfully)
+        let reader = ModelContext(container)
+        let sessions = try reader.fetch(FetchDescriptor<TrainingSession>())
+        XCTAssertEqual(sessions.map(\.totalDurationMinutes), [2])
+    }
+
+    func testHandbookSnakeAllSetsCommitOnce() async throws {
+        let container = ModelContainerFactory.makeInMemoryContainer()
+        let context = container.mainContext
+        let access = ProContentAccess(decision: { _ in .allowed }, drillRequirement: { _ in false })
+        let service = TodayTrainingScheduleService(context: context, access: access)
+        let result = try service.addLibraryDrill(id: "drill_c042", title: "初级蛇彩",
+                                                 ownerKey: CurrentOwnerContext.shared.ownerKey)
+        guard case .added(let item) = result else { return XCTFail("Expected a new scheduled lesson") }
+        try service.markStarted(item)
+        let block = try ScheduledTrainingBlock(item: item)
+        let commits = expectation(description: "Single training transaction")
+        commits.assertForOverFulfill = true
+        let vm = ActiveTrainingViewModel(mode: .scheduled(block), liveActivityManager: RestActivityRecorder(),
+                                         access: access, saveAction: { writer in
+            try writer.save()
+            commits.fulfill()
+        })
+        await vm.loadDrills()
+        vm.restDuration = 0
+        let scores = [1, 2, 3, 4, 5, 6, 7, 8, 5, 4, 3, 2, 1, 0, 2, 5]
+        let targets = Array(repeating: 15, count: 8) + Array(repeating: 5, count: 8)
+        let tokens = Array(repeating: "manual01", count: 8) + Array(repeating: "manual02", count: 8)
+        guard vm.drillSetsData.map({ $0.count }) == [16] else { return XCTFail("Expected 16 snake sets") }
+        for i in scores.indices {
+            vm.drillSetsData[0][i].madeBalls = scores[i]
+            vm.completeSet(drillIndex: 0, setIndex: i)
+        }
+        vm.endTraining()
+        vm.skipNote()
+        let summary = try XCTUnwrap(vm.drillSummaries.first)
+        XCTAssertTrue(summary.sets.allSatisfy(\.isCompleted))
+        XCTAssertEqual(summary.sets.map(\.madeBalls), scores)
+        XCTAssertEqual(summary.sets.map(\.targetBalls), targets)
+        XCTAssertEqual(summary.totalBallsPossible, 160)
+
+        await vm.saveTraining(context: context)
+        await vm.saveTraining(context: context)
+        await fulfillment(of: [commits], timeout: 2)
+        XCTAssertTrue(vm.didSaveSuccessfully)
+        let reader = ModelContext(container)
+        let sessions = try reader.fetch(FetchDescriptor<TrainingSession>())
+        XCTAssertEqual(sessions.count, 1)
+        let saved = try XCTUnwrap(sessions.first)
+        XCTAssertEqual(saved.scheduleItemId, block.scheduleItemID)
+        XCTAssertEqual(saved.drillEntries.map(\.drillId), ["drill_c042"])
+        let sets = try XCTUnwrap(saved.drillEntries.first).sets.sorted { $0.setNumber < $1.setNumber }
+        XCTAssertEqual(sets.map(\.setNumber), Array(1...16))
+        XCTAssertEqual(sets.map(\.madeBalls), scores)
+        XCTAssertEqual(sets.map(\.targetBalls), targets)
+        XCTAssertEqual(sets.compactMap(\.formationToken), tokens)
+        let stored = try XCTUnwrap(reader.fetch(FetchDescriptor<TodayScheduleItem>()).first)
+        XCTAssertEqual(stored.id, block.scheduleItemID)
+        XCTAssertEqual(stored.state, TodayScheduleItemState.completed)
+        XCTAssertEqual(stored.trainingSessionId, saved.id)
+        XCTAssertEqual(try reader.fetch(FetchDescriptor<SyncPendingItem>()).map(\.entityId), [saved.id])
     }
 }

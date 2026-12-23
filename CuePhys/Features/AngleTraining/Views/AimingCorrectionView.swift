@@ -7,6 +7,7 @@ import SceneKit
 /// 共享控件开放左右塞轴（打滑极限圆盘钳制）。数值真源 `AimingCorrectionMath`；
 /// 定性符号以 `build/z1-evidence/` / `z2-evidence/` / `z3-evidence/` 草稿为准。
 struct AimingCorrectionView: View {
+    @Environment(\.cueLanguage) private var language
     @StateObject private var vm = AimingCorrectionViewModel()
 
     var body: some View {
@@ -28,7 +29,7 @@ struct AimingCorrectionView: View {
         }
         .background(.btBG)
         .background { DailyTableOrientation(landscape: false, allowsTabletRotation: true) }
-        .learnReadingNavigation(title: "瞄准修正")
+        .learnReadingNavigation(title: language.text(.practiceHomeCorrection))
         .onAppear { vm.onAppear() }
     }
 
@@ -36,14 +37,14 @@ struct AimingCorrectionView: View {
 
     private var introSection: some View {
         LearnDocSectionCard {
-            Text("找到几何方向以后，还要看什么")
+            Text(language.text(.adjustIntro))
                 .font(.btTitle)
                 .foregroundStyle(.btText)
                 .accessibilityIdentifier("aimingCorrection.intro.title")
 
-            LearnDocText.body("按假想球找到方向以后，同一个球形，换一种力度或杆法，目标球可能不再沿原来的方向走。原因有的发生在碰球时，有的发生在母球到达之前：球间摩擦会带来投掷，加塞还会涉及挤偏与弧线。先分清偏差从哪里来，再讨论怎样调整瞄准。")
+            LearnDocText.body(language.text(.adjustSources))
 
-            LearnDocText.footnote("d = 2R × sin(θ) 仍是几何参照。下面的交互用当前模拟条件展示修正量，帮助你比较变化；具体让多少，还需要在自己的球杆、球台和打法下核对。")
+            LearnDocText.footnote(language.text(.adjustReference))
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("aimingCorrection.intro")
@@ -67,7 +68,7 @@ struct AimingCorrectionView: View {
             ),
             spinXRange: -vm.spinXMaxAbs...max(vm.spinXMaxAbs, 1e-6),
             spinXDisabled: vm.spinXMaxAbs < 1e-4,
-            footer: "改变力度、高低杆或左右塞，下面四组图会重新计算。先一次改一项，比较瞄准线和碰后方向怎样变化。打点范围与 App 打点盘一致，上下打得越偏，可选的左右塞越少。",
+            footer: language.text(.adjustControlsGuide),
             velocityAccessibilityIdentifier: "aimingCorrection.velocitySlider",
             spinYAccessibilityIdentifier: "aimingCorrection.spinYPicker",
             spinXAccessibilityIdentifier: "aimingCorrection.spinXSlider"
@@ -78,8 +79,8 @@ struct AimingCorrectionView: View {
     // MARK: - ① Δ 实况图
 
     private var idealVsRealitySection: some View {
-        LearnDocSectionCard(title: "同一局面：几何瞄准 vs 求解瞄准") {
-            LearnDocText.body("虚线是按假想球找到的几何方向，实线是当前力度和杆法下自动求解得到的方向。两线的夹角记作 Δ。先保持球位不变，调整上方控件，看看需要修正的方向和幅度是否改变。")
+        LearnDocSectionCard(title: language.text(.adjustCompare)) {
+            LearnDocText.body(language.text(.adjustCompareBody))
 
             DeltaAimFigure(snapshot: vm.snapshot, setup: vm.setup)
                 .frame(height: 260)
@@ -92,7 +93,7 @@ struct AimingCorrectionView: View {
                         .font(.system(size: 15, weight: .semibold, design: .monospaced))
                         .foregroundStyle(.btPrimary)
                     Spacer()
-                    Text(String(format: "切角 ≈ %.1f°", snap.cutAngleDeg))
+                    Text("\(language.text(.dynamicCut)) ≈ \(String(format: "%.1f°", snap.cutAngleDeg))")
                         .font(.btCaption)
                         .foregroundStyle(.btText)
                 }
@@ -104,12 +105,12 @@ struct AimingCorrectionView: View {
                 ProgressView()
                     .frame(maxWidth: .infinity)
             } else if let status = vm.statusText {
-                Text(status)
+                Text(language.adjustmentStatus(status))
                     .font(.btCaption)
                     .foregroundStyle(.btWarning)
             }
 
-            LearnDocText.footnote("偏差是否影响进球，还与目标球到袋口的距离和袋口容错有关。不要只看 Δ 的数字大小，也要看这样的方向差会把目标球带到袋口哪里。")
+            LearnDocText.footnote(language.text(.adjustPocket))
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("aimingCorrection.section1")
@@ -119,23 +120,24 @@ struct AimingCorrectionView: View {
 
     private var throwSection: some View {
         LearnDocSectionCard {
-            Text("投掷效应（Throw）")
+            Text(language.text(.adjustThrow))
                 .font(.btTitle)
                 .foregroundStyle(.btText)
                 .accessibilityIdentifier("aimingCorrection.section2.title")
 
-            ThrowCollisionFigure(sample: vm.throwSample, setup: vm.setup)
+            ThrowCollisionFigure(sample: vm.throwSample)
                 .frame(height: 260)
                 .clipShape(RoundedRectangle(cornerRadius: BTRadius.md))
                 .accessibilityIdentifier("aimingCorrection.throwFigure")
 
             if let sample = vm.throwSample {
                 HStack {
-                    Text(String(format: "投掷角 ≈ %.2f°", sample.throwDegrees))
+                    Text(language.adjustmentValue(.adjustThrowAngle, sample.throwDegrees, format: "%.2f"))
                         .font(.system(size: 15, weight: .semibold, design: .monospaced))
                         .foregroundStyle(.btPrimary)
                     Spacer()
-                    Text(String(format: "力度 %.1f · %@", sample.velocity, vm.spinYTier.label))
+                    Text(language.adjustmentValue(.adjustSpeed, sample.velocity, format: "%.1f")
+                            .replacingOccurrences(of: "{tier}", with: vm.spinYTier.adjustmentLabel(in: language)))
                         .font(.btCaption)
                         .foregroundStyle(.btText)
                 }
@@ -146,12 +148,12 @@ struct AimingCorrectionView: View {
             }
 
             VStack(alignment: .leading, spacing: Spacing.md) {
-                LearnDocText.body("两球碰撞时，除了沿连心线的挤压，接触面的摩擦也会给目标球一个侧向作用，使它偏离理想离开方向。这种现象叫投掷。图中把方向差放大，方便观察；读数来自当前模拟结果。")
-                LearnDocText.body("不加左右塞，切球本身也能产生投掷，称为切角投掷（CIT）。加塞会改变接触面相对滑动，形成塞致投掷（SIT）。两种作用可能加强，也可能抵消，不能把塞量直接换成固定的目标球偏转角。")
-                LearnDocText.body("碰球时接近斯登状态，也就是几乎没有前旋和后旋，投掷通常比较明显。无塞斯登球的切角投掷常在半球附近较大，不能理解为切得越薄就一直增大。较慢的击球在不少条件下投掷更明显，但小切角斯登球对速度可能并不敏感；判断时还要看碰球时的旋转。")
+                LearnDocText.body(language.text(.adjustFrictionBody))
+                LearnDocText.body(language.text(.adjustKinds))
+                LearnDocText.body(language.text(.adjustConditions))
             }
 
-            LearnDocText.footnote("切角与假想球几何见「瞄准原理」「瞄准方法」；本节省去复述。")
+            LearnDocText.footnote(language.text(.adjustBasics))
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("aimingCorrection.section2")
@@ -161,7 +163,7 @@ struct AimingCorrectionView: View {
 
     private var thicknessSection: some View {
         LearnDocSectionCard {
-            Text("为什么换了高低杆，原来的瞄法会变")
+            Text(language.text(.adjustTipTitle))
                 .font(.btTitle)
                 .foregroundStyle(.btText)
                 .accessibilityIdentifier("aimingCorrection.section3.title")
@@ -174,14 +176,14 @@ struct AimingCorrectionView: View {
             if let triple = vm.thicknessTriple {
                 VStack(alignment: .leading, spacing: Spacing.sm) {
                     ForEach(triple.lanes, id: \.tier) { lane in
-                        let biasLabel = lane.thicknessBiasDegrees >= 0 ? "偏薄侧" : "偏厚侧"
+                        let biasLabel = language.text(lane.thicknessBiasDegrees >= 0 ? .adjustThin : .adjustFull)
                         HStack {
-                            Text(lane.tier.label)
+                            Text(lane.tier.adjustmentLabel(in: language))
                                 .font(.btSubheadlineMedium)
                                 .foregroundStyle(lane.tier == vm.spinYTier ? .btPrimary : .btText)
-                                .frame(width: 40, alignment: .leading)
-                            Text(String(format: "偏差 %+0.2f°（%@）",
-                                         lane.thicknessBiasDegrees, biasLabel))
+                                .frame(minWidth: 40, alignment: .leading)
+                            Text(language.adjustmentValue(.adjustBias, lane.thicknessBiasDegrees, format: "%+0.2f")
+                                                      .replacingOccurrences(of: "{side}", with: biasLabel))
                                 .font(.system(size: 13, weight: .medium, design: .monospaced))
                                 .foregroundStyle(.btText)
                             Spacer()
@@ -195,12 +197,12 @@ struct AimingCorrectionView: View {
             }
 
             VStack(alignment: .leading, spacing: Spacing.md) {
-                LearnDocText.body("有时同一球形，中杆能进，换成高杆或低杆却偏了，看起来像是碰厚或碰薄了。两球的大小没有变；需要检查的是，换打法以后，母球到达时的速度、旋转和实际入射方向发生了什么变化。")
-                LearnDocText.body("上图保留相同的几何瞄准方向，比较三种打点。读数表示目标球离开方向相对理想进球方向的偏差，正值标作偏薄侧，负值标作偏厚侧；它不是要直接照搬的让点量，也不是相对中杆的差值。")
-                LearnDocText.body("关键是碰球时的状态，不只是出杆时打得高还是低。低杆的后旋可能在途中逐渐消失，甚至转成自然滚动。前旋和后旋都可能使投掷比斯登时减小，因此「高杆一律瞄厚、低杆一律瞄薄」不能作为通用口诀。先比较同一球形下自己熟悉的打法，再根据实际偏差调整。")
+                LearnDocText.body(language.text(.adjustTipInput))
+                LearnDocText.body(language.text(.adjustTipReadout))
+                LearnDocText.body(language.text(.adjustTipState))
             }
 
-            LearnDocText.footnote("厚度与切角对照仍见「瞄准点对照表」；本页只讲杆法对有效厚度的修正。")
+            LearnDocText.footnote(language.text(.adjustChart))
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("aimingCorrection.section3")
@@ -210,7 +212,7 @@ struct AimingCorrectionView: View {
 
     private var englishSection: some View {
         LearnDocSectionCard {
-            Text("加塞：挤偏与弧线")
+            Text(language.text(.adjustSpinTitle))
                 .font(.btTitle)
                 .foregroundStyle(.btText)
                 .accessibilityIdentifier("aimingCorrection.section4.title")
@@ -226,19 +228,16 @@ struct AimingCorrectionView: View {
                 )
                 VStack(alignment: .leading, spacing: Spacing.sm) {
                     HStack {
-                        Text(String(format: "挤偏 ≈ %+.2f°", snap.squirtDegrees))
+                        Text(language.adjustmentValue(.adjustSquirt, snap.squirtDegrees, format: "%+.2f"))
                             .font(.system(size: 14, weight: .semibold, design: .monospaced))
                             .foregroundStyle(.btPrimary)
                         Spacer()
-                        Text(snap.squirtDegrees < -0.01
-                             ? "负值 = 向右"
-                             : (snap.squirtDegrees > 0.01 ? "正值 = 向左" : "无挤偏"))
+                        Text(language.adjustmentDirection(snap.squirtDegrees))
                             .font(.btCaption)
                             .foregroundStyle(.btText)
                     }
                     if let swerve {
-                        Text(String(format: "弧线横向漂移 ≈ %+.1f mm（%@）",
-                                     swerve.signedMeters * 1000, swerve.signLabel))
+                        Text(language.adjustmentDrift(meters: swerve.signedMeters, direction: swerve.signLabel))
                             .font(.system(size: 13, weight: .medium, design: .monospaced))
                             .foregroundStyle(.btText)
                     }
@@ -250,12 +249,12 @@ struct AimingCorrectionView: View {
             }
 
             VStack(alignment: .leading, spacing: Spacing.md) {
-                LearnDocText.body("挤偏（Squirt）发生在出杆瞬间：杆头打在母球左侧，母球通常先偏向杆线右侧出发；右塞则相反。它主要与偏心打点和球杆特性有关。图中的白虚线是杆指向，亮绿轨迹是母球实际行进路线，可以比较两者从哪里开始分开。")
-                LearnDocText.body("弧线（Swerve）发生在行进途中。加塞并带有杆身仰角时，台呢摩擦会使母球路线逐渐向加塞一侧弯回；仰角、速度、行程和上下旋都会影响弯回的过程。理想水平出杆、纯侧旋的母球，不会只因为有左右塞就必然画出明显弧线。")
-                LearnDocText.body("挤偏先改变出发方向，弧线再改变到达位置和入射方向，碰球时还可能产生投掷。最终需要让向哪边、让多少，要看这些作用合起来的结果。换距离或力度以后，原来合适的让点就未必仍然合适。")
+                LearnDocText.body(language.text(.adjustSquirtBody))
+                LearnDocText.body(language.text(.adjustSwerveBody))
+                LearnDocText.body(language.text(.adjustCombined))
             }
 
-            LearnDocText.footnote("母球旋转状态与分离角见「旋转与加塞」；本页只讲加塞对瞄准线的影响。")
+            LearnDocText.footnote(language.text(.adjustSpinLink))
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("aimingCorrection.section4")
@@ -265,7 +264,7 @@ struct AimingCorrectionView: View {
 
     private var solverCompareSection: some View {
         LearnDocSectionCard {
-            Text("自动求解在替你算什么")
+            Text(language.text(.adjustSolverTitle))
                 .font(.btTitle)
                 .foregroundStyle(.btText)
                 .accessibilityIdentifier("aimingCorrection.section5.title")
@@ -278,12 +277,12 @@ struct AimingCorrectionView: View {
             if let cmp = vm.solveComparison {
                 VStack(alignment: .leading, spacing: Spacing.sm) {
                     compareReadoutRow(
-                        label: "档 A · 中杆中速",
+                        label: language.text(.adjustShotA),
                         degrees: cmp.a.aimOffsetDegrees,
                         color: .btPrimary
                     )
                     compareReadoutRow(
-                        label: "档 B · 低杆轻推+左塞",
+                        label: language.text(.adjustShotB),
                         degrees: cmp.b.aimOffsetDegrees,
                         color: .btWarning
                     )
@@ -294,21 +293,21 @@ struct AimingCorrectionView: View {
                 .accessibilityIdentifier("aimingCorrection.compareReadout")
             }
 
-            LearnDocText.body("自动求解会在当前模拟条件下尝试不同的瞄准方向，计算母球怎样到达目标球、碰后目标球朝哪里走，再寻找通向袋口的方向。上图固定比较两套打法：A 是中杆中速无塞，B 是低杆轻推加左塞。它们的力度和打点同时不同，所以两条线的差别是综合结果，不能只归因于其中一个因素。")
+            LearnDocText.body(language.text(.adjustSolverBody))
 
-            Text("判断修正时，先核对这些条件")
+            Text(language.text(.adjustChecklist))
                 .font(.btSubheadlineMedium)
                 .foregroundStyle(.btText)
                 .accessibilityIdentifier("aimingCorrection.quickref.title")
 
             VStack(spacing: Spacing.sm) {
-                quickRefRow("轻力", "留意投掷与弯回的变化", "仍要比较碰球速度、旋转和行程")
-                quickRefRow("切角", "半球附近的斯登球值得特别留意", "投掷不会随切角无限增大")
-                quickRefRow("高杆", "检查到达时是怎样的前旋", "不能一律按「瞄厚一点」处理")
-                quickRefRow("低杆", "检查后旋是否还保留到碰球", "打低不等于到达时仍有后旋")
-                quickRefRow("左塞", "母球通常先向杆线右侧挤偏", "最终让点还取决于弧线和投掷")
-                quickRefRow("挤偏", "先看打点和球杆特性", "起始偏角与最终横向偏差要分开")
-                quickRefRow("弧线", "看仰角、速度和行程", "它发生在途中，不是出杆瞬间的偏角")
+                quickRefRow(.adjustLight, .adjustLightEffect, .adjustLightNote)
+                quickRefRow(.dynamicCut, .adjustCutEffect, .adjustCutNote)
+                quickRefRow(.sceneTipHigh, .adjustHighEffect, .adjustHighNote)
+                quickRefRow(.sceneTipLow, .adjustLowEffect, .adjustLowNote)
+                quickRefRow(.sceneTipLeft, .adjustLeftEffect, .adjustLeftNote)
+                quickRefRow(.adjustInitial, .adjustInitialEffect, .adjustInitialNote)
+                quickRefRow(.adjustCurve, .adjustCurveEffect, .adjustCurveNote)
             }
             .accessibilityIdentifier("aimingCorrection.quickref")
         }
@@ -328,17 +327,17 @@ struct AimingCorrectionView: View {
         }
     }
 
-    private func quickRefRow(_ condition: String, _ conclusion: String, _ note: String) -> some View {
+    private func quickRefRow(_ condition: CueLanguage.Key, _ conclusion: CueLanguage.Key, _ note: CueLanguage.Key) -> some View {
         HStack(alignment: .top, spacing: Spacing.sm) {
-            Text(condition)
+            Text(language.text(condition))
                 .font(.btSubheadlineMedium)
                 .foregroundStyle(.btPrimary)
                 .frame(width: 72, alignment: .leading)
             VStack(alignment: .leading, spacing: 2) {
-                Text(conclusion)
+                Text(language.text(conclusion))
                     .font(.btCaption)
                     .foregroundStyle(.btText)
-                Text(note)
+                Text(language.text(note))
                     .font(.btCaption)
                     .foregroundStyle(.btTextSecondary)
             }
@@ -351,25 +350,25 @@ struct AimingCorrectionView: View {
     /// D-v14-6：页末大卡 ≤2（学→练优先）；同「学」互链改文字行。
     private var crossRefsSection: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
-            Text("相关页面")
+            Text(language.text(.theoryRelatedPages))
                 .font(.btTitle)
                 .foregroundStyle(.btText)
 
             LearnDocTextLink(
-                title: "瞄准原理",
-                subtitle: "切球角 · 假想球 · d = 2R·sinθ",
+                title: language.text(.practiceHomeAiming),
+                subtitle: language.text(.adjustAimLink),
                 route: .aimingPrinciple
             )
 
             LearnDocTextLink(
-                title: "瞄准方法",
-                subtitle: "管道 · 接触点 · 平行线",
+                title: language.text(.practiceHomeMethods),
+                subtitle: language.text(.adjustMethodsLink),
                 route: .aimingMethods
             )
 
             LearnDocTextLink(
-                title: "旋转与加塞",
-                subtitle: "旋转四态 · 分离角 · 打滑极限",
+                title: language.text(.practiceHomeSpin),
+                subtitle: language.text(.adjustSpinDetail),
                 route: .spinAndEnglish
             )
         }
@@ -381,22 +380,22 @@ struct AimingCorrectionView: View {
 
     private var practiceCTASection: some View {
         LearnDocSectionCard {
-            Text("实战启示")
+            Text(language.text(.adjustPractice))
                 .font(.btTitle)
                 .foregroundStyle(.btText)
                 .accessibilityIdentifier("aimingCorrection.section6.title")
 
-            LearnDocText.body("练习时，先固定一个容易重摆的球形，用熟悉的力度和打点建立参照。再一次改变一项，观察目标球偏向哪里，并检查出杆是否按原计划完成。把调整后的瞄准与这套打法一起记住；换球距或换球台后，再重新核对。也可以到「\(TablePreferencePage.silu.layoutTitle)」中比较不同打法的瞄准线，帮助理解变化从哪里来。")
+            LearnDocText.body(language.text(.adjustPracticeGuide).replacingOccurrences(of: "{page}", with: language.text(.proBenefitSolver)))
 
             PracticeCTA(
-                title: TablePreferencePage.silu.layoutTitle,
-                destination: "自动求解 · 力度与塞如何改瞄准线",
+                title: language.text(.proBenefitSolver),
+                destination: language.text(.adjustSolverCTA),
                 route: .positionPlaySolver
             )
 
             PracticeCTA(
-                title: "练挤偏认知",
-                destination: "直球近台 · 比较带塞后的瞄准变化",
+                title: language.text(.adjustDrill),
+                destination: language.text(.adjustDrillDetail),
                 route: .drillDetail("drill_c073")
             )
             .accessibilityIdentifier("aimingCorrection.squirtDrillCTA")
@@ -423,6 +422,15 @@ private func alongLabel(from a: CGPoint, to b: CGPoint,
     return CGPoint(x: pt.x - dy / len * offset, y: pt.y + dx / len * offset)
 }
 
+// Position captions independently of the paths. The same measured layout as
+// the parallel-aim figure keeps longer translations inside the close-up.
+private func correctionTag(_ text: String, at point: CGPoint, dx: CGFloat = 0, dy: CGFloat = 0,
+                           color: Color = .white.opacity(0.9)) -> some View {
+    TheoryCueLabelLayout(target: CGPoint(x: point.x + dx, y: point.y + dy)) {
+        BTFigureTag(text: text, color: color)
+    }
+}
+
 // MARK: - Δ figure（①）
 
 private struct DeltaAimFigure: View {
@@ -430,8 +438,8 @@ private struct DeltaAimFigure: View {
     let setup: AimingCorrectionMath.TeachingSetup
 
     var body: some View {
-        let closeCenter = CGPoint(x: CGFloat(setup.target.x) - 0.05,
-                                  y: CGFloat(setup.target.z) + 0.02)
+        let closeCenter = CGPoint(x: CGFloat(setup.cue.x + setup.target.x) / 2,
+                                  y: CGFloat(setup.cue.z + setup.target.z) / 2)
         BTTableFigure(orientation: .landscape,
                       closeup: (center: closeCenter, halfHeight: 0.38)) { proj in
             BTFigureBall(number: 1, diameter: proj.ballDiameter)
@@ -457,6 +465,7 @@ private struct DeltaAimFigure: View {
                 BTFigureTag(text: "Δ", color: FigureLine.actual)
                     .position(alongLabel(from: proj.point(geoEnd),
                                          to: proj.point(solEnd), t: 0.5, offset: 0))
+                    .offset(y: 26)
             }
         }
     }
@@ -480,8 +489,8 @@ private struct DeltaAimFigure: View {
 // MARK: - ② Throw collision（BTTableFigure closeup）
 
 private struct ThrowCollisionFigure: View {
+    @Environment(\.cueLanguage) private var language
     let sample: AimingCorrectionMath.ThrowDiagramSample?
-    let setup: AimingCorrectionMath.TeachingSetup
 
     /// Δ 夸大倍率上限（视觉可读；读数仍用真实 throwDegrees）。
     /// 大 Δ（如加塞后 10°+）时按 maxDisplayDeg 收缩倍率，避免离开线转出画面。
@@ -489,22 +498,17 @@ private struct ThrowCollisionFigure: View {
     private let maxDisplayDeg: Float = 26
 
     var body: some View {
-        let center: CGPoint = {
-            if let s = sample {
-                return CGPoint(x: CGFloat(s.contactPoint.x),
-                               y: CGFloat(s.contactPoint.z))
-            }
-            return CGPoint(x: CGFloat(setup.target.x),
-                           y: CGFloat(setup.target.z))
-        }()
-        BTTableFigure(orientation: .landscape,
-                      closeup: (center: center, halfHeight: 0.14)) { proj in
-            // 坐标契约回显（Z3 风格迁移）：
-            // SceneKit 水平面 X–Z，+Y 朝上。BTTableFigure landscape：
-            //   x_n ∝ +X，y_n ∝ +Z（SwiftUI y 向下 ⇒ 屏上向上 = 世界 −Z）。
-            // 与 Z2 裸 Canvas 示意帧（x_s=X、y_s=−Z）不同——本图偏转在世界系
-            // 用 pot.rotatedY(signed×夸大) 完成后再 proj.point，禁止屏上手性翻号。
-            if let sample {
+        // The backdrop keeps its first projection until the view changes size.
+        // Wait for the contact point so a late sample cannot leave it centered on the 1-ball.
+        if let sample {
+            let center = CGPoint(x: CGFloat(sample.contactPoint.x), y: CGFloat(sample.contactPoint.z))
+            BTTableFigure(orientation: .landscape,
+                          closeup: (center: center, halfHeight: 0.14)) { proj in
+                // 坐标契约回显（Z3 风格迁移）：
+                // SceneKit 水平面 X–Z，+Y 朝上。BTTableFigure landscape：
+                //   x_n ∝ +X，y_n ∝ +Z（SwiftUI y 向下 ⇒ 屏上向上 = 世界 −Z）。
+                // 与 Z2 裸 Canvas 示意帧（x_s=X、y_s=−Z）不同——本图偏转在世界系
+                // 用 pot.rotatedY(signed×夸大) 完成后再 proj.point，禁止屏上手性翻号。
                 let ghost = sample.ghost
                 let target = sample.target
                 let contact = sample.contactPoint
@@ -544,33 +548,38 @@ private struct ThrowCollisionFigure: View {
                 BTContactDot(diameter: max(5, proj.ballDiameter * 0.22))
                     .position(proj.point(contact))
 
-                BTFigureTag(text: "接触点", color: FigureLine.contact)
-                    .position(x: proj.point(contact).x,
-                              y: proj.point(contact).y - proj.ballDiameter * 0.7)
-                BTFigureTag(text: "理想进球线", color: FigureLine.pot(number: 1))
-                    .position(alongLabel(from: proj.point(target),
-                                         to: proj.point(potEnd), t: 0.75, offset: -14))
-                let leaveLabel = alongLabel(from: proj.point(target),
-                                            to: proj.point(leaveEnd), t: 0.8, offset: 14)
-                // Four 10pt characters plus capsule padding stay within the figure.
-                BTFigureTag(text: "实际离开", color: FigureLine.actual)
-                    .position(x: min(max(30, leaveLabel.x), max(30, proj.size.width - 30)),
-                              y: leaveLabel.y)
-                BTFigureTag(text: "摩擦", color: FigureLine.effect)
-                    .position(alongLabel(from: proj.point(contact),
-                                         to: proj.point(frEnd), t: 0.85, offset: -12))
-                BTFigureTag(text: "Δ ×\(max(1, Int(effExaggerate.rounded()))) 夸大", color: FigureLine.contact)
-                    .position(x: proj.size.width - 52, y: 16)
-                BTFigureTag(text: "假想球", color: FigureLine.ghost)
-                    .position(x: proj.point(ghost).x,
-                              y: proj.point(ghost).y + proj.ballDiameter * 0.65)
-                BTFigureTag(text: "目标球")
-                    .position(x: proj.point(target).x,
-                              y: proj.point(target).y + proj.ballDiameter * 0.65)
-            } else {
-                ProgressView().tint(.white.opacity(0.5))
+                // The angle is exaggerated, so the top edge is not a safe
+                // anchor for the outgoing path. Keep each caption on its own row.
+                let collision = proj.point(contact)
+                correctionTag(language.text(.aimContactTag), at: collision,
+                              dx: -7, dy: -66, color: FigureLine.contact)
+                let actualAbove = proj.point(leaveEnd).y <= proj.point(potEnd).y
+                correctionTag(language.text(.adjustIdeal),
+                              at: directionLabel(proj.point(target), proj.point(potEnd), above: !actualAbove),
+                              color: FigureLine.pot(number: 1))
+                correctionTag(language.text(.adjustActual),
+                              at: directionLabel(proj.point(target), proj.point(leaveEnd), above: actualAbove),
+                              color: FigureLine.actual)
+                let arrow = proj.point(frEnd)
+                correctionTag(language.text(.adjustFriction), at: arrow,
+                              dx: arrow.x < collision.x ? -39 : 39, dy: 13, color: FigureLine.effect)
+                correctionTag(language.text(.adjustEnlarge).replacingOccurrences(
+                    of: "{value}", with: String(max(1, Int(effExaggerate.rounded())))),
+                    at: CGPoint(x: 49, y: 19), color: FigureLine.contact)
+                correctionTag(language.text(.tableGhost), at: proj.point(ghost),
+                              dy: proj.ballDiameter / 2 + 14, color: FigureLine.ghost)
+                correctionTag(language.text(.tableObjectBall), at: proj.point(target),
+                              dx: 41, dy: proj.ballDiameter / 2 + 14)
             }
+        } else {
+            Color.btTableFelt.overlay { ProgressView().tint(.white.opacity(0.5)) }
         }
+    }
+
+    private func directionLabel(_ start: CGPoint, _ end: CGPoint, above: Bool) -> CGPoint {
+        let rise = (start.y - end.y) / max(1, hypot(end.x - start.x, end.y - start.y))
+        return alongLabel(from: start, to: end, t: above ? 0.46 : 0.43,
+                          offset: above ? -38 : 28 + 24 * rise)
     }
 
     @ViewBuilder
@@ -597,6 +606,7 @@ private struct ThrowCollisionFigure: View {
 // MARK: - ③ Thickness triple（单图三线，参照 SeparationPathsFigure）
 
 private struct ThicknessTripleFigure: View {
+    @Environment(\.cueLanguage) private var language
     let triple: AimingCorrectionMath.ThicknessTriple?
     let active: AimingCorrectionMath.SpinYTier
 
@@ -646,21 +656,24 @@ private struct ThicknessTripleFigure: View {
                                 lineCap: .round
                             ))
                     if isActive {
-                        BTFigureTag(text: relLabel(lane: lane, midBias: midBias),
-                                    color: color)
-                            .position(alongLabel(from: proj.point(target),
-                                                 to: proj.point(leaveEnd),
-                                                 t: 0.72, offset: 16))
+                        // Leave the full fan of possible paths visible to the right.
+                        correctionTag(relLabel(lane: lane, midBias: midBias),
+                                      at: proj.point(target), dx: -26, dy: -65, color: color)
                     }
                 }
 
                 BTFigureBall(number: 1, diameter: d).position(proj.point(target))
-                BTFigureTag(text: "进球线", color: FigureLine.pot(number: 1))
-                    .position(alongLabel(from: proj.point(target),
-                                         to: proj.point(potEnd), t: 0.55, offset: -14))
-                BTFigureTag(text: "目标球")
+                // In this landscape diagram world +Z points down. Put the
+                // pocket-line caption below the lowest displayed path.
+                let lowestZ = triple.lanes.reduce(triple.potDir.z) { lowest, lane in
+                    let angle = AimingCorrectionMath.signedAngleXZ(from: triple.potDir, to: lane.objPostDir)
+                    return max(lowest, triple.potDir.rotatedY(angle * effExaggerate).z)
+                }
+                correctionTag(language.text(.theoryObjectTag), at: proj.point(target),
+                              dx: 92, dy: 22 + 60 * CGFloat(lowestZ), color: FigureLine.pot(number: 1))
+                BTFigureTag(text: language.text(.tableObjectBall))
                     .position(x: proj.point(target).x,
-                              y: proj.point(target).y + d * 0.65)
+                              y: proj.point(target).y + d / 2 + 14)
             } else {
                 ProgressView().tint(.white.opacity(0.5))
             }
@@ -678,17 +691,18 @@ private struct ThicknessTripleFigure: View {
     /// 相对中杆的定性标签（由实况 bias 比较，不硬编码高/低杆结论）。
     private func relLabel(lane: AimingCorrectionMath.ThicknessLane,
                           midBias: Float?) -> String {
-        if lane.tier == .mid { return "基准" }
-        guard let mid = midBias else { return lane.tier.label }
+        if lane.tier == .mid { return language.text(.adjustBase) }
+        guard let mid = midBias else { return lane.tier.adjustmentLabel(in: language) }
         let d = lane.thicknessBiasDegrees - mid
-        if abs(d) < 0.005 { return "≈中杆" }
-        return d > 0 ? "较中杆薄" : "较中杆厚"
+        if abs(d) < 0.005 { return language.text(.adjustNearCenter) }
+        return language.text(d > 0 ? .adjustThinner : .adjustFuller)
     }
 }
 
 // MARK: - ④ Squirt + Swerve overhead
 
 private struct SquirtSwerveFigure: View {
+    @Environment(\.cueLanguage) private var language
     let snapshot: AimingCorrectionMath.Snapshot?
     let setup: AimingCorrectionMath.TeachingSetup
 
@@ -732,25 +746,25 @@ private struct SquirtSwerveFigure: View {
                 BTGhostCircle(diameter: d, showsAimPoint: true)
                     .position(proj.point(snap.ghost))
 
-                BTFigureTag(text: "瞄准线", color: FigureLine.aim)
+                BTFigureTag(text: language.text(.settingsAimLine), color: FigureLine.aim)
                     .position(alongLabel(from: proj.point(aimBack),
-                                         to: proj.point(aimFwd), t: 0.2, offset: -14))
-                BTFigureTag(text: "实际轨迹", color: FigureLine.actual)
+                                         to: proj.point(aimFwd), t: 0.34, offset: -25))
+                BTFigureTag(text: language.text(.adjustRealPath), color: FigureLine.actual)
                     .position(pts.count >= 2
                               ? alongLabel(from: proj.point(pts[0]),
                                            to: proj.point(pts[pts.count / 2]),
-                                           t: 0.6, offset: 14)
+                                           t: 0.8, offset: 22)
                               : proj.point(setup.cue))
-                BTFigureTag(text: "假想球", color: FigureLine.ghost)
+                BTFigureTag(text: language.text(.tableGhost), color: FigureLine.ghost)
                     .position(x: proj.point(snap.ghost).x,
-                              y: proj.point(snap.ghost).y - d * 0.7)
+                              y: proj.point(snap.ghost).y - d / 2 - 22)
                 if abs(snap.squirtDegrees) > 0.05 {
                     BTFigureTag(
-                        text: String(format: "挤偏 %+.1f°", snap.squirtDegrees),
+                        text: language.adjustmentValue(.adjustTag, snap.squirtDegrees, format: "%+.1f"),
                         color: FigureLine.effect
                     )
                     .position(x: proj.point(setup.cue).x,
-                              y: proj.point(setup.cue).y + d * 0.75)
+                              y: proj.point(setup.cue).y + d / 2 + 37)
                 }
             } else {
                 ProgressView().tint(.white.opacity(0.5))
@@ -762,12 +776,13 @@ private struct SquirtSwerveFigure: View {
 // MARK: - ⑤ Solver compare
 
 private struct SolverCompareFigure: View {
+    @Environment(\.cueLanguage) private var language
     let comparison: AimingCorrectionMath.SolveComparison?
     let setup: AimingCorrectionMath.TeachingSetup
 
     var body: some View {
-        let closeCenter = CGPoint(x: CGFloat(setup.target.x) - 0.05,
-                                  y: CGFloat(setup.target.z) + 0.02)
+        let closeCenter = CGPoint(x: CGFloat(setup.cue.x + setup.target.x) / 2,
+                                  y: CGFloat(setup.cue.z + setup.target.z) / 2)
         BTTableFigure(orientation: .landscape,
                       closeup: (center: closeCenter, halfHeight: 0.40)) { proj in
             let d = proj.ballDiameter
@@ -804,21 +819,21 @@ private struct SolverCompareFigure: View {
                 BTGhostCircle(diameter: d, showsAimPoint: true)
                     .position(proj.point(cmp.a.ghost))
 
-                BTFigureTag(text: "几何", color: FigureLine.hint)
+                BTFigureTag(text: language.text(.historyGeometry), color: FigureLine.hint)
                     .position(alongLabel(from: proj.point(cue),
-                                         to: proj.point(geoEnd), t: 0.85, offset: -12))
+                                         to: proj.point(geoEnd), t: 0.77, offset: -48))
                 BTFigureTag(
                     text: String(format: "A Δ%+.1f°", cmp.a.aimOffsetDegrees),
                     color: FigureLine.actual
                 )
                 .position(alongLabel(from: proj.point(cue),
-                                     to: proj.point(aEnd), t: 0.7, offset: 14))
+                                     to: proj.point(aEnd), t: 0.68, offset: 23))
                 BTFigureTag(
                     text: String(format: "B Δ%+.1f°", cmp.b.aimOffsetDegrees),
                     color: FigureLine.effect
                 )
                 .position(alongLabel(from: proj.point(cue),
-                                     to: proj.point(bEnd), t: 0.55, offset: -16))
+                                     to: proj.point(bEnd), t: 0.36, offset: -24))
             } else {
                 ProgressView().tint(.white.opacity(0.5))
             }
@@ -833,4 +848,31 @@ private struct SolverCompareFigure: View {
 #Preview("Dark") {
     NavigationStack { AimingCorrectionView() }
         .preferredColorScheme(.dark)
+}
+
+extension CueLanguage {
+    func adjustmentStatus(_ source: String) -> String {
+        source == "当前参数下几何不可行" ? text(.adjustInfeasible) : source
+    }
+
+    func adjustmentValue(_ key: Key, _ value: Float, format: String) -> String {
+        text(key).replacingOccurrences(of: "{value}", with: String(format: format, value))
+    }
+
+    // Squirt and the subsequent drift use different positive axes.
+    func adjustmentDirection(_ degrees: Float) -> String {
+        text(degrees < -0.01 ? .adjustNegative : degrees > 0.01 ? .adjustPositive : .adjustNoSquirt)
+    }
+
+    func adjustmentDrift(meters: Float, direction: String) -> String {
+        let side: String
+        switch direction {
+        case "近似直": side = text(.adjustStraight)
+        case "向右弯": side = text(.adjustBendRight)
+        case "向左弯": side = text(.adjustBendLeft)
+        default: side = direction
+        }
+        return adjustmentValue(.adjustDrift, meters * 1000, format: "%+.1f")
+            .replacingOccurrences(of: "{side}", with: side)
+    }
 }

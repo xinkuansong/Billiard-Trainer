@@ -2,6 +2,7 @@ import SwiftUI
 import SwiftData
 
 struct AccuracyPracticeView: View {
+    @Environment(\.cueLanguage) private var language
     @StateObject private var vm: AccuracyPracticeViewModel
     @ObservedObject private var tablePreferences = TablePreferencesStore.shared
     @ObservedObject private var owner = CurrentOwnerContext.shared
@@ -47,22 +48,23 @@ struct AccuracyPracticeView: View {
         }
         .onChange(of: vm.notice) { _, event in
             guard let event else { operationNotices.clear(); return }
-            operationNotices.show(event.text, tone: .info, priority: .ruling)
+            operationNotices.show(event.text, tone: .info, priority: .ruling,
+                                  localize: language.shotPracticeMessage)
         }
         .onDisappear { questionNotices.clear(); resultNotices.clear(); operationNotices.clear() }
         .sheet(isPresented: $showSubscription, onDismiss: {
             if pendingRestart && subscriptionManager.isPremium { vm.openSettings() }
             pendingRestart = false
         }) { SubscriptionView() }
-        .alert("练习提示", isPresented: Binding(get: { vm.message != nil }, set: { if !$0 { vm.message = nil } })) {
-            Button("知道了") { vm.message = nil }
-        } message: { Text(vm.message ?? "") }
+        .alert(language.text(.positionPracticeAlert), isPresented: Binding(get: { vm.message != nil }, set: { if !$0 { vm.message = nil } })) {
+            Button(language.text(.summaryDismiss)) { vm.message = nil }
+        } message: { Text(language.shotPracticeMessage(vm.message ?? "")) }
     }
     private var practiceContent: some View {
         Group {
             switch vm.phase {
             case .loading:
-                ProgressView("正在读取练习…")
+                ProgressView(language.text(.positionLoading))
             case .settings:
                 SceneTrainingSettings(route: vm.route, configuration: vm.record?.configuration ?? .init(),
                     restarting: vm.record != nil, showsSpinOptions: true,
@@ -75,7 +77,7 @@ struct AccuracyPracticeView: View {
                     if vm.phase == .summary {
                     Button { vm.reviewLastQuestion() } label: {
                         Color.black.opacity(0.45).ignoresSafeArea()
-                    }.buttonStyle(.plain).accessibilityLabel("返回最后一题")
+                    }.buttonStyle(.plain).accessibilityLabel(language.text(.positionReviewLast))
                         .accessibilityIdentifier("accuracy.reviewLast")
                     if let record = vm.record {
                         TrainingFinishContent(metrics: accuracyMetrics(record), onRestart: {
@@ -109,24 +111,29 @@ struct AccuracyPracticeView: View {
     }
     #endif
     private var questionPrompt: String {
-        "第\((vm.record?.cursor ?? 0) + 1)题 · \(vm.tipInstruction) · \(PocketDisplay.name(index: vm.selectedPocketIndex, orientation: pocketOrientation))"
+        language.shotPrompt((vm.record?.cursor ?? 0) + 1, pocket: vm.selectedPocketIndex,
+                            orientation: pocketOrientation, tip: vm.record?.current?.fixedTip ?? .center,
+                            vertical: vm.allowsVerticalSpinEditing, side: vm.allowsSideSpinEditing)
     }
     private var resultNoticeID: String? {
         guard vm.phase == .result, let attempt = vm.record?.currentAttempt else { return nil }
         return attempt.id.uuidString
     }
-    private var resultNoticeText: String { vm.outcomeText }
+    private var resultNoticeText: String {
+        guard let question = vm.record?.current, let result = vm.displayedResult else { return "" }
+        return language.accuracyOutcome(result.outcome, angle: Int(question.board.angle.rounded()))
+    }
     private var information: [BTTeachingInformation] {
         var result: [BTTeachingInformation] = []
         if let notice = operationNotices.message {
-            return [.init(text: notice.text, kind: .notice, symbol: "info.circle", identifier: "accuracy.notice")]
+            return [.init(text: language.shotPracticeMessage(notice.text), kind: .notice, symbol: "info.circle", identifier: "accuracy.notice")]
         }
         if questionNotices.message != nil {
             // Derive the label from the current orientation without restarting its timer.
             result.append(.init(text: questionPrompt, kind: .notice, identifier: "accuracy.question"))
         }
         if resultNotices.message != nil, vm.phase == .result {
-            result.append(.init(text: vm.outcomeText, kind: .readout, symbol: "info.circle", identifier: "accuracy.result"))
+            result.append(.init(text: resultNoticeText, kind: .readout, symbol: "info.circle", identifier: "accuracy.result"))
         }
         return result
     }
@@ -140,7 +147,7 @@ struct AccuracyPracticeView: View {
             allowsVerticalSpinEditing: vm.allowsVerticalSpinEditing,
             allowsSideSpinEditing: vm.allowsSideSpinEditing,
             isAnimating: vm.phase == .playing || vm.phase == .computing, allowsObservationWhileAnimating: vm.isTeachingShotRolling, paletteEnabled: false,
-            allowsPocketSelection: false, primaryTitle: vm.primaryTitle,
+            allowsPocketSelection: false, primaryKind: vm.primaryKind,
             primaryEnabled: (vm.isReplaying || (vm.phase != .computing && vm.phase != .playing)) && !vm.cameraTransitionBusy,
             onPrimary: {
                 if vm.isReplaying { vm.stopPlayback() }
@@ -149,12 +156,12 @@ struct AccuracyPracticeView: View {
                 else { vm.strike() }
             }, onPaletteTap: { _ in },
             menuItems: [
-                .init(id: "accuracy.aimLine", group: .diagram, title: "瞄准线", selected: reviewLines.aim,
+                .init(id: "accuracy.aimLine", group: .diagram, title: language.text(.settingsAimLine), selected: reviewLines.aim,
                     action: { setReviewLines(aim: !reviewLines.aim) }),
-                .init(id: "accuracy.pocketLine", group: .diagram, title: "进球线", selected: reviewLines.pocket,
+                .init(id: "accuracy.pocketLine", group: .diagram, title: language.text(.sceneObjectLine), selected: reviewLines.pocket,
                     action: { setReviewLines(pocket: !reviewLines.pocket) }),
-                .init(id: "accuracy.trainingSettings", group: .practice, title: "训练设置", disclosure: true, disabled: vm.isBusy, action: { vm.openSettings() }),
-                .init(id: "accuracy.finish", group: .practice, title: "结束练习", disabled: vm.isBusy, action: { vm.finish() })
+                .init(id: "accuracy.trainingSettings", group: .practice, title: language.text(.templateSettings), disclosure: true, disabled: vm.isBusy, action: { vm.openSettings() }),
+                .init(id: "accuracy.finish", group: .practice, title: language.text(.positionFinish), disabled: vm.isBusy, action: { vm.finish() })
             ], refreshTrajectory: {},
             applyPreferences: { preferences in
                 vm.applyReviewPreferences(preferences)
@@ -181,19 +188,21 @@ struct AccuracyPracticeView: View {
         tablePreferences.setAccuracyReviewLines(lines, for: vm.preferencePage)
     }
     private var tablePage: some View {
-        BTTeachingTablePage(vm: vm, titleLabel: vm.title, identifier: "accuracy", preferencePage: vm.preferencePage,
+        BTTeachingTablePage(vm: vm, titleLabel: TrainingProject.accuracy.displayTitle(language: language), identifier: "accuracy", preferencePage: vm.preferencePage,
             onTrainingViewChange: { vm.switchTrainingView(to: $0) }, velocity: Binding(get: { vm.velocity }, set: { vm.velocity = $0 }),
-            planning: controls, information: information, usesStandardTitle: true,
+            planning: controls, information: information, usesStandardTitle: true, fitsLongTitle: true,
             onPocketOrientationChange: { pocketOrientation = $0 },
             pairedLeftContent: { layout in
                 AnyView(VStack(spacing: layout.groupSpacing) {
                     VStack(spacing: 0) {
-                        Text("题目").foregroundStyle(HUDStyle.labelColor)
+                        Text(language.text(.positionQuestion)).foregroundStyle(HUDStyle.labelColor)
                         Text((vm.record?.configuration.freePractice == true || !subscriptionManager.isPremium)
                              ? "\((vm.record?.cursor ?? 0) + 1)" : "\((vm.record?.cursor ?? 0) + 1)/15")
-                        Text("进球率").foregroundStyle(HUDStyle.labelColor)
+                        Text(language.text(.accuracyRateShort)).foregroundStyle(HUDStyle.labelColor)
+                            .accessibilityLabel(language.text(.practicePocketRate))
                         Text(vm.potRate)
                     }.font(.btCaption2).monospacedDigit().foregroundStyle(.white)
+                        .lineLimit(1).minimumScaleFactor(0.8)
                         .frame(height: layout.topDiameter + 14)
                         .accessibilityElement(children: .combine)
                         .accessibilityIdentifier("accuracy.questionInfo")
@@ -204,18 +213,18 @@ struct AccuracyPracticeView: View {
                         ? AnyLayout(HStackLayout(spacing: layout.groupSpacing))
                         : AnyLayout(VStackLayout(spacing: layout.groupSpacing))
                     actions {
-                        BTHUDCompactAction(title: "重打", symbol: "arrow.uturn.backward", size: layout.auxiliarySize) { vm.retry() }
+                        BTHUDCompactAction(title: language.text(.tableRetryShort), symbol: "arrow.uturn.backward", size: layout.auxiliarySize) { vm.retry() }
                             .disabled(!vm.canRetry)
                             .accessibilityIdentifier("accuracy.retry")
-                            .freeControlItem("shot.undo", name: "重打")
-                        BTHUDCompactAction(title: "回放", symbol: "play.rectangle", size: layout.auxiliarySize) { vm.replayLastShot() }
+                            .freeControlItem("shot.undo", key: .layoutRetryShot)
+                        BTHUDCompactAction(title: language.text(.layoutReplay), symbol: "play.rectangle", size: layout.auxiliarySize) { vm.replayLastShot() }
                             .disabled(!vm.canPlayback)
                             .accessibilityIdentifier("accuracy.playback")
-                            .freeControlItem("shot.replay", name: "回放")
+                            .freeControlItem("shot.replay", key: .layoutReplay)
                     }
                 }.frame(width: layout.columnWidth))
             },
-            title: { Text(vm.title) }, leftContent: { _ in EmptyView() }, status: { EmptyView() })
+            title: { Text(TrainingProject.accuracy.displayTitle(language: language)) }, leftContent: { _ in EmptyView() }, status: { EmptyView() })
     }
     private var cueDistance: Float {
         guard let board = vm.record?.current?.board else { return 1 }
@@ -232,5 +241,76 @@ struct AccuracyPracticeSummary: View {
     let record: AccuracyPracticeRecord
     var body: some View {
         TrainingFinishContent(metrics: accuracyMetrics(record), onRestart: nil, onComplete: nil)
+    }
+}
+
+extension CueLanguage {
+    // Group the format and pocket name so broken translations cannot mix directions or languages.
+    func shotPrompt(_ index: Int, pocket: Int, orientation: PocketDisplay.Orientation,
+                    tip: AccuracyTip? = nil, vertical: Bool = false, side: Bool = false) -> String {
+        var keys: [Key] = [.practicePrompt, .scenePocketTopLeft, .scenePocketTopRight, .scenePocketBottomLeft,
+                           .scenePocketBottomRight, .scenePocketTop, .scenePocketBottom, .scenePocketLeft, .scenePocketRight]
+        if let tip {
+            if vertical && side { keys.append(.accuracyTipFree) }
+            else if vertical { keys += [.accuracyTipHeight, tip.x == 0 ? .accuracyNoSide : .accuracyFixed] }
+            else if side { keys += [.accuracyTipSide, tip.y == 0 ? .accuracyCenterHeight : .accuracyFixed] }
+            else { keys += [tip.category.displayKey, tip.raisedForClearance ? .accuracyClearance : .accuracyAssigned] }
+        } else { keys.append(.separationAdjust) }
+        #if DEBUG
+        let language = presentationLanguage(requiring: keys)
+        #else
+        let language = CueLanguage.simplified
+        #endif
+        let action = tip.map { language.accuracyInstruction($0, vertical: vertical, side: side) } ?? language.text(.separationAdjust)
+        return language.countText(.practicePrompt, index)
+            .replacingOccurrences(of: "{action}", with: action)
+            .replacingOccurrences(of: "{pocket}", with: PocketDisplay.name(index: pocket, orientation: orientation, language: language))
+    }
+
+    private func accuracyInstruction(_ tip: AccuracyTip, vertical: Bool, side: Bool) -> String {
+        if vertical && side { return text(.accuracyTipFree) }
+        if vertical || side {
+            let component = vertical ? tip.x : tip.y
+            let fixed: String
+            if component == 0 {
+                fixed = text(vertical ? .accuracyNoSide : .accuracyCenterHeight)
+            } else {
+                let reading = SpinDisplay.readout(spinX: vertical ? Double(component) : 0,
+                                                  spinY: side ? Double(component) : 0, words: tipWords)
+                fixed = text(.accuracyFixed).replacingOccurrences(of: "{tip}", with: reading)
+            }
+            return text(vertical ? .accuracyTipHeight : .accuracyTipSide).replacingOccurrences(of: "{fixed}", with: fixed)
+        }
+        return text(tip.raisedForClearance ? .accuracyClearance : .accuracyAssigned)
+            .replacingOccurrences(of: "{tip}", with: text(tip.category.displayKey))
+    }
+
+    func accuracyOutcome(_ outcome: AccuracyShotJudgement.Outcome, angle: Int) -> String {
+        switch outcome {
+        case .success: text(.accuracySuccess).replacingOccurrences(of: "{angle}", with: String(angle))
+        case .missed: text(.bankMissed)
+        case .wrongPocket: text(.accuracyWrongPocket)
+        case .scratch: text(.multiScratch)
+        case .indirect: text(.accuracyDirect)
+        case .technicalFailure: text(.accuracyNoResult)
+        }
+    }
+
+    func shotPracticeMessage(_ source: String) -> String {
+        guard self != .simplified else { return source }
+        switch source {
+        case "视角未能保存，请重试。": return text(.positionViewUnsaved)
+        case "练习未能保存，请重试结束。": return text(.practiceFinishUnsaved)
+        case "今日题量已用完，可查看已完成的练习。": return text(.accuracyLimit)
+        case "今日题量已用完，请查看本轮总结。": return text(.accuracyLimitSummary)
+        case "当前方向受库边或球遮挡，请调整瞄准方向。": return text(.accuracyAimBlocked)
+        case "本次击球未能保存，请重试。": return text(.accuracyShotUnsaved)
+        case "本杆计算未完成，可重试同一杆。": return text(.accuracyIncomplete)
+        case "练习暂时无法读取，请重试。": return text(.accuracyReadFailed)
+        case "参考轨迹暂时无法生成，请重试。": return text(.separationReferenceFailed)
+        case "本次击球未能完成，请重试。": return text(.positionShotFailed)
+        case "示范暂时无法完成，请重试。": return text(.separationDemoFailed)
+        default: return positionMessage(source)
+        }
     }
 }

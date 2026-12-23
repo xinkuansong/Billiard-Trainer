@@ -31,6 +31,9 @@ final class GeometricAngleViewModel: ObservableObject {
 
     let limiter: AngleUsageLimiter
     private var repository: AngleTestRepositoryProtocol?
+    #if DEBUG
+    private var failNextInMemorySave = false
+    #endif
 
     init(limiter: AngleUsageLimiter) {
         self.limiter = limiter
@@ -38,11 +41,20 @@ final class GeometricAngleViewModel: ObservableObject {
 
     func configure(context: ModelContext) {
         repository = LocalAngleTestRepository(context: context)
+        #if DEBUG
+        let arguments = ProcessInfo.processInfo.arguments
+        failNextInMemorySave = arguments.contains("-v50.inMemoryStore")
+            && arguments.contains("-languagePilot.failAngleSaveOnce")
+            && context.container.configurations.allSatisfy { $0.isStoredInMemoryOnly }
+        #endif
     }
 
     /// 直接注入仓储（测试用失败仓储覆盖保存失败路径）。
     func configure(repository: AngleTestRepositoryProtocol) {
         self.repository = repository
+        #if DEBUG
+        failNextInMemorySave = false
+        #endif
     }
 
     // MARK: - Actions
@@ -90,6 +102,12 @@ final class GeometricAngleViewModel: ObservableObject {
     private func persist(_ result: AngleTestResult) async {
         guard let repository else { return }
         do {
+            #if DEBUG
+            if failNextInMemorySave {
+                failNextInMemorySave = false
+                throw CocoaError(.fileWriteOutOfSpace)
+            }
+            #endif
             try await repository.save(result)
         } catch {
             unsavedResults.append(result)

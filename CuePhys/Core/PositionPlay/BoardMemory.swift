@@ -162,36 +162,57 @@ enum BoardMemoryValidation {
 struct BoardMemoryNotice: ViewModifier {
     @ObservedObject var memory: BoardMemory
     var onReset: (() -> Void)? = nil
+    @Environment(\.cueLanguage) private var language
     @Environment(\.dismiss) private var dismiss
     @State private var confirmsReset = false
     @State private var confirmsExit = false
     func body(content: Content) -> some View {
         content.overlay {
-            if let message = memory.message {
+            if let message = language.boardIssueMessage(memory.issue) {
                 BTDecisionPanel {
-                    Text(message).accessibilityIdentifier("boardMemory.issue")
-                    Button("重试") { memory.retry() }
-                        .buttonStyle(BTDecisionActionStyle(isPrimary:true))
-                        .accessibilityIdentifier("boardMemory.retry")
-                    if memory.issue != .saveFailed, onReset != nil {
-                        Button("恢复默认球形") { confirmsReset=true }
-                            .buttonStyle(BTDecisionActionStyle())
-                            .accessibilityIdentifier("boardMemory.reset")
+                    ViewThatFits(in: .vertical) {
+                        decisions(message).fixedSize(horizontal: false, vertical: true)
+                        ScrollView { decisions(message) }.scrollBounceBehavior(.basedOnSize)
                     }
-                    Button("返回") {
-                        if memory.issue == .saveFailed { confirmsExit=true }
-                        else { dismiss() }
-                    }.buttonStyle(BTDecisionActionStyle())
                 }
             }
         }
-        .confirmationDialog("恢复默认球形？",isPresented:$confirmsReset,titleVisibility:.visible) {
-            Button("保留原记录并恢复默认",role:.destructive) { onReset?() }
-            Button("取消",role:.cancel) {}
+        .confirmationDialog(language.text(.boardResetPrompt), isPresented: $confirmsReset, titleVisibility: .visible) {
+            Button(language.text(.boardBackupAndReset), role: .destructive) { onReset?() }
+            Button(language.text(.layoutCancel), role: .cancel) {}
         }
-        .confirmationDialog("当前球形尚未保存，仍要返回？",isPresented:$confirmsExit,titleVisibility:.visible) {
-            Button("返回",role:.destructive) { dismiss() }
-            Button("继续处理",role:.cancel) {}
+        .confirmationDialog(language.text(.boardExitPrompt), isPresented: $confirmsExit, titleVisibility: .visible) {
+            Button(language.text(.back), role: .destructive) { dismiss() }
+            Button(language.text(.multiHandleIssue), role: .cancel) {}
+        }
+    }
+
+    private func decisions(_ message: String) -> some View {
+        VStack(spacing: Spacing.md) {
+            Text(message).accessibilityIdentifier("boardMemory.issue")
+            Button(language.text(.accountRetry)) { memory.retry() }
+                .buttonStyle(BTDecisionActionStyle(isPrimary: true))
+                .accessibilityIdentifier("boardMemory.retry")
+            if memory.issue != .saveFailed, onReset != nil {
+                Button(language.text(.tableResetBalls)) { confirmsReset = true }
+                    .buttonStyle(BTDecisionActionStyle())
+                    .accessibilityIdentifier("boardMemory.reset")
+            }
+            Button(language.text(.back)) {
+                if memory.issue == .saveFailed { confirmsExit = true }
+                else { dismiss() }
+            }.buttonStyle(BTDecisionActionStyle())
+        }
+    }
+}
+
+extension CueLanguage {
+    func boardIssueMessage(_ issue: BoardMemory.Issue?) -> String? {
+        switch issue {
+        case .readFailed: text(.boardReadFailed)
+        case .saveFailed: text(.boardSaveFailed)
+        case .backupFailed: text(.boardBackupFailed)
+        case nil: nil
         }
     }
 }

@@ -104,3 +104,46 @@ final class TheoryFlowContentTests: XCTestCase {
         }
     }
 }
+
+#if DEBUG
+extension TheoryFlowContentTests {
+    @MainActor
+    func testRoutineLanguagesKeepStepsTimeReferencesAndElevenDestinations() throws {
+        let steps = TheoryFlowTimeBudget.steps
+        let expected: [CueLanguage.Key] = [.flowSurvey, .theoryBackward, .flowAssess, .flowPlay, .flowReview]
+        let rows = TheoryQuickRefView.allRows
+        XCTAssertEqual(rows.map(\.page), [.flow, .t01, .t02, .t03, .t04, .t09, .t05, .t06, .t07, .t08, .t10])
+        let totals = [TheoryFlowTimeBudget.noviceTotal, TheoryFlowTimeBudget.intermediateTotal,
+                      TheoryFlowTimeBudget.expertTotal]
+        XCTAssertEqual(totals, [80, 43, 28])
+        for lang in CueLanguage.allCases {
+            XCTAssertEqual(steps.map { $0.displayName(in: lang) }, expected.map { lang.text($0) })
+            for (step, title) in zip(steps, expected) {
+                XCTAssertEqual(step.name, CueLanguage.simplified.text(title))
+                XCTAssertTrue(!step.displayName(in: lang).contains(step.stateId))
+            }
+            for seconds in totals {
+                XCTAssertTrue(lang.text(.flowTimeAX).contains(String(seconds)))
+                XCTAssertEqual(lang.countText(.flowSeconds, seconds), "\(seconds) " + (lang == .english ? "s" : "秒"))
+            }
+            for value in ["5/7", "2/7"] { XCTAssertTrue(lang.text(.refWeights).contains(value)) }
+            XCTAssertTrue(lang.text(.refMaxNote).contains("28.1°"))
+            XCTAssertTrue(lang.text(.refThirtyNote).contains("1/4–3/4"))
+            let titles = rows.map { lang.text($0.page.practiceCardKeys.title) }
+            XCTAssertEqual(Set(titles).count, 11)
+            let summaries = rows.map { $0.summary(in: lang) }
+            XCTAssertEqual(Set(summaries).count, 11)
+            for row in rows {
+                let entry = try XCTUnwrap(TheoryCatalog.entry(for: row.page))
+                XCTAssertTrue(entry.isPublished)
+                XCTAssertEqual(entry.title, CueLanguage.simplified.text(row.page.practiceCardKeys.title))
+                let summary = row.summary(in: lang)
+                XCTAssertTrue(!summary.isEmpty && summary.range(of: #"\b[TM]\d{2}\b"#, options: .regularExpression) == nil)
+                if lang == .english {
+                    XCTAssertTrue(summary.range(of: #"\p{Han}"#, options: .regularExpression) == nil)
+                }
+            }
+        }
+    }
+}
+#endif

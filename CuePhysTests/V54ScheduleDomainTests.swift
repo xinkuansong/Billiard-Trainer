@@ -610,6 +610,242 @@ final class V54ScheduleDomainTests: XCTestCase {
         XCTAssertEqual(first.state, TodayScheduleItemState.abandoned)
     }
 
+    func testFailedPendingRemovalKeepsRowAndDraftThroughNextSaveAndRetry() throws {
+        enum Failure: Error { case disk }
+        var clock = Date(timeIntervalSince1970: 1_788_393_600)
+        let service = TodayTrainingScheduleService(context: context, now: { clock }, access: domainAccess)
+        let row = try addedItem(service.addLibraryDrill(id: "drill_c001", title: "直线球", ownerKey: owner))
+        let sibling = try addedItem(service.addLibraryDrill(id: "drill_c002", title: "定杆", ownerKey: owner))
+        let day = try XCTUnwrap(row.schedule)
+        let timestamp = day.updatedAt
+        let ids = [row.id, sibling.id]
+        let payload = row.payloadSnapshot
+        // Keep the user's edits pending for the entire synchronous fault injection.
+        context.autosaveEnabled = false
+        let draft = TodayTrainingSchedule(ownerKey: owner, localDayKey: "2025-12-01")
+        context.insert(draft)
+        sibling.sourceTitleSnapshot = "原文 slow"
+        clock = clock.addingTimeInterval(60)
+        var attempts = 0
+        XCTAssertThrowsError(try service.removePending(row, persist: { staged in
+            attempts += 1
+            XCTAssertFalse(staged === self.context)
+            XCTAssertEqual(try staged.fetch(FetchDescriptor<TodayScheduleItem>()).map(\.id), [ids[1]])
+            throw Failure.disk
+        })) { XCTAssertEqual($0 as? Failure, .disk) }
+        XCTAssertEqual(attempts, 1)
+        XCTAssertTrue(context.deletedModelsArray.isEmpty)
+        XCTAssertTrue(context.insertedModelsArray.contains { $0.persistentModelID == draft.persistentModelID })
+        XCTAssertEqual(day.items.sorted { $0.orderIndex < $1.orderIndex }.map(\.id), ids)
+        XCTAssertEqual(day.updatedAt, timestamp)
+        XCTAssertEqual(row.state, TodayScheduleItemState.pending)
+        XCTAssertEqual(row.payloadSnapshot, payload)
+        XCTAssertEqual(sibling.sourceTitleSnapshot, "原文 slow")
+        func storedItems() throws -> [(id: UUID, sourceTitleSnapshot: String)] {
+            let read = ModelContext(container)
+            return try read.fetch(FetchDescriptor<TodayScheduleItem>(sortBy: [SortDescriptor(\.orderIndex)]))
+                .map { ($0.id, $0.sourceTitleSnapshot) }
+        }
+        XCTAssertEqual(try storedItems().map(\.id), ids)
+        XCTAssertEqual(try storedItems().last?.sourceTitleSnapshot, "定杆")
+        try context.saveTrainingChanges()
+        XCTAssertEqual(try storedItems().map(\.id), ids)
+        XCTAssertEqual(try storedItems().last?.sourceTitleSnapshot, "原文 slow")
+        XCTAssertEqual(try ModelContext(container).fetchCount(FetchDescriptor<TodayTrainingSchedule>()), 2)
+        try service.removePending(row)
+        XCTAssertEqual(day.items.map(\.id), [ids[1]])
+        XCTAssertEqual(try storedItems().map(\.id), [ids[1]])
+        XCTAssertEqual(day.updatedAt, clock)
+        sibling.sourceTitleSnapshot = "after retry"
+        try context.saveTrainingChanges()
+        XCTAssertEqual(try storedItems().map(\.id), [ids[1]])
+        XCTAssertEqual(try storedItems().first?.sourceTitleSnapshot, "after retry")
+    }
+
+    func testMixedCarrySaveFailureRestoresUnarchivedDayAndRetriesOnce() throws {
+        try verifyFailedCarry(existingDay: false)
+    }
+
+    func testMixedCarrySaveFailurePreservesTodaysOtherRowsAndDraft() throws {
+        try verifyFailedCarry(existingDay: true)
+    }
+
+    private func verifyFailedCarry(existingDay: Bool) throws {
+        enum Failure: Error { case disk }
+        var now = Date(timeIntervalSince1970: 1_788_393_600)
+        let service = TodayTrainingScheduleService(context: context, now: { now }, access: domainAccess)
+        let plan = try XCTUnwrap(PlanContentService.decodePlanFromBundle(id: planID))
+        let active = activePlan(plan: plan, ordinal: 0)
+        let lesson = plan.lessons[0].id
+        _ = try service.addOfficialLessons(plan: plan, lessonIDs: [lesson], activePlan: active)
+        let library = try addedItem(service.addLibraryDrill(id: "drill_c001", title: "原文", ownerKey: owner))
+        let source = try XCTUnwrap(library.schedule)
+        let bytes = library.payloadSnapshot
+        now = now.addingTimeInterval(86_400)
+        let retained = existingDay ? try addedItem(service.addLibraryDrill(
+            id: "drill_c010", title: "今天", ownerKey: owner)) : nil
+        let current = retained?.schedule
+        let currentTimestamp = current?.updatedAt
+        let archivedAt = source.archivedAt
+        let updatedAt = source.updatedAt
+        let count = existingDay ? 2 : 1
+        let rows = existingDay ? 3 : 2
+        now = now.addingTimeInterval(15)
+        // A main-context autosave can otherwise race the injected failure on iOS 17.
+        // Unrelated unsaved state must not be committed or discarded on failure.
+        context.autosaveEnabled = false
+        let pending = UserActivePlan(planId: "untouched", ownerKey: "guest:other")
+        context.insert(pending)
+        var attempts = 0
+        XCTAssertThrowsError(try service.carryForwardLatestUnfinished(
+            ownerKey: owner, activePlan: active, officialPlan: plan, expectedSourceID: source.id,
+            save: {
+                try TrainingReadCommit.save(self.context, persist: { staged in
+                    attempts += 1
+                    XCTAssertEqual(try staged.fetch(FetchDescriptor<TodayScheduleItem>()).count, rows + 2)
+                    throw Failure.disk
+                })
+            }
+        )) { XCTAssertEqual($0 as? Failure, .disk) }
+        XCTAssertEqual(attempts, 1)
+        XCTAssertEqual(current?.updatedAt, currentTimestamp)
+        XCTAssertEqual(current?.items.map(\.id) ?? [], retained.map { [$0.id] } ?? [])
+        XCTAssertEqual(source.archivedAt, archivedAt)
+        XCTAssertEqual(source.updatedAt, updatedAt)
+        XCTAssertEqual(source.items.count, 2)
+        XCTAssertEqual(library.payloadSnapshot, bytes)
+        context.processPendingChanges()
+        let reader = ModelContext(container)
+        for db in [try XCTUnwrap(context), reader] {
+            XCTAssertEqual(try db.fetch(FetchDescriptor<TodayTrainingSchedule>()).count, count)
+            XCTAssertEqual(try db.fetch(FetchDescriptor<TodayScheduleItem>()).count, rows)
+            let plans = try db.fetch(FetchDescriptor<UserActivePlan>())
+            XCTAssertEqual(plans.contains { $0.planId == "untouched" }, db === context)
+        }
+        context.delete(pending)
+        let copied = try service.carryForwardLatestUnfinished(
+            ownerKey: owner, activePlan: active, officialPlan: plan, expectedSourceID: source.id)
+        XCTAssertEqual(copied.count, 2)
+        XCTAssertTrue(try service.carryForwardLatestUnfinished(
+            ownerKey: owner, activePlan: active, officialPlan: plan, expectedSourceID: source.id).isEmpty)
+        let committed = ModelContext(container)
+        let days = try committed.fetch(FetchDescriptor<TodayTrainingSchedule>())
+        XCTAssertEqual(days.count, 2)
+        let today = try XCTUnwrap(days.first { $0.archivedAt == nil })
+        let items = today.items.sorted { $0.orderIndex < $1.orderIndex }
+        XCTAssertEqual(items.map(\.sourceId), (existingDay ? ["drill_c010"] : []) + [lesson, "drill_c001"])
+        XCTAssertEqual(items.last?.payloadSnapshot, bytes)
+        XCTAssertEqual(items.first { $0.sourceId == lesson }?.progressRole, TodayScheduleProgressRole.advanceEligible)
+    }
+
+    func testCarryLibraryDoesNotRequireUnrelatedPremiumPlan() throws {
+        var now = Date(timeIntervalSince1970: 1_788_393_600)
+        let plan = try XCTUnwrap(PlanContentService.decodePlanFromBundle(id: "plan_intermediate"))
+        XCTAssertTrue(plan.isPremium)
+        let active = activePlan(plan: plan, ordinal: 0)
+        let access = ProContentAccess(decision: { $0 ? .requiresPro : .allowed }, drillRequirement: { _ in false })
+        let service = TodayTrainingScheduleService(context: context, now: { now }, access: access)
+        let source = try addedItem(service.addLibraryDrill(id: "drill_c001", title: "原文", ownerKey: owner))
+        now = now.addingTimeInterval(86_400)
+        let items = try service.carryForwardLatestUnfinished(ownerKey: owner, activePlan: active, officialPlan: plan)
+        XCTAssertEqual(items.count, 1)
+        let copy = try addedItem(XCTUnwrap(items.first))
+        XCTAssertEqual(copy.payloadSnapshot, source.payloadSnapshot)
+        XCTAssertEqual(copy.sourceKind, TodayScheduleSourceKind.libraryDrill)
+    }
+
+    func testMixedCarryAfterExpiryRequiresEverySourceBeforeWriting() throws {
+        var now = Date(timeIntervalSince1970: 1_788_393_600)
+        let service = TodayTrainingScheduleService(context: context, now: { now }, access: domainAccess)
+        let plan = try XCTUnwrap(PlanContentService.decodePlanFromBundle(id: planID))
+        let active = activePlan(plan: plan, ordinal: 0)
+        _ = try service.addOfficialLessons(plan: plan, lessonIDs: [plan.lessons[0].id], activePlan: active)
+        let item = try addedItem(service.addLibraryDrill(id: "drill_c069", title: "保留原文", ownerKey: owner))
+        let source = try XCTUnwrap(item.schedule)
+        let updated = source.updatedAt
+        let payload = item.payloadSnapshot
+        now = now.addingTimeInterval(86_400)
+        let expired = TodayTrainingScheduleService(context: context, now: { now }, access: ProContentAccess(
+            decision: { $0 ? .requiresPro : .allowed }, drillRequirement: { $0 == "drill_c069" }
+        ))
+        XCTAssertThrowsError(try expired.carryForwardLatestUnfinished(
+            ownerKey: owner, activePlan: active, officialPlan: plan, expectedSourceID: source.id,
+            save: { XCTFail("Check all entitlements before saving") }
+        )) { XCTAssertEqual($0 as? ProContentAccess.Failure, .proRequired) }
+        XCTAssertNil(source.archivedAt)
+        XCTAssertEqual(source.updatedAt, updated)
+        XCTAssertEqual(item.payloadSnapshot, payload)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<TodayTrainingSchedule>()), 1)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<TodayScheduleItem>()), 2)
+        let copied = try service.carryForwardLatestUnfinished(
+            ownerKey: owner, activePlan: active, officialPlan: plan, expectedSourceID: source.id)
+        XCTAssertEqual(copied.count, 2)
+        XCTAssertNotNil(source.archivedAt)
+        XCTAssertTrue(try service.carryForwardLatestUnfinished(
+            ownerKey: owner, activePlan: active, officialPlan: plan, expectedSourceID: source.id).isEmpty)
+    }
+
+    func testMixedCarryWithoutCurrentPlanCannotPartiallyWrite() throws {
+        var now = Date(timeIntervalSince1970: 1_788_393_600)
+        let service = TodayTrainingScheduleService(context: context, now: { now }, access: domainAccess)
+        let plan = try XCTUnwrap(PlanContentService.decodePlanFromBundle(id: planID))
+        let active = activePlan(plan: plan, ordinal: 0)
+        _ = try service.addOfficialLessons(plan: plan, lessonIDs: [plan.lessons[0].id], activePlan: active)
+        let item = try addedItem(service.addLibraryDrill(id: "drill_c001", title: "保留原文", ownerKey: owner))
+        let source = try XCTUnwrap(item.schedule)
+        now = now.addingTimeInterval(86_400)
+        XCTAssertThrowsError(try service.carryForwardLatestUnfinished(
+            ownerKey: owner, activePlan: active, officialPlan: nil, expectedSourceID: source.id
+        )) { XCTAssertEqual($0 as? TodayTrainingScheduleService.Error, .sourceUnavailable) }
+        XCTAssertNil(source.archivedAt)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<TodayTrainingSchedule>()), 1)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<TodayScheduleItem>()), 2)
+        let retry = try service.carryForwardLatestUnfinished(
+            ownerKey: owner, activePlan: active, officialPlan: plan, expectedSourceID: source.id)
+        XCTAssertEqual(retry.count, 2)
+    }
+
+    func testMountedHomeOffersUnarchivedYesterdayWithoutWritingUntilExplicitCarry() throws {
+        let utc = try XCTUnwrap(TimeZone(secondsFromGMT: 0))
+        var clock = Date(timeIntervalSince1970: 1_788_393_600)
+        let service = TodayTrainingScheduleService(context: context, now: { clock }, timeZone: utc, access: domainAccess)
+        let row = try addedItem(service.addLibraryDrill(id: "drill_c010", title: "旧名称", ownerKey: owner))
+        let first = try XCTUnwrap(row.schedule)
+        let bytes = row.payloadSnapshot
+        let initialDate = first.updatedAt
+        let untouchedCount = try context.fetchCount(FetchDescriptor<TodayTrainingSchedule>())
+        func candidate(_ date: Date, zone: TimeZone) -> TodayTrainingSchedule? {
+            TodayTrainingScheduleService.latestPriorUnfinished(in: [first], ownerKey: owner,
+                before: TodayTrainingScheduleService.localDayKey(for: date, timeZone: zone))
+        }
+        XCTAssertNil(candidate(clock, zone: utc))
+        // Midnight without leaving the page or calling today().
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = utc
+        clock = calendar.startOfDay(for: clock).addingTimeInterval(86_400)
+        XCTAssertNil(candidate(clock.addingTimeInterval(-1), zone: utc))
+        XCTAssertNil(candidate(clock, zone: try XCTUnwrap(TimeZone(secondsFromGMT: -3600))))
+        XCTAssertEqual(candidate(clock, zone: utc)?.id, first.id)
+        XCTAssertNil(TodayTrainingScheduleService.latestPriorUnfinished(in: [first], ownerKey: owner + ".other",
+            before: TodayTrainingScheduleService.localDayKey(for: clock, timeZone: utc)))
+        XCTAssertTrue(try service.carryForwardLatestUnfinished(
+            ownerKey: owner, activePlan: nil, officialPlan: nil, expectedSourceID: UUID()).isEmpty)
+        XCTAssertNil(first.archivedAt)
+        XCTAssertEqual(first.updatedAt, initialDate)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<TodayTrainingSchedule>()), untouchedCount)
+        let added = try service.carryForwardLatestUnfinished(
+            ownerKey: owner, activePlan: nil, officialPlan: nil, expectedSourceID: first.id)
+        let copy = try addedItem(XCTUnwrap(added.first))
+        XCTAssertNotEqual(copy.id, row.id)
+        XCTAssertEqual(copy.payloadSnapshot, bytes)
+        XCTAssertEqual(first.archivedAt, clock)
+        XCTAssertTrue(try service.carryForwardLatestUnfinished(
+            ownerKey: owner, activePlan: nil, officialPlan: nil, expectedSourceID: first.id).isEmpty)
+        XCTAssertEqual(copy.schedule?.items.count, 1)
+        XCTAssertEqual(row.payloadSnapshot, bytes)
+        XCTAssertEqual(row.state, TodayScheduleItemState.pending)
+    }
+
     func test_crossDayArchivesWithoutAutoCarry_thenCopiesFreshItems() throws {
         var clock = Date(timeIntervalSince1970: 1_788_393_600)
         let utc = TimeZone(secondsFromGMT: 0)!
@@ -758,6 +994,10 @@ final class ProContentBoundaryTests: XCTestCase {
         XCTAssertTrue(vm.authorizeDrill(at: 0))
         let nextIndex = paid.drills.count
         XCTAssertFalse(vm.authorizeDrill(at: nextIndex))
+        let denied = try XCTUnwrap(vm.saveFailure)
+        for language in CueLanguage.allCases {
+            XCTAssertEqual(denied.text(in: language), language.text(.planDetailPro))
+        }
         vm.completeSet(drillIndex: 0, setIndex: 0)
         await vm.saveTraining(context: db)
         XCTAssertTrue(vm.didSaveSuccessfully, vm.saveError ?? "")
@@ -767,6 +1007,40 @@ final class ProContentBoundaryTests: XCTestCase {
         await relaunched.loadDrills()
         XCTAssertTrue(relaunched.drills.isEmpty)
         XCTAssertNotNil(relaunched.saveError)
+        let blocked = try XCTUnwrap(relaunched.saveFailure)
+        for language in CueLanguage.allCases {
+            XCTAssertEqual(blocked.text(in: language), language.text(.planDetailPro))
+        }
+    }
+
+    func testDeniedFreeDrillUsesCurrentLanguageWithoutAddingDrill() async throws {
+        // The synthetic c002 ID in the schedule tests has no bundled content.
+        let content = try XCTUnwrap(DrillContentService.decodeDrillFromBundle(id: "drill_c076"))
+        XCTAssertEqual(content.id, "drill_c076")
+        XCTAssertTrue(content.isPremium)
+        let policies: [(Bool?, ProAccessPolicy.Decision, CueLanguage.Key)] = [
+            (nil, .allowed, .planDetailUnavailable),
+            (true, .requiresLogin, .planDetailLogin),
+            (true, .checkingEntitlements, .planDetailChecking),
+            (true, .requiresPro, .planDetailPro)
+        ]
+        for (requirement, decision, expected) in policies {
+            let policy = ProContentAccess(decision: { premium in
+                XCTAssertTrue(premium)
+                return decision
+            }, drillRequirement: { id in
+                XCTAssertEqual(id, content.id)
+                return requirement
+            })
+            let vm = ActiveTrainingViewModel(mode: .free, access: policy)
+            await vm.loadDrills()
+            vm.addDrill(content)
+            XCTAssertTrue(vm.drills.isEmpty)
+            let failure = try XCTUnwrap(vm.saveFailure)
+            for language in CueLanguage.allCases {
+                XCTAssertEqual(failure.text(in: language), language.text(expected))
+            }
+        }
     }
 
     func testAccountSwitchInvalidatesRunningSession() async throws {
@@ -787,6 +1061,47 @@ final class ProContentBoundaryTests: XCTestCase {
 /// Each test owns its profiler namespace; no global reset or network fixture is used.
 @MainActor
 final class BundleContentReuseTests: XCTestCase {
+    func testAllOfficialLessonDosesAgainstLanguageInventory() throws {
+        let identifiers = ["plan_accuracy", "plan_accuracy3", "plan_advanced", "plan_beginner",
+                           "plan_cueball", "plan_english", "plan_force", "plan_fullskill",
+                           "plan_intermediate", "plan_positioning", "plan_positioning2", "plan_separation"]
+        var lessons = Set<String>()
+        var rows: [[String]] = []
+        let context = BundleContentReadContext(bundle: .main, contentVersion: "bundle")
+        for id in identifiers {
+            let plan = try XCTUnwrap(PlanContentService.decodePlanFromBundle(id: id))
+            XCTAssertEqual(plan.id, id)
+            for lesson in plan.lessons {
+                XCTAssertTrue(lessons.insert(lesson.id).inserted)
+                for phase in lesson.phases {
+                    for ref in phase.drills {
+                        let drill = try XCTUnwrap(context.drill(ref.drillId))
+                        let dose = TrainingDoseResolver.resolve(
+                            content: drill, dose: ref.dose,
+                            formationOptions: TrainingDoseResolver.formationOptions(forDrillId: ref.drillId)
+                        )
+                        let sets = dose.plannedSets
+                        XCTAssertFalse(sets.isEmpty, lesson.id)
+                        XCTAssertEqual(sets.count, dose.totalRounds)
+                        XCTAssertEqual(sets.reduce(0) { $0 + $1.targetBalls }, dose.totalBalls)
+                        let groups = dose.groups.map { group in
+                            [group.formationToken ?? "-", String(group.rounds), String(group.ballsPerRound)]
+                                .joined(separator: "/")
+                        }
+                        rows.append([lesson.id, phase.type, ref.drillId] + groups)
+                    }
+                }
+            }
+        }
+        let data = try JSONEncoder().encode(rows)
+        let evidence = XCTAttachment(data: data, uniformTypeIdentifier: "public.json")
+        evidence.name = "official-lesson-doses"
+        evidence.lifetime = .keepAlways
+        add(evidence)
+        XCTAssertEqual(lessons.count, 129)
+        XCTAssertEqual(rows.count, 365)
+    }
+
     private let clock = Date(timeIntervalSince1970: 1_788_393_600)
     private let owner = "guest:d4-content"
 
@@ -1050,3 +1365,34 @@ final class BundleContentReuseTests: XCTestCase {
     }
 }
 #endif
+
+extension V54ScheduleDomainTests {
+    func testHandbookReorderedScheduleSurvivesRemovalAndReopen() throws {
+        let day = Date(timeIntervalSince1970: 1_788_393_600)
+        let service = TodayTrainingScheduleService(context: context, now: { day }, access: domainAccess)
+        var rows: [TodayScheduleItem] = []
+        for (id, title) in [("drill_c001", "半台直线球"), ("drill_c010", "定杆停点"), ("drill_c042", "初级蛇彩")] {
+            guard case .added(let item) = try service.addLibraryDrill(id: id, title: title, ownerKey: owner)
+            else { return XCTFail("Expected a new item for \(id)") }
+            rows.append(item)
+        }
+        let schedule = try XCTUnwrap(rows.first?.schedule)
+        let order = [rows[2].id, rows[0].id, rows[1].id]
+        let snapshots = [rows[2].payloadSnapshot, rows[1].payloadSnapshot]
+        try service.reorderUnfinished(order, in: schedule)
+        let reordered = ModelContext(container)
+        let before = try reordered.fetch(FetchDescriptor<TodayScheduleItem>())
+        XCTAssertEqual(before.sorted { $0.orderIndex < $1.orderIndex }.map(\.id), order)
+        try service.removePending(rows[0])
+
+        let reader = ModelContext(container)
+        let reopened = TodayTrainingScheduleService(context: reader, now: { day }, access: domainAccess)
+        let stored = try XCTUnwrap(reopened.today(ownerKey: owner, createIfNeeded: false))
+        XCTAssertEqual(stored.id, schedule.id)
+        let remaining = stored.items.sorted { $0.orderIndex < $1.orderIndex }
+        XCTAssertEqual(remaining.map(\.id), [order[0], order[2]])
+        XCTAssertEqual(remaining.map(\.sourceId), ["drill_c042", "drill_c010"])
+        XCTAssertEqual(remaining.map(\.payloadSnapshot), snapshots)
+        XCTAssertEqual(try reader.fetchCount(FetchDescriptor<TodayScheduleItem>()), 2)
+    }
+}

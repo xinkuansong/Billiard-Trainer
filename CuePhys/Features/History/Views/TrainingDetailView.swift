@@ -106,7 +106,12 @@ struct TrainingDetailView: View {
         self.ownerKey = ownerKey
     }
     @Environment(\.modelContext) private var modelContext
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.presentationMode) private var presentationMode
+
+    private func dismiss() {
+        presentationMode.wrappedValue.dismiss()
+    }
+
     @Environment(\.colorScheme) private var colorScheme
     @Environment(AppRouter.self) private var router
     @State private var session: TrainingSession?
@@ -136,13 +141,20 @@ struct TrainingDetailView: View {
                     List {
                         Section(language.text(.historyManual)) {
                             Text(session.sourceTitleSnapshot ?? language.text(.historyRecord))
-                            Text(session.reportingDate, format: .dateTime.year().month().day())
+                            // Format before creating Text so the sheet's system locale cannot
+                            // override the language selected inside the app.
+                            Text(verbatim: session.reportingDate.formatted(.dateTime.year().month().day().locale(language.historyLocale)))
+                                .accessibilityIdentifier("trainingDetail.reportingDate")
                             Text(language.historyNumber(.historyMinutes, session.totalDurationMinutes))
                             Text(["chinese8": language.text(.historyChineseEight), "nineBall": language.text(.historyNineBall), "snooker": language.text(.historySnooker)][session.ballType] ?? session.ballType)
                         }
                         if !session.note.isEmpty { Section(language.text(.trainingNotes)) { Text(session.note) } }
                         Section {
-                            NavigationLink(language.text(.historyEditManual)) { ManualTrainingView(ownerKey: ownerKey, existing: session) }
+                            NavigationLink(language.text(.historyEditManual)) {
+                                // The detail sheet uses a principal item, leaving UIKit without a parent title.
+                                ManualTrainingView(ownerKey: ownerKey, existing: session)
+                                    .cueBackFromUntitledTab(language)
+                            }
                             Button(language.text(.historyDeleteRecord), role: .destructive) { showDeleteConfirm = true }
                         }
                     }.font(.btBody).tint(.btPrimary)
@@ -242,28 +254,21 @@ struct TrainingDetailView: View {
         return language.historyCategory(primaryCategory(for: session))
     }
 
-    // Keep the existing share-card payload independent of the current interface language.
-    private var sessionTitle: String {
-        guard let session else { return "训练详情" }
-        if session.isManualTraining { return "补记训练" }
-        let cat = primaryCategory(for: session)
-        return cat.trainingNameZh
-    }
-
     private func contentView(_ session: TrainingSession) -> some View {
-        VStack(spacing: 0) {
+        let scores = CueScoreText(language: language, includesNonBallScores: includesNonBallScores(session))
+        return VStack(spacing: 0) {
             ScrollView {
                 VStack(spacing: Spacing.lg) {
                     sourceBreadcrumb(session)
 
-                    statsRow(session)
+                    statsRow(session, score: scores)
 
                     VStack(spacing: Spacing.md) {
                         ForEach(
                             session.historyEntriesInTrainingOrder,
                             id: \.id
                         ) { entry in
-                            drillCard(entry)
+                            drillCard(entry, scores: scores)
                         }
                     }
 
@@ -283,10 +288,18 @@ struct TrainingDetailView: View {
     // MARK: - Stats Row (horizontal scroll)
     // F-HI-10：去掉与 toolbar principal 重复的正文大标题。
 
-    private func statsRow(_ session: TrainingSession) -> some View {
-        let made = statItem(value: "\(totalBallsMade(session))", label: language.text(.historyShotsMade))
+    private func includesNonBallScores(_ session: TrainingSession) -> Bool {
+        session.drillEntries.contains { entry in
+            entry.sets.contains { CueScoreText.isNonBall($0.unitLabel) }
+        }
+    }
+
+    private func statsRow(_ session: TrainingSession, score: CueScoreText) -> some View {
+        let totals = scoreTotals(session)
+        let percent = TrainingSuccessRate.percent(made: totals.made, target: totals.target) ?? 0
+        let made = statItem(value: "\(totals.made)", label: score.metric)
         let sets = statItem(value: "\(totalSets(session))", label: language.text(.historySets))
-        let rate = statItem(value: "\(Int(overallRate(session) * 100))%", label: language.text(.historySuccessRate))
+        let rate = statItem(value: "\(percent)%", label: language.text(.historySuccessRate))
         let minutes = statItem(value: "\(session.totalDurationMinutes)", label: language.text(.historyMinuteUnit))
         let time = statItem(value: timeRange(session), label: language.text(.historyTimeRange))
         let date = statItem(value: dateLabel(session.date), label: language.text(.historyDate))
@@ -330,8 +343,8 @@ struct TrainingDetailView: View {
         let exists = sourceStillExists(session)
         if let model = TrainingSourceBreadcrumbModel.make(
             sourceKind: session.sourceKind,
-            title: session.sourceTitleSnapshot,
-            subtitle: session.sourceSubtitleSnapshot,
+            title: CueRecordText.sourceTitle(session, language: language),
+            subtitle: CueRecordText.sourceSubtitle(session, language: language),
             sourceExists: exists,
             language: language
         ) {
@@ -414,33 +427,45 @@ struct TrainingDetailView: View {
 
     // MARK: - Drill Card
 
-    private func drillCard(_ entry: DrillEntry) -> some View {
-        VStack(alignment: .leading, spacing: Spacing.md) {
+    private func drillCard(_ entry: DrillEntry, scores: CueScoreText) -> some View {
+        let made = entry.sets.reduce(0) { $0 + $1.madeBalls }
+        let target = entry.sets.reduce(0) { $0 + $1.targetBalls }
+        let rate = target > 0 ? Double(made) / Double(target) : 0
+        let name = Text(entry.recordedName(in: language))
+            .fixedSize(horizontal: false, vertical: true)
+            .font(.btHeadline)
+            .foregroundStyle(.btText)
+        let result = HStack(spacing: Spacing.md) {
+            Text(verbatim: scores.recordedScore(made: made, target: target, units: entry.sets.map(\.unitLabel)))
+                .font(.btSubheadline)
+                .foregroundStyle(.btText)
+            Text("\(TrainingSuccessRate.percent(made: made, target: target) ?? 0)%")
+                .font(.btSubheadlineMedium)
+                .foregroundStyle(drillRateColor(rate))
+        }
+        return VStack(alignment: .leading, spacing: Spacing.md) {
             HStack(spacing: Spacing.md) {
                 BTDrillListThumbnail(drillId: entry.drillId)
-                Text(entry.drillNameZh)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .font(.btHeadline)
-                    .foregroundStyle(.btText)
-                Spacer()
-                let made = entry.sets.reduce(0) { $0 + $1.madeBalls }
-                let target = entry.sets.reduce(0) { $0 + $1.targetBalls }
-                let rate = target > 0 ? Double(made) / Double(target) : 0
-                Text("\(made)/\(target)")
-                    .fixedSize()
-                    .font(.btSubheadline)
-                    .foregroundStyle(.btText)
-                Text("\(Int(rate * 100))%")
-                    .fixedSize()
-                    .font(.btSubheadlineMedium)
-                    .foregroundStyle(drillRateColor(rate))
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: Spacing.sm) {
+                        name
+                        Spacer(minLength: 0)
+                        result
+                    }
+                    VStack(alignment: .leading, spacing: Spacing.xs) {
+                        name
+                        result.fixedSize(horizontal: false, vertical: true)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
             }
 
             VStack(spacing: Spacing.md) {
                 ForEach(entry.sets.sorted(by: { $0.setNumber < $1.setNumber }), id: \.id) { drillSet in
                     VStack(alignment: .leading, spacing: Spacing.xs) {
-                        setRow(drillSet)
-                        if let name = drillSet.formationName, !name.isEmpty {
+                        setRow(drillSet, scores: scores)
+                        if let name = CueRecordText.layout(drillSet.formationName, drillID: entry.drillId,
+                                                           token: drillSet.formationToken, language: language), !name.isEmpty {
                             Text(name)
                                 .font(.btCaption)
                                 .foregroundStyle(.btTextSecondary)
@@ -461,8 +486,8 @@ struct TrainingDetailView: View {
                 .fill(Color.btSeparator)
                 .frame(height: 0.5)
 
-            let totalMade = entry.sets.reduce(0) { $0 + $1.madeBalls }
-            Text(language.historyNumber(.historyTotalMade, totalMade))
+            let hasNonBall = entry.sets.contains { CueScoreText.isNonBall($0.unitLabel) }
+            Text(CueScoreText(language: language, includesNonBallScores: hasNonBall).total(made))
                 .font(.btCaption)
                 .foregroundStyle(.btTextSecondary)
         }
@@ -471,22 +496,20 @@ struct TrainingDetailView: View {
         .clipShape(RoundedRectangle(cornerRadius: BTRadius.md))
     }
 
-    private func setRow(_ drillSet: DrillSet) -> some View {
+    private func setRow(_ drillSet: DrillSet, scores: CueScoreText) -> some View {
         HStack {
             Text(language.historyNumber(.historySetNumber, drillSet.setNumber))
                 .font(.btSubheadline)
                 .foregroundStyle(.btTextSecondary)
 
-            Text("\(drillSet.madeBalls)/\(drillSet.targetBalls)")
+            Text(verbatim: scores.recordedScore(made: drillSet.madeBalls, target: drillSet.targetBalls,
+                                                units: [drillSet.unitLabel]))
                 .font(.btSubheadlineMedium)
                 .foregroundStyle(.btText)
                 .padding(.leading, Spacing.lg)
 
+            // DrillSet stores the score, but no per-set confirmation state.
             Spacer()
-
-            Image(systemName: "checkmark.circle.fill")
-                .font(.btTitle2)
-                .foregroundStyle(.btPrimary)
         }
     }
 
@@ -589,25 +612,27 @@ struct TrainingDetailView: View {
     private func shareSummary(_ session: TrainingSession) -> TrainingSessionSummary {
         TrainingSessionSummary(
             date: session.date,
-            planName: sessionTitle,
+            planName: displayTitle,
             durationMinutes: session.totalDurationMinutes,
             completedDrills: session.drillEntries.count,
             totalSets: totalSets(session),
             overallSuccessRate: overallRate(session),
-            drills: session.drillEntries.map { entry in
+            drills: session.historyEntriesInTrainingOrder.map { entry in
                 let orderedSets = entry.sets.sorted { $0.setNumber < $1.setNumber }
                 return .init(
-                    name: entry.drillNameZh,
+                    name: entry.recordedName(in: language),
                     setsCount: entry.sets.count,
                     madeBalls: entry.sets.reduce(0) { $0 + $1.madeBalls },
                     targetBalls: entry.sets.reduce(0) { $0 + $1.targetBalls },
                     drillId: entry.drillId,
                     sets: orderedSets.map {
-                        .init(id: $0.setNumber, madeBalls: $0.madeBalls, targetBalls: $0.targetBalls)
+                        .init(id: $0.setNumber, madeBalls: $0.madeBalls, targetBalls: $0.targetBalls,
+                              unitLabel: $0.unitLabel)
                     }
                 )
             },
-            note: session.note
+            note: session.note,
+            includesNonBallScores: includesNonBallScores(session)
         )
     }
 
@@ -638,6 +663,8 @@ struct TrainingDetailView: View {
                 draft: draft, isPremium: subscriptionManager.isPremium)
             revision += 1
             return nil
+        } catch is TrainingUtilityStore.ScoresChanged {
+            return language.text(.historyScoresChanged)
         } catch {
             PracticeRecoveryDiagnostics.record(error, stage: "history.editScore")
             return language.text(.historyScoreFailed)
@@ -670,8 +697,11 @@ struct TrainingDetailView: View {
         return DrillCategory(rawValue: topCat) ?? .combined
     }
 
-    private func totalBallsMade(_ session: TrainingSession) -> Int {
-        session.drillEntries.flatMap(\.sets).reduce(0) { $0 + $1.madeBalls }
+    private func scoreTotals(_ session: TrainingSession) -> (made: Int, target: Int) {
+        session.drillEntries.lazy.flatMap(\.sets).reduce(into: (made: 0, target: 0)) {
+            $0.made += $1.madeBalls
+            $0.target += $1.targetBalls
+        }
     }
 
     private func totalSets(_ session: TrainingSession) -> Int {
@@ -700,8 +730,7 @@ struct TrainingDetailView: View {
     }
 
     private func overallRate(_ session: TrainingSession) -> Double {
-        let totalMade = session.drillEntries.flatMap(\.sets).reduce(0) { $0 + $1.madeBalls }
-        let totalTarget = session.drillEntries.flatMap(\.sets).reduce(0) { $0 + $1.targetBalls }
+        let (totalMade, totalTarget) = scoreTotals(session)
         guard totalTarget > 0 else { return 0 }
         return Double(totalMade) / Double(totalTarget)
     }

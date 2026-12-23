@@ -111,6 +111,7 @@ final class OnboardingProUITests: XCTestCase {
         screen.lifetime = .keepAlways
         add(screen)
         app.buttons["firstRun.start"].tap()
+        app.alerts["确认年龄范围"].buttons["确认"].tap()
         // iPad exposes top navigation without a TabBar; verify the destination's content.
         XCTAssertTrue(app.buttons["trainingHome.dailyClearance"].waitForExistence(timeout: 15))
         capture("r6-real-home")
@@ -166,6 +167,7 @@ final class OnboardingProUITests: XCTestCase {
         XCTAssertTrue(last.isSelected)
         capturePage("AgeList-last-selected")
         start.tap()
+        app.alerts["确认年龄范围"].buttons["确认"].tap()
         XCTAssertTrue(app.buttons["login.anonymous"].waitForExistence(timeout: 8))
         app.buttons["login.anonymous"].tap()
         XCTAssertTrue(app.buttons["trainingHome.dailyClearance"].waitForExistence(timeout: 15))
@@ -190,9 +192,106 @@ final class OnboardingProUITests: XCTestCase {
     }
 
     @MainActor
+    func testProfileBrandPresentationAndDismissal() {
+        defer { XCUIDevice.shared.orientation = .portrait }
+        for active in [false, true] {
+            let app = XCUIApplication.launchClean(extraArgs: [
+                "-v53.authenticatedProfileFixture", "-v50.inMemoryStore", "-v54.forceLight"
+            ] + (active ? ["-forcePremium"] : []))
+            defer { app.terminate() }
+            app.switchTab(.profile)
+            let entry = app.buttons["profile.subscription"]
+            reveal(entry, in: app)
+            entry.tap()
+            XCTAssertTrue(app.buttons["subscription.catalog.plans"].waitForExistence(timeout: 12))
+            let purchase = app.buttons["subscription.purchase"]
+            if active {
+                XCTAssertFalse(purchase.exists)
+                XCTAssertTrue(app.staticTexts["已解锁 Pro"].exists)
+                capture("profile-status")
+                app.navigationBars.buttons.element(boundBy: 0).tap()
+            } else {
+                XCTAssertTrue(purchase.isHittable)
+                if min(app.frame.width, app.frame.height) >= 700 {
+                    XCUIDevice.shared.orientation = .landscapeLeft
+                    Thread.sleep(forTimeInterval: 1)
+                    XCTAssertGreaterThan(purchase.frame.midX, app.frame.midX)
+                }
+                capture("profile-offer")
+                app.buttons["subscription.close"].tap()
+            }
+            XCTAssertTrue(entry.waitForExistence(timeout: 8))
+            XCTAssertTrue(entry.isHittable)
+        }
+    }
+
+    @MainActor
+    func testBrandEntryAndOffer() throws {
+        XCUIDevice.shared.orientation = .portrait
+        defer { XCUIDevice.shared.orientation = .portrait }
+        let session = try storeSession()
+        defer { session.clearTransactions() }
+        let app = XCUIApplication.launchClean(extraArgs: ["-subscription.preview", "-v50.inMemoryStore"])
+        defer { app.terminate() }
+        let product = app.buttons["subscription.product.com.youbilliards.cuephys.premium.lifetime"]
+        // Artwork and the catalogue must remain available even when StoreKit is offline.
+        let retry = app.buttons["subscription.retry"]
+        let offered = product.waitForExistence(timeout: 4)
+        if !offered {
+            XCTAssertTrue(retry.waitForExistence(timeout: 8))
+            XCTAssertTrue(app.buttons["subscription.purchase"].label.contains("重新加载"))
+        }
+        let purchase = app.buttons["subscription.purchase"]
+        XCTAssertTrue(purchase.isHittable)
+        let isPad = min(app.frame.width, app.frame.height) >= 700
+        if isPad {
+            XCUIDevice.shared.orientation = .landscapeRight
+            Thread.sleep(forTimeInterval: 0.7)
+            XCUIDevice.shared.orientation = .portrait
+            Thread.sleep(forTimeInterval: 1.0)
+            XCTAssertTrue(app.wait(for: .runningForeground, timeout: 3))
+            XCTAssertLessThan(app.frame.width, app.frame.height)
+        }
+        capture("offer-portrait")
+        if isPad {
+            XCUIDevice.shared.orientation = .landscapeLeft
+            Thread.sleep(forTimeInterval: 1.0)
+            XCTAssertTrue(purchase.isHittable)
+            XCTAssertGreaterThan(app.frame.width, app.frame.height)
+            capture("offer-landscape")
+        }
+        for (id, number) in [("plans", "9"), ("drills", "30"), ("tools", "8")] {
+            let row = app.buttons["subscription.catalog.\(id)"]
+            XCTAssertTrue(row.waitForExistence(timeout: 6))
+            XCTAssertTrue(row.label.contains(number), row.label)
+            row.tap()
+            let done = app.buttons["subscription.catalog.done"]
+            XCTAssertTrue(done.waitForExistence(timeout: 6))
+            capture("catalog-\(id)")
+            done.tap()
+        }
+        XCTAssertTrue(purchase.isHittable)
+        app.terminate()
+        let tour = XCUIApplication.launchClean(extraArgs: ["-intro.preview", "-v50.inMemoryStore"])
+        defer { tour.terminate() }
+        let playback = tour.buttons["onboarding.playback"]
+        XCTAssertTrue(playback.waitForExistence(timeout: 12))
+        playback.tap()
+        capture("tour-held")
+        playback.tap()
+        tour.buttons["onboarding.continue"].tap()
+        XCTAssertTrue(tour.staticTexts["onboarding.title.1"].waitForExistence(timeout: 5))
+        XCUIDevice.shared.orientation = .portrait
+        if isPad { Thread.sleep(forTimeInterval: 1.0) }
+        XCTAssertTrue(tour.buttons["onboarding.continue"].isHittable)
+        XCTAssertLessThan(tour.frame.width, tour.frame.height)
+        capture("tour-return-portrait")
+    }
+
+    @MainActor
     func testTourPresentation() {
         let app = XCUIApplication.launchClean(extraArgs: ["-intro.preview", "-v54.forceLight", "-v50.inMemoryStore"])
-        XCTAssertTrue(app.staticTexts["CuePhys：台球训练"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["onboarding.playback"].waitForExistence(timeout: 8))
         for index in 0..<6 {
             XCTAssertTrue(app.staticTexts["onboarding.title.\(index)"].waitForExistence(timeout: 8))
             let art = app.descendants(matching: .any)["onboarding.image.\(index)"].firstMatch
@@ -200,7 +299,15 @@ final class OnboardingProUITests: XCTestCase {
             XCTAssertTrue(app.buttons["onboarding.continue"].isHittable)
             XCTAssertLessThanOrEqual(art.frame.maxX, app.frame.maxX + 1)
             XCTAssertGreaterThanOrEqual(art.frame.minX, app.frame.minX - 1)
-            capture("r6-intro-\(index)")
+            if index == 4 {
+                let angle = app.buttons["onboarding.angle"]
+                XCTAssertTrue(angle.isHittable)
+                angle.tap()
+                XCTAssertEqual(angle.label, "跟拍")
+                capture("tour-overhead")
+                angle.tap()
+            }
+            capture("tour-intro-\(index)")
             if index < 5 { app.buttons["onboarding.continue"].tap() }
         }
         app.buttons["onboarding.back"].tap()
@@ -239,6 +346,7 @@ final class OnboardingProUITests: XCTestCase {
         app.buttons["firstRun.gender.female"].tap()
         app.buttons["firstRun.ageBand.under14"].tap()
         app.buttons["firstRun.start"].tap()
+        app.alerts["确认年龄范围"].buttons["确认"].tap()
         XCTAssertTrue(app.buttons["trainingHome.dailyClearance"].waitForExistence(timeout: 15))
         XCTAssertFalse(app.datePickers["firstRun.birthday"].exists)
     }
@@ -330,13 +438,19 @@ final class OnboardingProUITests: XCTestCase {
     /// Short, reversible drags avoid skipping a tall card at accessibility sizes.
     @MainActor
     private func revealProElement(_ element: XCUIElement, in app: XCUIApplication,
-                                  scrollID: String = "subscription.scroll") {
+                                  scrollID: String = "subscription.scroll",
+                                  including message: XCUIElement? = nil) {
         let scroll = app.scrollViews.matching(NSPredicate(format: "identifier == %@", scrollID)).firstMatch
         for _ in 0..<80 {
-            let top = scroll.frame.minY + 8
+            let top = scroll.frame.minY + (scrollID == "subscription.scroll" && scroll.frame.width == app.frame.width ? 60 : 8)
             let purchase = app.buttons.matching(NSPredicate(format: "identifier == %@", "subscription.purchase")).firstMatch
             let bottom = (purchase.exists ? purchase.frame.minY : scroll.frame.maxY) - 8
-            let frame = element.frame
+            // Center the whole failure notice with its action. Centering only
+            // the button can scroll the first lines under the header at AX5.
+            var frame = element.frame
+            if let message, message.exists {
+                frame = frame.union(message.frame)
+            }
             if element.exists && element.isHittable && frame.minY >= top && frame.maxY <= bottom { return }
             // safeAreaInset overlays part of the UIScrollView's accessibility frame.
             // Keep gestures inside the visible body, especially when the CTA wraps.
@@ -364,7 +478,7 @@ final class OnboardingProUITests: XCTestCase {
             XCTAssertTrue(lifetime.waitForExistence(timeout: 12))
             XCTAssertFalse(pro.buttons["subscription.product.com.youbilliards.cuephys.premium.monthly"].exists)
             XCTAssertFalse(pro.buttons["subscription.product.com.youbilliards.cuephys.premium.yearly"].exists)
-            reveal(lifetime, in: pro)
+            revealProElement(lifetime, in: pro)
             lifetime.tap()
             XCTAssertTrue(lifetime.isSelected)
             XCTAssertTrue(pro.buttons["subscription.purchase"].label.contains("一次性"))
@@ -443,7 +557,7 @@ final class OnboardingProUITests: XCTestCase {
         subscription.tap()
         let selected = app.buttons["subscription.product.com.youbilliards.cuephys.premium.\(product)"]
         XCTAssertTrue(selected.waitForExistence(timeout: 12))
-        reveal(selected, in: app)
+        revealProElement(selected, in: app)
         XCTAssertFalse(app.buttons["subscription.product.com.youbilliards.cuephys.premium.monthly"].exists)
         XCTAssertFalse(app.buttons["subscription.product.com.youbilliards.cuephys.premium.yearly"].exists)
         selected.tap()
@@ -500,10 +614,11 @@ final class OnboardingProUITests: XCTestCase {
                 revealProElement(heading, in: app)
                 capture("\(appearance)-pro-large-\(group)")
             }
-            let terms = app.descendants(matching: .any).matching(NSPredicate(format: "label == '服务条款'")).firstMatch
+            let terms = app.descendants(matching: .any).matching(identifier: "subscription.terms").firstMatch
             let unpublished = app.staticTexts["法律文件链接待发布"]
             revealProElement(terms.exists ? terms : unpublished, in: app)
             if terms.exists {
+                XCTAssertEqual(terms.label, "用户协议")
                 XCTAssertTrue(terms.isHittable)
                 XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label == '隐私政策'")).firstMatch.isHittable)
             } else {
@@ -763,5 +878,424 @@ final class OnboardingProUITests: XCTestCase {
         attachment.name = name
         attachment.lifetime = .keepAlways
         add(attachment)
+    }
+}
+
+@MainActor
+extension OnboardingProUITests {
+    private func recordMembership(_ app: XCUIApplication, _ scene: String, _ language: String) {
+        let name = "language-membership-\(scene)-\(language)"
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = name
+        let tree = XCTAttachment(string: app.debugDescription)
+        tree.name = name + "-accessibility"
+        for item in [screenshot, tree] {
+            item.lifetime = .keepAlways
+            add(item)
+        }
+    }
+
+    private func membershipApp(_ language: String, _ flags: [String], locale: String = "zh_CN") -> XCUIApplication {
+        let app = XCUIApplication.launchClean(extraArgs: [
+            "-app.language.v1", language, "-v50.inMemoryStore", "-auth.deviceGuestID", UUID().uuidString
+        ] + flags, locale: locale)
+        let later = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.buttons["以后"]
+        if later.waitForExistence(timeout: 1) { later.tap() }
+        return app
+    }
+
+    func testMembershipChineseLegalLinksStayAbovePurchaseBar() throws {
+        let session = try storeSession()
+        defer { session.clearTransactions() }
+        for (language, terms, privacy) in [
+            ("zh-Hans", "用户协议", "隐私政策"),
+            ("zh-Hant", "使用者條款", "隱私權政策")
+        ] {
+            let app = membershipApp(language, ["-subscription.preview", "-v53.authenticatedProfileFixture"])
+            defer { app.terminate() }
+            let action = app.buttons["subscription.purchase"]
+            guard action.waitForExistence(timeout: 20) else { return XCTFail("Purchase bar missing") }
+            let links = app.descendants(matching: .any)
+            let agreement = links.matching(identifier: "subscription.terms").firstMatch
+            let policy = links.matching(identifier: "subscription.privacy").firstMatch
+            revealProElement(policy, in: app)
+            for (link, label) in [(agreement, terms), (policy, privacy)] {
+                XCTAssertEqual(link.label, label)
+                XCTAssertTrue(link.isHittable && app.frame.contains(link.frame))
+                XCTAssertGreaterThanOrEqual(link.frame.height, 44)
+                XCTAssertLessThanOrEqual(link.frame.maxY, action.frame.minY)
+            }
+            XCTAssertFalse(agreement.frame.intersects(policy.frame))
+            recordMembership(app, "legal", language)
+            XCTAssertTrue(session.allTransactions().isEmpty)
+        }
+    }
+
+    func testMembershipOfferLanguages() throws {
+        let session = try storeSession()
+        defer { session.clearTransactions() }
+        for (language, restore, pricePrefix, priceSuffix, benefit) in [
+            ("zh-Hans", "恢复购买", "解锁 Pro · ", " / 一次性", "每日清台不限局数"),
+            ("zh-Hant", "恢復購買", "解鎖 Pro · ", " / 一次付清", "每日清檯不限局數"),
+            ("en", "Restore Purchases", "Unlock Pro · ", " once", "Unlimited Daily Runout racks")
+        ] {
+            let app = membershipApp(language, ["-subscription.preview", "-v53.authenticatedProfileFixture"])
+            defer { app.terminate() }
+            let plan = app.buttons["subscription.product.com.youbilliards.cuephys.premium.lifetime"]
+            guard plan.waitForExistence(timeout: 20) else { return XCTFail("Lifetime plan missing") }
+            let action = app.buttons["subscription.purchase"]
+            expectation(for: NSPredicate(format: "enabled == true AND label BEGINSWITH %@ AND label ENDSWITH %@",
+                                         pricePrefix, priceSuffix), evaluatedWith: action)
+            waitForExpectations(timeout: 8)
+            XCTAssertTrue(plan.isSelected)
+            let label = action.label
+            XCTAssertTrue(label.hasPrefix(pricePrefix) && label.hasSuffix(priceSuffix), label)
+            let price = String(label.dropFirst(pricePrefix.count).dropLast(priceSuffix.count))
+            XCTAssertTrue(price.contains(where: { $0.isNumber }) && plan.label.contains(price), plan.label)
+            XCTAssertTrue(action.isHittable)
+            let button = app.buttons["subscription.restore"]
+            XCTAssertEqual(button.label, restore)
+            XCTAssertGreaterThanOrEqual(button.frame.height, 44)
+            let close = app.buttons["subscription.close"]
+            XCTAssertTrue(button.isHittable && close.isHittable)
+            XCTAssertGreaterThanOrEqual(close.frame.width, 44)
+            XCTAssertGreaterThanOrEqual(close.frame.height, 44)
+            recordMembership(app, "offer", language)
+            let item = app.scrollViews["subscription.scroll"].descendants(matching: .any)
+                .matching(NSPredicate(format: "identifier == %@", "subscription.feature.daily")).firstMatch
+            guard item.waitForExistence(timeout: 5) else { return XCTFail("Daily benefit missing") }
+            revealProElement(item, in: app)
+            XCTAssertTrue(item.isHittable)
+            XCTAssertTrue(item.label.contains(benefit), item.label)
+            recordMembership(app, "benefits", language)
+            button.tap()
+            XCTAssertTrue(app.alerts[restore].waitForExistence(timeout: 12))
+            let empty = ["zh-Hans": "未找到可恢复的购买记录", "zh-Hant": "找不到可恢復的購買紀錄",
+                         "en": "No purchases were found to restore."]
+            XCTAssertTrue(app.alerts.staticTexts[try XCTUnwrap(empty[language])].exists)
+            recordMembership(app, "empty", language)
+            XCTAssertTrue(session.allTransactions().isEmpty)
+        }
+    }
+
+    private func assertMembershipHitArea(_ frame: CGRect, file: StaticString = #filePath, line: UInt = #line) {
+        // AX subtracts fractional screen coordinates. Allow one ULP of the
+        // larger edge, enough for 43.99999999999994 pt but not a missing pixel.
+        XCTAssertGreaterThanOrEqual(frame.height + max(frame.minY.ulp, frame.maxY.ulp), 44, file: file, line: line)
+        XCTAssertGreaterThanOrEqual(frame.width + max(frame.minX.ulp, frame.maxX.ulp), 44, file: file, line: line)
+    }
+
+    func testMembershipMonthlyStatusAndUpgradeInThreeLanguages() async throws {
+        try await verifyExistingSubscription(annual: false)
+    }
+
+    func testMembershipAnnualStatusAndUpgradeInThreeLanguages() async throws {
+        try await verifyExistingSubscription(annual: true)
+    }
+
+    private func verifyExistingSubscription(annual: Bool) async throws {
+        continueAfterFailure = false
+        let session = try storeSession()
+        defer {
+            session.clearTransactions()
+            session.resetToDefaultState()
+        }
+        session.timeRate = .realTime
+        let term = annual ? "yearly" : "monthly"
+        let id = "com.youbilliards.cuephys.premium." + term
+        let transaction = try await session.buyProduct(identifier: id,
+                                                       options: [.appAccountToken(profileFixturePurchaseToken)])
+        XCUIApplication().terminate()
+        XCTAssertEqual(transaction.productID, id)
+        let expiration = try XCTUnwrap(transaction.expirationDate)
+        XCTAssertGreaterThan(expiration, transaction.purchaseDate)
+        for (code, locale, title, type, manage, upgrade, prefix, suffix) in [
+            ("en", annual ? "en_GB" : "en_US", "Manage subscription",
+             annual ? "Annual subscription" : "Monthly subscription",
+             "Manage subscription", "Upgrade to lifetime Pro", "Unlock Pro · ", " once"),
+            ("zh-Hant", "zh_TW", "管理訂閱", annual ? "年度訂閱" : "月度訂閱",
+             "管理訂閱", "升級終身 Pro", "解鎖 Pro · ", " / 一次付清"),
+            ("zh-Hans", "zh_CN", "订阅管理", annual ? "年度订阅" : "月度订阅",
+             "管理订阅", "升级终身 Pro", "解锁 Pro · ", " / 一次性")
+        ] {
+            let formatter = DateFormatter()
+            formatter.locale = Locale(identifier: locale)
+            formatter.dateFormat = code == "en" ? (annual ? "d MMM yyyy" : "MMM d, yyyy") : "yyyy年M月d日"
+            let active = (code == "en" ? "Valid until " : "有效至 ") + formatter.string(from: expiration)
+            print("MembershipExpiration", term, code, locale, expiration.timeIntervalSince1970, active)
+            let app = membershipApp(code, ["-v53.authenticatedProfileFixture"], locale: locale)
+            defer { app.terminate() }
+            XCTAssertTrue(app.buttons["trainingHome.dailyClearance"].waitForExistence(timeout: 40))
+            if code == "en" {
+                let tab = app.descendants(matching: .any).matching(identifier: "Profile").firstMatch
+                XCTAssertTrue(tab.waitForExistence(timeout: 10))
+                tab.tap()
+            } else {
+                app.switchTab(.profile)
+            }
+            let entry = app.buttons["profile.subscription"]
+            reveal(entry, in: app)
+            let ready = expectation(for: NSPredicate(format: "label CONTAINS %@", active), evaluatedWith: entry)
+            await fulfillment(of: [ready], timeout: 12)
+            recordMembership(app, term + "-profile", code)
+            entry.tap()
+            let bar = app.navigationBars[title]
+            XCTAssertTrue(bar.waitForExistence(timeout: 10))
+            let renewal = app.staticTexts[active].firstMatch
+            let option = app.buttons["subscription.upgradeLifetime"]
+            XCTAssertTrue(renewal.waitForExistence(timeout: 8))
+            recordMembership(app, term + "-status", code)
+            XCTAssertTrue(renewal.isHittable && app.staticTexts[type].firstMatch.isHittable)
+            let management = app.buttons["subscription.manage"]
+            XCTAssertEqual(management.label, manage)
+            XCTAssertTrue(management.isHittable)
+            assertMembershipHitArea(management.frame)
+            XCTAssertLessThanOrEqual(renewal.frame.maxY, management.frame.minY)
+            XCTAssertLessThanOrEqual(management.frame.maxY, option.frame.minY)
+            XCTAssertFalse(app.buttons["subscription.purchase"].exists)
+            revealProElement(option, in: app, scrollID: "subscription.statusScroll")
+            XCTAssertTrue(option.label.contains(upgrade), option.label)
+            option.tap()
+            let card = app.buttons["subscription.product.com.youbilliards.cuephys.premium.lifetime"]
+            let footer = app.buttons["subscription.purchase"]
+            let available = expectation(for: NSPredicate(
+                format: "enabled == true AND label BEGINSWITH %@ AND label ENDSWITH %@", prefix, suffix),
+                evaluatedWith: footer)
+            await fulfillment(of: [available], timeout: 12)
+            revealProElement(card, in: app)
+            recordMembership(app, term + "-upgrade", code)
+            XCTAssertTrue(card.isSelected && card.isHittable && footer.isHittable)
+            XCTAssertFalse(app.buttons["subscription.product.com.youbilliards.cuephys.premium.monthly"].exists)
+            XCTAssertFalse(app.buttons["subscription.product.com.youbilliards.cuephys.premium.yearly"].exists)
+            let price = String(footer.label.dropFirst(prefix.count).dropLast(suffix.count))
+            XCTAssertTrue(price.contains(where: { $0.isNumber }) && card.label.contains(price))
+            // Inspect the offer and dismiss it without buying or opening external subscription management.
+            app.buttons["subscription.close"].tap()
+            XCTAssertTrue(footer.waitForNonExistence(timeout: 8))
+            XCTAssertTrue(renewal.isHittable && option.exists)
+            bar.buttons.firstMatch.tap()
+            XCTAssertTrue(entry.waitForExistence(timeout: 8))
+            XCTAssertTrue(entry.label.contains(active))
+            XCTAssertEqual(session.allTransactions().map(\.productIdentifier), [id])
+        }
+    }
+
+    func testMembershipStatusLanguages() async throws {
+        let session = try storeSession()
+        defer { session.clearTransactions() }
+        _ = try await session.buyProduct(identifier: "com.youbilliards.cuephys.premium.lifetime",
+                                         options: [.appAccountToken(profileFixturePurchaseToken)])
+        // A local StoreKit purchase may launch the app without the language fixture.
+        XCUIApplication().terminate()
+        for (language, title, active, restored, confirm) in [
+            ("zh-Hans", "Pro 权益", "永久有效", "已恢复购买，Pro 功能已解锁", "确定"),
+            ("zh-Hant", "Pro 權益", "永久有效", "已恢復購買，Pro 功能已解鎖", "確定"),
+            ("en", "Pro benefits", "Lifetime access", "Purchases restored. Pro is unlocked.", "OK")
+        ] {
+            let app = membershipApp(language, ["-v53.authenticatedProfileFixture"])
+            defer { app.terminate() }
+            XCTAssertTrue(app.buttons["trainingHome.dailyClearance"].waitForExistence(timeout: 40))
+            if language == "en" {
+                let tab = app.descendants(matching: .any).matching(identifier: "Profile").firstMatch
+                XCTAssertTrue(tab.waitForExistence(timeout: 10))
+                tab.tap()
+            } else {
+                app.switchTab(.profile)
+            }
+            let entry = app.buttons["profile.subscription"]
+            reveal(entry, in: app)
+            let ready = expectation(for: NSPredicate(format: "label CONTAINS %@", active), evaluatedWith: entry)
+            await fulfillment(of: [ready], timeout: 12)
+            entry.tap()
+            XCTAssertTrue(app.staticTexts[active].waitForExistence(timeout: 10))
+            XCTAssertFalse(app.buttons["subscription.upgradeLifetime"].exists)
+            XCTAssertFalse(app.buttons["subscription.purchase"].exists)
+            recordMembership(app, "active", language)
+            let bar = app.navigationBars[title]
+            let back = bar.buttons.firstMatch
+            let expectedBack = language == "en" ? "Back" : "返回"
+            XCTAssertTrue(back.waitForExistence(timeout: 8))
+            XCTAssertEqual(back.label, expectedBack)
+            let restore = app.buttons["subscription.statusRestore"]
+            revealProElement(restore, in: app, scrollID: "subscription.statusScroll")
+            XCTAssertTrue(restore.isHittable)
+            restore.tap()
+            XCTAssertTrue(app.alerts.staticTexts[restored].waitForExistence(timeout: 12))
+            recordMembership(app, "restored", language)
+            XCTAssertEqual(session.allTransactions().filter { $0.state == .purchased }.count, 1)
+            let dismiss = app.alerts.buttons[confirm]
+            XCTAssertTrue(dismiss.waitForExistence(timeout: 5))
+            dismiss.tap()
+            XCTAssertTrue(app.alerts.firstMatch.waitForNonExistence(timeout: 8))
+            XCTAssertEqual(back.label, expectedBack)
+            XCTAssertTrue(back.isHittable)
+            back.tap()
+            XCTAssertTrue(bar.waitForNonExistence(timeout: 8))
+            XCTAssertTrue(entry.waitForExistence(timeout: 8))
+            XCTAssertTrue(entry.label.contains(active))
+            recordMembership(app, "return", language)
+        }
+    }
+
+    func testMembershipReturnsFromLoginWithoutAutomaticPurchase() throws {
+        let session = try storeSession()
+        defer { session.clearTransactions() }
+        let app = membershipApp("en", ["-syncRepair.loginSheet"])
+        defer { app.terminate() }
+        XCTAssertTrue(app.buttons["trainingHome.dailyClearance"].waitForExistence(timeout: 40))
+        let tab = app.descendants(matching: .any).matching(identifier: "Profile").firstMatch
+        XCTAssertTrue(tab.waitForExistence(timeout: 10))
+        tab.tap()
+        let promotion = app.buttons["profile.proPromotion"]
+        reveal(promotion, in: app)
+        promotion.tap()
+        let plan = app.buttons["subscription.product.com.youbilliards.cuephys.premium.lifetime"]
+        guard plan.waitForExistence(timeout: 20) else { return XCTFail("Missing guest plan") }
+        let purchase = app.buttons["subscription.purchase"]
+        expectation(for: NSPredicate(format: "enabled == true AND label BEGINSWITH %@", "Unlock Pro · "),
+                    evaluatedWith: purchase)
+        waitForExpectations(timeout: 8)
+        let priceLabel = purchase.label
+        purchase.tap()
+        let apple = app.buttons["login.apple"]
+        XCTAssertTrue(apple.waitForExistence(timeout: 10))
+        for _ in 0..<5 where !apple.isHittable { app.swipeUp() }
+        apple.tap()
+        let age = app.buttons["I’m 14 or older"]
+        if age.waitForExistence(timeout: 3) { age.tap() }
+        let consent = app.alerts["Turn on cloud sync?"]
+        guard consent.waitForExistence(timeout: 12) else { return XCTFail("Missing cloud sync choice") }
+        recordMembership(app, "login-consent", "en")
+        consent.buttons["Keep local"].tap()
+        guard plan.waitForExistence(timeout: 12) else { return XCTFail("Plan was not restored") }
+        expectation(for: NSPredicate(format: "enabled == true AND label == %@", priceLabel), evaluatedWith: purchase)
+        waitForExpectations(timeout: 8)
+        XCTAssertTrue(plan.isSelected)
+        XCTAssertFalse(apple.exists)
+        XCTAssertFalse(app.staticTexts["Sign in to CuePhys to buy or restore your lifetime membership."].exists)
+        XCTAssertTrue(app.buttons["subscription.restore"].isHittable)
+        XCTAssertTrue(session.allTransactions().isEmpty)
+        recordMembership(app, "login-return", "en")
+    }
+
+    func testMembershipLargeTextAndGuestLogin() throws {
+        let session = try storeSession()
+        defer { session.clearTransactions() }
+        let app = membershipApp("en", ["-subscription.preview", "-syncRepair.loginSheet",
+            "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
+        defer { app.terminate() }
+        let plan = app.buttons["subscription.product.com.youbilliards.cuephys.premium.lifetime"]
+        guard plan.waitForExistence(timeout: 20) else { return XCTFail("No StoreKit product") }
+        let purchase = app.buttons["subscription.purchase"]
+        expectation(for: NSPredicate(format: "enabled == true AND label BEGINSWITH %@", "Unlock Pro · "),
+                    evaluatedWith: purchase)
+        waitForExpectations(timeout: 8)
+        recordMembership(app, "large", "en")
+        revealProElement(plan, in: app)
+        XCTAssertTrue(plan.isHittable && purchase.isHittable)
+        XCTAssertLessThanOrEqual(plan.frame.maxY, purchase.frame.minY)
+        recordMembership(app, "price-large", "en")
+        let scroll = app.scrollViews["subscription.scroll"]
+        // Advance through the long catalog without flicking the pinned footer.
+        let bottom = app.buttons["subscription.simulatorLogin"]
+        for _ in 0..<16 where !bottom.isHittable {
+            let start = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.48))
+            let end = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.05))
+            start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .fast, thenHoldForDuration: 0)
+        }
+        let privacy = scroll.descendants(matching: .any).matching(identifier: "subscription.privacy").firstMatch
+        if privacy.exists {
+            let terms = scroll.descendants(matching: .any).matching(identifier: "subscription.terms").firstMatch
+            revealProElement(terms, in: app)
+            XCTAssertTrue(terms.isHittable)
+            XCTAssertEqual(terms.label, "User Agreement")
+            revealProElement(privacy, in: app)
+            XCTAssertTrue(privacy.isHittable)
+            XCTAssertEqual(privacy.label, "Privacy Policy")
+        } else {
+            let unpublished = app.staticTexts["Legal links aren’t available yet."]
+            guard unpublished.exists else { return XCTFail("Missing legal links and fallback") }
+            revealProElement(unpublished, in: app)
+            XCTAssertTrue(unpublished.isHittable)
+        }
+        recordMembership(app, "legal-large", "en")
+        app.buttons["subscription.restore"].tap()
+        XCTAssertTrue(app.buttons["login.anonymous"].waitForExistence(timeout: 12))
+        recordMembership(app, "login-large", "en")
+        XCTAssertTrue(session.allTransactions().isEmpty)
+    }
+}
+
+@MainActor
+extension OnboardingProUITests {
+    func testLocalizedProductFailureAndInlineRetry() async throws {
+        try await exerciseProductRetry(fromFooter: false)
+    }
+
+    func testLocalizedProductFailureAndFooterRetry() async throws {
+        try await exerciseProductRetry(fromFooter: true)
+    }
+
+    private func exerciseProductRetry(fromFooter: Bool) async throws {
+        continueAfterFailure = false
+        let session = try storeSession()
+        defer {
+            session.resetToDefaultState()
+            session.clearTransactions()
+        }
+        let path = fromFooter ? "footer" : "inline"
+        for (code, message, retry, reload, prefix, suffix) in [
+            ("zh-Hans", "模拟器没有返回会员商品。请检查 StoreKit 配置后重新加载。", "重新加载", "重新加载会员商品", "解锁 Pro · ", " / 一次性"),
+            ("zh-Hant", "模擬器未傳回會員商品。請檢查 StoreKit 設定後重新載入。", "重新載入", "重新載入會員商品", "解鎖 Pro · ", " / 一次付清"),
+            ("en", "The simulator returned no membership products. Check the StoreKit configuration and reload.", "Reload", "Reload membership", "Unlock Pro · ", " once")
+        ] {
+            // With the local catalog on iOS 26.2, this yields an empty
+            // product list. A thrown error has a separate message.
+            try await session.setSimulatedError(.generic(.unknown), forAPI: .loadProducts)
+            let failure = await session.simulatedError(forAPI: .loadProducts)
+            XCTAssertNotNil(failure)
+            var flags = ["-subscription.preview", "-v53.authenticatedProfileFixture"]
+            if fromFooter && code == "en" {
+                flags += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+            }
+            let app = membershipApp(code, flags)
+            defer { app.terminate() }
+            let bar = app.buttons["subscription.purchase"]
+            let inline = app.buttons["subscription.retry"]
+            let plan = app.buttons["subscription.product.com.youbilliards.cuephys.premium.lifetime"]
+            let error = app.staticTexts[message].firstMatch
+            guard inline.waitForExistence(timeout: 20) else {
+                recordMembership(app, "unexpected-\(path)", code)
+                return XCTFail("Missing retry option for \(code)")
+            }
+            revealProElement(inline, in: app, including: error)
+            recordMembership(app, "failed-\(path)", code)
+            XCTAssertEqual(inline.label, retry)
+            XCTAssertTrue(error.exists && error.isHittable)
+            XCTAssertGreaterThanOrEqual(error.frame.minY, app.scrollViews["subscription.scroll"].firstMatch.frame.minY)
+            XCTAssertLessThanOrEqual(error.frame.maxY, inline.frame.minY)
+            assertMembershipHitArea(inline.frame)
+            XCTAssertLessThanOrEqual(inline.frame.maxY, bar.frame.minY)
+            XCTAssertEqual(bar.label, reload)
+            XCTAssertTrue(bar.isEnabled && bar.isHittable)
+            XCTAssertFalse(plan.exists)
+            try await session.setSimulatedError(nil, forAPI: .loadProducts)
+            let cleared = await session.simulatedError(forAPI: .loadProducts)
+            XCTAssertNil(cleared)
+            // No product is selected. Only the reload action may run on this tap.
+            guard bar.label == reload, !plan.exists else { return XCTFail("Unexpected product before retry") }
+            (fromFooter ? bar : inline).tap()
+            let offer = XCTNSPredicateExpectation(
+                predicate: NSPredicate(format: "enabled == true AND label BEGINSWITH %@ AND label ENDSWITH %@", prefix, suffix),
+                object: bar)
+            await fulfillment(of: [offer], timeout: 15)
+            XCTAssertTrue(plan.exists)
+            XCTAssertFalse(error.exists || inline.exists)
+            let price = String(bar.label.dropFirst(prefix.count).dropLast(suffix.count))
+            XCTAssertTrue(price.contains(where: { $0.isNumber }) && plan.label.contains(price))
+            revealProElement(plan, in: app)
+            recordMembership(app, "reloaded-\(path)", code)
+            XCTAssertTrue(session.allTransactions().isEmpty)
+        }
     }
 }

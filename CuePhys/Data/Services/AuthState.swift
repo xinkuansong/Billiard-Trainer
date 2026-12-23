@@ -127,10 +127,50 @@ struct KeychainAuthCredentialStore: AuthCredentialStore {
     func clearAll() { KeychainService.clearAll() }
 }
 
+/// Keep the result of the operation, never a server message or the language at completion.
+struct AccountNotice: Equatable {
+    let title: CueLanguage.Key
+    private let messages: [CueLanguage.Key]
+    var requiredKeys: [CueLanguage.Key] { [title, .syncNoticeOK] + messages }
+
+    private init(title: CueLanguage.Key, messages: [CueLanguage.Key]) {
+        self.title = title
+        self.messages = messages
+    }
+
+    static let inspectionFailed = Self(title: .syncFailureTitle, messages: [.syncInspectionFailed])
+    static let migrationFailed = Self(title: .syncFailureTitle, messages: [.syncMigrationFailed])
+    static let syncIncomplete = Self(title: .syncFailureTitle, messages: [.syncIncomplete])
+
+    /// The account is already deleted. No alert when there is nothing left to report.
+    static func deletion(appleRevocation: String?, wasAppleUser: Bool,
+                         localDataPreserved: Bool, clearedAvatarCache: Bool) -> Self? {
+        var messages: [CueLanguage.Key] = []
+        if appleRevocation == "pending" {
+            messages.append(.deletionApplePending)
+        } else if appleRevocation == "manual" ||
+                    (wasAppleUser && (appleRevocation == nil || appleRevocation == "alreadyDeleted")) {
+            messages.append(.deletionAppleManual)
+        }
+        if !localDataPreserved {
+            messages.append(.deletionGuestRecovery)
+        } else if !clearedAvatarCache {
+            messages.append(.deletionAvatarCache)
+        }
+        return messages.isEmpty ? nil : Self(title: .deletionComplete, messages: messages)
+    }
+
+    func message(in language: CueLanguage) -> String {
+        messages.map { language.text($0) }.joined(separator: "\n")
+    }
+}
+
 @MainActor
 final class AuthState: ObservableObject {
     @Published private(set) var phase: AuthPhase = .launching
-    @Published var errorMessage: String?
+    @Published var accountNotice: AccountNotice?
+    // RootView also waits for post-deletion notices before presenting another sheet.
+    var errorMessage: String? { accountNotice?.message(in: .simplified) }
     @Published var showMigrationPrompt: Bool = false
     @Published var pendingMigration: Bool = false
     @Published var showCloudSyncPrompt = false
@@ -165,8 +205,14 @@ final class AuthState: ObservableObject {
         return birthday > cutoff
     }
 
-    var localTrainingOnly: Bool {
-        if defaults.string(forKey: Self.localOnlyDayKey(in: defaults)) == Self.beijingDay() { return true }
+    // Keep a birthday-based denial distinct from a guest's editable age answer.
+    // A rejected account may no longer be the trusted local owner after sign-out.
+    private var birthdayRestrictionDayKey: String {
+        "profile.birthdayRestrictionDay." + DeviceGuestIdentity.ownerKey(in: defaults)
+    }
+
+    private var restrictedByBirthday: Bool {
+        if defaults.string(forKey: birthdayRestrictionDayKey) == Self.beijingDay() { return true }
         let guest = DeviceGuestIdentity.ownerKey(in: defaults)
         var owners = [guest]
         if let account = credentials.trustedLocalAccount { owners.append(OwnerKey.account(account.userID)) }
@@ -175,20 +221,41 @@ final class AuthState: ObservableObject {
         }
     }
 
+    var localTrainingOnly: Bool {
+        defaults.string(forKey: Self.localOnlyDayKey(in: defaults)) == Self.beijingDay() || restrictedByBirthday
+    }
+
+    /// Only the signed-out login page can ask again. Guest features remain local-only.
+    var canStartLogin: Bool {
+        if phase == .signedOut && hasExitedGuestMode { return !restrictedByBirthday }
+        return !localTrainingOnly
+    }
+
     var hasEligibleGuestAgeAnswer: Bool {
         canImportGuestData && !localTrainingOnly && GuestAgeAnswer.eligibleBand(in: defaults) != nil
     }
 
     private var guestLocalOnlyKey: String { "localTrainingOnly." + DeviceGuestIdentity.ownerKey(in: defaults) }
+    // Exiting changes the entry screen, never the guest owner or its age/transfer policy.
+    private var guestExitKey: String { "auth.guestExited." + DeviceGuestIdentity.ownerKey(in: defaults) }
+    var hasExitedGuestMode: Bool {
+        (phase == .launching || phase == .signedOut) && defaults.bool(forKey: guestExitKey)
+    }
+    var canExitGuestMode: Bool {
+        isAnonymous || (phase == .signedOut && !hasExitedGuestMode)
+    }
     var canImportGuestData: Bool { !defaults.bool(forKey: guestLocalOnlyKey) }
 
     func keepGuestDataLocal() {
         defaults.set(true, forKey: guestLocalOnlyKey)
     }
 
-    func chooseLocalTrainingForAge() {
+    func chooseLocalTrainingForAge(underageBirthday: Bool = false) {
         keepGuestDataLocal()
         GuestAgeAnswer.clear(in: defaults)
+        if underageBirthday || restrictedByBirthday {
+            defaults.set(Self.beijingDay(), forKey: birthdayRestrictionDayKey)
+        }
         defaults.set(Self.beijingDay(), forKey: Self.localOnlyDayKey(in: defaults))
         loginAnonymously()
     }
@@ -354,6 +421,13 @@ final class AuthState: ObservableObject {
             scheduleSessionRecovery()
         }
 
+        if hasExitedGuestMode && !credentials.hasRefreshToken {
+            if localTrainingOnly { keepGuestDataLocal() }
+            ownerContext.useGuest()
+            phase = .signedOut
+            return
+        }
+
         #if DEBUG
         #if targetEnvironment(simulator)
         if ProcessInfo.processInfo.arguments.contains("-syncRepair.loginSheet") {
@@ -397,6 +471,10 @@ final class AuthState: ObservableObject {
             }
             ownerContext.useAccount(userID: user.id)
             hasCompletedOnboarding = true
+            if ProcessInfo.processInfo.arguments.contains("-profile.fixtureOffline") {
+                phase = .offlineAccount(user)
+                return
+            }
             phase = .authenticated(user)
             loadSyncPreference(userID: user.id, offerChoice: false)
             if ProcessInfo.processInfo.arguments.contains("-syncChoice.explicitLogin") {
@@ -433,8 +511,9 @@ final class AuthState: ObservableObject {
         do {
             let user = AppUser(dto: try await backend.fetchProfile())
             guard operation == sessionGeneration else { return }
-            if Self.requiresLocalTraining(birthday: user.birthDate) || localTrainingOnly {
-                chooseLocalTrainingForAge()
+            let underage = Self.requiresLocalTraining(birthday: user.birthDate)
+            if underage || localTrainingOnly {
+                chooseLocalTrainingForAge(underageBirthday: underage)
                 return
             }
             guard user.provider != .anonymous else {
@@ -445,6 +524,7 @@ final class AuthState: ObservableObject {
             }
             ownerContext.useAccount(userID: user.id)
             credentials.saveTrustedLocalAccount(LocalAccountIdentity(userID: user.id, provider: user.provider))
+            defaults.removeObject(forKey: guestExitKey)
             phase = .authenticated(user)
             cancelSessionRecovery()
             loadSyncPreference(userID: user.id, offerChoice: false)
@@ -489,13 +569,37 @@ final class AuthState: ObservableObject {
         loginAnonymously()
     }
 
+    func exitGuestMode() {
+        guard canExitGuestMode, !isLoggingOut, !credentials.hasRefreshToken else { return }
+        sessionGeneration &+= 1
+        defaults.set(true, forKey: guestExitKey)
+        phase = .signedOut
+    }
+
+    /// Resume the same local owner without clearing trusted identity or age evidence.
+    func reenterGuestMode() {
+        guard phase == .signedOut, hasExitedGuestMode, !credentials.hasRefreshToken else { return }
+        sessionGeneration &+= 1
+        defaults.removeObject(forKey: guestExitKey)
+        ownerContext.useGuest()
+        phase = .guest(makeGuestUser())
+        hasCompletedOnboarding = true
+    }
+
     /// Called only after the backend exchanged a third-party credential for app JWTs.
-    func login(user: AppUser) {
+    func login(user: AppUser, ageReconfirmedAfterExit: Bool = false) {
         cancelSessionRecovery()
         sessionGeneration &+= 1
         resetInitialProfileImport()
-        if localTrainingOnly || Self.requiresLocalTraining(birthday: user.birthDate) {
-            chooseLocalTrainingForAge()
+        let underage = Self.requiresLocalTraining(birthday: user.birthDate)
+        // Commit the correction only after successful authorization. Never reset
+        // guestLocalOnlyKey, even when the corrected answer permits this account.
+        if ageReconfirmedAfterExit, hasExitedGuestMode, canStartLogin, !underage,
+           user.provider == .apple || user.provider == .wechat {
+            defaults.removeObject(forKey: Self.localOnlyDayKey(in: defaults))
+        }
+        if localTrainingOnly || underage {
+            chooseLocalTrainingForAge(underageBirthday: underage)
             return
         }
         guard user.provider != .anonymous else {
@@ -504,6 +608,7 @@ final class AuthState: ObservableObject {
         }
         ownerContext.useAccount(userID: user.id)
         credentials.saveTrustedLocalAccount(LocalAccountIdentity(userID: user.id, provider: user.provider))
+        defaults.removeObject(forKey: guestExitKey)
         phase = .authenticated(user)
         loadSyncPreference(userID: user.id, offerChoice: true)
         prepareInitialProfileImport(for: user)
@@ -515,6 +620,7 @@ final class AuthState: ObservableObject {
     }
 
     func loginAnonymously() {
+        defaults.removeObject(forKey: guestExitKey)
         cancelSessionRecovery()
         sessionGeneration &+= 1
         resetInitialProfileImport()
@@ -560,12 +666,15 @@ final class AuthState: ObservableObject {
         showMigrationPrompt = false
         ownerContext.useGuest()
         phase = .signedOut
-        errorMessage = nil
+        accountNotice = nil
     }
 
     /// Account deletion already performed its server mutation; W3 inserts the owner-transfer
     /// transaction immediately before this final local session cleanup.
     func finishAccountDeletion() {
+        if let id = currentUser?.id {
+            SubscriptionManager.forgetRecoveryHint(for: id, defaults: defaults)
+        }
         if let id = currentUser?.id, GuestAgeAnswer.eligibleBand(in: defaults, account: id) != nil {
             GuestAgeAnswer.clear(in: defaults)
         }

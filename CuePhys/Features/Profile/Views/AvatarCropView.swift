@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct AvatarCropView: View {
+    @Environment(\.cueLanguage) private var language
     @Environment(\.dismiss) private var dismiss
     let image: UIImage
     let onConfirm: (UIImage) -> Void
@@ -18,28 +19,29 @@ struct AvatarCropView: View {
                     .clipped()
                     .clipShape(Circle())
                     .overlay(Circle().stroke(.white.opacity(0.8), lineWidth: 2))
-                    .accessibilityLabel("头像裁切预览")
+                    .accessibilityLabel(language.text(.avatarPreview))
 
                 VStack(spacing: Spacing.sm) {
-                    Text("缩放")
+                    Text(language.text(.avatarZoom))
                         .font(.btCaption)
                         .foregroundStyle(.btTextSecondary)
                     Slider(value: $zoom, in: 1...3)
                         .tint(.btPrimary)
+                        .accessibilityLabel(language.text(.avatarZoom))
                         .accessibilityIdentifier("avatarCrop.zoom")
                 }
                 .padding(.horizontal, Spacing.xxl)
                 Spacer()
             }
             .background(Color.btBG.ignoresSafeArea())
-            .navigationTitle("裁切头像")
+            .navigationTitle(language.text(.avatarCrop))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") { dismiss() }
+                    Button(language.text(.accountCancel)) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("使用") { onConfirm(AvatarImageProcessor.cropped(image, zoom: zoom)) }
+                    Button(language.text(.avatarUse)) { onConfirm(AvatarImageProcessor.cropped(image, zoom: zoom)) }
                 }
             }
         }

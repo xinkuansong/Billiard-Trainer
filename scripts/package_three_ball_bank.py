@@ -2,6 +2,7 @@
 """Package audited static formations; never consume an unfinished full run."""
 import argparse, gzip, hashlib, json
 from pathlib import Path
+from three_ball_index import write_index
 p=argparse.ArgumentParser();p.add_argument('--source',type=Path,required=True);p.add_argument('--destination',type=Path,required=True);p.add_argument('--pilot',action='store_true');a=p.parse_args()
 sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
 completion=json.loads((a.source/'completion.json').read_text())
@@ -25,4 +26,5 @@ for start in range(0,len(rows),5000):
     shards.append(dict(file=file.name,sha256=sha(file),count=len(selected)))
 manifest=dict(version=1,count=len(rows),source='validated-pilot-128' if a.pilot else 'audited-full-39842',completionSHA256=sha(a.source/'completion.json'),shards=shards)
 (a.destination/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
+write_index(a.destination)
 print(json.dumps(manifest,ensure_ascii=False))

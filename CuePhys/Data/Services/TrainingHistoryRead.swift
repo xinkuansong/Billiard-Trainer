@@ -9,6 +9,8 @@ struct TrainingHistoryAvailability: Sendable {
 }
 
 struct TrainingHistoryMarker: Sendable {
+    // Transient only. The day cell should not infer a practice type from a saved title.
+    let kind: TrainingReadKind?
     let label: String
     let isToolActivity: Bool
     fileprivate let priority: Int
@@ -57,7 +59,7 @@ enum TrainingHistoryRead {
         case .simulatedAccuracy: label = "模拟"; priority = 11; tool = false
         default: label = "工具"; priority = 12; tool = true
         }
-        return .init(label: label, isToolActivity: tool, priority: priority,
+        return .init(kind: TrainingReadKind(rawValue: row.kind), label: label, isToolActivity: tool, priority: priority,
                      date: row.kind == TrainingSessionKind.drill ? row.sourceDate
                         : row.historySortDate.resolved(timeZone: TimeZone(secondsFromGMT: 0)!),
                      id: row.key.id.uuidString)

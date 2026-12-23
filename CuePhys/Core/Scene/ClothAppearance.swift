@@ -15,6 +15,12 @@ enum ClothColor: String, CaseIterable, Identifiable {
         }
     }
     var previewName: String { "ClothPreview_" + rawValue }
+    // Keep the shader and shadow bindings stable while switching cloth colors.
+    func bindBedFinish(to material: SCNMaterial) {
+        guard material.shaderModifiers?[.fragment]?.hasPrefix(MobileReferenceLighting.greenBedArgument) == true else { return }
+        material.setValue(Float(self == .green ? 1 : 0), forKey: "classicGreenBed")
+    }
+
     /// sRGB albedo, with fabric detail supplied by the existing normal/roughness maps.
     /// Green restores the original pipeline's complete color bindings.
     var albedo: UIColor? {
@@ -29,7 +35,8 @@ enum ClothColor: String, CaseIterable, Identifiable {
         }
         return UIColor(red: rgb.0 / 255, green: rgb.1 / 255, blue: rgb.2 / 255, alpha: 1)
     }
-    var swatch: UIColor { albedo ?? UIColor(red: 27.0/255, green: 107.0/255, blue: 58.0/255, alpha: 1) }
+    // Median sRGB of the approved third-person C preview, for the picker only.
+    var swatch: UIColor { albedo ?? UIColor(red: 0, green: 165.0/255, blue: 9.0/255, alpha: 1) }
     var linearAlbedo: SCNVector3 {
         guard let albedo else { return SCNVector3(0.0074764, 0.1612358, 0.0036536) }
         let space = CGColorSpace(name: CGColorSpace.extendedLinearSRGB)!
@@ -76,6 +83,7 @@ final class ClothAppearance {
         for slot in slots {
             slot.material.diffuse.contents = selection.albedo ?? slot.diffuse
             slot.material.multiply.contents = selection == .green ? slot.multiply : UIColor.white
+            selection.bindBedFinish(to: slot.material)
         }
         SCNTransaction.commit()
         color = selection

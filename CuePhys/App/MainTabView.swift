@@ -93,10 +93,14 @@ struct MainTabView: View {
             }
         }
         .task { TableResourceCache.shared.warmForEntry() }
-        .alert("暂时无法开始训练", isPresented: Binding(
+        .alert(language.text(.trainingAccessTitle), isPresented: Binding(
             get: { router.trainingAccessError != nil },
             set: { if !$0 { router.trainingAccessError = nil } }
-        )) { Button("好", role: .cancel) {} } message: { Text(router.trainingAccessError ?? "") }
+        )) {
+            Button(language.text(.homeOK), role: .cancel) {}
+        } message: {
+            if let key = router.trainingAccessError { Text(language.text(key)) }
+        }
         .onChange(of: router.selectedTab) { _, _ in warmTableAssetsForSelectedTab() }
         #if DEBUG
         .task {
@@ -180,9 +184,13 @@ struct MainTabView: View {
     @ViewBuilder
     private func trainingDestination(for route: TrainingRoute) -> some View {
         switch route {
-        case .notes: TrainingNotesView(ownerKey: ownerKey)
+        case .notes:
+            TrainingNotesView(ownerKey: ownerKey)
+                .cueBackFromUntitledTab(language, enabled: router.trainingPath.count == 1)
         case .manualTraining: ManualTrainingView(ownerKey: ownerKey)
-        case .reminder: TrainingReminderView()
+        case .reminder:
+            TrainingReminderView()
+                .cueBackFromUntitledTab(language, enabled: router.trainingPath.count == 1)
         case .help: TrainingHelpView(ownerKey: ownerKey)
         case .dailyClearance:
             FreePlayView(entryMode: .dailyClearance)
@@ -220,16 +228,22 @@ struct MainTabView: View {
             TheoryIndexView()
         case .theoryPage(let pageID):
             theoryDestination(for: pageID)
+                .cueBackFromUntitledTab(language)
         case .contactPointTable:
             ContactPointTableView()
+                .cueBackFromUntitledTab(language)
         case .aimingPrinciple:
             AimingPrincipleView()
+                .cueBackFromUntitledTab(language)
         case .aimingMethods:
             AimingMethodsView()
+                .cueBackFromUntitledTab(language)
         case .aimingCorrection:
             AimingCorrectionView()
+                .cueBackFromUntitledTab(language)
         case .spinAndEnglish:
             SpinAndEnglishView()
+                .cueBackFromUntitledTab(language)
         case .separationAngleAtlas:
             SeparationAngleAtlasView()
         case .cushionEnglishAtlas:
@@ -240,6 +254,17 @@ struct MainTabView: View {
             AngleDynamicView()
         case .geometricQuiz:
             GeometricAngleQuizView()
+                .cueBackFromUntitledTab(language, enabled: router.anglePath.count == 1)
+                #if DEBUG
+                .background {
+                    // Older navigation bars replace the long English title with
+                    // the system-language "Back". Keep the chapter name for AX.
+                    if #unavailable(iOS 26.0), language == .english, router.anglePath.count == 2 {
+                        CueLocalizedBackItem(label: language.text(.practiceHomeAiming))
+                            .frame(width: 0, height: 0)
+                    }
+                }
+                #endif
         case .multiBallPractice:
             MultiBallPracticeView()
         case .multiBallPractice3D:
@@ -255,6 +280,7 @@ struct MainTabView: View {
             SceneAimingView(initialCameraMode: .perspective3D)
         case .aimPointTraining:
             AimPointTrainingView()
+                .cueBackFromUntitledTab(language)
         case .aimPointScene2D:
             AimPointSceneTrainingView(initialCameraMode: .topDown2DRotated)
         case .aimPointScene3D:
@@ -284,6 +310,7 @@ struct MainTabView: View {
             AccuracyPracticeView(is3D: true)
         case .ballFeel:
             BallFeelView()
+                .cueBackFromUntitledTab(language)
         case .bankShot:
             BankShotView()
         case .diamondSystem:
@@ -293,14 +320,19 @@ struct MainTabView: View {
         case .positionPlayComposer:
             PositionPlayComposerView(cameraPolicy: .p01Replayable, onBack: closeComposer)
         case .freePlay:
-            ContentUnavailableView("此练习入口已移除", systemImage: "info.circle",
-                description: Text("返回练习页，选择「分离角与走位」继续练习。"))
+            ContentUnavailableView {
+                Label(language.text(.retiredPracticeTitle), systemImage: "info.circle")
+            } description: {
+                Text(language.text(.retiredPracticeBody)
+                    .replacingOccurrences(of: "{practice}", with: language.text(.practiceHomeComposer)))
+            }
         case .positionPlaySolver:
             SiluTrainerView()
         case .planThree:
             PlanThreeView()
         case .ballExtraction:
             BallExtractionView(ownerKey: ownerKey)
+                .cueBackFromUntitledTab(language, enabled: router.anglePath.count == 1)
         case .batchDrillStudio:
             #if targetEnvironment(simulator)
             BatchDrillStudioView()
@@ -408,13 +440,14 @@ private struct BTProfileTabIcon: View {
 
 /// Subscribes to the live training VM so minimized chrome tracks rest + session clocks.
 private struct MinimizedTrainingChrome: View {
+    @Environment(\.cueLanguage) private var language
     @ObservedObject var viewModel: ActiveTrainingViewModel
     let onTap: () -> Void
 
     var body: some View {
         BTFloatingIndicator(
             elapsedSeconds: viewModel.floatingIndicatorSeconds,
-            title: viewModel.floatingIndicatorTitle
+            title: language.text(.continueShort)
         ) {
             onTap()
         }

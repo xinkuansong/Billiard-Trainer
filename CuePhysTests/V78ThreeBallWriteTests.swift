@@ -89,7 +89,7 @@ import SwiftData
     }
     private func prepared() throws -> ThreeBallQuestionPreparer.Prepared {
         let bank = try ThreeBallBank.load()
-        return .init(fingerprint: bank.fingerprint, question: try XCTUnwrap(bank.questions.first))
+        return .init(fingerprint: bank.fingerprint, question: try XCTUnwrap(bank.auditQuestions(limit: 1).first))
     }
 
     func testAutosaveWaitKeepsInputsEditableAndPersistsLatestDraft() async throws {

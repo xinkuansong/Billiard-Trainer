@@ -2,24 +2,26 @@ import SwiftUI
 
 /// The preview shares the current room, table and cloth selections.
 struct TableStyleSelectionView: View {
+    @Environment(\.cueLanguage) private var language
     @ObservedObject private var prefs = UserPreferences.shared
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.lg) {
-                AppearanceCombinationPreview(label: prefs.tableStyle.displayName + "球桌预览",
+                AppearanceCombinationPreview(label: prefs.tableStyle.previewLabel(in: language),
                                              identifier: "tableStyle.preview")
-                Text("当前搭配：" + prefs.roomStyle.displayName + " · " + prefs.tableStyle.displayName + " · " + prefs.clothColor.displayName)
-                    .font(.btFootnote).foregroundStyle(.btTextSecondary)
+                Text(language.styleCombination(room: prefs.roomStyle, table: prefs.tableStyle,
+                                               cloth: prefs.clothColor))
+                    .font(.btSettingsFootnote).foregroundStyle(.btTextSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("选择后自动保存，预览同步显示当前搭配。")
-                    .font(.btFootnote).foregroundStyle(.btTextSecondary)
+                Text(language.text(.stylePreviewHint))
+                    .font(.btSettingsFootnote).foregroundStyle(.btTextSecondary)
                 VStack(spacing: 0) {
                     ForEach(TableStyle.allCases) { style in
                         Button { prefs.tableStyle = style } label: {
                             HStack(spacing: Spacing.md) {
                                 VStack(alignment: .leading, spacing: Spacing.xs) {
-                                    Text(style.displayName).font(.btBody).foregroundStyle(.btText)
-                                    Text(style.subtitle).font(.btFootnote).foregroundStyle(.btTextSecondary)
+                                    Text(style.displayName(in: language)).font(.btSettingsTitle).foregroundStyle(.btText)
+                                    Text(style.subtitle(in: language)).font(.btSettingsFootnote).foregroundStyle(.btTextSecondary)
                                 }
                                 Spacer(minLength: Spacing.sm)
                                 BTSelectionIndicator(isSelected: prefs.tableStyle == style)
@@ -31,8 +33,8 @@ struct TableStyleSelectionView: View {
                         }
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("settings.tableStyle." + style.rawValue)
-                        .accessibilityLabel(style.displayName)
-                        .accessibilityValue(prefs.tableStyle == style ? "已选择" : "未选择")
+                        .accessibilityLabel(style.displayName(in: language))
+                        .accessibilityValue(language.text(prefs.tableStyle == style ? .planDetailSelected : .planDetailUnselected))
                         .accessibilityAddTraits(prefs.tableStyle == style ? .isSelected : [])
                         if style != TableStyle.allCases.last { Divider().padding(.leading, Spacing.lg) }
                     }
@@ -43,7 +45,7 @@ struct TableStyleSelectionView: View {
             .frame(maxWidth: 640).frame(maxWidth: .infinity)
         }
         .background(Color.btBG.ignoresSafeArea())
-        .navigationTitle("球桌风格")
+        .navigationTitle(language.text(.styleTable))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .tabBar)
     }

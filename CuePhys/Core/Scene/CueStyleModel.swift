@@ -64,16 +64,23 @@ enum CueStyleModel {
         return copy
     }
 
-    static func apply(_ style: CueStyle, to materials: [SCNMaterial], originalTip: SCNMaterial? = nil) -> Bool {
-        guard style != .original, !materials.isEmpty else { return false }
-        guard let albedo = image(style.resourceName),
-              let roughness = image(style.resourceName + "_roughness") else {
-            logger.error("Missing cue textures: \(style.rawValue, privacy: .public)")
+    static func apply(_ style: CueStyle, to materials: [SCNMaterial], breakStyle: BreakCueStyle? = nil) -> Bool {
+        let breaking = breakStyle != nil
+        guard (breaking || style != .original), !materials.isEmpty else { return false }
+        let resource = breakStyle?.resourceName ?? style.resourceName
+        guard let albedo = image(resource),
+              let roughness = image(resource + "_roughness"),
+              let tip = image("CueTip_generated") else {
+            logger.error("Missing cue textures: \(resource, privacy: .public)")
             return false
         }
-        let brass = image("CueBrass_generated")
-        let tip = image("CueTip_generated")
-        guard style.kind != .small || (brass != nil && tip != nil) else { return false }
+        let small = !breaking && style.kind == .small
+        let brass = small ? image("CueBrass_generated") : nil
+        let brush = small ? image("CueBrass_roughness") : nil
+        guard !small || (brass != nil && brush != nil) else {
+            logger.error("Missing small cue finish textures")
+            return false
+        }
         for material in materials {
             switch material.name {
             case "White_Wood", "black_2":
@@ -84,27 +91,55 @@ enum CueStyleModel {
                 // Reusing it on the cylindrical atlas would distort the lighting.
                 material.normal.contents = nil
             case "copp":
-                material.diffuse.contents = style.kind == .small
-                    ? brass
-                    : UIColor(red: 0.945, green: 0.926, blue: 0.87, alpha: 1)
-                material.metalness.contents = style.kind == .small ? 1 : 0
+                if breaking {
+                    material.diffuse.contents = UIColor(white: 0.115, alpha: 1)
+                } else {
+                    material.diffuse.contents = small
+                        ? brass
+                        : UIColor(red: 0.945, green: 0.926, blue: 0.87, alpha: 1)
+                }
+                material.metalness.contents = small ? 1 : 0
                 material.lightingModel = .physicallyBased
                 material.normal.contents = nil
-                material.roughness.contents = style.kind == .small
-                    ? image("CueBrass_roughness") : NSNumber(value: 0.28)
+                material.roughness.contents = small ? brush : NSNumber(value: breaking ? 0.58 : 0.28)
+                material.roughness.intensity = small ? 0.65 : 1
+                setBrassReflection(small, on: material)
             case "PiTou":
-                // The generated side/crown scan is baked to the existing tip UVs.
-                material.diffuse.contents = style.kind == .small ? tip : originalTip?.diffuse.contents
-                material.normal.contents = style.kind == .small ? nil : originalTip?.normal.contents
-                material.roughness.contents = style.kind == .small ? NSNumber(value: 0.88) : originalTip?.roughness.contents
-                material.metalness.contents = style.kind == .small ? NSNumber(value: 0) : originalTip?.metalness.contents
-                material.multiply.contents = UIColor.white
-                continue
+                // Both cue kinds share the same chalk and leather UVs.
+                material.diffuse.contents = tip
+                material.normal.contents = nil
+                material.roughness.contents = NSNumber(value: 0.88)
+                material.metalness.contents = 0
             default: continue
             }
             material.multiply.contents = UIColor.white
         }
         return true
+    }
+
+    // Selected finish D. Retain the brushed texture and warm midtones. Only
+    // the brightest part of the panel reflection approaches neutral white,
+    // before the room exposure curve and premultiplied cue fade.
+    static let brassReflection = """
+
+    float brassPeak = max(_output.color.r, max(_output.color.g, _output.color.b));
+    float brassShine = smoothstep(0.78, 3.8, brassPeak);
+    _output.color.rgb = mix(_output.color.rgb, float3(brassPeak), brassShine * 0.64);
+
+    """
+
+    private static func setBrassReflection(_ enabled: Bool, on material: SCNMaterial) {
+        // Style changes reuse the ferrule. Preserve the room and cue fade code.
+        var modifiers = material.shaderModifiers ?? [:]
+        var fragment = modifiers[.fragment] ?? "#pragma body"
+        guard fragment.contains(brassReflection) != enabled else { return }
+        if enabled {
+            fragment = fragment.replacingOccurrences(of: "#pragma body", with: "#pragma body" + brassReflection)
+        } else {
+            fragment = fragment.replacingOccurrences(of: brassReflection, with: "")
+        }
+        modifiers[.fragment] = fragment == "#pragma body" ? nil : fragment
+        material.shaderModifiers = modifiers
     }
 
     private static func image(_ resource: String) -> UIImage? {
@@ -123,5 +158,10 @@ enum CueStyleModel {
 
     static func preview(_ style: CueStyle, detail: Bool = false) -> UIImage? {
         image(style.resourceName + (detail ? "_detail" : "_preview"))
+    }
+
+    enum BreakPreview: String, CaseIterable { case preview, detail, tip }
+    static func preview(_ style: BreakCueStyle, section: BreakPreview) -> UIImage? {
+        image(style.resourceName + "_" + section.rawValue)
     }
 }

@@ -1,0 +1,2222 @@
+{
+  "drill_c001": {
+    "半台直线球": {
+      "en": "Half-Table Straight Shots",
+      "zh-Hant": "半檯直線球"
+    }
+  },
+  "drill_c001/criteria": {
+    "五个位置都能进球；后两杆母球不贴库": {
+      "en": "Pocket the object ball from all five positions. On the last two shots, the cue ball must not be touching a rail when it stops.",
+      "zh-Hant": "五個位置都能把目標球打進，最後兩桿的母球停下時都不能緊貼庫邊。"
+    }
+  },
+  "drill_c003": {
+    "高杆跟进": {
+      "en": "Follow Shots",
+      "zh-Hant": "高桿跟進"
+    }
+  },
+  "drill_c003/criteria": {
+    "球形 1 用中高杆小力完成四个距离，球形 2 完成从中杆到纯高杆的五种打点。每杆 8 号进左下角袋，母球向前跟进后留台；同一设置连续合格 3 次即过关。": {
+      "en": "Layout 1 · Play all 4 distances with a soft stroke above center at the height shown.\nLayout 2 · Use all 5 tip positions, from center to the highest point shown.\nPocket the 8 ball in the bottom left corner pocket and have the cue ball roll forward and stay on the table. To pass each setup, do this 3 times in a row without changing the setup.",
+      "zh-Hant": "球形 1 · 用中高桿輕打，完成 4 種球距。\n球形 2 · 從母球中心到圖示的最高點，練完 5 種高度的擊球點。\n每一桿都要把 8 號球打進左下角袋，讓母球往前跟進後留在檯面上。同一種設定連續成功 3 次就過關。"
+    }
+  },
+  "drill_c003/layout/manual01": {
+    "高杆跟进 · 球形1": {
+      "en": "Layout 1",
+      "zh-Hant": "球形 1"
+    }
+  },
+  "drill_c003/layout/manual02": {
+    "高杆跟进走位 · 球形2": {
+      "en": "Layout 2",
+      "zh-Hant": "球形 2"
+    }
+  },
+  "drill_c004": {
+    "低杆缩回": {
+      "en": "Draw Shots",
+      "zh-Hant": "拉桿"
+    }
+  },
+  "drill_c004/criteria": {
+    "球形 1 保持低杆，完成四种力度；球形 2 保持低杆中力，完成四个距离。每种设置都要让目标球进左下角袋、母球留台；同一设置连续合格 3 次即过关。": {
+      "en": "Layout 1 · Keep the same low tip position and try four stroke speeds.\nLayout 2 · Keep the same low tip position and use a medium stroke at four distances.\nPocket the object ball in the bottom left corner pocket and keep the cue ball on the table. To pass, do this 3 times in a row at each speed in Layout 1 and at each distance in Layout 2.",
+      "zh-Hant": "球形 1 · 保持相同的低擊球點，練習四種力道。\n球形 2 · 保持相同的低擊球點，用中等力道練習四種距離。\n每一桿都要把目標球打進左下角袋，母球也要留在檯面上。每種力道或距離各連續成功 3 次才算過關。"
+    }
+  },
+  "drill_c004/layout/manual01": {
+    "低杆缩杆回位 · 球形1": {
+      "en": "Layout 1",
+      "zh-Hant": "球形 1"
+    }
+  },
+  "drill_c004/layout/manual02": {
+    "低杆缩杆回位 · 球形2": {
+      "en": "Layout 2",
+      "zh-Hant": "球形 2"
+    }
+  },
+  "drill_c005": {
+    "一库走位": {
+      "en": "One-Rail Position Play",
+      "zh-Hant": "一庫走位"
+    }
+  },
+  "drill_c005/criteria": {
+    "完成 4 个独立摆位：1 号进入指定袋，母球吃一库后停入为 2 号预留的进攻区域；每个摆位至少成功一次": {
+      "en": "Succeed at least once from each of the 4 setups. Pocket the 1 ball in the designated pocket and bring the cue ball off one rail into the planned area for the 2 ball.",
+      "zh-Hant": "4 種擺法各至少成功一次。把 1 號球打進指定袋，母球碰一庫後停在預留給 2 號球的進攻區域。"
+    }
+  },
+  "drill_c009": {
+    "底袋直线出杆": {
+      "en": "Straight Strokes to a Corner Pocket",
+      "zh-Hant": "底袋直線出桿"
+    }
+  },
+  "drill_c009/criteria": {
+    "七个起点各练 15 球；每个起点连续 3 次将母球送进右下角袋，才算通过。全程中杆小力": {
+      "en": "The standalone drill defaults to 15 shots from each of the seven positions. To pass, pocket the cue ball in the bottom right corner 3 times in a row from each position. Hit the center of the cue ball softly throughout.",
+      "zh-Hant": "單獨練習這個動作時，預設七個起點各打 15 球。每個起點都要連續 3 次把母球打進右下角袋，才算通過。全程都要輕輕打母球中心。"
+    }
+  },
+  "drill_c010": {
+    "定杆停点": {
+      "en": "Stop Shots",
+      "zh-Hant": "定桿停點"
+    }
+  },
+  "drill_c010/criteria": {
+    "七个距离中，每个距离连续 3 次将 8 号打进左下角袋，且母球停在 8 号原位附近，才算通过。": {
+      "en": "To pass, make 3 successful shots in a row at each of the seven distances. On every successful shot, the 8 ball must go into the bottom left corner pocket and the cue ball must stop near the 8 ball’s starting position.",
+      "zh-Hant": "七種距離都要各自連續成功 3 次才算通過。每次都要把 8 號球打進左下角袋，並讓母球停在 8 號球原來的位置附近。"
+    }
+  },
+  "drill_c011": {
+    "近台小角度进球": {
+      "en": "Short, Nearly Straight-In Shots",
+      "zh-Hant": "近距離小角度進球"
+    }
+  },
+  "drill_c011/criteria": {
+    "五个球位各连续将 8 号球打进左下角袋 3 次，每次母球都留在台面上": {
+      "en": "At each of the five positions, pocket the 8 ball in the bottom left corner pocket 3 times in a row. The cue ball must stay on the table every time.",
+      "zh-Hant": "五個球位各要連續 3 次把 8 號球打進左下角袋，每次母球都要留在檯面上。"
+    }
+  },
+  "drill_c012": {
+    "中袋直线出杆": {
+      "en": "Straight Strokes to a Side Pocket",
+      "zh-Hant": "中袋直線出桿"
+    }
+  },
+  "drill_c012/criteria": {
+    "八个位置都能连进 3 次": {
+      "en": "Pocket the cue ball in the side pocket 3 times in a row from each of the eight positions.",
+      "zh-Hant": "八個位置都要各自連續 3 次把母球打進中袋。"
+    }
+  },
+  "drill_c013": {
+    "底袋小角度": {
+      "en": "Small-Angle Cuts to a Corner Pocket",
+      "zh-Hant": "底袋小角度"
+    }
+  },
+  "drill_c013/criteria": {
+    "按示范杆法和力度，将 8 号球打进左下角袋。球形 1 的 8 个位置、球形 2 的 9 个位置都各进至少一次；同一位置连续打进 3 次，该位置过关。": {
+      "en": "Use the tip position and stroke speed shown to send the 8 ball into the bottom left corner pocket. Make the shot at least once from each of the 8 positions in Layout 1 and the 9 positions in Layout 2. To pass a position, make the shot 3 times in a row from that spot.",
+      "zh-Hant": "照示範的擊球點和力道，把 8 號球打進左下角袋。球形 1 的 8 個位置和球形 2 的 9 個位置都要各打進至少 1 次。在同一個位置連續打進 3 次，這個位置就算過關。"
+    }
+  },
+  "drill_c013/layout/manual01": {
+    "底袋小角度入袋 · 球形1": {
+      "en": "Layout 1",
+      "zh-Hant": "球形 1"
+    }
+  },
+  "drill_c013/layout/manual02": {
+    "底袋小角度入袋 · 球形2": {
+      "en": "Layout 2",
+      "zh-Hant": "球形 2"
+    }
+  },
+  "drill_c014": {
+    "定杆距离阶梯": {
+      "en": "Stop Shot Distance Ladder",
+      "zh-Hant": "定桿距離階梯"
+    }
+  },
+  "drill_c014/criteria": {
+    "七档距离中，每档将 8 号打进左下角袋，母球停在 8 号原位附近约 5 公分内；同档连续 3 次合格即该档过关。": {
+      "en": "Pocket the 8 ball in the bottom left corner pocket and stop the cue ball within about 5 cm of the 8 ball’s starting position. To pass, do both 3 times in a row at each of the seven distances.",
+      "zh-Hant": "七種距離都要把 8 號球打進左下角袋，母球要停在離 8 號球原位約 5 公分以內。每種距離各連續成功 3 次才算過關。"
+    }
+  },
+  "drill_c015": {
+    "高杆远台跟进": {
+      "en": "Long Follow Shots",
+      "zh-Hant": "遠距離高桿跟進"
+    }
+  },
+  "drill_c015/criteria": {
+    "完成八个距离的中高杆击球：每个位置都让 8 号进左下角袋、母球留台；同一位置连续合格 3 次即过关。": {
+      "en": "At each of the eight distances, strike above center at the height shown, pocket the 8 ball in the bottom left corner pocket and keep the cue ball on the table. To pass, do this 3 times in a row at each distance.",
+      "zh-Hant": "八種距離都要用中高桿把 8 號球打進左下角袋，母球也要留在檯面上。每種距離各連續成功 3 次才算過關。"
+    }
+  },
+  "drill_c016": {
+    "斯登母球控制": {
+      "en": "Short Follow and Draw",
+      "zh-Hant": "短跟與短拉"
+    }
+  },
+  "drill_c016/criteria": {
+    "六档打点中，每档将 8 号打进左下角袋，母球停位与该档的短停、跟进或回退相符；同档连续 3 次合格即该档过关。": {
+      "en": "At each of the six tip positions, pocket the 8 ball in the bottom left corner pocket and get the cue ball to stop, follow or draw back as shown. To pass, do this 3 times in a row at each tip position.",
+      "zh-Hant": "六種擊球點都要把 8 號球打進左下角袋，母球也要依照各桿的示範，接近停住、往前跟或往回拉。每種擊球點各連續成功 3 次才算過關。"
+    }
+  },
+  "drill_c017": {
+    "低杆远台缩回": {
+      "en": "Long Draw Shots",
+      "zh-Hant": "遠距離拉桿"
+    }
+  },
+  "drill_c017/criteria": {
+    "完成五个距离的低杆击球：每个位置都让 8 号进左下角袋，母球明显回拉；同一位置连续合格 3 次即过关。": {
+      "en": "At each of the five distances, strike below center, pocket the 8 ball in the bottom left corner pocket and get the cue ball to draw back visibly. To pass, do this 3 times in a row at each distance.",
+      "zh-Hant": "五種距離都要打在母球中心下方，把 8 號球打進左下角袋，讓母球明顯往回拉。每種距離各連續成功 3 次才算過關。"
+    }
+  },
+  "drill_c018": {
+    "加塞一库变线": {
+      "en": "Sidespin off the First Rail",
+      "zh-Hant": "加塞與第一庫"
+    }
+  },
+  "drill_c018/criteria": {
+    "9 档杆法组合各至少将 8 号打进右下角袋一次，且母球留台；能说清同组左塞与右塞的母球停位在左右方向上的差异。": {
+      "en": "For each of the 9 combinations, pocket the 8 ball in the bottom right corner pocket at least once while keeping the cue ball on the table. At each tip height, compare left and right sidespin and explain which leaves the cue ball farther left.",
+      "zh-Hant": "9 種打法各至少成功 1 次。每次都要把 8 號球打進右下角袋，讓母球留在檯面上。還要能說出同一組裡，左塞和右塞的母球停點在左右方向上有什麼差別。"
+    }
+  },
+  "drill_c020": {
+    "高杆加塞走位": {
+      "en": "Position Play with Follow and Sidespin",
+      "zh-Hant": "高桿加塞走位"
+    }
+  },
+  "drill_c020/criteria": {
+    "8 组角度的左右塞共 16 档，各至少将 8 号打进左下角袋一次，且母球留台；能指出同一位置左塞与右塞的母球停位差异。": {
+      "en": "Try both left and right sidespin at all 8 angles. For each of the 16 shots, pocket the 8 ball in the bottom left corner pocket at least once while keeping the cue ball on the table. At each position, point out where the cue ball stops with each spin.",
+      "zh-Hant": "8 個角度各練左塞和右塞，共 16 種打法。每種都要至少成功 1 次，把 8 號球打進左下角袋，讓母球留在檯面上。還要能指出從同一個位置加左塞和加右塞，母球的停點差在哪裡。"
+    }
+  },
+  "drill_c021": {
+    "低杆加塞走位": {
+      "en": "Position Play with Draw and Sidespin",
+      "zh-Hant": "低桿加塞走位"
+    }
+  },
+  "drill_c021/criteria": {
+    "6 组角度的左右塞共 12 档，各至少将 8 号打进左下角袋一次，且母球留台；能指出同一位置左塞与右塞的回拉弧线差异。": {
+      "en": "Try left and right sidespin at each of the 6 angles. For each of the 12 shots, pocket the 8 ball in the bottom left corner pocket at least once while keeping the cue ball on the table. At each spot, point out how the curve of the draw changes with left and right sidespin.",
+      "zh-Hant": "6 個角度各練左塞和右塞，共 12 種打法。每種都要至少成功 1 次，把 8 號球打進左下角袋，讓母球留在檯面上。還要能指出從同一個位置加左塞和加右塞，母球往回拉的弧線有什麼差別。"
+    }
+  },
+  "drill_c022": {
+    "直线推白球": {
+      "en": "Sending the Cue Ball Straight",
+      "zh-Hant": "直線推母球"
+    }
+  },
+  "drill_c022/criteria": {
+    "球形 A 练 5 轮、球形 B 练 2 轮，每轮 15 球。母球去程和回程压在同一条线上，并回到出杆附近，才算合格。": {
+      "en": "For the standard drill, play 5 sets on Layout A and 2 on Layout B. Take 15 shots per set. Count a shot as successful only if the cue ball retraces its path and comes back close to where it started.",
+      "zh-Hant": "按預設練習量，球形 A 練 5 組，球形 B 練 2 組，每組擊球 15 次。母球來回都走同一條直線，並且回到原先出桿的位置附近，這一桿才算成功。"
+    }
+  },
+  "drill_c022/layout/Snipaste_2026_06_02_00_19_36": {
+    "直线推白球 · 球形A": {
+      "en": "Layout 1",
+      "zh-Hant": "球形 1"
+    }
+  },
+  "drill_c022/layout/Snipaste_2026_06_02_00_22_05": {
+    "直线推白球 · 球形B": {
+      "en": "Layout 2",
+      "zh-Hant": "球形 2"
+    }
+  },
+  "drill_c023": {
+    "五分点": {
+      "en": "Diagonal Shots",
+      "zh-Hant": "對角線控球"
+    }
+  },
+  "drill_c023/criteria": {
+    "八种打法都要求 8 号进左下角袋，母球按要求停在原位附近、往前或往后，并且留在台面上；换打点、加力度时仍要保持进球方向稳定。": {
+      "en": "On all eight variations, pocket the 8 ball in the bottom left corner pocket and keep the cue ball on the table. It should stop near the point of contact, follow or draw back as intended. Keep the 8 ball on line even when you change tip position or add speed.",
+      "zh-Hant": "八種打法都要把 8 號球打進左下角袋，讓母球依照這一桿的目標，停在兩球相碰的位置附近、往前跟或往回拉，並留在檯面上。換了擊球點或加大力道，8 號球的進袋方向仍要穩定。"
+    }
+  },
+  "drill_c024": {
+    "分离角90度规则": {
+      "en": "The 90° Rule",
+      "zh-Hant": "分離角的 90° 法則"
+    }
+  },
+  "drill_c024/criteria": {
+    "6 个角度各将 8 号打进右侧中袋至少一次，且母球走向预判的分离侧": {
+      "en": "From each of the 6 angles, pocket the 8 ball in the right side pocket at least once with the cue ball heading to the side you predicted after contact.",
+      "zh-Hant": "6 個角度各至少成功 1 次，把 8 號球打進右側中袋，母球碰球後往事先判斷的那一側走。"
+    }
+  },
+  "drill_c025": {
+    "薄球分离角感知": {
+      "en": "Separation Angles on Thin Cuts",
+      "zh-Hant": "薄球的分離角"
+    }
+  },
+  "drill_c025/criteria": {
+    "球形1的 6 个角度各将 8 号打进右侧中袋至少一次；球形2的 7 个角度各将 8 号打进右下角袋至少一次；母球均留台": {
+      "en": "Layout 1 · Pocket the 8 ball in the right side pocket at least once from each of the 6 angles.\nLayout 2 · Pocket the 8 ball in the bottom right corner pocket at least once from each of the 7 angles.\nKeep the cue ball on the table in both layouts.",
+      "zh-Hant": "球形 1 · 從 6 個角度把 8 號球打進右側中袋，每個角度至少打進 1 次。\n球形 2 · 從 7 個角度把 8 號球打進右下角袋，每個角度至少打進 1 次。\n兩個球形都要讓母球留在檯面上。"
+    }
+  },
+  "drill_c025/layout/manual01": {
+    "薄球分离角感知 · 球形1": {
+      "en": "Layout 1",
+      "zh-Hant": "球形 1"
+    }
+  },
+  "drill_c025/layout/manual02": {
+    "薄球分离角感知 · 球形2": {
+      "en": "Layout 2",
+      "zh-Hant": "球形 2"
+    }
+  },
+  "drill_c026": {
+    "厚球分离角控制": {
+      "en": "Separation Angles on Fuller Hits",
+      "zh-Hant": "厚球分離角控制"
+    }
+  },
+  "drill_c026/criteria": {
+    "球形1的 5 个近直线角度、球形2的 7 档力度、球形3的 5 种杆法，均各将 8 号打进右侧中袋至少一次；母球均留台、无明显双落": {
+      "en": "Layout 1 · Try all 5 nearly straight angles.\nLayout 2 · Try all 7 speeds.\nLayout 3 · Try all 5 tip heights.\nAt each setting, pocket the 8 ball in the right side pocket at least once and keep the cue ball on the table. If both balls drop, the shot doesn’t count.",
+      "zh-Hant": "球形 1 · 練 5 個接近直線的角度。\n球形 2 · 練 7 種力道。\n球形 3 · 練 5 種擊球點高度。\n每種都要至少成功 1 次，把 8 號球打進右側中袋，讓母球留在檯面上。兩顆球都進袋就不算成功。"
+    }
+  },
+  "drill_c026/layout/manual01": {
+    "厚球分离角控制 · 球形1": {
+      "en": "Layout 1",
+      "zh-Hant": "球形 1"
+    }
+  },
+  "drill_c026/layout/manual02": {
+    "厚球分离角控制 · 球形2": {
+      "en": "Layout 2",
+      "zh-Hant": "球形 2"
+    }
+  },
+  "drill_c026/layout/manual03": {
+    "厚球分离角控制 · 球形3": {
+      "en": "Layout 3",
+      "zh-Hant": "球形 3"
+    }
+  },
+  "drill_c027": {
+    "高杆缩小分离角": {
+      "en": "Narrowing the Angle with Follow",
+      "zh-Hant": "用高桿縮小分離角"
+    }
+  },
+  "drill_c027/criteria": {
+    "4档杆法各将8号打进右侧中袋至少一次，并能区分中杆与纯高杆的母球停位差异": {
+      "en": "Pocket the 8 ball in the right side pocket at least once at each of the 4 tip heights. Describe how the cue ball’s finish changes from the center hit to the highest hit.",
+      "zh-Hant": "用 4 種不同高度的擊球點，各至少把 8 號球打進右側中袋一次，並能說出打正中心和用最高擊球點時，母球的停點有什麼不同。"
+    }
+  },
+  "drill_c028": {
+    "低杆扩大分离角": {
+      "en": "Widening the Angle with Draw",
+      "zh-Hant": "用低桿擴大分離角"
+    }
+  },
+  "drill_c028/criteria": {
+    "4档杆法各将8号打进右侧中袋至少一次，并能区分中杆与纯低杆的母球停位差异": {
+      "en": "Pocket the 8 ball in the right side pocket at least once at each of the 4 tip heights. Describe how the cue ball’s finish changes from the center hit to the lowest hit.",
+      "zh-Hant": "用 4 種不同高度的擊球點，各至少把 8 號球打進右側中袋一次，並能說出打正中心和用最低擊球點時，母球的停點有什麼不同。"
+    }
+  },
+  "drill_c029": {
+    "定杆分离角精确控制": {
+      "en": "Stun Shot Angle Control",
+      "zh-Hant": "母球沿切線分離"
+    }
+  },
+  "drill_c029/criteria": {
+    "6档各将8号打进右侧中袋至少一次，且母球停在与对应示范相近的区域": {
+      "en": "Succeed at least once from each of the 6 positions. Pocket the 8 ball in the right side pocket and leave the cue ball close to the area shown for that shot.",
+      "zh-Hant": "6 個位置各至少成功一次。把 8 號球打進右側中袋，母球也要停在和該桿示範相近的區域。"
+    }
+  },
+  "drill_c030": {
+    "分离角走位应用": {
+      "en": "Playing Position with Separation Angles",
+      "zh-Hant": "用分離角控制走位"
+    }
+  },
+  "drill_c030/criteria": {
+    "完成5个位置：1号进右侧中袋，母球进入该杆为接打8号预留的停球区域；每个位置至少成功一次": {
+      "en": "Succeed at least once from each of the 5 setups. Pocket the 1 ball in the right side pocket and leave the cue ball in the area shown for the next shot on the 8 ball.",
+      "zh-Hant": "5 個位置各至少成功一次。把 1 號球打進右側中袋，讓母球停在該桿預留給下一顆 8 號球的走位區域。"
+    }
+  },
+  "drill_c031": {
+    "分离角综合挑战": {
+      "en": "Separation Angle Challenge",
+      "zh-Hant": "分離角綜合挑戰"
+    }
+  },
+  "drill_c031/criteria": {
+    "完成13杆：1号进右侧中袋，母球碰到该杆事先指定的K球目标；每杆至少成功一次": {
+      "en": "Succeed at least once on each of the 13 shots. Pocket the 1 ball in the right side pocket and have the cue ball hit the designated ball directly.",
+      "zh-Hant": "13 桿各至少成功一次。把 1 號球打進右側中袋，母球還要直接碰到該桿事先指定的球。"
+    }
+  },
+  "drill_c032": {
+    "中台角度球": {
+      "en": "Mid-Table Cut Shots",
+      "zh-Hant": "中距離角度球"
+    }
+  },
+  "drill_c032/criteria": {
+    "使用中杆小力，将 8 号球打进右下角袋。7 个位置都各进至少一次；同一位置连续打进 3 次，该位置过关。": {
+      "en": "Use a soft stroke through the center of the cue ball to send the 8 ball into the bottom right corner pocket. Make the shot at least once from each of the 7 positions. To pass a position, make the shot 3 times in a row from that spot.",
+      "zh-Hant": "輕輕打母球中心，把 8 號球送進右下角袋。7 個位置都要各打進至少 1 次。在同一個位置連續打進 3 次，這個位置就算過關。"
+    }
+  },
+  "drill_c033": {
+    "远台底袋角度球": {
+      "en": "Long Cuts to a Corner Pocket",
+      "zh-Hant": "遠距離底袋角度球"
+    }
+  },
+  "drill_c033/criteria": {
+    "使用中杆中力，将 8 号球打进右下角袋。8 个位置都各进至少一次；同一位置连续打进 3 次，该位置过关。": {
+      "en": "Use a medium stroke through the center of the cue ball to send the 8 ball into the bottom right corner pocket. Make the shot at least once from each of the 8 positions. To pass a position, make the shot 3 times in a row from that spot.",
+      "zh-Hant": "用中等力道打母球中心，把 8 號球送進右下角袋。8 個位置都要各打進至少 1 次。在同一個位置連續打進 3 次，這個位置就算過關。"
+    }
+  },
+  "drill_c034": {
+    "不吃库短距离走位": {
+      "en": "Short Position Routes Without Rails",
+      "zh-Hant": "不碰庫的短距離走位"
+    }
+  },
+  "drill_c034/criteria": {
+    "完成 5 个目标位置：1 号进右侧中袋，母球不吃库并停入为 8 号预留的进攻区域；5 个位置中至少完成 3 个": {
+      "en": "Succeed from at least 3 of the 5 positions. Pocket the 1 ball in the right side pocket and leave the cue ball in the planned area for the 8 ball without hitting a rail.",
+      "zh-Hant": "5 個位置中至少完成 3 個。把 1 號球打進右側中袋，母球不碰庫，停在預留給 8 號球的進攻區域。"
+    }
+  },
+  "drill_c035": {
+    "高杆一库走位": {
+      "en": "One-Rail Position with Follow",
+      "zh-Hant": "高桿一庫走位"
+    }
+  },
+  "drill_c035/criteria": {
+    "完成 8 个摆位：1 号球进指定袋，母球吃一库后，为 8 号球留下角度适中、距离合适的可进攻位置。每组至少连续完成 2 个位置。": {
+      "en": "Complete all 8 setups. Pocket the 1 ball in the designated pocket and use one rail to leave a manageable cut and distance on the 8 ball. Complete at least 2 setups in a row in each group.",
+      "zh-Hant": "完成 8 個擺位。1 號球進指定袋，母球碰一庫後，要留下角度適中、距離好打的 8 號球。每組至少連續完成 2 個位置。"
+    }
+  },
+  "drill_c036": {
+    "低杆一库走位": {
+      "en": "One-Rail Position with Draw",
+      "zh-Hant": "低桿一庫走位"
+    }
+  },
+  "drill_c036/criteria": {
+    "完成 9 个目标位置：1 号进入指定袋，母球吃一库后停入为 8 号预留的进攻区域；每组至少连续完成 2 个位置": {
+      "en": "Complete all 9 setups. Pocket the 1 ball in the designated pocket and send the cue ball off one rail into the area planned for the 8 ball. Complete at least 2 setups in a row in each group.",
+      "zh-Hant": "完成 9 個位置。把 1 號球打進指定袋，讓母球碰一庫，停在可以接著打 8 號球的預定區域。每組至少連續完成 2 個位置。"
+    }
+  },
+  "drill_c037": {
+    "走位基础": {
+      "en": "Position Play Basics",
+      "zh-Hant": "走位基礎"
+    }
+  },
+  "drill_c037/criteria": {
+    "中杆、中高杆和纯低杆各完成一次：1 号进右侧中袋，母球停入可接打 8 号左下角袋的区域，并留有出杆空间": {
+      "en": "Succeed once with a center hit, once with a hit above center and once with the full draw shot shown. Pocket the 1 ball in the right side pocket and leave a shot on the 8 ball into the bottom left corner with room to cue.",
+      "zh-Hant": "中桿、中高桿和純低桿各完成 1 次。把 1 號球打進右側中袋，讓母球停在能接著打 8 號球進左下角袋的區域，並留出出桿的空間。"
+    }
+  },
+  "drill_c038": {
+    "两库走位": {
+      "en": "Two-Rail Position Play",
+      "zh-Hant": "兩庫走位"
+    }
+  },
+  "drill_c038/criteria": {
+    "完成 12 条路线：1 号进入指定袋，母球吃两库后进入可接打该杆 8 号的停球区域；每组至少成功一条。第 10、11 杆配图分别为三库和一库，不能按两库成功计。": {
+      "en": "Work through all 12 routes. Pocket the 1 ball in the designated pocket and send the cue ball off two rails into position for the 8 ball. Succeed on at least 1 route in each group. The examples on shots 10 and 11 use 3 rails and 1 rail respectively. Neither counts as a two-rail success.",
+      "zh-Hant": "練完 12 條路線。把 1 號球打進指定袋，母球碰兩庫後，停在能接著打 8 號球的預定區域。每組至少成功 1 條。第 10 桿圖中碰了 3 庫，第 11 桿只碰 1 庫，都不算兩庫走位成功。"
+    }
+  },
+  "drill_c039": {
+    "直线球组合走位": {
+      "en": "Straight-In Runout",
+      "zh-Hant": "直線球連續走位"
+    }
+  },
+  "drill_c039/criteria": {
+    "按 1 至 8 号的顺序连续打进指定袋，母球全程留台；前七杆结束后均能直接接打下一颗，并保留接近直线的进球角度。第七杆后，8 号应能顺畅打进左上角袋。": {
+      "en": "Pocket the 1 through the 8 in order without a miss. Use the designated pockets and keep the cue ball on the table throughout. After each of the first seven shots, leave a clear, nearly straight shot on the next ball. After the 7, you should have an easy shot on the 8 into the top left corner.",
+      "zh-Hant": "從 1 號球到 8 號球依序連續打進指定袋，母球全程留在檯面上。前七桿打完，下一顆都要能直接打進，角度也要接近直線。打完 7 號球，8 號球要能順手打進左上角袋。"
+    }
+  },
+  "drill_c040": {
+    "三库走位": {
+      "en": "Three-Rail Position Play",
+      "zh-Hant": "三庫走位"
+    }
+  },
+  "drill_c040/criteria": {
+    "十次击球均将 1 号打进右侧中袋，母球留台，并完成图示的三库路线。相同或接近的摆位下，高杆与低杆、左塞与右塞的路线差别应清楚可辨。": {
+      "en": "On all ten shots, pocket the 1 in the right side pocket and keep the cue ball on the table along the three-rail route shown. From the same or similar layouts, you should see clear differences between follow and draw and between left and right sidespin.",
+      "zh-Hant": "十次都要把 1 號球打進右側中袋，母球留在檯面上，並走完圖中的三庫路線。在相同或相近的球形下，能清楚看出高桿與低桿、左塞與右塞的路線差別。"
+    }
+  },
+  "drill_c041": {
+    "对角走位": {
+      "en": "Diagonal Position Play",
+      "zh-Hant": "對角走位"
+    }
+  },
+  "drill_c041/criteria": {
+    "十二次击球均将 1 号打进右下角袋，母球留台，并沿图示路线进入对角半台。相近的摆位下，高杆、低杆及不同塞向的路线差别应清楚可辨。": {
+      "en": "On all twelve shots, pocket the 1 in the bottom right corner and keep the cue ball on the table, following the route shown into the opposite half. From similar layouts, you should see clear differences between follow and draw and between left and right sidespin.",
+      "zh-Hant": "十二次都要把 1 號球打進右下角袋，母球留在檯面上，並沿圖中路線進入對角的另半檯。球形相近時，能清楚分辨高桿、低桿和不同方向的塞所走出的路線。"
+    }
+  },
+  "drill_c042": {
+    "初级蛇彩": {
+      "en": "Beginner Snake Drill",
+      "zh-Hant": "初級蛇彩"
+    }
+  },
+  "drill_c042/criteria": {
+    "球形1：各独立首杆均将 1 号打进左侧中袋，母球沿示范路线停入给 2 号留位的对应区域。球形2：按顺序连续打完五杆，前四杆打完都能直接接下一颗；第 4 杆给 5 号留下能顺畅打左下角袋的位置。": {
+      "en": "Layout 1 · On each independent opening shot, pocket the 1 ball in the left side pocket and follow the route shown into position for the 2 ball.\nLayout 2 · Complete all 5 shots in order without a break. Leave a direct shot on the next ball after each of the first 4 shots. Shot 4 must leave a comfortable shot on the 5 ball into the bottom left corner.",
+      "zh-Hant": "球形 1 · 每一種首桿都要把 1 號球打進左側中袋，讓母球照示範路線走到替 2 號球預留的區域。\n球形 2 · 依序連續完成 5 桿，前 4 桿打完都能直接接下一顆。打完 4 號球，要留下能順利把 5 號球打進左下角袋的位置。"
+    }
+  },
+  "drill_c042/layout/manual01": {
+    "初级蛇彩走位 · 球形1": {
+      "en": "Layout 1",
+      "zh-Hant": "球形 1"
+    }
+  },
+  "drill_c042/layout/manual02": {
+    "初级蛇彩 · 球形2": {
+      "en": "Layout 2",
+      "zh-Hant": "球形 2"
+    }
+  },
+  "drill_c044": {
+    "轻推控力": {
+      "en": "Gentle Center-Ball Shots",
+      "zh-Hant": "輕推控力"
+    }
+  },
+  "drill_c044/criteria": {
+    "六个摆位各进袋至少一次，母球碰球后的行程明显短于目标球的进袋行程；同一摆位连续 3 次完成即通过": {
+      "en": "Pocket the ball at least once from each of the six layouts. After contact, the cue ball must travel noticeably less than the object ball travels to the pocket. To pass, do this three times in a row from the same layout.",
+      "zh-Hant": "6 個擺位各至少進球 1 次。母球碰球後走的距離，要明顯短於目標球進袋的距離。同一個擺位連續做到 3 次就通過。"
+    }
+  },
+  "drill_c045": {
+    "三档力度控制": {
+      "en": "Three-Speed Ladder",
+      "zh-Hant": "三段力道練習"
+    }
+  },
+  "drill_c045/criteria": {
+    "能结合完整往返行程和最终停位区分三档力度，同一档力度可重复落入相近区域": {
+      "en": "Tell the three speeds apart by the full route and the final position. Repeat each speed to finish in roughly the same area each time.",
+      "zh-Hant": "從母球來回走過的完整路程和最後的停點，分辨三段力道。重複打同一段力道，母球能停在相近的區域。"
+    }
+  },
+  "drill_c046": {
+    "控力走位": {
+      "en": "Position Play with Speed Control",
+      "zh-Hant": "控力走位"
+    }
+  },
+  "drill_c046/criteria": {
+    "整链 5 杆按序完成，母球每杆停在可继续下一杆的位置；多数轮次能走完整链即过关": {
+      "en": "Complete the five shots in order, leaving the cue ball in position to continue after each shot. To pass, complete the full sequence in most attempts.",
+      "zh-Hant": "依序連續完成 5 桿，每一桿打完，母球都要停在能繼續接打的位置。大多數回合都能打完這 5 桿就通過。"
+    }
+  },
+  "drill_c047": {
+    "强力高杆": {
+      "en": "Follow at Different Speeds",
+      "zh-Hant": "高桿跟進的力道控制"
+    }
+  },
+  "drill_c047/criteria": {
+    "四组球位的各级力度均完成：1 号进右下角袋、母球留台，同一组内的跟进距离能够区分": {
+      "en": "At every speed in each of the 4 setups, pocket the 1 ball in the bottom right corner without scratching. Produce distinct follow distances within each setup.",
+      "zh-Hant": "4 種擺法，每種都要用各段力道把 1 號球打進右下角袋，母球留在檯面上。同一種擺法要能打出不同的跟進距離。"
+    }
+  },
+  "drill_c048": {
+    "强力低杆": {
+      "en": "Draw at Different Speeds",
+      "zh-Hant": "拉桿的力道控制"
+    }
+  },
+  "drill_c048/criteria": {
+    "四组球位的三种力度均完成：1 号进右下角袋、母球明显回拉并留台，同一组内的回拉距离能够区分": {
+      "en": "Use all 3 speeds in each of the 4 setups. Pocket the 1 ball in the bottom right corner with clear draw and no scratch on every shot. Produce distinct draw distances within each setup.",
+      "zh-Hant": "4 種擺法各練 3 段力道。每桿都要把 1 號球打進右下角袋，母球明顯拉回，留在檯面上。同一種擺法要能打出不同的拉回距離。"
+    }
+  },
+  "drill_c049": {
+    "五档力度阶梯": {
+      "en": "Five-Speed Ladder",
+      "zh-Hant": "五段力道練習"
+    }
+  },
+  "drill_c049/criteria": {
+    "能结合完整往返行程和最终停位区分五档力度，同一档力度能够重复；本组无进袋任务": {
+      "en": "Distinguish all 5 speeds by the full trip up and down the table and the final position. Be able to repeat each speed. There’s no ball to pocket.",
+      "zh-Hant": "看完整段來回路程和最後的停點，能分辨 5 段力道，也能重複打出同一段力道。這一組不用進球。"
+    }
+  },
+  "drill_c050": {
+    "软打控力": {
+      "en": "Soft Speed Control",
+      "zh-Hant": "輕打控位"
+    }
+  },
+  "drill_c050/criteria": {
+    "五个摆位各进袋至少一次，均使用小力低杆或中低杆；前三杆母球停在近距区域，后两杆母球沿示范路线进入对应停位区域；同一摆位连续 3 次完成即通过": {
+      "en": "Pocket the 1 ball at least once from each of the 5 setups with a soft stroke, hitting low or partway below center. Keep the cue ball close on shots 1–3. On shots 4 and 5, follow the route to the area shown. To pass, do this 3 times in a row from the same setup.",
+      "zh-Hant": "5 種擺法各至少打進一次，輕打低桿或中低桿。前 3 桿讓母球停在近處，後 2 桿照圖走到各自的停球區域。同一種擺法連續成功 3 次就通過。"
+    }
+  },
+  "drill_c051": {
+    "全力度走位综合": {
+      "en": "Position Play at Different Speeds",
+      "zh-Hant": "不同力道的走位"
+    }
+  },
+  "drill_c051/criteria": {
+    "四种打法各完成：1 号进左下角袋，母球进入图示的对应停位区域；同一种打法连续 2 次落入目标带即通过": {
+      "en": "Complete all 4 shots. Pocket the 1 ball in the bottom left corner and leave the cue ball in the area shown. To pass, reach the target area twice in a row with the same shot.",
+      "zh-Hant": "4 種打法都要完成。把 1 號球打進左下角袋，母球停在圖示區域。同一種打法連續成功 2 次就通過。"
+    }
+  },
+  "drill_c052": {
+    "极薄角度球": {
+      "en": "Extreme Cut Shots",
+      "zh-Hant": "極薄角度球"
+    }
+  },
+  "drill_c052/criteria": {
+    "7 个摆位各将 8 号打进右下角袋至少 1 次；同一摆位连续打进 3 次才算通过。全程用中杆，第 5–7 杆按示范力度完成": {
+      "en": "Pocket the 8 ball in the bottom right corner pocket at least once from each of the 7 cue ball positions. To pass a position, make 3 in a row from that same spot. Strike the cue ball at center throughout and match the stroke speeds shown for shots 5–7.",
+      "zh-Hant": "母球有 7 個起點，每個起點都要把 8 號球打進右下角袋至少 1 次。在同一個起點連續打進 3 次，該位置才算通過。每一桿都打母球中心，第 5 到第 7 桿要用示範的力道。"
+    }
+  },
+  "drill_c053": {
+    "中袋角度球": {
+      "en": "Side Pocket Cuts",
+      "zh-Hant": "中袋角度球"
+    }
+  },
+  "drill_c053/criteria": {
+    "球形 1：10 个摆位各将 8 号打进右侧中袋至少 1 次\n球形 2：13 个摆位各将 8 号打进右侧中袋至少 1 次，且母球留台\n两种球形均用中杆小力": {
+      "en": "Layout 1 · Pocket the 8 ball in the right side pocket at least once from each of the 10 positions.\nLayout 2 · Pocket the 8 ball in the right side pocket at least once from each of the 13 positions, keeping the cue ball on the table.\nUse a soft stroke at the center of the cue ball in both layouts.",
+      "zh-Hant": "球形 1 · 從 10 個位置各把 8 號球打進右側中袋至少 1 次。\n球形 2 · 從 13 個位置各把 8 號球打進右側中袋至少 1 次，而且母球要留在檯面上。\n兩種球形都要輕輕打母球中心。"
+    }
+  },
+  "drill_c053/layout/manual01": {
+    "中袋角度精准 · 球形1": {
+      "en": "Layout 1",
+      "zh-Hant": "球形 1"
+    }
+  },
+  "drill_c053/layout/manual02": {
+    "中袋角度精准 · 球形2": {
+      "en": "Layout 2",
+      "zh-Hant": "球形 2"
+    }
+  },
+  "drill_c054": {
+    "翻袋入底袋": {
+      "en": "Bank Shots to a Corner Pocket",
+      "zh-Hant": "角袋灌球"
+    }
+  },
+  "drill_c054/criteria": {
+    "10 次翻袋中至少 4 次：8 号低杆翻进左下角袋，母球留台": {
+      "en": "On at least 4 of 10 attempts, hit low on the cue ball, bank the 8 ball into the bottom left corner and keep the cue ball on the table.",
+      "zh-Hant": "練 10 次，至少有 4 次用低桿把 8 號球灌進左下角袋，母球也留在檯面上。"
+    }
+  },
+  "drill_c055": {
+    "翻袋入中袋": {
+      "en": "Bank Shots to a Side Pocket",
+      "zh-Hant": "中袋灌球"
+    }
+  },
+  "drill_c055/criteria": {
+    "10 次翻袋中至少 3 次 8 号进左侧中袋，且母球留台": {
+      "en": "On at least 3 of 10 attempts, bank the 8 ball into the left side pocket and keep the cue ball on the table.",
+      "zh-Hant": "練 10 次，至少有 3 次把 8 號球灌進左側中袋，母球也留在檯面上。"
+    }
+  },
+  "drill_c056": {
+    "K球不吃库": {
+      "en": "Breaking Out the 2 Without a Rail",
+      "zh-Hant": "直接撞開 2 號球"
+    }
+  },
+  "drill_c056/criteria": {
+    "10 次中至少 4 次：1 号进左下角袋，母球不先吃库而直接 K 到 2 号，且母球留台": {
+      "en": "On at least 4 of 10 attempts, pocket the 1 in the bottom left corner, send the cue ball directly into the 2 without touching a rail first and keep the cue ball on the table.",
+      "zh-Hant": "練 10 次，至少有 4 次把 1 號球打進左下角袋，母球途中不碰庫，直接撞到 2 號球，最後留在檯面上。"
+    }
+  },
+  "drill_c056/layout/Snipaste_2026_06_19_17_32_46": {
+    "K球不吃库 · 球形1": {
+      "en": "Layout 1",
+      "zh-Hant": "球形 1"
+    }
+  },
+  "drill_c056/layout/Snipaste_2026_06_19_17_35_51": {
+    "K球不吃库 · 球形2": {
+      "en": "Layout 2",
+      "zh-Hant": "球形 2"
+    }
+  },
+  "drill_c056/layout/Snipaste_2026_06_19_17_37_37": {
+    "K球不吃库 · 球形3": {
+      "en": "Layout 3",
+      "zh-Hant": "球形 3"
+    }
+  },
+  "drill_c057": {
+    "K球吃库": {
+      "en": "Breaking Out the 2 via One Rail",
+      "zh-Hant": "碰庫後撞開 2 號球"
+    }
+  },
+  "drill_c057/criteria": {
+    "10 次中至少 6 次母球先吃库再 K 到 2 号，其中至少 2 次同时把 1 号打进左下角袋；三形按各自示范杆法出杆": {
+      "en": "Use the stroke shown for each layout. On at least 6 of 10 attempts, send the cue ball from the 1 off a rail into the 2. On at least 2 of those attempts, also pocket the 1 in the bottom left corner.",
+      "zh-Hant": "三種球形各用示範的桿法。練 10 次，至少有 6 次讓母球碰到 1 號球後，先碰一庫再撞到 2 號球。其中至少有 2 次也要把 1 號球打進左下角袋。"
+    }
+  },
+  "drill_c057/layout/Snipaste_2026_06_19_17_43_31": {
+    "K球吃库 · 球形1": {
+      "en": "Layout 1",
+      "zh-Hant": "球形 1"
+    }
+  },
+  "drill_c057/layout/Snipaste_2026_06_19_17_45_48": {
+    "K球吃库 · 球形2": {
+      "en": "Layout 2",
+      "zh-Hant": "球形 2"
+    }
+  },
+  "drill_c057/layout/Snipaste_2026_06_19_17_48_56": {
+    "K球吃库 · 球形3": {
+      "en": "Layout 3",
+      "zh-Hant": "球形 3"
+    }
+  },
+  "drill_c058": {
+    "贴库球处理": {
+      "en": "Shots Along the Rail",
+      "zh-Hant": "靠庫球的打法"
+    }
+  },
+  "drill_c058/criteria": {
+    "10 次中至少 5 次：贴库 1 号沿库进右下角袋；完全贴库用高杆轻推，半贴库用中杆中力": {
+      "en": "On at least 5 of 10 attempts, pocket the 1 ball along the rail into the bottom right corner. Use soft follow when it’s tight to the rail and a center hit at medium speed when it’s farther off.",
+      "zh-Hant": "10 次中至少有 5 次把 1 號球沿庫打進右下角袋。緊靠庫邊時輕打高桿，離庫遠一點時用中等力道打球心。"
+    }
+  },
+  "drill_c058/layout/Snipaste_2026_06_19_17_50_08": {
+    "贴库球处理 · 球形1": {
+      "en": "Layout 1",
+      "zh-Hant": "球形 1"
+    }
+  },
+  "drill_c058/layout/Snipaste_2026_06_19_17_50_48": {
+    "贴库球处理 · 球形2": {
+      "en": "Layout 2",
+      "zh-Hant": "球形 2"
+    }
+  },
+  "drill_c060": {
+    "防守": {
+      "en": "Safety Play",
+      "zh-Hant": "防守"
+    }
+  },
+  "drill_c060/criteria": {
+    "10 次安全球中至少 5 次：对手没有直接舒服的进攻线；母球藏到障碍后或贴库，目标球不送到袋口": {
+      "en": "Succeed on at least 5 of 10 safety attempts. Leave your opponent no easy direct shot. Hide the cue ball behind a blocker or leave it tight to a rail, and keep the object ball away from the pocket mouth.",
+      "zh-Hant": "10 次安全球中至少成功 5 次。讓對手沒有好打的直接進攻路線，母球藏在障礙球後面或貼庫，也不要把目標球送到袋口。"
+    }
+  },
+  "drill_c063": {
+    "底袋中大角度": {
+      "en": "Wide-Angle Cuts to a Corner Pocket",
+      "zh-Hant": "底袋中大角度"
+    }
+  },
+  "drill_c063/criteria": {
+    "分别重新摆球，将 1 号、2 号打进右下角袋。1 号用中杆小力，2 号用中杆中力；两档各连续打进 3 次即过关": {
+      "en": "Set up each shot separately. Pocket the 1 ball and the 2 ball in the bottom right corner pocket. Strike the cue ball at center with a soft stroke for the 1 and a medium stroke for the 2. To pass, make each shot 3 times in a row.",
+      "zh-Hant": "兩桿分開擺球練習，目標都是右下角袋。打 1 號球時，輕輕打母球中心。換成 2 號球時，改用中等力道打母球中心。兩種球位都要各連續打進 3 次才算過關。"
+    }
+  },
+  "drill_c064": {
+    "三球连打": {
+      "en": "Three-Ball Runs",
+      "zh-Hant": "三球連打"
+    }
+  },
+  "drill_c064/criteria": {
+    "10 组中至少 5 组按 1→2→3 号顺序连续进袋：第一杆低杆留到 2 号左侧，第二杆中高杆留到 3 号右侧近直线，第三杆中杆收尾": {
+      "en": "Complete at least 5 of 10 runs in order from 1 to 3. Use draw to finish left of the 2, hit above center to finish right of the 3 with a nearly straight shot, then hit center to pocket the 3.",
+      "zh-Hant": "練 10 組，至少有 5 組依序連續打進 1、2、3 號球。第一桿用低桿留在 2 號球左側，第二桿用中高桿留在 3 號球右側，讓最後一桿接近直線，再打母球中心收尾。"
+    }
+  },
+  "drill_c065": {
+    "Ghost Game 单人练习": {
+      "en": "Solo Chinese 8-Ball · Ghost Game",
+      "zh-Hant": "中式八號球單人練習 · Ghost Game"
+    }
+  },
+  "drill_c065/criteria": {
+    "按正常中式八球规则扮演双方，正确处理续击、换边、犯规与终局；上手前明确进球顺序和关键球，局后能指出需要改进的击球或选择。": {
+      "en": "Play both sides under Chinese 8-Ball rules. Handle turns, fouls and the end of the rack correctly. Plan the order and key ball before each turn. After the rack, identify a shot or decision to improve.",
+      "zh-Hant": "照中式八號球規則輪流打雙方，正確處理續打、換邊、犯規和終局。每次上手前先排好進球順序、選好關鍵球。打完一局，能指出哪一桿或哪個選擇需要改進。"
+    }
+  },
+  "drill_c068": {
+    "五球连打走位": {
+      "en": "Five-Ball Runs",
+      "zh-Hant": "五球連打"
+    }
+  },
+  "drill_c068/criteria": {
+    "连续 10 组自摆五球挑战，至少 3 组五球全部连续进袋（中途无重摆）；按打一走二想三滚动规划，打进一颗就把新露出的球算进下一轮第三颗": {
+      "en": "Set up and play 10 attempts in a row. Run all five balls in order without a reset on at least 3 attempts. Plan three balls ahead, bringing the next ball into your plan after each shot.",
+      "zh-Hant": "自己擺球，連續挑戰 10 組，至少有 3 組按順序連續打進五顆球，中途不重新擺球。一次規劃三顆球，每進一顆，就把後面一顆當作下一輪的第三顆。"
+    }
+  },
+  "drill_c069": {
+    "中级蛇彩": {
+      "en": "Intermediate Snake Drill",
+      "zh-Hant": "中級蛇彩"
+    }
+  },
+  "drill_c069/criteria": {
+    "球形1：完成八种首杆情况，1号均进左侧中袋，并按各情况要求控制母球路线；球形2：按既定袋口连续完成10杆，第9杆后母球仍能顺利打10号进右下角袋。": {
+      "en": "Layout 1 · Complete all 8 opening shots. Pocket the 1 in the left side pocket and follow the cue ball route shown for each shot.\nLayout 2 · Run all 10 balls into the designated pockets. Shot 9 must leave a comfortable shot on the 10 into the bottom right corner.",
+      "zh-Hant": "球形 1 · 完成八種第一桿的練習，每次都把 1 號球打進左側中袋，讓母球走出各自要求的路線。\n球形 2 · 按照指定袋口連續打完 10 桿。第 9 桿打完，還要能順利把 10 號球打進右下角袋。"
+    }
+  },
+  "drill_c069/layout/manual01": {
+    "中级蛇彩 · 球形1": {
+      "en": "Layout 1",
+      "zh-Hant": "球形 1"
+    }
+  },
+  "drill_c069/layout/manual02": {
+    "中级蛇彩 · 球形2": {
+      "en": "Layout 2",
+      "zh-Hant": "球形 2"
+    }
+  },
+  "drill_c070": {
+    "中八全台清台挑战": {
+      "en": "Full-Table Clearance Challenge",
+      "zh-Hant": "全檯清檯挑戰"
+    }
+  },
+  "drill_c070/criteria": {
+    "连续 10 次全台挑战，至少 2 次合法清台：先打完某一色，再打进黑八，然后打完另一色，且无犯规": {
+      "en": "In 10 consecutive attempts, clear the table at least twice without a miss or a foul. Finish one group, pocket the 8, then finish the other group.",
+      "zh-Hant": "連續挑戰 10 次，至少有 2 次全程不中斷也不犯規，依序清完一組球、打進 8 號球，再清完另一組。"
+    }
+  },
+  "drill_c071": {
+    "高级蛇彩": {
+      "en": "Advanced Snake Drill",
+      "zh-Hant": "進階蛇彩"
+    }
+  },
+  "drill_c071/criteria": {
+    "球形1：完成近底库三球布局的八种首杆情况，1号均进左下角袋，并按各情况要求控制母球离库路线；球形2：按既定袋口连续完成15杆，第14杆后母球仍能顺利打15号进左上角袋。": {
+      "en": "In layout 1, complete all 8 opening shots near the bottom short rail. Pocket the 1 in the bottom left corner and follow the cue ball route shown for each shot. In layout 2, make all 15 shots in a row in the designated pockets. Shot 14 must leave a good shot on the 15 in the top left corner.",
+      "zh-Hant": "球形 1 在底庫附近練 8 種第一桿的打法，每桿都把 1 號球打進左下角袋，母球照各圖的路線離開庫邊。球形 2 依序打進指定袋口，連續完成 15 桿。第 14 桿打完，還要能順利把 15 號球打進左上角袋。"
+    }
+  },
+  "drill_c071/layout/manual01": {
+    "高级蛇彩贴库综合 · 球形1": {
+      "en": "Layout 1",
+      "zh-Hant": "球形 1"
+    }
+  },
+  "drill_c071/layout/manual02": {
+    "高级蛇彩 · 球形2": {
+      "en": "Layout 2",
+      "zh-Hant": "球形 2"
+    }
+  },
+  "drill_c072": {
+    "远台直线球": {
+      "en": "Full-Table Straight Shots",
+      "zh-Hant": "遠距離直線球"
+    }
+  },
+  "drill_c072/criteria": {
+    "1 号进右下角袋，2 号进左下角袋。两档都用中低杆、中大力，各连续打进 3 次即过关": {
+      "en": "Pocket the 1 ball in the bottom right corner pocket and the 2 ball in the bottom left corner pocket. On both shots, strike below center on the cue ball with a firm stroke. To pass, make each shot 3 times in a row.",
+      "zh-Hant": "把 1 號球打進右下角袋，2 號球打進左下角袋。兩桿都用中大力打在母球中心下方。兩個方向各連續打進 3 次才算過關。"
+    }
+  },
+  "drill_c073": {
+    "挤偏认知·直球近台": {
+      "en": "Squirt on Short Shots",
+      "zh-Hant": "短距離加塞瞄準"
+    }
+  },
+  "drill_c073/criteria": {
+    "球形 1 完成 7 档塞量，母球均打进左下角袋；球形 2 完成 8 档塞量与力度组合，每档均将 8 号球打进右侧中袋并保持母球留台；同档连续合格 3 次即过关": {
+      "en": "Layout 1 · Pocket the cue ball in the bottom left corner pocket at all 7 settings, starting with no sidespin.\nLayout 2 · At each of the 8 combinations of sidespin and speed, pocket the 8 ball in the right side pocket and keep the cue ball on the table.\nTo pass, make 3 successful shots in a row at each setting.",
+      "zh-Hant": "球形 1 · 從不加塞開始，7 種塞量都要把母球打進左下角袋。\n球形 2 · 塞量和力道共 8 種組合，每一種都要把 8 號球打進右側中袋，讓母球留在檯面上。\n每種打法各連續成功 3 次才算過關。"
+    }
+  },
+  "drill_c073/layout/manual01": {
+    "挤偏认知·直球近台 · 球形1": {
+      "en": "Layout 1",
+      "zh-Hant": "球形 1"
+    }
+  },
+  "drill_c073/layout/manual02": {
+    "挤偏认知·直球近台 · 球形2": {
+      "en": "Layout 2",
+      "zh-Hant": "球形 2"
+    }
+  },
+  "drill_c074": {
+    "挤偏放大·直球长台": {
+      "en": "Squirt on Long Shots",
+      "zh-Hant": "長距離加塞瞄準"
+    }
+  },
+  "drill_c074/criteria": {
+    "球形 1 完成 6 杆长台直入练习并将母球打进右上角袋；球形 2 完成 9 档塞量与力度组合，每档将 8 号打进右下角袋，并让母球停在 8 号原位附近；同档连续合格 3 次即过关": {
+      "en": "Layout 1 · Send the cue ball straight into the top right corner pocket on all 6 shots.\nLayout 2 · Try all 9 combinations of sidespin and speed. Pocket the 8 ball in the bottom right corner pocket and stop the cue ball near the 8 ball’s starting position.\nTo pass, make 3 successful shots in a row at each setting.",
+      "zh-Hant": "球形 1 · 練完 6 桿，每一桿都要把母球直接打進右上角袋。\n球形 2 · 練完 9 種塞量和力道的組合。每一種都要把 8 號球打進右下角袋，讓母球停在 8 號球原位附近。\n每種設定各連續成功 3 次才算過關。"
+    }
+  },
+  "drill_c074/layout/manual01": {
+    "挤偏放大·直球长台 · 球形1": {
+      "en": "Layout 1",
+      "zh-Hant": "球形 1"
+    }
+  },
+  "drill_c074/layout/manual02": {
+    "挤偏放大·直球长台 · 球形2": {
+      "en": "Layout 2",
+      "zh-Hant": "球形 2"
+    }
+  },
+  "drill_c075": {
+    "塞量阶梯": {
+      "en": "Controlling Sidespin",
+      "zh-Hant": "控制塞量"
+    }
+  },
+  "drill_c075/criteria": {
+    "球形 1 完成 7 档中杆纯侧旋；球形 2、3 各完成 5 档高低杆叠加侧旋；每档至少将 8 号球打进右侧中袋一次并保持母球留台；能够按塞量口述让点由小到大的顺序": {
+      "en": "Layout 1 · Try all 7 tip positions at center height.\nLayouts 2 and 3 · Try all 5 tip positions above center and all 5 below center.\nAt each setting, pocket the 8 ball in the right side pocket at least once while keeping the cue ball on the table. For each layout, name the spin settings in order from the smallest aiming adjustment to the largest.",
+      "zh-Hant": "球形 1 · 擊球點和母球中心同高，練 7 種設定。\n球形 2 和 3 · 分別用中高桿和中低桿，各練 5 種設定。\n每種設定都要至少成功 1 次，把 8 號球打進右側中袋，讓母球留在檯面上。還要能依照不同的塞量，說出瞄準時需要補償的幅度從小到大的順序。"
+    }
+  },
+  "drill_c075/layout/manual01": {
+    "塞量阶梯 · 球形1": {
+      "en": "Layout 1",
+      "zh-Hant": "球形 1"
+    }
+  },
+  "drill_c075/layout/manual02": {
+    "塞量阶梯 · 球形2": {
+      "en": "Layout 2",
+      "zh-Hant": "球形 2"
+    }
+  },
+  "drill_c075/layout/manual03": {
+    "塞量阶梯 · 球形3": {
+      "en": "Layout 3",
+      "zh-Hant": "球形 3"
+    }
+  },
+  "drill_c076": {
+    "小角度带塞": {
+      "en": "Small-Angle Cuts with Sidespin",
+      "zh-Hant": "小角度加側旋"
+    }
+  },
+  "drill_c076/criteria": {
+    "球形 1 的 7 个摆位左右塞各进左侧中袋至少 1 次；球形 2 的 7 个摆位左右塞各进左下角袋至少 1 次。每次用半颗皮头侧塞，8 号进袋才计通过": {
+      "en": "Layout 1 · Play the 8 ball to the left side pocket from each of the 7 positions.\nLayout 2 · Play the 8 ball to the bottom left corner pocket from each of the 7 positions.\nUse about half a tip of sidespin. To pass, pocket the 8 ball at least once with left sidespin and at least once with right sidespin from every position in both layouts.",
+      "zh-Hant": "球形 1 · 從 7 個位置分別把 8 號球打進左側中袋，每個位置用左塞、右塞各至少打進 1 次。\n球形 2 · 從 7 個位置分別把 8 號球打進左下角袋，每個位置用左塞、右塞各至少打進 1 次。\n每一桿都加約半顆皮頭的側旋，8 號球進袋才算。"
+    }
+  },
+  "drill_c076/layout/manual01": {
+    "小角度带塞进袋 · 球形1": {
+      "en": "Layout 1",
+      "zh-Hant": "球形 1"
+    }
+  },
+  "drill_c076/layout/manual02": {
+    "小角度带塞进袋 · 球形2": {
+      "en": "Layout 2",
+      "zh-Hant": "球形 2"
+    }
+  },
+  "drill_c077": {
+    "中大角度带塞": {
+      "en": "Wide-Angle Cuts with Sidespin",
+      "zh-Hant": "中大角度加側旋"
+    }
+  },
+  "drill_c077/criteria": {
+    "5 个摆位各把 8 号打进左下角袋至少 1 次；全程用半颗皮头右塞，前 3 个摆位小力，后 2 个按给定力度完成": {
+      "en": "Pocket the 8 ball in the bottom left corner pocket at least once from each of the 5 starting positions. Use about half a tip of right sidespin throughout. Use a soft stroke for the first 3 positions and the speed shown for each of the last 2.",
+      "zh-Hant": "從 5 個起點各把 8 號球打進左下角袋至少 1 次。全程加約半顆皮頭的右塞。前 3 個起點輕打，後 2 個依照各自圖示的力道出桿。"
+    }
+  },
+  "drill_c078": {
+    "远台带塞准度": {
+      "en": "Long Cuts with Sidespin",
+      "zh-Hant": "遠距離加側旋的準度"
+    }
+  },
+  "drill_c078/criteria": {
+    "8 个摆位的高杆左塞和低杆右塞各把 8 号打进右下角袋至少 1 次；低杆右塞还须母球留台。按给定杆法和力度完成": {
+      "en": "From each of the 8 starting positions, pocket the 8 ball in the bottom right corner pocket at least once with each tip position, high left and low right. Match the tip position and speed shown. On the low right shot, the cue ball must also stay on the table.",
+      "zh-Hant": "從 8 個起點分別用高桿左塞、低桿右塞，把 8 號球打進右下角袋。每個起點的兩種打法都要各成功至少 1 次。照圖示的擊球點和力道出桿，低桿右塞還要讓母球留在檯面上才算成功。"
+    }
+  },
+  "drill_c079": {
+    "四球走位": {
+      "en": "Four-Ball Position Play",
+      "zh-Hant": "四球走位"
+    }
+  },
+  "drill_c079/criteria": {
+    "十组中至少五组按顺序打完四颗球。前三杆后母球都完成一库换边，并停在能直接击打下一颗的一侧；全程母球留台。": {
+      "en": "Run all 4 balls in order in at least 5 of 10 attempts. On each of the first 3 shots, use one rail to switch sides and leave a direct shot on the next ball. Keep the cue ball on the table throughout.",
+      "zh-Hant": "10 組裡至少有 5 組依序打完 4 顆球。前 3 桿每桿都要碰一庫換邊，停在能直接接著打下一顆的一側。母球全程留在檯面上。"
+    }
+  },
+  "drill_c080": {
+    "上下半台走位": {
+      "en": "End-to-End Position Play",
+      "zh-Hant": "球檯兩端的走位"
+    }
+  },
+  "drill_c080/criteria": {
+    "按顺序连续完成 4 杆，母球全程留台。前三杆后都能从停位直接击打下一颗，并进入与下一颗相配的半台区域。": {
+      "en": "Make all 4 shots in order without a miss. Keep the cue ball on the table throughout. After each of the first 3 shots, the cue ball must finish in the same half of the table as the next ball, with a clear shot at it.",
+      "zh-Hant": "依序連續打進 4 桿，母球全程留在檯面上。前 3 桿每打完一桿，母球都要停在下一顆球所在的半檯，能直接接打那顆球。"
+    }
+  },
+  "drill_c081": {
+    "四球同袋走位": {
+      "en": "Four Balls to One Corner",
+      "zh-Hant": "四球同袋走位"
+    }
+  },
+  "drill_c081/criteria": {
+    "十组中至少五组把四颗球全部打进同一个袋，中途不出现无角度可打的死位；叫位用中低杆或中杆接到下一颗": {
+      "en": "In at least 5 of 10 runs, pocket all four balls in the same corner. Play position with a center or slightly below-center hit. Keep an angle that lets you continue the run on every shot.",
+      "zh-Hant": "10 組中至少有 5 組把四顆球全部打進同一個袋。擊球點選在球心或球心稍下方，走位時每一桿都要替下一顆留下能繼續進攻的角度。"
+    }
+  },
+  "drill_c082": {
+    "横向蛇彩围 8": {
+      "en": "Snake Drill with the 8 Ball",
+      "zh-Hant": "橫向蛇彩圍 8"
+    }
+  },
+  "drill_c082/criteria": {
+    "五组中至少一组完成六个来回（六颗彩球与六次 8 号交替进袋，每次 8 号进袋后复位）；用不同杆法、力度和塞量接到下一颗；每组记录断在第几杆": {
+      "en": "Complete all six pairs in at least one of five runs. Alternate the six balls in the row with six shots on the 8, replacing the 8 each time you pocket it. Vary stroke, speed and sidespin to get on the next ball. For each run, record which shot ended it.",
+      "zh-Hant": "5 組中至少有 1 組完成 6 個來回。6 顆彩球和 6 次 8 號球交替進袋，每次打進 8 號球都要擺回去。搭配不同的桿法、力道和塞量走到下一顆，每組記下在哪一桿中斷。"
+    }
+  },
+  "drill_c083": {
+    "吃库分离角": {
+      "en": "Cue Ball Routes off a Rail",
+      "zh-Hant": "母球碰庫後的路線"
+    }
+  },
+  "drill_c083/criteria": {
+    "8号进右下角袋，母球吃库后碰到事先指定的K球目标；连续完成3个不同目标即达标": {
+      "en": "Succeed on 3 different targets in a row. Each time, pocket the 8 ball in the bottom right corner and have the cue ball hit your chosen target after it comes off the rail.",
+      "zh-Hant": "連續成功碰到 3 顆不同的指定球。每一桿都要把 8 號球打進右下角袋，母球碰庫後再碰到事先選好的球。"
+    }
+  },
+  "drill_c084": {
+    "不吃库分离角": {
+      "en": "Direct Cue Ball Routes",
+      "zh-Hant": "母球不碰庫的路線"
+    }
+  },
+  "drill_c084/criteria": {
+    "8号进右下角袋，母球不吃库并碰到事先指定的K球目标；8个目标中至少完成5个": {
+      "en": "Succeed on at least 5 of the 8 targets. Pocket the 8 ball in the bottom right corner and have the cue ball hit your chosen target without touching a rail.",
+      "zh-Hant": "8 顆指定球中至少完成 5 顆。每一桿都要把 8 號球打進右下角袋，母球直接碰到事先選好的球，全程不碰庫。"
+    }
+  },
+  "drill_c085": {
+    "K球综合挑战": {
+      "en": "Cue Ball Target Challenge",
+      "zh-Hant": "母球碰指定球挑戰"
+    }
+  },
+  "drill_c085/criteria": {
+    "十四杆各至少完成一次：15 号进左侧中袋，母球沿当杆路线 K 到指定号码球；大力杆路线明显偏离时不计成功": {
+      "en": "Complete each of the 14 shots at least once. Pocket the 15 in the left side pocket and take the route shown to the designated ball. A hard shot that strays well off the route doesn’t count.",
+      "zh-Hant": "14 桿各至少成功一次。15 號球進左側中袋，母球沿著這一桿的路線碰到指定號碼的球。大力出桿時，母球明顯偏離路線就不算成功。"
+    }
+  },
+  "plan_accuracy": {
+    "准度Ⅰ·近中台": {
+      "en": "Accuracy I · Short and Mid-Table Shots",
+      "zh-Hant": "準度Ⅰ · 近距離與中距離"
+    }
+  },
+  "plan_accuracy.stage01": {
+    "近台直线": {
+      "en": "Short, Nearly Straight-In Shots",
+      "zh-Hant": "近距離直線與小角度進球"
+    }
+  },
+  "plan_accuracy.stage01.lesson01": {
+    "近台小角度入门": {
+      "en": "Reading a Slight Cut",
+      "zh-Hant": "近距離小角度進球入門"
+    }
+  },
+  "plan_accuracy.stage01.lesson02": {
+    "近台小角度巩固": {
+      "en": "Short Shots from Different Angles",
+      "zh-Hant": "換位置練小角度進球"
+    }
+  },
+  "plan_accuracy.stage01.lesson03": {
+    "近台小角度检验": {
+      "en": "Short Shot Check",
+      "zh-Hant": "近距離小角度進球檢測"
+    }
+  },
+  "plan_accuracy.stage02": {
+    "底袋小角度": {
+      "en": "Small-Angle Cuts to a Corner Pocket",
+      "zh-Hant": "底袋小角度"
+    }
+  },
+  "plan_accuracy.stage02.lesson01": {
+    "底袋小角度入门": {
+      "en": "Small Cuts to the Corner",
+      "zh-Hant": "底袋小角度入門"
+    }
+  },
+  "plan_accuracy.stage02.lesson02": {
+    "底袋小角度巩固": {
+      "en": "Cutting from Both Sides",
+      "zh-Hant": "從兩側切進底袋"
+    }
+  },
+  "plan_accuracy.stage02.lesson03": {
+    "底袋小角度检验": {
+      "en": "Corner Pocket Cut Check",
+      "zh-Hant": "底袋小角度檢測"
+    }
+  },
+  "plan_accuracy.stage03": {
+    "中台切角": {
+      "en": "Mid-Table Cut Shots",
+      "zh-Hant": "中距離角度球"
+    }
+  },
+  "plan_accuracy.stage03.lesson01": {
+    "中台角度球入门": {
+      "en": "Mid-Table Cut Basics",
+      "zh-Hant": "中距離角度球入門"
+    }
+  },
+  "plan_accuracy.stage03.lesson02": {
+    "中台角度球巩固": {
+      "en": "From Thick to Thin Cuts",
+      "zh-Hant": "中距離由厚打到薄"
+    }
+  },
+  "plan_accuracy.stage03.lesson03": {
+    "中台角度球检验": {
+      "en": "Mid-Table Cut Check",
+      "zh-Hant": "中距離角度球檢測"
+    }
+  },
+  "plan_accuracy3": {
+    "准度Ⅲ·带塞": {
+      "en": "Accuracy III · Shots with Sidespin",
+      "zh-Hant": "準度Ⅲ · 加塞進球"
+    }
+  },
+  "plan_accuracy3.stage01": {
+    "小角度带塞": {
+      "en": "Small-Angle Cuts with Sidespin",
+      "zh-Hant": "小角度加側旋"
+    }
+  },
+  "plan_accuracy3.stage01.lesson01": {
+    "小角度带塞入门": {
+      "en": "Small Cuts with Left and Right Sidespin",
+      "zh-Hant": "小角度練左塞和右塞"
+    }
+  },
+  "plan_accuracy3.stage01.lesson02": {
+    "小角度带塞巩固": {
+      "en": "Repeating Small Cuts",
+      "zh-Hant": "練穩小角度加塞"
+    }
+  },
+  "plan_accuracy3.stage01.lesson03": {
+    "小角度带塞检验": {
+      "en": "Small Cut Check",
+      "zh-Hant": "小角度加塞檢驗"
+    }
+  },
+  "plan_accuracy3.stage02": {
+    "中大角度与远台带塞": {
+      "en": "Wider Cuts and Long Shots with Sidespin",
+      "zh-Hant": "中大角度與遠距離加塞"
+    }
+  },
+  "plan_accuracy3.stage02.lesson01": {
+    "中大角度带塞": {
+      "en": "Wide-Angle Cuts with Sidespin",
+      "zh-Hant": "中大角度加側旋"
+    }
+  },
+  "plan_accuracy3.stage02.lesson02": {
+    "远台带塞入门": {
+      "en": "Long Cuts with Sidespin",
+      "zh-Hant": "遠距離加塞進球"
+    }
+  },
+  "plan_accuracy3.stage02.lesson03": {
+    "远台带塞检验": {
+      "en": "Long Cut Check",
+      "zh-Hant": "遠距離加塞檢驗"
+    }
+  },
+  "plan_advanced": {
+    "特殊球": {
+      "en": "Specialty Shots",
+      "zh-Hant": "特殊球"
+    }
+  },
+  "plan_advanced.stage01": {
+    "翻角袋与 K 球不吃库": {
+      "en": "Corner Banks and Moving the Next Ball",
+      "zh-Hant": "角袋灌球與直接撞開下一顆球"
+    }
+  },
+  "plan_advanced.stage01.lesson01": {
+    "翻底袋入门": {
+      "en": "Bank Shots to a Corner Pocket",
+      "zh-Hant": "角袋灌球入門"
+    }
+  },
+  "plan_advanced.stage01.lesson02": {
+    "K 球不吃库": {
+      "en": "Breaking Out the 2 Without a Rail",
+      "zh-Hant": "直接撞開 2 號球"
+    }
+  },
+  "plan_advanced.stage01.lesson03": {
+    "翻底袋检验": {
+      "en": "Corner Bank Check",
+      "zh-Hant": "角袋灌球檢驗"
+    }
+  },
+  "plan_advanced.stage02": {
+    "K 球吃库、综合挑战与翻中袋": {
+      "en": "Reaching Targets and Banking into the Side",
+      "zh-Hant": "碰庫後撞球、綜合挑戰與中袋灌球"
+    }
+  },
+  "plan_advanced.stage02.lesson01": {
+    "K 球吃库": {
+      "en": "Breaking Out the 2 via One Rail",
+      "zh-Hant": "碰庫後撞開 2 號球"
+    }
+  },
+  "plan_advanced.stage02.lesson02": {
+    "K 球综合挑战": {
+      "en": "Cue Ball Target Challenge",
+      "zh-Hant": "母球碰指定球挑戰"
+    }
+  },
+  "plan_advanced.stage02.lesson03": {
+    "翻中袋": {
+      "en": "Bank Shots to a Side Pocket",
+      "zh-Hant": "中袋灌球"
+    }
+  },
+  "plan_advanced.stage03": {
+    "贴库": {
+      "en": "Playing Near the Rail",
+      "zh-Hant": "靠庫球"
+    }
+  },
+  "plan_advanced.stage03.lesson01": {
+    "贴库球处理": {
+      "en": "Shots Along the Rail",
+      "zh-Hant": "靠庫球的打法"
+    }
+  },
+  "plan_advanced.stage03.lesson02": {
+    "贴库与不吃库 K 球": {
+      "en": "Rail Shots and Direct Breakouts",
+      "zh-Hant": "靠庫球與直接撞開 2 號球"
+    }
+  },
+  "plan_advanced.stage03.lesson03": {
+    "贴库与吃库 K 球": {
+      "en": "Rail Shots and One-Rail Breakouts",
+      "zh-Hant": "靠庫球與碰庫後撞開 2 號球"
+    }
+  },
+  "plan_advanced.stage04": {
+    "安全球": {
+      "en": "Safety Play",
+      "zh-Hant": "安全球"
+    }
+  },
+  "plan_advanced.stage04.lesson01": {
+    "防守入门": {
+      "en": "Playing a Safety",
+      "zh-Hant": "安全球入門"
+    }
+  },
+  "plan_advanced.stage04.lesson02": {
+    "防守巩固": {
+      "en": "Combining Offense and Defense",
+      "zh-Hant": "進攻兼顧防守"
+    }
+  },
+  "plan_advanced.stage04.lesson03": {
+    "防守检验": {
+      "en": "Safety Check",
+      "zh-Hant": "安全球檢驗"
+    }
+  },
+  "plan_beginner": {
+    "基本功": {
+      "en": "Fundamentals",
+      "zh-Hant": "基本功"
+    }
+  },
+  "plan_beginner.stage01": {
+    "中袋与底袋直线出杆": {
+      "en": "Straight Strokes to Side and Corner Pockets",
+      "zh-Hant": "中袋與底袋直線出桿"
+    }
+  },
+  "plan_beginner.stage01.lesson01": {
+    "中底袋直线出杆": {
+      "en": "Side and Corner Pockets",
+      "zh-Hant": "中袋與底袋直線出桿"
+    }
+  },
+  "plan_beginner.stage01.lesson02": {
+    "底袋直线出杆入门": {
+      "en": "Corner Pocket Basics",
+      "zh-Hant": "底袋直線出桿入門"
+    }
+  },
+  "plan_beginner.stage01.lesson03": {
+    "底袋直线出杆检验": {
+      "en": "Corner Pocket Check",
+      "zh-Hant": "底袋直線出桿檢測"
+    }
+  },
+  "plan_beginner.stage02": {
+    "直线推白球与半台直线": {
+      "en": "Cue Ball Control and Half-Table Straight Shots",
+      "zh-Hant": "直線推母球與半檯直線球"
+    }
+  },
+  "plan_beginner.stage02.lesson01": {
+    "直线推白球": {
+      "en": "Sending the Cue Ball Straight",
+      "zh-Hant": "直線推母球"
+    }
+  },
+  "plan_beginner.stage02.lesson02": {
+    "推白球与半台直线": {
+      "en": "Cue Ball Control and Half-Table Shots",
+      "zh-Hant": "推母球與半檯直線球"
+    }
+  },
+  "plan_beginner.stage02.lesson03": {
+    "推白球与半台直线检验": {
+      "en": "Cue Ball and Half-Table Check",
+      "zh-Hant": "推母球與半檯直線球檢測"
+    }
+  },
+  "plan_beginner.stage03": {
+    "定杆停点与五分点": {
+      "en": "Stop Shots and Diagonal Shots",
+      "zh-Hant": "定桿停點與對角線控球"
+    }
+  },
+  "plan_beginner.stage03.lesson01": {
+    "定杆停点": {
+      "en": "Stop Shots",
+      "zh-Hant": "定桿停點"
+    }
+  },
+  "plan_beginner.stage03.lesson02": {
+    "五分点入门": {
+      "en": "Diagonal Shot Basics",
+      "zh-Hant": "對角線控球入門"
+    }
+  },
+  "plan_beginner.stage03.lesson03": {
+    "五分点检验": {
+      "en": "Diagonal Shot Check",
+      "zh-Hant": "對角線控球檢測"
+    }
+  },
+  "plan_cueball": {
+    "杆法Ⅰ·高低杆": {
+      "en": "Cue Ball Control I · Follow and Draw",
+      "zh-Hant": "桿法Ⅰ · 推桿與拉桿"
+    }
+  },
+  "plan_cueball.stage01": {
+    "定杆与停点": {
+      "en": "Stop Shots and Short Position Shots",
+      "zh-Hant": "定桿與小範圍控球"
+    }
+  },
+  "plan_cueball.stage01.lesson01": {
+    "定杆距离阶梯": {
+      "en": "Stop Shot Distance Ladder",
+      "zh-Hant": "定桿距離階梯"
+    }
+  },
+  "plan_cueball.stage01.lesson02": {
+    "斯登控球入门": {
+      "en": "Short Follow and Draw",
+      "zh-Hant": "短跟與短拉"
+    }
+  },
+  "plan_cueball.stage01.lesson03": {
+    "斯登控球检验": {
+      "en": "Short Position Check",
+      "zh-Hant": "小範圍控球檢驗"
+    }
+  },
+  "plan_cueball.stage02": {
+    "近中距跟进与缩杆": {
+      "en": "Follow and Draw at Short and Medium Range",
+      "zh-Hant": "近、中距離推桿與拉桿"
+    }
+  },
+  "plan_cueball.stage02.lesson01": {
+    "高杆跟进": {
+      "en": "Follow Shots",
+      "zh-Hant": "高桿跟進"
+    }
+  },
+  "plan_cueball.stage02.lesson02": {
+    "低杆缩回入门": {
+      "en": "Draw Shots",
+      "zh-Hant": "拉桿入門"
+    }
+  },
+  "plan_cueball.stage02.lesson03": {
+    "低杆缩回检验": {
+      "en": "Draw Shot Check",
+      "zh-Hant": "拉桿檢驗"
+    }
+  },
+  "plan_cueball.stage03": {
+    "远台跟进与缩杆": {
+      "en": "Long Follow and Draw Shots",
+      "zh-Hant": "遠距離推桿與拉桿"
+    }
+  },
+  "plan_cueball.stage03.lesson01": {
+    "高杆远台跟进": {
+      "en": "Long Follow Shots",
+      "zh-Hant": "遠距離高桿跟進"
+    }
+  },
+  "plan_cueball.stage03.lesson02": {
+    "低杆远台缩回入门": {
+      "en": "Long Draw Shots",
+      "zh-Hant": "遠距離拉桿入門"
+    }
+  },
+  "plan_cueball.stage03.lesson03": {
+    "低杆远台缩回检验": {
+      "en": "Long Draw Check",
+      "zh-Hant": "遠距離拉桿檢驗"
+    }
+  },
+  "plan_english": {
+    "杆法Ⅱ·加塞挤偏": {
+      "en": "Cue Ball Control II · Sidespin and Squirt",
+      "zh-Hant": "桿法Ⅱ · 加塞與母球偏移"
+    }
+  },
+  "plan_english.stage01": {
+    "近台挤偏": {
+      "en": "Squirt on Short Shots",
+      "zh-Hant": "短距離加塞瞄準"
+    }
+  },
+  "plan_english.stage01.lesson01": {
+    "近台直球挤偏入门": {
+      "en": "Aiming with Sidespin",
+      "zh-Hant": "認識加塞時的偏移"
+    }
+  },
+  "plan_english.stage01.lesson02": {
+    "近台直球挤偏巩固": {
+      "en": "Adjusting Your Aim Up Close",
+      "zh-Hant": "短距離瞄準練習"
+    }
+  },
+  "plan_english.stage01.lesson03": {
+    "近台直球挤偏检验": {
+      "en": "Short Shot Check",
+      "zh-Hant": "短距離加塞檢驗"
+    }
+  },
+  "plan_english.stage02": {
+    "长台挤偏": {
+      "en": "Squirt on Long Shots",
+      "zh-Hant": "長距離加塞瞄準"
+    }
+  },
+  "plan_english.stage02.lesson01": {
+    "长台直球挤偏入门": {
+      "en": "Aiming Down the Table",
+      "zh-Hant": "拉長距離找瞄準點"
+    }
+  },
+  "plan_english.stage02.lesson02": {
+    "长台直球挤偏巩固": {
+      "en": "Fine-Tuning Long Shots",
+      "zh-Hant": "遠距離微調瞄準方向"
+    }
+  },
+  "plan_english.stage02.lesson03": {
+    "长台直球挤偏检验": {
+      "en": "Long Shot Check",
+      "zh-Hant": "長距離加塞檢驗"
+    }
+  },
+  "plan_english.stage03": {
+    "塞量阶梯与加塞变线": {
+      "en": "Sidespin and the First Rail",
+      "zh-Hant": "控制塞量與碰庫路線"
+    }
+  },
+  "plan_english.stage03.lesson01": {
+    "塞量阶梯": {
+      "en": "Controlling Sidespin",
+      "zh-Hant": "控制塞量"
+    }
+  },
+  "plan_english.stage03.lesson02": {
+    "加塞一库变线入门": {
+      "en": "Changing the Rebound",
+      "zh-Hant": "加塞改變碰庫路線"
+    }
+  },
+  "plan_english.stage03.lesson03": {
+    "加塞一库变线检验": {
+      "en": "One-Rail Position Check",
+      "zh-Hant": "一庫走位檢驗"
+    }
+  },
+  "plan_english.stage04": {
+    "高低杆加塞": {
+      "en": "Sidespin with Follow and Draw",
+      "zh-Hant": "高、低桿加塞"
+    }
+  },
+  "plan_english.stage04.lesson01": {
+    "高杆加塞走位": {
+      "en": "Position Play with Follow and Sidespin",
+      "zh-Hant": "高桿加塞走位"
+    }
+  },
+  "plan_english.stage04.lesson02": {
+    "低杆加塞走位入门": {
+      "en": "Draw with Sidespin",
+      "zh-Hant": "低桿加塞走位"
+    }
+  },
+  "plan_english.stage04.lesson03": {
+    "低杆加塞走位检验": {
+      "en": "Draw and Sidespin Check",
+      "zh-Hant": "低桿加塞檢驗"
+    }
+  },
+  "plan_force": {
+    "力度": {
+      "en": "Speed Control",
+      "zh-Hant": "力道控制"
+    }
+  },
+  "plan_force.stage01": {
+    "力度标尺": {
+      "en": "Finding Your Speeds",
+      "zh-Hant": "掌握不同力道"
+    }
+  },
+  "plan_force.stage01.lesson01": {
+    "三档力度控制": {
+      "en": "Three-Speed Ladder",
+      "zh-Hant": "三段力道練習"
+    }
+  },
+  "plan_force.stage01.lesson02": {
+    "五档力度阶梯": {
+      "en": "Five-Speed Ladder",
+      "zh-Hant": "五段力道練習"
+    }
+  },
+  "plan_force.stage01.lesson03": {
+    "轻推控力": {
+      "en": "Gentle Center-Ball Shots",
+      "zh-Hant": "輕推控力"
+    }
+  },
+  "plan_force.stage02": {
+    "强弱杆与软打": {
+      "en": "Follow, Draw and Soft Shots",
+      "zh-Hant": "高桿跟進、拉桿與輕打控位"
+    }
+  },
+  "plan_force.stage02.lesson01": {
+    "强力高杆": {
+      "en": "Follow at Different Speeds",
+      "zh-Hant": "高桿跟進的力道控制"
+    }
+  },
+  "plan_force.stage02.lesson02": {
+    "强力低杆": {
+      "en": "Draw at Different Speeds",
+      "zh-Hant": "拉桿的力道控制"
+    }
+  },
+  "plan_force.stage02.lesson03": {
+    "软打控力": {
+      "en": "Soft Speed Control",
+      "zh-Hant": "輕打控位"
+    }
+  },
+  "plan_force.stage03": {
+    "控力链与全力度": {
+      "en": "Speed Control for Position Play",
+      "zh-Hant": "連續走位與力道變化"
+    }
+  },
+  "plan_force.stage03.lesson01": {
+    "控力走位": {
+      "en": "Position Play with Speed Control",
+      "zh-Hant": "控力走位"
+    }
+  },
+  "plan_force.stage03.lesson02": {
+    "全力度走位入门": {
+      "en": "Short and Long Position Routes",
+      "zh-Hant": "近距離與跨檯走位"
+    }
+  },
+  "plan_force.stage03.lesson03": {
+    "全力度走位检验": {
+      "en": "Speed Control Check",
+      "zh-Hant": "力道與走位檢測"
+    }
+  },
+  "plan_fullskill": {
+    "全能精选": {
+      "en": "All-Around Practice",
+      "zh-Hant": "綜合訓練精選"
+    }
+  },
+  "plan_fullskill.stage01": {
+    "三球连打": {
+      "en": "Three-Ball Runs",
+      "zh-Hant": "三球連打"
+    }
+  },
+  "plan_fullskill.stage01.lesson01": {
+    "三球连打入门": {
+      "en": "Planning Three Balls Ahead",
+      "zh-Hant": "先看三顆球"
+    }
+  },
+  "plan_fullskill.stage01.lesson02": {
+    "三球连打巩固": {
+      "en": "Linking Three Shots",
+      "zh-Hant": "串起三桿"
+    }
+  },
+  "plan_fullskill.stage01.lesson03": {
+    "三球连打检验": {
+      "en": "Three-Ball Run Check",
+      "zh-Hant": "三球連打檢驗"
+    }
+  },
+  "plan_fullskill.stage02": {
+    "五球连打": {
+      "en": "Five-Ball Runs",
+      "zh-Hant": "五球連打"
+    }
+  },
+  "plan_fullskill.stage02.lesson01": {
+    "三球与五球连打": {
+      "en": "From Three Balls to Five",
+      "zh-Hant": "從三球連打到五球"
+    }
+  },
+  "plan_fullskill.stage02.lesson02": {
+    "三球与五球连打巩固": {
+      "en": "Planning the Next Three Shots",
+      "zh-Hant": "規劃接下來三桿"
+    }
+  },
+  "plan_fullskill.stage02.lesson03": {
+    "三球与五球连打检验": {
+      "en": "Three- and Five-Ball Run Check",
+      "zh-Hant": "三球與五球連打檢驗"
+    }
+  },
+  "plan_fullskill.stage03": {
+    "中级与高级蛇彩": {
+      "en": "Intermediate and Advanced Snake Drills",
+      "zh-Hant": "中級與進階蛇彩"
+    }
+  },
+  "plan_fullskill.stage03.lesson01": {
+    "中级蛇彩": {
+      "en": "Intermediate Snake Drill",
+      "zh-Hant": "中級蛇彩"
+    }
+  },
+  "plan_fullskill.stage03.lesson02": {
+    "高级蛇彩入门": {
+      "en": "Advanced Snake Drill",
+      "zh-Hant": "進階蛇彩入門"
+    }
+  },
+  "plan_fullskill.stage03.lesson03": {
+    "高级蛇彩检验": {
+      "en": "Fifteen-Ball Run Check",
+      "zh-Hant": "十五球蛇彩檢驗"
+    }
+  },
+  "plan_fullskill.stage04": {
+    "Ghost 单人": {
+      "en": "Solo Chinese 8-Ball · Ghost Game",
+      "zh-Hant": "中式八號球單人練習 · Ghost Game"
+    }
+  },
+  "plan_fullskill.stage04.lesson01": {
+    "Ghost 单人入门": {
+      "en": "Playing Both Sides",
+      "zh-Hant": "一個人輪流打雙方"
+    }
+  },
+  "plan_fullskill.stage04.lesson02": {
+    "Ghost 单人巩固": {
+      "en": "Planning Each Turn",
+      "zh-Hant": "每次上手先規劃"
+    }
+  },
+  "plan_fullskill.stage04.lesson03": {
+    "Ghost 单人检验": {
+      "en": "Solo Play Check",
+      "zh-Hant": "單人練習檢驗"
+    }
+  },
+  "plan_fullskill.stage05": {
+    "全台清台": {
+      "en": "Full-Table Clearance Challenge",
+      "zh-Hant": "全檯清檯挑戰"
+    }
+  },
+  "plan_fullskill.stage05.lesson01": {
+    "中八清台入门": {
+      "en": "Playing Past the 8",
+      "zh-Hant": "打進 8 號球後繼續"
+    }
+  },
+  "plan_fullskill.stage05.lesson02": {
+    "中八清台巩固": {
+      "en": "Connecting the Two Groups",
+      "zh-Hant": "銜接兩組球"
+    }
+  },
+  "plan_fullskill.stage05.lesson03": {
+    "中八清台检验": {
+      "en": "Full-Table Clearance Check",
+      "zh-Hant": "全檯清檯檢驗"
+    }
+  },
+  "plan_intermediate": {
+    "准度Ⅱ·远台切角": {
+      "en": "Accuracy II · Long Shots and Cuts",
+      "zh-Hant": "準度Ⅱ · 遠距離與角度球"
+    }
+  },
+  "plan_intermediate.stage01": {
+    "中袋角度加深": {
+      "en": "Side Pocket Cuts",
+      "zh-Hant": "中袋角度球"
+    }
+  },
+  "plan_intermediate.stage01.lesson01": {
+    "中袋角度球入门": {
+      "en": "Side Pocket Cut Basics",
+      "zh-Hant": "中袋角度球入門"
+    }
+  },
+  "plan_intermediate.stage01.lesson02": {
+    "中袋角度球巩固": {
+      "en": "Side Pocket Cuts Near a Rail",
+      "zh-Hant": "靠庫打中袋角度球"
+    }
+  },
+  "plan_intermediate.stage01.lesson03": {
+    "中袋角度球检验": {
+      "en": "Side Pocket Cut Check",
+      "zh-Hant": "中袋角度球檢測"
+    }
+  },
+  "plan_intermediate.stage02": {
+    "远台斜线": {
+      "en": "Long Cuts to a Corner Pocket",
+      "zh-Hant": "遠距離底袋角度球"
+    }
+  },
+  "plan_intermediate.stage02.lesson01": {
+    "远台底袋切角入门": {
+      "en": "Long Cut Basics",
+      "zh-Hant": "遠距離切底袋入門"
+    }
+  },
+  "plan_intermediate.stage02.lesson02": {
+    "远台底袋切角巩固": {
+      "en": "Long Cuts from Different Angles",
+      "zh-Hant": "換角度遠距離切底袋"
+    }
+  },
+  "plan_intermediate.stage02.lesson03": {
+    "远台底袋切角检验": {
+      "en": "Long Cut Check",
+      "zh-Hant": "遠距離切底袋檢測"
+    }
+  },
+  "plan_intermediate.stage03": {
+    "远台直线极限": {
+      "en": "Full-Table Straight Shots",
+      "zh-Hant": "長檯直線球"
+    }
+  },
+  "plan_intermediate.stage03.lesson01": {
+    "远台直线球入门": {
+      "en": "Shooting the Length of the Table",
+      "zh-Hant": "遠距離直線球入門"
+    }
+  },
+  "plan_intermediate.stage03.lesson02": {
+    "远台直线球巩固": {
+      "en": "Straight Shots on Both Diagonals",
+      "zh-Hant": "兩條對角線上的直線球"
+    }
+  },
+  "plan_intermediate.stage03.lesson03": {
+    "远台直线球检验": {
+      "en": "Full-Table Straight Shot Check",
+      "zh-Hant": "遠距離直線球檢測"
+    }
+  },
+  "plan_intermediate.stage04": {
+    "中大切角与极薄": {
+      "en": "Wide Angles and Extreme Cuts",
+      "zh-Hant": "中大角度與極薄球"
+    }
+  },
+  "plan_intermediate.stage04.lesson01": {
+    "底袋中大角度": {
+      "en": "Wide-Angle Cuts to a Corner Pocket",
+      "zh-Hant": "底袋中大角度"
+    }
+  },
+  "plan_intermediate.stage04.lesson02": {
+    "极薄角度球入门": {
+      "en": "Extreme Cut Basics",
+      "zh-Hant": "極薄角度球入門"
+    }
+  },
+  "plan_intermediate.stage04.lesson03": {
+    "极薄角度球检验": {
+      "en": "Extreme Cut Check",
+      "zh-Hant": "極薄角度球檢測"
+    }
+  },
+  "plan_positioning": {
+    "走位Ⅰ·短距到一库": {
+      "en": "Position Play I · Short and One-Rail Routes",
+      "zh-Hant": "走位Ⅰ · 從短距離到一庫"
+    }
+  },
+  "plan_positioning.stage01": {
+    "不吃库短距与入位": {
+      "en": "Getting in Line for the Next Shot",
+      "zh-Hant": "短距離走位與下一桿的角度"
+    }
+  },
+  "plan_positioning.stage01.lesson01": {
+    "不吃库短距走位": {
+      "en": "Short Routes Without a Rail",
+      "zh-Hant": "不碰庫的短距離走位"
+    }
+  },
+  "plan_positioning.stage01.lesson02": {
+    "走位基础入门": {
+      "en": "Position Play Basics",
+      "zh-Hant": "走位基礎"
+    }
+  },
+  "plan_positioning.stage01.lesson03": {
+    "走位基础检验": {
+      "en": "Position Check for the 8",
+      "zh-Hant": "接打 8 號球檢驗"
+    }
+  },
+  "plan_positioning.stage02": {
+    "一库定点": {
+      "en": "One-Rail Position Play",
+      "zh-Hant": "一庫定點走位"
+    }
+  },
+  "plan_positioning.stage02.lesson01": {
+    "一库走位入门": {
+      "en": "Finding a One-Rail Route",
+      "zh-Hant": "找一庫走位路線"
+    }
+  },
+  "plan_positioning.stage02.lesson02": {
+    "一库走位巩固": {
+      "en": "Controlling the Rebound",
+      "zh-Hant": "控制碰庫後的路線"
+    }
+  },
+  "plan_positioning.stage02.lesson03": {
+    "一库走位检验": {
+      "en": "One-Rail Position Check",
+      "zh-Hant": "一庫走位檢驗"
+    }
+  },
+  "plan_positioning.stage03": {
+    "高杆与低杆一库": {
+      "en": "One Rail with Follow and Draw",
+      "zh-Hant": "高桿與低桿一庫走位"
+    }
+  },
+  "plan_positioning.stage03.lesson01": {
+    "高杆一库走位": {
+      "en": "One-Rail Position with Follow",
+      "zh-Hant": "高桿一庫走位"
+    }
+  },
+  "plan_positioning.stage03.lesson02": {
+    "低杆一库走位": {
+      "en": "One-Rail Position with Draw",
+      "zh-Hant": "低桿一庫走位"
+    }
+  },
+  "plan_positioning.stage03.lesson03": {
+    "高低杆一库走位": {
+      "en": "Comparing Follow and Draw Routes",
+      "zh-Hant": "比較跟進與回拉的路線"
+    }
+  },
+  "plan_positioning.stage04": {
+    "四球链与同袋叫位": {
+      "en": "Four Balls in a Row",
+      "zh-Hant": "四球連打與同袋走位"
+    }
+  },
+  "plan_positioning.stage04.lesson01": {
+    "四球走位": {
+      "en": "Four-Ball Position Play",
+      "zh-Hant": "四球走位"
+    }
+  },
+  "plan_positioning.stage04.lesson02": {
+    "四球同袋走位": {
+      "en": "Four Balls to One Corner",
+      "zh-Hant": "四球同袋走位"
+    }
+  },
+  "plan_positioning.stage04.lesson03": {
+    "四球与同袋走位": {
+      "en": "Comparing Four-Ball Runs",
+      "zh-Hant": "比較兩種四球走位"
+    }
+  },
+  "plan_positioning2": {
+    "走位Ⅱ·多库与蛇彩": {
+      "en": "Position Play II · Multi-Rail Routes and Snake Drills",
+      "zh-Hant": "走位Ⅱ · 多庫與蛇彩"
+    }
+  },
+  "plan_positioning2.stage01": {
+    "半台往返与两库": {
+      "en": "End-to-End and Two-Rail Routes",
+      "zh-Hant": "上下半檯往返與兩庫走位"
+    }
+  },
+  "plan_positioning2.stage01.lesson01": {
+    "上下半台走位": {
+      "en": "End-to-End Position Play",
+      "zh-Hant": "球檯兩端的走位"
+    }
+  },
+  "plan_positioning2.stage01.lesson02": {
+    "两库走位入门": {
+      "en": "Two-Rail Position Play",
+      "zh-Hant": "兩庫走位入門"
+    }
+  },
+  "plan_positioning2.stage01.lesson03": {
+    "两库走位检验": {
+      "en": "Two-Rail Position Check",
+      "zh-Hant": "兩庫走位檢驗"
+    }
+  },
+  "plan_positioning2.stage02": {
+    "对角与直线组合": {
+      "en": "Diagonal Routes and Straight Shots",
+      "zh-Hant": "對角走位與直球連打"
+    }
+  },
+  "plan_positioning2.stage02.lesson01": {
+    "对角走位": {
+      "en": "Diagonal Position Play",
+      "zh-Hant": "對角走位"
+    }
+  },
+  "plan_positioning2.stage02.lesson02": {
+    "直线组合走位入门": {
+      "en": "A Run of Straight Shots",
+      "zh-Hant": "直球連打入門"
+    }
+  },
+  "plan_positioning2.stage02.lesson03": {
+    "直线组合走位检验": {
+      "en": "Straight Shot Run Check",
+      "zh-Hant": "直球連打檢驗"
+    }
+  },
+  "plan_positioning2.stage03": {
+    "三库走位": {
+      "en": "Three-Rail Position Play",
+      "zh-Hant": "三庫走位"
+    }
+  },
+  "plan_positioning2.stage03.lesson01": {
+    "三库走位入门": {
+      "en": "Planning a Three-Rail Route",
+      "zh-Hant": "規劃三庫路線"
+    }
+  },
+  "plan_positioning2.stage03.lesson02": {
+    "三库走位巩固": {
+      "en": "Adjusting the Three-Rail Route",
+      "zh-Hant": "調整三庫路線"
+    }
+  },
+  "plan_positioning2.stage03.lesson03": {
+    "三库走位检验": {
+      "en": "Three-Rail Position Check",
+      "zh-Hant": "三庫走位檢驗"
+    }
+  },
+  "plan_positioning2.stage04": {
+    "初级蛇彩与横向围 8": {
+      "en": "Snake Drills and Returning to the 8",
+      "zh-Hant": "初級蛇彩與橫排接打 8 號球"
+    }
+  },
+  "plan_positioning2.stage04.lesson01": {
+    "初级蛇彩": {
+      "en": "Beginner Snake Drill",
+      "zh-Hant": "初級蛇彩"
+    }
+  },
+  "plan_positioning2.stage04.lesson02": {
+    "横向蛇彩围 8 入门": {
+      "en": "Back to the 8 After Each Ball",
+      "zh-Hant": "每進一顆就接打 8 號球"
+    }
+  },
+  "plan_positioning2.stage04.lesson03": {
+    "横向蛇彩围 8 检验": {
+      "en": "Six Trips Back to the 8",
+      "zh-Hant": "連續六次接打 8 號球"
+    }
+  },
+  "plan_separation": {
+    "分离角": {
+      "en": "Separation Angles",
+      "zh-Hant": "分離角"
+    }
+  },
+  "plan_separation.stage01": {
+    "90°、厚与薄": {
+      "en": "The 90° Rule on Thick and Thin Cuts",
+      "zh-Hant": "90° 法則與厚薄"
+    }
+  },
+  "plan_separation.stage01.lesson01": {
+    "90°与厚球分离角": {
+      "en": "The 90° Rule and Thick Cuts",
+      "zh-Hant": "90° 法則與厚球分離角"
+    }
+  },
+  "plan_separation.stage01.lesson02": {
+    "薄球分离角入门": {
+      "en": "Reading Thin Cuts",
+      "zh-Hant": "判斷薄球的分離角"
+    }
+  },
+  "plan_separation.stage01.lesson03": {
+    "薄球分离角检验": {
+      "en": "Thin Cut Check",
+      "zh-Hant": "薄球分離角檢驗"
+    }
+  },
+  "plan_separation.stage02": {
+    "不吃库与高低杆调制": {
+      "en": "Direct Routes, Follow and Draw",
+      "zh-Hant": "不碰庫的路線與高、低桿"
+    }
+  },
+  "plan_separation.stage02.lesson01": {
+    "不吃库分离角": {
+      "en": "Direct Cue Ball Routes",
+      "zh-Hant": "母球不碰庫的路線"
+    }
+  },
+  "plan_separation.stage02.lesson02": {
+    "高杆缩小分离角": {
+      "en": "Narrowing the Angle with Follow",
+      "zh-Hant": "用高桿縮小分離角"
+    }
+  },
+  "plan_separation.stage02.lesson03": {
+    "低杆扩大分离角": {
+      "en": "Widening the Angle with Draw",
+      "zh-Hant": "用低桿擴大分離角"
+    }
+  },
+  "plan_separation.stage03": {
+    "定杆精确与走位应用": {
+      "en": "Stun Shots and Position Play",
+      "zh-Hant": "切線控制與走位"
+    }
+  },
+  "plan_separation.stage03.lesson01": {
+    "定杆分离角控制": {
+      "en": "Stun Shot Angle Control",
+      "zh-Hant": "母球沿切線分離"
+    }
+  },
+  "plan_separation.stage03.lesson02": {
+    "分离角走位入门": {
+      "en": "Playing Position for the 8",
+      "zh-Hant": "替 8 號球留位置"
+    }
+  },
+  "plan_separation.stage03.lesson03": {
+    "分离角走位检验": {
+      "en": "Position Play Check",
+      "zh-Hant": "分離角走位檢驗"
+    }
+  },
+  "plan_separation.stage04": {
+    "综合与吃库对照": {
+      "en": "Target Practice and Rail Routes",
+      "zh-Hant": "指定目標與碰庫路線"
+    }
+  },
+  "plan_separation.stage04.lesson01": {
+    "分离角综合挑战": {
+      "en": "Separation Angle Challenge",
+      "zh-Hant": "分離角綜合挑戰"
+    }
+  },
+  "plan_separation.stage04.lesson02": {
+    "吃库分离角入门": {
+      "en": "Reaching a Target off the Short Rail",
+      "zh-Hant": "碰短庫後撞指定球"
+    }
+  },
+  "plan_separation.stage04.lesson03": {
+    "吃库分离角检验": {
+      "en": "One-Rail Target Check",
+      "zh-Hant": "碰庫撞球檢驗"
+    }
+  }
+}

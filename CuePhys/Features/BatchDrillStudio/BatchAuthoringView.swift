@@ -1112,11 +1112,11 @@ struct BatchAuthoringView: View {
 
     private func ballToken(_ key: String, diameter: CGFloat, slotHeight: CGFloat) -> some View {
         let onTable = composer.onTableKeys.contains(key)
-        let selected = composer.selectedTargetKey == key
+        let selected = onTable && composer.selectedTargetKey == key
         return Button {
             if onTable { composer.pulseTableBall(key) } else { composer.placeFromPalette(key); redistributeGuideBalls() }
         } label: {
-            PoolBallFace(key: key, diameter: diameter).opacity(onTable && !selected ? 0.3 : 1)
+            PoolBallFace(key: key, diameter: diameter).opacity(BTBallPaletteState(.placement, onTable: onTable, selected: selected).opacity)
                 .overlay(Circle().stroke(BallRoleStyle.current.color, lineWidth: 2).padding(-1).opacity(selected ? 1 : 0))
                 .frame(width: diameter + 2, height: min(max(32, diameter), slotHeight))
                 .frame(height: slotHeight).contentShape(Rectangle())

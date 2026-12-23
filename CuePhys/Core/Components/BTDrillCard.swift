@@ -3,6 +3,7 @@ import SwiftUI
 // MARK: - BTDrillCard (Horizontal Row — used in PlanList, FavoriteDrills, etc.)
 
 struct BTDrillCard: View {
+    @Environment(\.cueLanguage) private var language
     let drill: DrillContent
     let isFavorited: Bool
     var isUnlocked: Bool = false
@@ -17,9 +18,9 @@ struct BTDrillCard: View {
     private var ballTypeLabel: String {
         drill.ballType.map { type in
             switch type {
-            case "chinese8": return "中式"
-            case "nineBall": return "9球"
-            default: return "通用"
+            case "chinese8": return language.text(.libraryShortEight)
+            case "nineBall": return language.text(.libraryNine)
+            default: return language.text(.libraryAny)
             }
         }.joined(separator: "/")
     }
@@ -30,15 +31,18 @@ struct BTDrillCard: View {
                 .frame(width: 64, height: 64)
 
             VStack(alignment: .leading, spacing: Spacing.xs) {
-                HStack(spacing: Spacing.sm) {
-                    Text(drill.nameZh)
+                let titleLayout = language == .english
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xs))
+                    : AnyLayout(HStackLayout(spacing: Spacing.sm))
+                titleLayout {
+                    Text(CueDrillText.resolve(drill: drill, language: language).name)
                         .font(.btHeadline)
                         .foregroundStyle(drill.isPremium ? .btTextTertiary : .btText)
-                        .lineLimit(1)
+                        .fixedSize(horizontal: false, vertical: true)
 
-                    Spacer(minLength: 0)
+                    if language != .english { Spacer(minLength: 0) }
 
-                    BTLevelBadge(level: level)
+                    BTLevelBadge(level: level, displayNameOverride: language.libraryLevel(level))
                 }
 
                 HStack(spacing: Spacing.xs) {
@@ -49,7 +53,8 @@ struct BTDrillCard: View {
                     Text("·")
                         .foregroundStyle(.btTextTertiary)
 
-                    Text("推荐 \(TrainingDoseResolver.resolve(content: drill).totalRounds) 轮")
+                    let rounds = TrainingDoseResolver.resolve(content: drill).totalRounds
+                    Text(language.countText(rounds == 1 ? .libraryRoundOne : .libraryRoundMany, rounds))
                         .font(.btFootnote)
                         .foregroundStyle(.btTextSecondary)
                 }
@@ -64,8 +69,11 @@ struct BTDrillCard: View {
                         Image(systemName: isFavorited ? BTIcon.heartFilled : BTIcon.heart)
                             .font(.btCallout)
                             .foregroundStyle(isFavorited ? .btFavorite : .btTextTertiary)
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel(language.text(isFavorited ? .libraryUnfavorite : .libraryFavorite))
                 }
 
                 Spacer()
@@ -90,6 +98,7 @@ struct BTDrillCard: View {
 // MARK: - BTDrillGridCard (2-Column Grid — DrillListView)
 
 struct BTDrillGridCard: View {
+    @Environment(\.cueLanguage) private var language
     let drill: DrillContent
     let isFavorited: Bool
     var isUnlocked: Bool = false
@@ -109,8 +118,9 @@ struct BTDrillGridCard: View {
 
     var body: some View {
         BTContentGridCard(
-            title: drill.nameZh,
+            title: CueDrillText.resolve(drill: drill, language: language).name,
             coverAspectRatio: 2.0,
+            titleLineLimit: language == .english ? 4 : 2,
             titleMinHeight: 40,
             titleColor: .btText
         ) {
@@ -130,8 +140,19 @@ struct BTDrillGridCard: View {
             colorScheme: colorScheme
         )
         .overlay(alignment: .topLeading) {
-            BTLevelBadge(level: level, onDarkSurface: true)
-                .padding(Spacing.sm)
+            if language == .english {
+                Text(level.rawValue)
+                    .font(.btCaption2)
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, Spacing.sm)
+                    .padding(.vertical, Spacing.xs)
+                    .background(.black.opacity(0.45), in: Capsule())
+                    .padding(Spacing.sm)
+                    .accessibilityLabel(level.rawValue + " " + language.libraryLevel(level))
+            } else {
+                BTLevelBadge(level: level, onDarkSurface: true, displayNameOverride: language.libraryLevel(level))
+                    .padding(Spacing.sm)
+            }
         }
         .overlay(alignment: .topTrailing) {
             cardBadge
@@ -140,7 +161,10 @@ struct BTDrillGridCard: View {
     }
 
     private var metaRow: some View {
-        HStack(spacing: Spacing.xs) {
+        let layout = language == .english && practiceCount > 0
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xs))
+            : AnyLayout(HStackLayout(spacing: Spacing.xs))
+        return layout {
             if !metaParts.isEmpty {
                 Text(metaParts.joined(separator: " · "))
                     .font(.btCaption2)
@@ -150,7 +174,7 @@ struct BTDrillGridCard: View {
                     .accessibilityLabel(metaParts.joined(separator: "，"))
             }
             if practiceCount > 0 {
-                Spacer(minLength: 0)
+                if language != .english { Spacer(minLength: 0) }
                 BTPracticedBadge(count: practiceCount)
             }
         }
@@ -160,7 +184,11 @@ struct BTDrillGridCard: View {
     private var metaParts: [String] {
         var parts: [String] = []
         if let tutorialKind {
-            parts.append(tutorialKind.cardLabel)
+            switch tutorialKind {
+            case .singleShot: parts.append(language.text(.librarySingleBadge))
+            case .multiShot: parts.append(language.text(.libraryMultiBadge))
+            case .ruleset: parts.append(language.text(.libraryRuleBadge))
+            }
         }
         return parts
     }
@@ -181,8 +209,8 @@ struct BTDrillGridCard: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(BTPressableStyle.row)
-            .accessibilityLabel(isFavorited ? "取消收藏" : "收藏")
-            .accessibilityValue(isFavorited ? "已收藏" : "未收藏")
+            .accessibilityLabel(language.text(isFavorited ? .libraryUnfavorite : .libraryFavorite))
+            .accessibilityValue(language.text(isFavorited ? .librarySaved : .libraryUnsaved))
             .accessibilityIdentifier("drill.favorite.\(drill.id)")
         }
     }
@@ -191,6 +219,7 @@ struct BTDrillGridCard: View {
 
 /// Brand-colored practice count beside the tutorial kind, without a badge surface.
 struct BTPracticedBadge: View {
+    @Environment(\.cueLanguage) private var language
     let count: Int
 
     var body: some View {
@@ -198,7 +227,7 @@ struct BTPracticedBadge: View {
             Image(systemName: BTIcon.checkmark)
                 .font(.btMicro.weight(.medium))
                 .accessibilityHidden(true)
-            Text("已练 \(count) 次")
+            Text(language.practiceCountLabel(count))
                 .font(.btCaption2.weight(.medium))
                 .monospacedDigit()
                 .lineLimit(1)
@@ -208,7 +237,7 @@ struct BTPracticedBadge: View {
         .padding(.horizontal, Spacing.xs)
         .padding(.vertical, Spacing.xs)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("已练 \(count) 次")
+        .accessibilityLabel(language.practiceCountLabel(count))
         .accessibilityIdentifier("drillCardPracticedBadge")
     }
 }
@@ -346,6 +375,24 @@ struct BTTemplateStatusRow: View {
 }
 
 
+/// Keep the DR-113 title band compact. Extend each target into reserved top
+/// padding only, never into the first drill row or a sibling action.
+private enum TemplateHeaderMetrics {
+    static let band: CGFloat = 24
+    static let extra: CGFloat = 44 - band
+}
+
+struct BTTemplateMenuIcon: View {
+    var body: some View {
+        Image(systemName: BTIcon.menuCircle)
+            .font(.btCallout)
+            .foregroundStyle(.btTextTertiary)
+            .frame(width: 44, height: TemplateHeaderMetrics.band)
+            .padding(.top, TemplateHeaderMetrics.extra)
+            .contentShape(Rectangle())
+    }
+}
+
 /// Shared template shelf card. The menu only reserves space beside the title.
 struct BTTemplateCard<Management: View>: View {
     @Environment(\.cueLanguage) private var language
@@ -370,13 +417,14 @@ struct BTTemplateCard<Management: View>: View {
             .accessibilityIdentifier("\(editIdentifier).cover")
 
             VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: 0) {
+                HStack(alignment: .top, spacing: 0) {
                     Button(action: onEdit) {
                         Text(title)
                             .font(.btTitleMedium)
                             .foregroundStyle(.btText)
-                            .lineLimit(1)
-                            .frame(maxWidth: .infinity, minHeight: 24, alignment: .topLeading)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, minHeight: TemplateHeaderMetrics.band, alignment: .leading)
+                            .padding(.top, TemplateHeaderMetrics.extra)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -384,6 +432,7 @@ struct BTTemplateCard<Management: View>: View {
                     // Menu is a sibling, never overlaid on another button's hit area.
                     management()
                 }
+                .padding(.top, -TemplateHeaderMetrics.extra)
                 Button(action: onEdit) {
                     VStack(alignment: .leading, spacing: Spacing.sm) {
                         actionColumns
@@ -398,7 +447,8 @@ struct BTTemplateCard<Management: View>: View {
                 .accessibilityIdentifier(editIdentifier)
             }
         }
-        .padding(Spacing.md)
+        .padding([.horizontal, .bottom], Spacing.md)
+        .padding(.top, TemplateHeaderMetrics.extra)
         .background(Color.btBGSecondary)
         .clipShape(RoundedRectangle(cornerRadius: BTRadius.md))
     }
@@ -417,41 +467,51 @@ struct BTTemplateCard<Management: View>: View {
     }
 
     private var actionColumns: some View {
-        VStack(alignment: .leading, spacing: Spacing.sm) {
-            ForEach(0..<max(3, (actionNames.count + 1) / 2), id: \.self) { row in
-                HStack(alignment: .top, spacing: Spacing.md) {
-                    actionCell(row * 2)
-                    actionCell(row * 2 + 1)
+        ViewThatFits(in: .horizontal) {
+            Grid(alignment: .topLeading, horizontalSpacing: Spacing.md, verticalSpacing: Spacing.sm) {
+                ForEach(0..<max(3, (actionNames.count + 1) / 2), id: \.self) { row in
+                    GridRow {
+                        actionCell(row * 2, reserveColumn: true)
+                        actionCell(row * 2 + 1, reserveColumn: true)
+                    }
                 }
             }
+            .fixedSize(horizontal: true, vertical: true)
+            VStack(alignment: .leading, spacing: Spacing.sm) {
+                ForEach(0..<max(3, actionNames.count), id: \.self) { index in
+                    actionCell(index)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
         }
         .font(.btFootnote)
         .foregroundStyle(.btTextSecondary)
-        .fixedSize(horizontal: true, vertical: true)
     }
 
-    private func actionCell(_ index: Int) -> some View {
+    private func actionCell(_ index: Int, reserveColumn: Bool = false) -> some View {
         let hasAction = actionNames.indices.contains(index)
-        return HStack(spacing: Spacing.xs) {
+        let empty = actionNames.isEmpty && index == 0
+        return HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
             Circle().fill(Color.btPrimary).frame(width: 5, height: 5)
                 .opacity(hasAction ? 1 : 0)
                 .accessibilityHidden(true)
-            // Equal seven-glyph cells retain three row slots, including empty cells.
-            Text("近台小角度进球")
-                .hidden()
-                .overlay(alignment: .leading) {
-                    if hasAction {
-                        Text(actionNames[index])
-                            .lineLimit(1)
-                            .truncationMode(.tail)
-                            .accessibilityIdentifier("\(editIdentifier).action.\(index)")
-                    } else if actionNames.isEmpty && index == 0 {
-                        Text(language.text(.homeTemplateEmpty))
-                    }
+            ZStack(alignment: .leading) {
+                if reserveColumn {
+                    // Use the original seven-glyph minimum. Longer names
+                    // determine their own ideal width before the one-column fallback.
+                    Text("近台小角度进球").hidden().accessibilityHidden(true)
                 }
-                .accessibilityLabel(hasAction ? actionNames[index] : language.text(.homeTemplateEmpty))
-                .accessibilityHidden(!hasAction && !(actionNames.isEmpty && index == 0))
+                if hasAction {
+                    Text(actionNames[index])
+                        .accessibilityIdentifier("\(editIdentifier).action.\(index)")
+                } else if empty {
+                    Text(language.text(.homeTemplateEmpty))
+                } else {
+                    Text(" ").hidden()
+                }
+            }
         }
+        .accessibilityHidden(!hasAction && !empty)
     }
 
 }
@@ -464,7 +524,7 @@ private struct BTTemplateHeaderLayout: Layout {
         let width = proposal.width ?? (112 + Spacing.sm + textWidth)
         let cover = min(112, max(44, width - Spacing.sm - textWidth))
         let text = subviews[1].sizeThatFits(ProposedViewSize(width: width - cover - Spacing.sm, height: nil))
-        return (width, cover, text.height)
+        return (width, cover, max(cover, text.height))
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {

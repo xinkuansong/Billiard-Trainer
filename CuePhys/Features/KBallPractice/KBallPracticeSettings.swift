@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct KBallPracticeSettings: View {
+    @Environment(\.cueLanguage) private var language
     @State private var draft: KBallConfiguration
     let restarting: Bool
     let recoveryIssue: PracticeRecoveryIssue?
@@ -12,7 +13,7 @@ struct KBallPracticeSettings: View {
     @ObservedObject private var limiter = AngleUsageLimiter.kBallTraining
     @State private var generation: Task<Void, Never>?
     @State private var preparing = false
-    @State private var error: String?
+    @State private var error: CueLanguage.Key?
     @State private var showSubscription = false
     @State private var pendingFree = false
     @StateObject private var notices = BTRuleNoticeCenter()
@@ -29,10 +30,10 @@ struct KBallPracticeSettings: View {
     var body: some View {
         Form {
             PracticeRecoverySection(issue: recoveryIssue, onRetry: onRetryRecovery)
-            Section("练习说明") {
-                BTTrainingSettingsNote("调整打点与力度，让第一球进指定袋，再让母球碰到第二球。两次碰球有先后，第一球落袋与K球的时刻不限。")
+            Section(language.text(.practiceInstructions)) {
+                BTTrainingSettingsNote(language.text(.contactInstructions))
             }
-            Section("练习方式") {
+            Section(language.text(.contactMode)) {
                 BTTrainingModePicker(project: .kBall, isPremium: subscription.isPremium, remainingToday: limiter.remainingToday,
                     freePractice: Binding(get: { draft.freePractice }, set: { requested in
                         if requested && !subscription.isPremium { pendingFree = true; showSubscription = true }
@@ -40,49 +41,49 @@ struct KBallPracticeSettings: View {
                     }))
             }
             Section {
-                Picker("观察库次", selection: $draft.filter.rail) {
-                    Text("综合").tag(Int?.none)
-                    ForEach(1...3, id: \.self) { Text("\($0)库").tag(Optional($0)) }
+                Picker(language.text(.contactRail), selection: $draft.filter.rail) {
+                    Text(language.text(.practiceAny)).tag(Int?.none)
+                    ForEach(1...3, id: \.self) { Text(language.contactRail($0, required: false)).tag(Optional($0)) }
                 }
-                Picker("K球时机", selection: $draft.filter.timing) {
-                    Text("综合").tag(KBallTiming?.none)
-                    ForEach(KBallTiming.allCases, id: \.self) { Text($0.title).tag(Optional($0)) }
+                Picker(language.text(.contactTiming), selection: $draft.filter.timing) {
+                    Text(language.text(.practiceAny)).tag(KBallTiming?.none)
+                    ForEach(KBallTiming.allCases, id: \.self) { Text(language.text($0 == .before ? .contactBefore : .contactAfter)).tag(Optional($0)) }
                 }
-                Picker("第一球袋型", selection: $draft.filter.pocket) {
-                    Text("综合").tag(KBallBankFilter.Pocket.all)
-                    Text("角袋").tag(KBallBankFilter.Pocket.corner)
-                    Text("中袋").tag(KBallBankFilter.Pocket.middle)
+                Picker(language.text(.contactPocket), selection: $draft.filter.pocket) {
+                    Text(language.text(.practiceAny)).tag(KBallBankFilter.Pocket.all)
+                    Text(language.text(.historyCornerPocket)).tag(KBallBankFilter.Pocket.corner)
+                    Text(language.text(.historySidePocket)).tag(KBallBankFilter.Pocket.middle)
                 }
-                Picker("模拟容错", selection: $draft.filter.grade) {
-                    Text("综合").tag(Int?.none)
-                    Text("宽容").tag(Optional(3)); Text("常规").tag(Optional(2)); Text("敏感").tag(Optional(1))
+                Picker(language.text(.contactTolerance), selection: $draft.filter.grade) {
+                    Text(language.text(.practiceAny)).tag(Int?.none)
+                    Text(language.text(.contactForgiving)).tag(Optional(3)); Text(language.text(.contactNormal)).tag(Optional(2)); Text(language.text(.contactSensitive)).tag(Optional(1))
                 }
-            } header: { Text("题目条件") } footer: {
-                BTTrainingSettingsNote("库次指观察的那一库，入库前与出库后均归该库。模拟容错用于比较参数敏感程度，不代表真人成功率。")
+            } header: { Text(language.text(.contactFilters)) } footer: {
+                BTTrainingSettingsNote(language.text(.contactFiltersNote))
             }
-            Section("碰库提示") {
-                Toggle("库边颜色提示", isOn: $draft.showsRailColors)
+            Section(language.text(.contactHints)) {
+                Toggle(language.text(.contactColors), isOn: $draft.showsRailColors)
                     .accessibilityIdentifier("kBall.railColors")
             }
-            Section("击球过程") { Toggle("播放击球过程", isOn: $draft.playsStroke).accessibilityIdentifier("kBall.playsStroke") }
-            if let error { Section { BTTrainingSettingsNote(error).foregroundStyle(.btDestructive) } }
-            if preparing { ProgressView("正在选题…") }
+            Section(language.text(.practicePlayStroke)) { Toggle(language.text(.contactPlayback), isOn: $draft.playsStroke).accessibilityIdentifier("kBall.playsStroke") }
+            if let error { Section { BTTrainingSettingsNote(language.text(error)).foregroundStyle(.btDestructive) } }
+            if preparing { ProgressView(language.text(.contactPreparing)) }
             BTTrainingSettingsResetSection {
                 draft = .init(); error = nil
-                notices.show("已恢复默认设置", tone: .success, priority: .mode)
+                notices.show(language.text(.practiceDefaultsRestored), tone: .success, priority: .mode)
             }
         }
         .disabled(preparing)
-        .navigationTitle("训练设置").navigationBarTitleDisplayMode(.inline)
+        .navigationTitle(language.text(.templateSettings)).navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden().toolbar(.hidden, for: .tabBar)
         .toolbar {
-            ToolbarItem(placement: .principal) { Text("训练设置").font(.btHeadline).accessibilityAddTraits(.isHeader) }
+            ToolbarItem(placement: .principal) { Text(language.text(.templateSettings)).font(.btHeadline).accessibilityAddTraits(.isHeader) }
             ToolbarItem(placement: .topBarLeading) {
-                Button(restarting ? "取消" : "返回") { generation?.cancel(); onCancel() }
+                Button(restarting ? language.text(.layoutCancel) : language.text(.layoutBack)) { generation?.cancel(); onCancel() }
                     .accessibilityIdentifier("training.settingsCancel")
             }
             ToolbarItem(placement: .topBarTrailing) {
-                Button(restarting ? "重新开始" : "开始训练", action: prepare)
+                Button(restarting ? language.text(.layoutRestart) : language.text(.startTraining), action: prepare)
                     .disabled(preparing || recoveryIssue?.permitsNewPractice == false).accessibilityIdentifier("kBall.start")
             }
         }
@@ -119,7 +120,7 @@ struct KBallPracticeSettings: View {
                 guard !Task.isCancelled else { return }
                 preparing = false
                 PracticeRecoveryDiagnostics.record(error, stage: "kBall.prepare")
-                self.error = "暂时无法准备练习，请重试。"
+                self.error = .contactPrepareFailed
             }
         }
     }

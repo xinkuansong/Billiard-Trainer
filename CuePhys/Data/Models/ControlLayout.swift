@@ -27,6 +27,8 @@ enum FreeCameraColumnLayout {
     static let ids = ["camera.temporaryTopDown", "camera.thirdPerson", "camera.firstPerson"]
 
     static func ordered(_ saved: FreeControlValues, frames: [String: CGRect], window: CGSize) -> FreeControlValues {
+        var ids = Self.ids
+        if frames["camera.pocketPreview"] != nil { ids.insert("camera.pocketPreview", at: 1) }
         var result = saved
         result.removeValue(forKey: "camera.overview")
         result.removeValue(forKey: "camera.target")
@@ -46,13 +48,14 @@ enum FreeCameraColumnLayout {
         }
         guard overlaps else { return result }
 
-        let extent = heights.reduce(0, +) + 2 * spacing
+        let extent = heights.reduce(0, +) + CGFloat(ids.count - 1) * spacing
         guard extent <= window.height else {
             for id in ids { result.removeValue(forKey: id) }
             return result
         }
-        let middleOffset = heights[0] + spacing + heights[1] / 2
-        var top = min(max(0, centers[1] - middleOffset), window.height - extent)
+        let third = ids.count - 2
+        let middleOffset = heights.prefix(third).reduce(0, +) + CGFloat(third) * spacing + heights[third] / 2
+        var top = min(max(0, centers[third] - middleOffset), window.height - extent)
         for i in ids.indices {
             var placement = placements[i]
             placement.y = (top + heights[i] / 2) / window.height
@@ -103,6 +106,28 @@ struct FreeControlLegacyRecord: Codable, Equatable, Identifiable {
     var domain: ControlLayoutDomain
     var templateID: UUID?
     var detail: String
+}
+
+extension TablePreferencePage {
+    /// Only pages that can publicly identify a straight object-ball pot.
+    /// Keep the slot stable while the selection or question phase changes.
+    enum PocketPreviewPolicy { case unavailable, direct, question }
+
+    var supportsPocketPreview: Bool { pocketPreviewPolicy != .unavailable }
+
+    var pocketPreviewPolicy: PocketPreviewPolicy {
+        switch self {
+        case .dailyClearance, .freePlay, .shotSimulation, .snakePractice, .multiBallPractice3D,
+             .composer, .drillTryout, .customFormationPractice, .silu, .planThree,
+             .pocketTolerance, .angleDynamic, .separationAngleAtlas, .cushionEnglishAtlas:
+            return .direct
+        case .sceneAiming3D, .aimPointScene3D, .accuracy3D, .separationPractice3D,
+             .kBallPractice3D, .twoBallPractice3D, .threeBallPractice3D:
+            return .question
+        default:
+            return .unavailable
+        }
+    }
 }
 
 /// Includes legitimate controls in other stages, independently of current visibility.
@@ -186,6 +211,7 @@ enum FreeControlCatalog {
         default: return []
         }
         if mode == .threeD {
+            if page.supportsPocketPreview { ids.insert("camera.pocketPreview") }
             ids.formUnion(["camera.thirdPerson", "camera.firstPerson", "camera.temporaryTopDown"])
         }
         return ids

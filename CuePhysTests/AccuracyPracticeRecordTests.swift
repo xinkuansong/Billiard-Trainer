@@ -185,3 +185,51 @@ final class AccuracyPracticeRecordTests: XCTestCase {
     }
 
 }
+
+#if DEBUG
+extension AccuracyPracticeRecordTests {
+    func testAccuracyPromptKeepsLockedAxisTipAndPocketOrientationAcrossLanguages() {
+        let cn = CueLanguage.simplified, tw = CueLanguage.traditional, en = CueLanguage.english
+        let tip = AccuracyTip(x: 0.25, y: -0.125)
+        func prompt(_ language: CueLanguage, vertical: Bool = false, side: Bool = false) -> String {
+            language.shotPrompt(3, pocket: 0, orientation: .portrait, tip: tip, vertical: vertical, side: side)
+        }
+        XCTAssertEqual(prompt(cn, vertical: true), "第3题 · 高低杆可调 · 左50%固定 · 左下角袋")
+        XCTAssertEqual(prompt(tw, side: true), "第 3 題 · 可調整左右塞 · 固定低25% · 左下角袋")
+        XCTAssertEqual(prompt(en, side: true), "Question 3 · Adjust sidespin · Fixed at Low 25% · bottom left corner pocket")
+        XCTAssertTrue(prompt(en, vertical: true).contains("Fixed at Left 50%"))
+        XCTAssertTrue(prompt(en, vertical: true, side: true).contains("Adjust the tip position"))
+        XCTAssertTrue(prompt(en).contains("Low left"))
+        XCTAssertTrue(en.shotPrompt(2, pocket: 0, orientation: .landscape,
+            tip: .init(x: 0, y: 0.01, raisedForClearance: true)).contains("High (raised for clearance) · top left corner pocket"))
+        XCTAssertTrue(tw.shotPrompt(1, pocket: 4, orientation: .landscape,
+            tip: .center, vertical: true).contains("不加左右塞"))
+        XCTAssertTrue(en.shotPrompt(1, pocket: 4, orientation: .landscape,
+            tip: .center, side: true).contains("Center height"))
+        XCTAssertEqual(en.accuracyOutcome(.success, angle: 32), "Made · 32°")
+        XCTAssertEqual(tw.accuracyOutcome(.wrongPocket, angle: 32), "進錯袋口")
+        XCTAssertEqual(cn.accuracyOutcome(.missed, angle: 32), "未进指定袋")
+        XCTAssertEqual(en.accuracyOutcome(.scratch, angle: 32), "Scratch")
+        XCTAssertTrue(en.accuracyOutcome(.indirect, angle: 32).contains("directly"))
+        XCTAssertTrue(en.accuracyOutcome(.technicalFailure, angle: 32).contains("didn’t count"))
+        XCTAssertEqual(tip, AccuracyTip(x: 0.25, y: -0.125))
+    }
+
+    func testAccuracyLanguageProjectionKeepsFrozenAttemptAndCounts() throws {
+        var run = try record()
+        let question = try XCTUnwrap(run.current)
+        let input = try run.freezeAttempt()
+        XCTAssertTrue(run.accept(success(pocket: question.board.pocketIndex), attemptID: input.id))
+        let saved = try JSONDecoder().decode(AccuracyPracticeRecord.self, from: JSONEncoder().encode(run))
+        for language in CueLanguage.allCases {
+            let result = try XCTUnwrap(saved.currentAttempt?.result)
+            let angle = Int(question.board.angle.rounded())
+            XCTAssertTrue(language.accuracyOutcome(result.outcome, angle: angle).contains(String(angle)))
+            XCTAssertEqual(saved.currentAttempt?.id, input.id)
+            XCTAssertEqual(saved.current?.fixedTip, question.fixedTip)
+            XCTAssertEqual(saved.validAttempts.count, 1)
+            XCTAssertEqual(saved.successCount, 1)
+        }
+    }
+}
+#endif

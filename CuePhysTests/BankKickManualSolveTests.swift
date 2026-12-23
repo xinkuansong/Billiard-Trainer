@@ -144,6 +144,28 @@ final class V79ToolCameraTests: XCTestCase {
 
 @MainActor
 final class BankKickAutomaticSolveTests: XCTestCase {
+    private func checkNotice(_ vm: any SolverStageHosting, bank: CueLanguage.Key, kick: CueLanguage.Key,
+                             file: StaticString = #filePath, line: UInt = #line) {
+        let key = vm is BankShotViewModel ? bank : kick
+        let original = vm.tableStatusText
+        let solutions = vm.solutionCount
+        let pocket = vm.selectedPocketIndex
+        let rails = vm.selectedCushions
+        let target = vm.selectedTargetKey
+        for language in CueLanguage.allCases {
+            let expected = language.text(key)
+            XCTAssertEqual(vm.solverDisplay(in: language), expected, file: file, line: line)
+            if language != .simplified, CueLanguage.available.contains(language) {
+                XCTAssertNotEqual(expected, original, file: file, line: line)
+            }
+        }
+        XCTAssertEqual(vm.tableStatusText, original, file: file, line: line)
+        XCTAssertEqual(vm.solutionCount, solutions, file: file, line: line)
+        XCTAssertEqual(vm.selectedPocketIndex, pocket, file: file, line: line)
+        XCTAssertEqual(vm.selectedCushions, rails, file: file, line: line)
+        XCTAssertEqual(vm.selectedTargetKey, target, file: file, line: line)
+    }
+
     private func idle(_ vm: any SolverStageHosting) async throws {
         let deadline = Date().addingTimeInterval(90)
         while vm.isSolving && Date() < deadline { try await Task.sleep(for: .milliseconds(30)) }
@@ -230,8 +252,10 @@ final class BankKickAutomaticSolveTests: XCTestCase {
         vm.selectCushions(99)
         XCTAssertTrue(vm.tableStatusText?.hasPrefix("该库数下无解") == true,
                       "An empty filter must clear the discarded draft's failure notice")
+        checkNotice(vm, bank: .solverBankNoCount, kick: .solverKickNoCount)
         vm.selectCushions(nil)
         XCTAssertNil(vm.tableStatusText)
+        for language in CueLanguage.allCases { XCTAssertNil(vm.solverDisplay(in: language)) }
         let cue = try XCTUnwrap(vm.scene.cueBallNode)
         vm.dragBegan(node: cue)
         XCTAssertFalse(vm.canStrike)
@@ -253,10 +277,15 @@ final class BankKickAutomaticSolveTests: XCTestCase {
         try await idle(vm)
         XCTAssertFalse(vm.hasSolution)
         XCTAssertNotNil(vm.tableStatusText)
+        checkNotice(vm, bank: .solverBankNoPocket, kick: .solverKickNoRoute)
         XCTAssertEqual(vm.primaryActionTitle, "击球")
         vm.requestPrimaryAction()
         XCTAssertFalse(vm.isPlaying)
         XCTAssertFalse(vm.isSolving, "The strike button must not start another search")
+        vm.reflectionPower = 3.6
+        try await idle(vm)
+        XCTAssertTrue(vm.canStrike)
+        for language in CueLanguage.allCases { XCTAssertNil(vm.solverDisplay(in: language)) }
     }
 
     func testCancelledSearchCannotPublishIntoDraggedOrSuspendedBoard() async throws {

@@ -1,5 +1,13 @@
 import SwiftUI
 
+extension CueLanguage {
+    // This label belongs to the phase UI. Never infer a phase from a drill or a saved title alone.
+    func openingPhaseLabel(_ type: String, title: String) -> String? {
+        guard type == "ritual", title == "开场" else { return nil }
+        return text(.planDetailOpening)
+    }
+}
+
 /// PhaseTimeline 的纯数据条目；提取到顶层，避免嵌套在泛型 `BTPhaseTimeline<Content>` 内导致的
 /// 「PhaseEntry 类型与具体 Content 绑定」问题。
 struct BTPhaseEntry: Identifiable {
@@ -97,7 +105,7 @@ struct BTPhaseTimeline<Content: View>: View {
         case "focused": return language.text(.focused)
         case "combined": return language.text(.planDetailCombined)
         case "review": return language.text(.planDetailRecap)
-        default: return phase.typeZh
+        default: return language.openingPhaseLabel(phase.typeKey, title: phase.typeZh) ?? phase.typeZh
         }
     }
 
@@ -115,11 +123,11 @@ struct BTPhaseTimeline<Content: View>: View {
                     .accessibilityHidden(true)
                 Text(phaseName(phase))
                     .font(font.weight(.semibold))
-                    .foregroundStyle(dotColor(for: phase.typeKey))
+                    .foregroundStyle(.btText)
             }
             Text((accessible ? "" : "· ") + language.countText(.historyMinutes, phase.durationMinutes))
                 .font(font)
-                .foregroundStyle(.btTextTertiary)
+                .foregroundStyle(.btTextAnnotation)
                 .monospacedDigit()
         }
         .fixedSize(horizontal: false, vertical: true)

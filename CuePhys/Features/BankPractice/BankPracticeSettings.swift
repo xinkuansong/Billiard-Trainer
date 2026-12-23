@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct BankPracticeSettings: View {
+    @Environment(\.cueLanguage) private var language
     @State private var draft: BankConfiguration
     private let preferenceKey: String
     let restarting: Bool
@@ -13,7 +14,7 @@ struct BankPracticeSettings: View {
     @ObservedObject private var limiter = AngleUsageLimiter.bankTraining
     @State private var generation: Task<Void, Never>?
     @State private var preparing = false
-    @State private var error: String?
+    @State private var error: CueLanguage.Key?
     @State private var showSubscription = false
     @State private var pendingFree = false
     @StateObject private var notices = BTRuleNoticeCenter()
@@ -36,58 +37,58 @@ struct BankPracticeSettings: View {
     var body: some View {
         Form {
             PracticeRecoverySection(issue: recoveryIssue, onRetry: onRetryRecovery)
-            Section("训练模式") {
+            Section(language.text(.practiceMode)) {
                 BTTrainingModePicker(project: .bank, isPremium: subscription.isPremium, remainingToday: limiter.remainingToday,
                     freePractice: Binding(get: { draft.freePractice }, set: { requested in
                         if requested && !subscription.isPremium { pendingFree = true; showSubscription = true }
                         else { draft.freePractice = requested }
                     }))
             }
-            Section("练习说明") {
-                BTTrainingSettingsNote("调整方向、打点和杆速，让母球直接击中目标球，再让目标球按指定顺序碰库，翻进标记袋口。所有指定库都要经过，母球落袋或再次撞击目标球均失败。只统计每题首次作答，重打不改变成绩。")
+            Section(language.text(.practiceInstructions)) {
+                BTTrainingSettingsNote(language.text(.bankInstructions))
             }
             Section {
-                pocketChoice(nil, title: "综合")
-                ForEach(BankPocketType.allCases, id: \.self) { pocketChoice($0, title: $0.title) }
-            } header: { Text("目标袋型") } footer: { BTTrainingSettingsNote("底袋指四个角袋。") }
+                pocketChoice(nil, title: language.text(.practiceAny))
+                ForEach(BankPocketType.allCases, id: \.self) { pocketChoice($0, title: language.text($0 == .middle ? .historySidePocket : .bankCorner)) }
+            } header: { Text(language.text(.railPracticePocket)) } footer: { BTTrainingSettingsNote(language.text(.bankPocketHint)) }
             Section {
                 ForEach([0] + Array(BankConfiguration.availableRailCounts), id: \.self) { count in
                     Button { draft.railCount = count == 0 ? nil : count } label: {
                         HStack {
-                            Text(count == 0 ? "综合" : "\(count)库").foregroundStyle(.btText)
+                            Text(count == 0 ? language.text(.practiceAny) : language.railCountLabel(count)).foregroundStyle(.btText)
                             Spacer()
                             BTSelectionIndicator(isSelected: draft.railCount == (count == 0 ? nil : count))
                         }.contentShape(Rectangle())
                     }.buttonStyle(.plain)
                         .accessibilityIdentifier("bank.railCount.\(count)")
-                        .accessibilityValue(draft.railCount == (count == 0 ? nil : count) ? "已选" : "未选")
+                        .accessibilityValue(draft.railCount == (count == 0 ? nil : count) ? language.text(.selected) : language.text(.notSelected))
                 }
-            } header: { Text("碰库次数") } footer: {
-                BTTrainingSettingsNote("按指定库序完成即可，方向、打点和力度不限。只统计每题首次作答，重打不改成绩。")
+            } header: { Text(language.text(.railPracticeCount)) } footer: {
+                BTTrainingSettingsNote(language.text(.railPracticeHint))
             }
-            Section("显示") {
-                Toggle("库边颜色提示", isOn: $draft.showsRailColors)
+            Section(language.text(.tableDisplay)) {
+                Toggle(language.text(.contactColors), isOn: $draft.showsRailColors)
                     .accessibilityIdentifier("bank.railColors")
             }
-            Section("演示") { Toggle("击球过程", isOn: $draft.playsStroke).accessibilityIdentifier("bank.playsStroke") }
-            if let error { Section { BTTrainingSettingsNote(error).foregroundStyle(.btDestructive) } }
-            if preparing { ProgressView("正在选题…") }
+            Section(language.text(.practiceDemo)) { Toggle(language.text(.practicePlayStroke), isOn: $draft.playsStroke).accessibilityIdentifier("bank.playsStroke") }
+            if let error { Section { BTTrainingSettingsNote(language.text(error)).foregroundStyle(.btDestructive) } }
+            if preparing { ProgressView(language.text(.contactPreparing)) }
             BTTrainingSettingsResetSection {
                 draft = .init(); error = nil
-                notices.show("已恢复默认设置", tone: .success, priority: .mode)
+                notices.show(language.text(.practiceDefaultsRestored), tone: .success, priority: .mode)
             }
         }
         .disabled(preparing)
-        .navigationTitle("训练设置").navigationBarTitleDisplayMode(.inline)
+        .navigationTitle(language.text(.templateSettings)).navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden().toolbar(.hidden, for: .tabBar)
         .toolbar {
-            ToolbarItem(placement: .principal) { Text("训练设置").font(.btHeadline).accessibilityAddTraits(.isHeader) }
+            ToolbarItem(placement: .principal) { Text(language.text(.templateSettings)).font(.btHeadline).accessibilityAddTraits(.isHeader) }
             ToolbarItem(placement: .topBarLeading) {
-                Button(restarting ? "取消" : "返回") { generation?.cancel(); onCancel() }
+                Button(restarting ? language.text(.layoutCancel) : language.text(.layoutBack)) { generation?.cancel(); onCancel() }
                     .accessibilityIdentifier("training.settingsCancel")
             }
             ToolbarItem(placement: .topBarTrailing) {
-                Button(restarting ? "重新开始" : "开始训练", action: prepare)
+                Button(restarting ? language.text(.layoutRestart) : language.text(.startTraining), action: prepare)
                     .disabled(preparing || recoveryIssue?.permitsNewPractice == false).accessibilityIdentifier("bank.start")
             }
         }
@@ -113,7 +114,7 @@ struct BankPracticeSettings: View {
             }.contentShape(Rectangle())
         }.buttonStyle(.plain)
             .accessibilityIdentifier("bank.pocket.\(value?.rawValue ?? "all")")
-            .accessibilityValue(draft.pocketType == value ? "已选" : "未选")
+            .accessibilityValue(draft.pocketType == value ? language.text(.selected) : language.text(.notSelected))
     }
     private func prepare() {
         guard recoveryIssue?.permitsNewPractice != false else { return }
@@ -136,7 +137,7 @@ struct BankPracticeSettings: View {
                 guard !Task.isCancelled else { return }
                 preparing = false
                 PracticeRecoveryDiagnostics.record(error, stage: "bank.prepare")
-                self.error = "暂时无法准备练习，请重试。"
+                self.error = .contactPrepareFailed
             }
         }
     }

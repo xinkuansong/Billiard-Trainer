@@ -1,5 +1,11 @@
 # v47 W0 测试写盘盘点
 
+## R01 测试附件与视频临时文件
+
+- 保留 `CuePhysTests/BTShotHUDBarRenderTests.swift`。PNG 已从 `build/hud-bar-render` 改为 XCTest 附件。DEBUG 视频测试调用 `SequenceVideoExporter.exportVideo`，在测试进程的 `FileManager.default.temporaryDirectory` 写入带 UUID 短后缀的 mp4。导出返回后读取并附加视频，defer 尝试删除该文件。导出异常、进程中断或删除失败可能残留文件，短后缀也不能保证绝无重名。仅核对并回收本轮所属临时文件，不按目录批删。
+- 移出直接写盘清单的仅为 `CuePhysTests/V29W6HistoryStatisticsKindTests.swift`。各语言有数据和空态改为 `statistics-card-状态-语言` PNG 附件。独立的 `CuePhysUITests/V29W6HistoryKindUITests.swift` 仍写 `build/w6-screenshots`，同名重跑可能覆盖且写失败可能静默，保留登记及历史证据。
+- 两个单测使用 keepAlways 附件，占用本轮 xcresult 空间。由执行方隔离结果包，核实附件后按任务生命周期归档与清理。不得以附件替代原目录成功写入证明，不改设计截图、应用资源或用户存档。
+
 2026-11-17 提交检查补登 `ModelAssetTrialTests.swift`。测试在沙盒 temporaryDirectory 下创建 UUID.bundle，写 Info.plist 和一字节模型占位以验证缺失生产模型行为；defer 删除本轮目录，删除失败令测试失败。异常退出可能留下该临时目录，不写生产资源和用户数据。
 
 2026-11-11 游客训练同步隔离测试（`TrainingSyncPrivacyIntegrationTests.swift`）使用每次生成的 UUID 命名临时球形目录和独立 UserDefaults 域，SwiftData 使用内存容器。用例退出时清除该域并尝试移除该目录；进程异常退出或移除失败时，临时文件可能残留在测试沙盒。测试读取显式指定的 fixture，仅向本机回环测试服务发送请求。
@@ -31,7 +37,7 @@
 
 2026-09-13 球贴纸：`BallStickerTests` / `BallStickerUITests` 只写 `output/ball-stickers-20260913/app-renders` 与 `ui`，所有写盘错误抛出。UV 相机校验帧为测试 Bundle 中的 `BallStickerUVFrames.json`，不依赖旧 output。SettingsView → BallStickerSettingsView 为正常生产导航，六款选择与本地重启保留由 BallStickerUITests 覆盖；深链取证外观使用已有显式 Light 参数，不将默认强制 Dark 的图冒充 Light。
 
-机器清单见 `write-surface-files.txt`，由 `verify_v47_ui_baseline.py` 对 `CuePhysTests/` 与 `CuePhysUITests/` 中的 `.write(`、`FileManager.default.createDirectory`、`pngRepresentation` 扫描生成并做差集门禁。2026-10-16实扫登记181个文件；新增写盘测试未登记时 `verify-gate` 失败。
+机器清单见 `write-surface-files.txt`，由 `verify_v47_ui_baseline.py` 对 `CuePhysTests/` 与 `CuePhysUITests/` 中的 `.write(`、`FileManager.default.createDirectory`、`pngRepresentation` 和 `SequenceVideoExporter.exportVideo(` 调用形态（允许间隔空白及换行）扫描生成并做差集门禁。2026-10-16实扫登记181个文件；新增写盘测试未登记时 `verify-gate` 失败。
 
 ### 2026-10-16 当前文案审核与迁移测试写盘面复核
 

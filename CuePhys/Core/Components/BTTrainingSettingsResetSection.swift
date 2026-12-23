@@ -17,12 +17,13 @@ struct BTTrainingSettingsNote: View {
 
 /// A secondary action at the end of a training settings form. The caller owns the draft.
 struct BTTrainingSettingsResetSection: View {
+    @Environment(\.cueLanguage) private var language
     let action: () -> Void
 
     var body: some View {
         Section {
             Button(action: action) {
-                Label("恢复默认", systemImage: "arrow.counterclockwise")
+                Label(language.text(.practiceDefaults), systemImage: "arrow.counterclockwise")
                     .font(.btBody)
                     .foregroundStyle(.btPrimary)
                     .frame(maxWidth: .infinity, minHeight: 44)
@@ -30,7 +31,7 @@ struct BTTrainingSettingsResetSection: View {
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("training.resetDefaults")
-            .accessibilityHint("恢复本页设置，开始练习后生效")
+            .accessibilityHint(language.text(.practiceDefaultsHint))
         }
     }
 }

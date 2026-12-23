@@ -39,7 +39,25 @@ enum DeviceGuestIdentity {
 /// 当前页面/仓储写入所使用的 owner。读写都在主线程调用；独立成对象便于测试注入。
 @MainActor
 final class CurrentOwnerContext: ObservableObject {
+    #if DEBUG && targetEnvironment(simulator)
+    // Hosted unit tests write to a disposable store. Keep their owner switches
+    // off the identity that the running app's disk-backed readers observe.
+    private static let appOwner = CurrentOwnerContext()
+    private static var testOwner: CurrentOwnerContext?
+    static var shared: CurrentOwnerContext { testOwner ?? appOwner }
+
+    static func isolateForTesting(defaults: UserDefaults) -> @MainActor () -> Void {
+        precondition(testOwner == nil, "Overlapping owner fixtures")
+        let isolated = CurrentOwnerContext(defaults: defaults)
+        testOwner = isolated
+        return {
+            precondition(testOwner === isolated, "Mismatched owner fixture")
+            testOwner = nil
+        }
+    }
+    #else
     static let shared = CurrentOwnerContext()
+    #endif
 
     @Published private(set) var ownerKey: String
     private let defaults: UserDefaults

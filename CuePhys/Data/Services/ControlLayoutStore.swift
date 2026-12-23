@@ -8,6 +8,31 @@ final class FreeControlLayoutStore: ObservableObject {
     static let shared: FreeControlLayoutStore = {
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("-freeLayout.ephemeral") {
+            #if targetEnvironment(simulator)
+            let args = ProcessInfo.processInfo.arguments
+            if args.contains("-v50.inMemoryStore"), args.contains("-freeLayout.legacyFixture") {
+                // Exercise explicit recovery only. Both generations live in separate memory stores.
+                let storage = EphemeralControlLayoutStorage()
+                let legacyStorage = EphemeralControlLayoutStorage()
+                var archive = FreeControlArchive()
+                archive.legacyImportDisabled = true
+                var legacy = ControlLayoutArchive()
+                let id = UUID()
+                // Both Previous step and Replay belong to this v1 group. Move it up
+                // within the 4 pt gap above the group, away from the bottom clamp.
+                let offset = ControlLayoutAddress(domain: .phoneLandscape, layer: .twoD,
+                                                  group: .replay, property: .offset)
+                legacy.templates[id] = ControlLayoutTemplate(id: id, name: "旧版 A", values: [offset: .offset(-3)])
+                do {
+                    try legacy.validate()
+                    try legacyStorage.writeAtomically(JSONEncoder().encode(legacy))
+                    try storage.writeAtomically(JSONEncoder().encode(archive))
+                } catch {
+                    assertionFailure("Invalid in-memory layout fixture")
+                }
+                return FreeControlLayoutStore(storage: storage, legacyStorage: legacyStorage)
+            }
+            #endif
             return FreeControlLayoutStore(storage: EphemeralControlLayoutStorage())
         }
         #endif

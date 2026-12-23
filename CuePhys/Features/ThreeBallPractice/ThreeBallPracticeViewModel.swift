@@ -180,9 +180,16 @@ final class ThreeBallPracticeViewModel: ObservableObject, TeachingTableHost {
         return nil
     }
 
+    var permitsPocketPreview: Bool { record?.current != nil && canAdjust && !isReplaying }
     var selectedPocketIndex: Int { record?.current?.board.pocketIndex ?? 0 }
     var selectedTargetKey: String? { record?.current.map { "_\($0.ballNumber)" } }
-    var onTableKeys: [String] { [PositionPlayBall.cueKey] + [selectedTargetKey, record?.current?.secondKey, record?.current?.third == nil ? nil : record?.current?.thirdKey].compactMap { $0 } }
+    var onTableKeys: [String] {
+        let shot = phase == .result || phase == .summary ? record?.latestShot : nil
+        let removed = shot?.isTrajectoryOnly == false ? shot?.pocketedBalls : nil
+        return practiceTableKeys([(selectedTargetKey, ShotInput.targetBallName),
+            (record?.current?.secondKey, ThreeBallQuestionPreparer.secondBallName),
+            (record?.current?.third == nil ? nil : record?.current?.thirdKey, ThreeBallQuestionPreparer.thirdBallName)], pocketed: Array(removed ?? []))
+    }
     var draggableBalls: [SCNNode] { canAdjust ? geometryReference.draggableNodes : [] }
     var selectableBalls: [SCNNode] { [] }
     var isDragging: Bool { geometryReference.dragging }
@@ -222,13 +229,14 @@ final class ThreeBallPracticeViewModel: ObservableObject, TeachingTableHost {
         record.map { $0.status != .active || (!$0.configuration.freePractice && $0.totalProcessed >= 15) } == true
             || limiter.isLimitReached
     }
-    var primaryTitle: String {
-        if isReplaying { return "停止" }
+    var primaryTitle: String { primaryKind.legacyTitle }
+    var primaryKind: TeachingPrimaryAction {
+        if isReplaying { return .stop }
         switch phase {
-        case .saveFailed: return "重试保存"
-        case .result: return record?.canAdvanceStage == true ? "下一杆" : shouldFinish ? "查看总结" : "下一题"
-        case .playing: return "击球中"
-        default: return playsStroke ? "击球" : "提交"
+        case .saveFailed: return .retrySave
+        case .result: return record?.canAdvanceStage == true ? .nextShot : shouldFinish ? .viewSummary : .nextQuestion
+        case .playing: return .shooting
+        default: return playsStroke ? .shoot : .submit
         }
     }
     var outcomeText: String { record?.latestShot?.resultText ?? "" }

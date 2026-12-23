@@ -75,11 +75,30 @@ final class P6_HistoryStatsUITests: XCTestCase {
         XCTAssertTrue(year.waitForExistence(timeout: 10)); year.tap()
         XCTAssertTrue(app.staticTexts["认知练习"].waitForExistence(timeout: 15))
         capture("account-data-statistics-overview")
+        let chart = app.descendants(matching: .any)["statistics.chart"].firstMatch
+        XCTAssertTrue(chart.waitForExistence(timeout: 5))
+        chart.coordinate(withNormalizedOffset: .init(dx: 0.95, dy: 0.65)).tap()
+        let reset = app.buttons["statistics.reset"]
+        XCTAssertTrue(reset.waitForExistence(timeout: 5))
+        capture("account-data-statistics-selected")
+        reset.tap()
+        XCTAssertTrue(reset.waitForNonExistence(timeout: 5))
+        let frequency = app.buttons["statistics.frequency"]
+        XCTAssertTrue(frequency.waitForExistence(timeout: 5))
+        frequency.tap()
         let unit = app.staticTexts["分钟/月"]
         for _ in 0..<4 { if unit.isHittable { break }; app.swipeUp() }
         XCTAssertTrue(unit.waitForExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts["2.6"].exists, "34 minutes / 13 monthly buckets")
         capture("account-data-statistics-year")
+        let toggle = app.buttons["statistics.expandAll"]
+        for _ in 0..<4 { if toggle.isHittable { break }; app.swipeUp() }
+        XCTAssertTrue(toggle.isHittable)
+        if toggle.label == "全部展开" { toggle.tap() }
+        XCTAssertEqual(toggle.label, "全部收起")
+        toggle.tap()
+        XCTAssertEqual(toggle.label, "全部展开")
+        XCTAssertFalse(unit.exists)
     }
 
     func testAccountDataRestoredScreensEvidence() throws {

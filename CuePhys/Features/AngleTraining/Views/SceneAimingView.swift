@@ -7,6 +7,7 @@ import SceneKit
 /// 页内不再提供 2D ⇄ 3D toggle；成绩按视角分记 `quizType`（scene2D / scene3D）。
 /// 入口流程（T-P18-48）：点卡先弹完整训练设置（模式/类型）再开始，训练中三点菜单可换。
 struct SceneAimingView: View {
+    @Environment(\.cueLanguage) private var layoutLanguage
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var pageColorScheme
     @Environment(\.modelContext) private var modelContext
@@ -22,6 +23,8 @@ struct SceneAimingView: View {
     private var usesPhone2DEntry: Bool { ScreenAnchoredCarpet.applies && !is3D }
     @State private var entryRendered = false
     @State private var cameraReadableFrame: CGRect?
+    @State private var keypadProjector = TableProjector()
+    @State private var resultTextInWindow: CGRect?
     @State private var configured = false
     @State private var portrait = false
     @State private var showMenu = false
@@ -29,6 +32,7 @@ struct SceneAimingView: View {
     @State private var editingControlLayout = false
     @State private var scenePausedBeforeLayout = false
     @State private var observingCamera = false
+    @State private var pocketPreviewHeld = false
     @Environment(\.scenePhase) private var scenePhase
     @State private var windowControls = UIEdgeInsets.zero
     @State private var windowSafeArea = UIEdgeInsets.zero
@@ -69,6 +73,7 @@ struct SceneAimingView: View {
     }
     private var is3D: Bool { vm.cameraMode == .perspective3D }
 
+    private var title: String { TrainingProject.angle.displayTitle(language: layoutLanguage) }
     private var showingTable: Bool { hasStarted && !vm.showSettings }
 
     var body: some View {
@@ -80,11 +85,12 @@ struct SceneAimingView: View {
                     .background(Color.black.ignoresSafeArea())
             }
         }
-        .alert("出题未完成", isPresented: Binding(get: { vm.generationError != nil }, set: { if !$0 { vm.generationError = nil } })) {
-            Button("重新生成") { vm.nextQuestion() }
-            Button("调整范围") { vm.showSettings = true }
-            Button("结束练习") { vm.finish() }
-        } message: { Text(vm.generationError ?? "") }
+        .alert(layoutLanguage.text(.sceneQuizGeneration), isPresented: Binding(get: { vm.generationError != nil }, set: { if !$0 { vm.generationError = nil } })) {
+            Button(layoutLanguage.text(.practiceRegenerate)) { vm.nextQuestion() }
+            Button(layoutLanguage.text(.sceneQuizAdjust)) { vm.showSettings = true }
+            Button(layoutLanguage.text(.positionFinish)) { vm.finish() }
+        } message: { Text(layoutLanguage.sceneQuizGenerationMessage(vm.generationError ?? "")) }
+        .pocketPreviewShield(pocketPreviewHeld)
         .angleSaveErrorBanner(message: vm.canStartFreshCheckpoint ? nil : vm.saveErrorMessage) {
             vm.retryFailedSaves()
             if !hasStarted, vm.hasSavedSession { prepareScene(); vm.restoreSession(); hasStarted = true }
@@ -108,7 +114,7 @@ struct SceneAimingView: View {
                 vm.scene.isPaused = scenePausedBeforeLayout
             }
         }
-        .navigationTitle(showingTable ? TrainingProject.angle.title : "训练设置")
+        .navigationTitle(showingTable ? title : layoutLanguage.text(.templateSettings))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .tabBar)
         .background {
@@ -196,7 +202,7 @@ struct SceneAimingView: View {
                        width: 60, height: titleSize.height),
                 CGRect(x: size.width - side - windowControls.right - 44, y: 0, width: 44, height: 44), f.left, f.right], capacityCount: 1,
             padPerspective: UIDevice.current.userInterfaceIdiom == .pad && is3D && !vm.temporaryTopDownActive)
-        let titleWidth = BTTablePageTitleLayout.capacityWidth(TrainingProject.angle.title,
+        let titleWidth = BTTablePageTitleLayout.capacityWidth(title,
             maximumBallCount: 1, legacyWidth: 60,
             availableWidth: DailyLayoutMetrics.titleAvailableWidth(size: size, side: side,
                 windowInsets: windowControls, table: f.table, palette: plan))
@@ -212,8 +218,8 @@ struct SceneAimingView: View {
                         Button { dismiss() } label: {
                             Image(systemName: "chevron.left").font(.btTitle2)
                                 .frame(width: 44, height: 44).contentShape(Rectangle())
-                        }.accessibilityLabel("返回").accessibilityIdentifier("angleTraining.back")
-                        BTTablePageTitle(TrainingProject.angle.title, width: titleWidth, fitsLongText: true, maximumSingleLineUnits: 6)
+                        }.accessibilityLabel(layoutLanguage.text(.back)).accessibilityIdentifier("angleTraining.back")
+                        BTTablePageTitle(title, width: titleWidth, fitsLongText: true, maximumSingleLineUnits: 6)
                             .accessibilityIdentifier("training.pageTitle")
                             .background(GeometryReader { g in
                                 Color.clear.preference(key: AngleQuizTitleSize.self, value: g.size)
@@ -225,20 +231,20 @@ struct SceneAimingView: View {
                         Image(systemName: BTIcon.menuCircle).font(.btTitle2)
                             .frame(width: 44, height: 44)
                             .background { BTHUDControlBackground(shape: Circle()) }
-                    }.accessibilityLabel("更多").accessibilityIdentifier("angleTraining.settings")
+                    }.accessibilityLabel(layoutLanguage.text(.layoutMore)).accessibilityIdentifier("angleTraining.settings")
                 }, ball: { key, diameter, height in
                     let selected = PositionPlayBall.number(for: key) == vm.targetBallNumber
-                    PoolBallFace(key: key, diameter: diameter).opacity(selected ? 1 : 0.25)
+                    PoolBallFace(key: key, diameter: diameter).opacity(BTBallPaletteState(.remaining, onTable: selected).opacity)
                         .overlay(Circle().stroke(selected ? BallRoleStyle.current.color : .clear, lineWidth: 2))
                         .frame(width: diameter + 2, height: height)
-                        .accessibilityLabel("\(PositionPlayBall.shortLabel(for: key))号球")
-                        .accessibilityValue(selected ? "当前目标球" : "参考球")
+                        .accessibilityLabel(layoutLanguage.text(.tableNumberedBall).replacingOccurrences(of: "{number}", with: PositionPlayBall.shortLabel(for: key)))
+                        .accessibilityValue(layoutLanguage.text(selected ? .sceneQuizTarget : .sceneQuizReference))
                         .accessibilityIdentifier("angleTraining.ball." + key)
-                }, paletteMarker: { Color.clear.accessibilityElement().accessibilityLabel("题目球库").accessibilityIdentifier("angleTraining.palette") })
+                }, paletteMarker: { Color.clear.accessibilityElement().accessibilityLabel(layoutLanguage.text(.sceneQuizPalette)).accessibilityIdentifier("angleTraining.palette") })
                 .background(DailyWindowControlInsets { controls, window, visible in
                     windowControls = controls; windowSafeArea = window; systemStatusVisible = visible
                 }.allowsHitTesting(false))
-            Color.clear.accessibilityElement().accessibilityLabel(TrainingProject.angle.title + "球桌区域").accessibilityIdentifier("angleTraining.stage")
+            Color.clear.accessibilityElement().accessibilityLabel(layoutLanguage.text(.sceneQuizStage).replacingOccurrences(of: "{title}", with: title)).accessibilityIdentifier("angleTraining.stage")
                 .frame(width: f.stage.width, height: f.stage.height)
                 .background(GeometryReader { g in
                     Color.clear.preference(key: AngleQuizReadableFrame.self, value: g.frame(in: .global))
@@ -248,45 +254,54 @@ struct SceneAimingView: View {
                 observationColumn.controlLayoutGroup(.camera, enabled: vm.phase != .inputting).position(x: f.right.midX - f.right.width / 2 - 26, y: f.table.midY)
             }
             questionInformation.frame(width: f.left.width).controlLayoutGroup(.information).position(x: f.left.midX, y: f.table.midY)
-            BTTeachingInformationLayer(items: trainingInformation)
-                .environment(\.teachingTableLayout, BTTeachingPageLayout(stageSize: f.stage.size,
-                    rotated: f.rotated, pointsPerMetre: ppm,
-                    instruments: BTTeachingInstrumentLayout(foundation: f), spinPadPresented: false))
-                .frame(width: f.stage.width, height: f.stage.height)
-                .position(x: f.stage.midX, y: f.stage.midY)
+            if vm.phase != .inputting && !vm.testFinished {
+                BTTeachingInformationLayer(items: trainingInformation,
+                    ballFrames: vm.phase == .showingResult ? projectedQuestionBalls : [],
+                    permitsHorizontalClearance: true)
+                    .environment(\.teachingTableLayout, BTTeachingPageLayout(stageSize: f.stage.size,
+                        rotated: f.rotated, pointsPerMetre: ppm,
+                        instruments: BTTeachingInstrumentLayout(foundation: f), spinPadPresented: false))
+                    .frame(width: f.stage.width, height: f.stage.height)
+                    .position(x: f.stage.midX, y: f.stage.midY)
+                    .onPreferenceChange(BTCloseupProtectedFramesKey.self) { frames in
+                        resultTextInWindow = frames.first { !$0.isEmpty }
+                    }
+            }
             BTTeachingPrimaryActionColumn(layout: BTTeachingInstrumentLayout(foundation: f)) { actionColumn }
                 .controlLayoutGroup(.primary, enabled: vm.phase != .inputting)
                 .frame(width: f.right.width, height: f.right.height, alignment: .top)
                 .position(x: f.right.midX, y: f.right.midY)
             if vm.phase == .inputting, !vm.testFinished {
-                keypadOverlay.frame(width: min(280, f.stage.width)).controlLayoutGroup(.keyboard)
-                    .padding(.bottom, 8).padding(.trailing, size.width - f.stage.maxX)
+                let placement = keypadPlacement(stageWidth: f.stage.width)
+                keypadOverlay.frame(width: placement.width).controlLayoutGroup(.keyboard)
+                    .padding(.bottom, 8).padding(.trailing, size.width - f.stage.maxX + placement.trailingInset)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
             }
             if vm.testFinished {
-                Color.black.opacity(0.32)
+                // Dim the cue and grid beneath the unboxed summary metrics.
+                Color.black.opacity(0.76)
                 summaryOverlay.frame(width: min(520, size.width - 16))
                     .position(x: size.width / 2, y: size.height / 2)
             } else if vm.limiter.isLimitReached && vm.currentQuestion == nil {
-                BTDailyLimitGate(onUnlock: { showSubscription = true }, compact: vm.phase == .showingResult)
+                BTDailyLimitGate(dailyLimit: vm.limiter.limit, onUnlock: { showSubscription = true }, compact: vm.phase == .showingResult)
                     .frame(width: min(400, f.stage.width)).position(x: f.stage.midX, y: f.stage.midY)
             }
             if showMenu {
                 Button { showMenu = false } label: { Color.clear.contentShape(Rectangle()) }
-                    .buttonStyle(.plain).accessibilityLabel("关闭菜单").accessibilityIdentifier("angleTraining.dismissMenu")
+                    .buttonStyle(.plain).accessibilityLabel(layoutLanguage.text(.tableCloseMenu)).accessibilityIdentifier("angleTraining.dismissMenu")
                 ZStack(alignment: .topTrailing) {
                     DailyHUDMenuPanel(title: nil, items: quizSettingsItems,
                         availableSize: CGSize(width: size.width - 2 * side, height: size.height - DailyLayoutMetrics.Panels.top - 8),
                         onBack: { showMenu = false }, onClose: { showMenu = false }, grouping: .tableRoot)
                         .opacity(showGhostMenu ? 0 : 1).allowsHitTesting(!showGhostMenu).accessibilityHidden(showGhostMenu)
                     if showGhostMenu, let style = pagePreferences.ghostBallStyle {
-                        DailyHUDMenuPanel(title: "假想球",
+                        DailyHUDMenuPanel(title: layoutLanguage.text(.tableGhost),
                             items: DailyHUDMenuItem.ghostBallChoices(style: style, disabled: controlLayoutBusy) { next in
                                 tablePreferences.setGhostBallStyle(next, for: preferencePage)
                                 vm.scene.tablePreferences?.ghostBallStyle = next
                             }, availableSize: CGSize(width: size.width - 2 * side, height: size.height - DailyLayoutMetrics.Panels.top - 8),
                             onBack: { showGhostMenu = false }, onClose: { showMenu = false },
-                            fitsShortOptions: true, explanation: preferencePage.ghostBallReference)
+                            fitsShortOptions: true, explanation: preferencePage.hudGhostReference(in: layoutLanguage))
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
@@ -320,11 +335,11 @@ struct SceneAimingView: View {
             editing: $editingControlLayout, groupRegions: [.keyboard: .init(
                 leading: CGRect(x: f.stage.minX, y: max(44, f.stage.minY), width: min(280, f.stage.width), height: max(1, size.height - 8 - max(44, f.stage.minY))),
                 trailing: CGRect(x: f.stage.maxX - min(280, f.stage.width), y: max(44, f.stage.minY), width: min(280, f.stage.width), height: max(1, size.height - 8 - max(44, f.stage.minY))))],
-            primaryTitle: vm.phase == .showingResult ? nextButtonTitle : "答题", editorToolbarTop: plan.bottomY)
+            primaryTitle: vm.phase == .showingResult ? nextButtonTitle : layoutLanguage.text(.layoutAnswer), editorToolbarTop: plan.bottomY)
         #if DEBUG
         .background {
             if DailyLayoutProbe.enabled {
-                Color.clear.accessibilityElement().accessibilityLabel(TrainingProject.angle.title + "状态").accessibilityIdentifier("angleTraining.layoutState")
+                Color.clear.accessibilityElement().accessibilityLabel(layoutLanguage.text(.freeStatus).replacingOccurrences(of: "{title}", with: title)).accessibilityIdentifier("angleTraining.layoutState")
                     .accessibilityValue(Text(verbatim: "run=\(vm.run.id);question=\(String(describing: vm.currentQuestion));index=\(vm.questionIndex);phase=\(vm.phase);input=\(vm.userInput);submitted=\(vm.run.submitted);answers=\(vm.run.firstAnswers.count);quiz=\(vm.quizTypeLabel);finished=\(vm.testFinished)"))
             }
         }
@@ -342,8 +357,8 @@ struct SceneAimingView: View {
     }
 
     private var quizSettingsItems: [DailyHUDMenuItem] {
-        var items: [DailyHUDMenuItem] = [.init(id: "angleTraining.display", title: "显示"),
-         .init(id: "angleTraining.cameraMode", group: .table, title: "视图", detail: is3D ? "3D" : "2D", segments: ["2D", "3D"],
+        var items: [DailyHUDMenuItem] = [.init(id: "angleTraining.display", title: layoutLanguage.text(.tableDisplay)),
+         .init(id: "angleTraining.cameraMode", group: .table, title: layoutLanguage.text(.tableView), detail: is3D ? "3D" : "2D", segments: ["2D", "3D"],
             disabled: vm.isSaving || vm.cameraTransitionBusy || vm.temporaryTopDownActive || editingControlLayout,
             action: {
                 let mode = !is3D
@@ -352,21 +367,21 @@ struct SceneAimingView: View {
                     if !mode { vm.setCameraMode(portrait ? .topDown2DRotated : .topDown2D) }
                 }
             }),
-         .init(id: "menu.tableGrid", group: .table, title: "台面网格 4×8", selected: pagePreferences.enabled(.grid), action: {
+         .init(id: "menu.tableGrid", group: .table, title: layoutLanguage.text(.settingsGrid), selected: pagePreferences.enabled(.grid), action: {
             togglePreference(.grid)
          }),
-         .init(id: "controlLayout.open", group: .controls, title: "操作布局", detail: controlLayoutBusy ? "请先完成当前操作" : nil, disclosure: true,
+         .init(id: "controlLayout.open", group: .controls, title: layoutLanguage.text(.layoutOpen), detail: controlLayoutBusy ? layoutLanguage.text(.layoutBusy) : nil, disclosure: true,
             disabled: controlLayoutBusy, action: {
                 guard !controlLayoutBusy else { return }
                 showMenu = false; editingControlLayout = true
             }),
-         .init(id: "angleTraining.trainingSettings", group: .practice, title: "训练设置", disclosure: true, action: {
+         .init(id: "angleTraining.trainingSettings", group: .practice, title: layoutLanguage.text(.templateSettings), disclosure: true, action: {
             showMenu = false; vm.showSettings = true
          }),
-         .init(id: "angleTraining.finish", group: .practice, title: "结束练习", action: { showMenu = false; vm.finish() }),
-         .init(id: "angleTraining.coverage", group: .practice, title: vm.run.coverage)]
+         .init(id: "angleTraining.finish", group: .practice, title: layoutLanguage.text(.positionFinish), action: { showMenu = false; vm.finish() }),
+         .init(id: "angleTraining.coverage", group: .practice, title: vm.run.coverage(in: layoutLanguage))]
         if let style = pagePreferences.ghostBallStyle {
-            items.append(.init(id: "menu.ghostBall", group: .diagram, title: "假想球", detail: style.summary,
+            items.append(.init(id: "menu.ghostBall", group: .diagram, title: layoutLanguage.text(.tableGhost), detail: style.hudSummary(in: layoutLanguage),
                 disclosure: true, disabled: controlLayoutBusy, action: { showGhostMenu = true }))
         }
         return items.filter { $0.id != "controlLayout.open" || preferencePage.usesFreeControlLayout }
@@ -380,19 +395,49 @@ struct SceneAimingView: View {
 
     private var trainingInformation: [BTTeachingInformation] {
         if vm.phase == .showingResult, let record = vm.lastRecord {
-            return [.init(text: "作答 \(Int(record.userAngle))° · 答案 \(Int(record.question.actualAngle.rounded()))° · 误差 "
-                + String(format: "%.1f°", record.error), kind: .readout, identifier: "angleTraining.result")]
+            return [.init(text: record.readout(in: layoutLanguage), kind: .readout, identifier: "angleTraining.result")]
         }
-        return [.init(text: "目标袋：\(targetPocketText)", kind: .readout, identifier: "angleTraining.targetPocket")]
+        return [.init(text: targetPocketPrompt, kind: .readout, identifier: "angleTraining.targetPocket")]
+    }
+
+    private var targetPocketPrompt: String {
+        layoutLanguage.text(.sceneQuizPocket).replacingOccurrences(of: "{pocket}", with: targetPocketText)
     }
 
     // MARK: - 答题键盘浮层（G10：不改变 scene 高度）
 
+    private var projectedQuestionBalls: [CGRect] {
+        guard !is3D, !editingControlLayout, !vm.cameraTransitionBusy,
+              let project = keypadProjector.project, let diameter = keypadProjector.ballDiameter else { return [] }
+        return vm.scene.allBallNodes.values.compactMap { node -> CGRect? in
+            guard !node.isHidden else { return nil }
+            let center = vm.scene.visualCenter(of: node)
+            guard let point = project(center), let d = diameter(center), d > 0 else { return nil }
+            return CGRect(x: point.x - d/2, y: point.y - d/2, width: d, height: d)
+        }
+    }
+
+    private func keypadPlacement(stageWidth: CGFloat) -> AngleKeypadPlacement {
+        let frames = projectedQuestionBalls
+        guard let index = vm.currentQuestion?.pocketIndex, let diameter = frames.first?.width else {
+            return .init(width: min(280, stageWidth), trailingInset: 0)
+        }
+        let markers = AngleSceneCalculator.pocketMarkerPositions(surfaceY: vm.scene.surfaceY)
+        var pocket: CGRect?
+        if markers.indices.contains(index), let point = keypadProjector.project?(markers[index]) {
+            let radius = diameter * CGFloat(AngleSceneCalculator.pocketDropRadius(index: index)
+                                           / AngleSceneCalculator.ballRadius) / 2
+            pocket = CGRect(x: point.x - radius, y: point.y - radius, width: 2 * radius, height: 2 * radius)
+        }
+        let custom = FreeControlLayoutStore.shared.values(page: preferencePage, mode: .twoD)
+        return .resolve(stageWidth: stageWidth, ballFrames: frames, customized: !custom.isEmpty, pocket: pocket)
+    }
+
     private var keypadOverlay: some View {
         NumericKeypadHUD(
             input: $vm.userInput,
-            title: "第 \(vm.questionIndex + 1) 题",
-            subtitle: "目标袋口：\(targetPocketText)",
+            title: layoutLanguage.countText(.sceneQuizNumber, vm.questionIndex + 1),
+            subtitle: layoutLanguage.text(.sceneQuizPocketInput).replacingOccurrences(of: "{pocket}", with: targetPocketText),
             compact: true,
             usesSceneStyle: true,
             onSubmit: { vm.submitAnswer() },
@@ -417,6 +462,7 @@ struct SceneAimingView: View {
                 autoFitsLandscapeTable: !is3D,
                 backgroundColor: is3D ? .black : .clear,
                 onPocketTapped: nil, // The question owns the pocket.
+                projector: is3D ? nil : keypadProjector,
                 contentIsAnimating: vm.cameraTransitionBusy,
                 fpsReadoutState: fps,
                 twoViewReadableFrameInWindow: cameraReadableFrame,
@@ -429,7 +475,9 @@ struct SceneAimingView: View {
                 onClothObservation: vm.phase == .observing ? { vm.markObservation() } : nil,
                 onTemporaryTopDownDismiss: { vm.endTemporaryTopDown() },
                 topDownContentRevision: vm.topDownContentRevision,
-                usesStandardTemporaryTable: is3D
+                usesStandardTemporaryTable: is3D,
+                hidesDiagramAnnotations: vm.testFinished,
+                diagramReadoutInWindow: vm.phase == .showingResult ? resultTextInWindow : nil
             )
             .clipped()
             .accessibilityIdentifier("angleTraining.scene")
@@ -463,6 +511,11 @@ struct SceneAimingView: View {
                 temporaryTopDownActive: vm.temporaryTopDownActive,
                 onTemporaryTopDownBegan: { vm.markObservation(); vm.beginTemporaryTopDown(); vm.observeTemporaryView() },
                 onTemporaryTopDownEnded: { vm.endTemporaryTopDown() },
+                pocketPreview: vm.pocketPreviewControl(held: $pocketPreviewHeld,
+                    enabled: !showMenu && !editingControlLayout && !observingCamera && vm.canAdvance
+                        && !vm.showSettings && !vm.testFinished && !showGhostMenu && vm.phase != .inputting
+                        && vm.currentQuestion != nil,
+                    publicPocketOnly: true, didBegin: vm.markObservation),
                 firstPersonAvailable: vm.permitsFirstPersonAddress,
                 onSelect: { if $0 == .thirdPerson { vm.markObservation() }; requestPlayerView($0) })
         }
@@ -473,19 +526,20 @@ struct SceneAimingView: View {
             if vm.phase == .observing, !vm.testFinished, vm.currentQuestion != nil,
                !vm.isSaving {
                 Button { vm.toggleAimingAssist() } label: {
-                    Text("辅助")
+                    Text(layoutLanguage.text(.sceneQuizAid))
                         .font(.btSubheadlineSemibold)
                         .frame(width: DailyLayoutMetrics.controlColumnWidth, height: DailyLayoutMetrics.controlColumnWidth)
                 }
                 .buttonStyle(DailyStrikeButtonStyle())
                 .accessibilityIdentifier("angleTraining.assist")
-                .accessibilityValue(vm.showAimingAssist ? "已开启" : "已关闭")
-                .freeControlItem("angle.assist", name: "辅助")
-                primaryAction("答题") { vm.openAnswerInput() }
-                    .freeControlItem("angle.answer", name: "答题")
+                .accessibilityLabel(layoutLanguage.text(.layoutHint))
+                .accessibilityValue(layoutLanguage.text(vm.showAimingAssist ? .sceneQuizOn : .sceneQuizOff))
+                .freeControlItem("angle.assist", key: .layoutHint)
+                primaryAction(layoutLanguage.text(.layoutAnswer)) { vm.openAnswerInput() }
+                    .freeControlItem("angle.answer", key: .layoutAnswer)
             } else if vm.phase == .showingResult, !vm.testFinished {
                 primaryAction(nextButtonTitle) { vm.advanceToNext() }
-                    .freeControlItem("angle.next", name: "下一题")
+                    .freeControlItem("angle.next", key: .layoutNextQuestion)
             }
         }
         .frame(width: 60)
@@ -495,6 +549,7 @@ struct SceneAimingView: View {
     private func primaryAction(_ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title).font(.btSubheadlineSemibold)
+                .lineLimit(2).minimumScaleFactor(0.8).multilineTextAlignment(.center)
                 .frame(width: DailyLayoutMetrics.controlColumnWidth, height: DailyLayoutMetrics.controlColumnWidth)
         }
         .buttonStyle(DailyStrikeButtonStyle())
@@ -507,11 +562,18 @@ struct SceneAimingView: View {
     /// Angle prediction has no direction ruler; retain the same question/statistics ordering.
     private var progressPill: some View {
         VStack(spacing: Spacing.sm) {
-            sideMetric("题目", value: progressText)
+            sideMetric(layoutLanguage.text(.positionQuestion), value: progressText)
             let metrics = SceneTrainingMetrics(samples: vm.run.firstAnswers, unit: "°")
-            sideMetric("正确率", value: metrics.rate)
-            sideMetric("作答", value: vm.run.assistance.isEmpty ? "独立" : "辅助")
-            sideMetric("均差", value: metrics.mean)
+            sideMetric(layoutLanguage.text(.sceneQuizRate), value: metrics.rate)
+            sideMetric(layoutLanguage.text(.sceneQuizAnswer), value: layoutLanguage.sceneQuizAssistance(!vm.run.assistance.isEmpty))
+            sideMetric(layoutLanguage.text(.historyMeanShort), value: metrics.mean)
+            if vm.phase == .inputting {
+                // Keep the target readable beside the keypad without moving any keys.
+                Text(targetPocketPrompt)
+                    .font(.btCaption2).foregroundStyle(.white)
+                    .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("angleTraining.targetPocket")
+            }
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, Spacing.xs)
@@ -521,8 +583,9 @@ struct SceneAimingView: View {
     private func sideMetric(_ label: String, value: String, color: Color = .white) -> some View {
         VStack(spacing: 2) {
             Text(label).font(.btCaption2).foregroundStyle(.white.opacity(0.55))
+                .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             Text(value).font(.btCaption.weight(.semibold)).foregroundStyle(color)
-                .monospacedDigit().lineLimit(1)
+                .monospacedDigit().lineLimit(1).minimumScaleFactor(0.85)
         }
     }
 
@@ -538,16 +601,16 @@ struct SceneAimingView: View {
 
     private var targetPocketText: String {
         guard let question = vm.currentQuestion else { return "—" }
-        return PocketDisplay.name(index: question.pocketIndex, orientation: .init(portrait: portrait))
+        return PocketDisplay.name(index: question.pocketIndex, orientation: .init(portrait: portrait), language: layoutLanguage)
     }
 
     private var nextButtonTitle: String {
-        if vm.limiter.isLimitReached { return "总结" }
-        if vm.isFreePractice { return "下一题" }
+        if vm.limiter.isLimitReached { return layoutLanguage.text(.sceneQuizSummary) }
+        if vm.isFreePractice { return layoutLanguage.text(.sceneQuizNext) }
         if vm.questionIndex + 1 < vm.totalQuestions, !vm.limiter.isLimitReached {
-            return "下一题"
+            return layoutLanguage.text(.sceneQuizNext)
         }
-        return "总结"
+        return layoutLanguage.text(.sceneQuizSummary)
     }
 
     // MARK: - Settings page
@@ -643,4 +706,13 @@ private struct AngleQuizTitleSize: PreferenceKey {
 private struct AngleQuizReadableFrame: PreferenceKey {
     static let defaultValue: CGRect? = nil
     static func reduce(value: inout CGRect?, nextValue: () -> CGRect?) { value = nextValue() ?? value }
+}
+
+extension AimingQuizViewModel.AnswerRecord {
+    func readout(in language: CueLanguage) -> String {
+        language.text(.sceneQuizResult)
+            .replacingOccurrences(of: "{answer}", with: String(Int(userAngle)))
+            .replacingOccurrences(of: "{actual}", with: String(Int(question.actualAngle.rounded())))
+            .replacingOccurrences(of: "{error}", with: String(format: "%.1f", error))
+    }
 }

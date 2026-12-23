@@ -40,6 +40,22 @@ final class BallExtractionViewModel: ObservableObject {
 
     @Published var step: Step = .pickPhoto
 
+    func loadConfirmationDemoIfRequested() {
+        guard ProcessInfo.processInfo.arguments.contains("-extract.confirmDemo"), step == .pickPhoto else { return }
+        #if DEBUG && targetEnvironment(simulator)
+        let bounds = CGRect(x: 0, y: 0, width: 320, height: 180)
+        image = UIGraphicsImageRenderer(size: bounds.size).image { context in
+            UIColor.darkGray.setFill()
+            context.fill(bounds)
+        }
+        #endif
+        marks = [
+            .init(key: PositionPlayBall.cueKey, uv: CGPoint(x: 0.35, y: 0.55)),
+            .init(key: "_3", uv: CGPoint(x: 0.6, y: 0.45)),
+        ]
+        enterConfirm()
+    }
+
     // MARK: - Photo + calibration
 
     @Published var image: UIImage?

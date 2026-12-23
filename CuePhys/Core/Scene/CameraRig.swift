@@ -75,6 +75,18 @@ final class CameraRig: ObservableObject {
     }
     private func p01Input(_ input: P01CameraMotion.Input) {
         guard usesP01Camera, p01Camera != nil else { return }
+        if let preview = pocketPreview {
+            switch input.kind {
+            case .pan, .pinch, .beginObservation, .aim, .focus:
+                guard !preview.held else { return }
+                pocketPreview = nil
+            case .layout where input.layout != p01Camera?.layout:
+                pocketPreview = nil
+            case .restore, .context, .watchBreak:
+                pocketPreview = nil
+            default: break
+            }
+        }
         // A routine settled-board refresh must not replace the frozen shot while
         // its stand-up is still visible. Explicit aim/selection remains an owner.
         if input.kind == .shot, ordinaryShotCameraTransitionActive { return }
@@ -102,11 +114,13 @@ final class CameraRig: ObservableObject {
         prepareP01Recording()
         guard !temporaryTopDownActive, p01Camera?.select(view, animated: animated, shot: shot, turnPace: turnPace, resetThirdPerson: resetThirdPerson,
             clear: twoViewTableSightlinesClear) == true else { return false }
+        pocketPreview = nil
         traceV74("selected-" + view.rawValue)
         pendingP01View = nil
         teachingRollingObservation = .idle
         p01Recording?.inputs.append(.init(time: p01Time, kind: .view, animated: animated,
-            clearanceLift: p01Camera?.state.firstPersonClearanceLift, view: view, shot: shot, resetThirdPerson: resetThirdPerson, turnPace: turnPace))
+            clearanceLift: p01Camera?.state.firstPersonClearanceLift, view: view, shot: shot, resetThirdPerson: resetThirdPerson,
+            turnPace: turnPace, naturalStance: true))
         p01Revision &+= 1; p01Manual = false
         disableSmoothPoseControl(); currentOrbit = nil; targetOrbit = nil
         syncP01Selection()
@@ -135,8 +149,48 @@ final class CameraRig: ObservableObject {
         if !onlyPublishingChanges || surfaceOverviewActive { surfaceOverviewActive = false }
         if !onlyPublishingChanges || keepsWholeTableFramed { keepsWholeTableFramed = false }
     }
+    #if DEBUG
+    private(set) var pocketPreviewFrames = 0
+    #endif
+    private var pocketPreview: P01CameraMotion.PocketPreview?
+
+    var canPreviewPocket: Bool {
+        guard usesP01Camera, p01AnchoredTransitions, !presentsTopDown, !temporaryTopDownActive,
+              !p01ShotFrozen, p01RollingShot == nil, !isHoldingP01CueDrag,
+              let camera = p01Camera, camera.state.watchingBreak != true else { return false }
+        return camera.state.view != .overview
+    }
+
+    @discardableResult
+    func beginPocketPreview(target: SCNVector3, pocket: SCNVector3) -> Bool {
+        guard canPreviewPocket, let camera = p01Camera else { return false }
+        let animated = !UIAccessibility.isReduceMotionEnabled
+        if pocketPreview != nil {
+            pocketPreview?.setHeld(true, animated: animated)
+        } else {
+            pocketPreview = .init(from: camera, target: .init(target.x, target.y, target.z),
+                                  pocket: .init(pocket.x, pocket.y, pocket.z), animated: animated)
+        }
+        guard pocketPreview != nil else { return false }
+        applyP01Pose()
+        p01ViewSelection.send()
+        return true
+    }
+
+    func endPocketPreview(cancel: Bool = false) {
+        guard pocketPreview != nil else { return }
+        if cancel {
+            pocketPreview = nil
+        } else {
+            pocketPreview?.setHeld(false, animated: !UIAccessibility.isReduceMotionEnabled)
+            if pocketPreview?.finished == true { pocketPreview = nil }
+        }
+        applyP01Pose()
+        p01ViewSelection.send()
+    }
+
     private func applyP01Pose() {
-        guard !presentsTopDown, !temporaryTopDownActive, let pose = p01Camera?.pose else { return }
+        guard !presentsTopDown, !temporaryTopDownActive, let pose = pocketPreview?.pose ?? p01Camera?.pose else { return }
         let transform = pose.transform
         let camera = cameraNode.camera
         if p01AnchoredTransitions, cameraNode.simdTransform == transform,
@@ -151,6 +205,7 @@ final class CameraRig: ObservableObject {
     }
     /// Freeze at the presented frame; no old transition may resume after suspension.
     func suspendP01Motion() {
+        endPocketPreview(cancel: true)
         teachingRollingObservation = .idle
         p01CueDrag = nil
         guard usesP01Camera, let snapshot=p01Camera?.snapshot() else { return }
@@ -234,6 +289,7 @@ final class CameraRig: ObservableObject {
             twoViewCamera = nil
             pendingP01View = nil
             p01Camera = nil
+            pocketPreview = nil
             p01Recording = nil
             p01CueDrag = nil
             p01RollingShot = nil
@@ -416,6 +472,8 @@ final class CameraRig: ObservableObject {
 
     @discardableResult
     func observeCloth(at point: SCNVector3, animated: Bool) -> Bool {
+        guard pocketPreview?.held != true else { return false }
+        endPocketPreview(cancel: true)
         guard p01AnchoredTransitions, !presentsTopDown, !temporaryTopDownActive,
               !p01ShotFrozen || p01RollingShot != nil else { return false }
         prepareP01Recording()
@@ -436,6 +494,7 @@ final class CameraRig: ObservableObject {
 
     var p01ShotFrozen = false {
         didSet {
+            if p01ShotFrozen && !oldValue { endPocketPreview(cancel: true) }
             // The actual visible frame, including a partly completed walk, owns the stroke.
             if p01ShotFrozen && !oldValue && observesCloth && isTransitioning { suspendP01Motion() }
         }
@@ -524,7 +583,12 @@ final class CameraRig: ObservableObject {
         pendingTwoViewEntry = nil
         if notify { onPlayerTransitionEnded?() }
     }
-    private(set) var temporaryTopDownActive = false
+    var onTemporaryTopDownChanged: ((Bool) -> Void)?
+    private(set) var temporaryTopDownActive = false {
+        didSet {
+            if oldValue != temporaryTopDownActive { onTemporaryTopDownChanged?(temporaryTopDownActive) }
+        }
+    }
     private var frozenMergedFrame: TemporaryTopDownFrame?
     private var temporaryTopDownReferencePose: TwoViewCamera.Pose?
     private var temporaryTopDownLandscapeUp = SIMD3<Float>(0, 0, -1)
@@ -545,6 +609,7 @@ final class CameraRig: ObservableObject {
     func setTwoViewViewingContext(_ context: UUID) {
         if usesP01Camera {
             guard context != twoViewViewingContext else { return }
+            pocketPreview = nil
             teachingRollingObservation = .idle
             twoViewViewingContext = context; p01Revision &+= 1; pendingP01View = nil
             pendingTrainingBookmark = nil
@@ -924,6 +989,8 @@ final class CameraRig: ObservableObject {
 
     @discardableResult
     func beginTemporaryTopDown(aim: SCNVector3) -> Bool {
+        guard pocketPreview?.held != true else { return false }
+        endPocketPreview(cancel: true)
         // Keep the caller's signature; orientation belongs to the actual camera, not the cue direction.
         guard usesTwoViewCameraControls, !temporaryTopDownActive else { return false }
         let actual = TwoViewCamera.Pose(eye: cameraNode.simdPosition, orientation: cameraNode.simdOrientation,
@@ -1512,6 +1579,7 @@ final class CameraRig: ObservableObject {
         prepareP01Recording()
         guard p01Camera?.selectTarget(shot: shot, preservesVisiblePose: preservesVisiblePose,
                                       animated: animated, turnPace: paced ? pace : nil, clear: twoViewTableSightlinesClear) == true else { return nil }
+        pocketPreview = nil
         p01Recording?.inputs.append(.init(time: p01Time, kind: .target, animated: animated,
             clearanceLift: p01Camera?.state.firstPersonClearanceLift, shot: shot,
             preservesVisiblePose: preservesVisiblePose, turnPace: paced ? pace : nil))
@@ -1860,7 +1928,7 @@ final class CameraRig: ObservableObject {
     /// visible pose as its starting origin instead of snapping back to a
     /// stale `currentZoom`-derived pose.
     private var currentInterpolatedPose: SmoothPose?
-    var isTransitioning: Bool { usesP01Camera ? (p01Camera?.hasPendingMotion ?? false) : usesTwoViewPoseControl ? (twoViewCamera?.isTransitioning ?? false) : smoothProgress < 1.0 }
+    var isTransitioning: Bool { usesP01Camera ? (pocketPreview?.moving ?? p01Camera?.hasPendingMotion ?? false) : usesTwoViewPoseControl ? (twoViewCamera?.isTransitioning ?? false) : smoothProgress < 1.0 }
     /// Automatic HUD anchoring must not translate a user-controlled observation pivot.
     var allowsCueScreenAnchor: Bool { !usesTwoViewPoseControl && currentOrbit == nil && !isTransitioning }
 
@@ -2930,6 +2998,15 @@ final class CameraRig: ObservableObject {
         guard !(presentsTopDown && usesTwoViewCameraControls) else { return }
         if temporaryTopDownActive { applyTemporaryTopDown(); return }
         if usesP01Camera {
+            if pocketPreview != nil {
+                pocketPreview?.advance(deltaTime)
+                #if DEBUG
+                if pocketPreview?.held == true, pocketPreview?.pose != p01Camera?.pose { pocketPreviewFrames += 1 }
+                #endif
+                if pocketPreview?.finished == true { pocketPreview = nil }
+                applyP01Pose()
+                return
+            }
             let pending = p01Camera?.hasPendingMotion == true
             // Read the value clock before beginning the optional struct's exclusive mutation.
             let nextTime = p01Time + Double(max(0, deltaTime))

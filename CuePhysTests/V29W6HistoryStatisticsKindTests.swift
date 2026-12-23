@@ -556,42 +556,37 @@ final class V29W6HistoryStatisticsKindTests: XCTestCase {
         XCTAssertEqual(items.map(\.id), ["accuracy", "positioning"])
         XCTAssertEqual(items.map { String(format: "%.0f%%", $0.rate * 100) }, ["72%", "30%"])
 
-        let card = StatisticsCategoryRatesCard(
-            items: items,
-            dateRangeLabel: vm.dateRangeLabel,
-            hasScores: vm.hasDrillScores
-        )
-        .frame(width: 390)
-        .background(Color.btBG)
+        #if DEBUG
+        let languages = [CueLanguage.simplified, .traditional, .english]
+        #else
+        let languages = [CueLanguage.simplified]
+        #endif
+        for language in languages {
+            for scored in [true, false] {
+                let card = StatisticsCategoryRatesCard(
+                    items: scored ? items : [],
+                    dateRangeLabel: vm.dateRangeLabel,
+                    hasScores: scored && vm.hasDrillScores
+                )
+                .environment(\.cueLanguage, language)
+                .frame(width: 390)
+                .background(Color.btBG)
 
-        let renderer = ImageRenderer(content: card)
-        renderer.scale = 2
-        let image = try XCTUnwrap(renderer.uiImage, "分类成功率卡应能渲染")
-        try writeEvidence(image, name: "01-statistics-category-rates")
-
-        // 空态一并取证：无球台成绩时不显示一排 0，也不出现「达标线 0」之类的伪值。
-        let emptyCard = StatisticsCategoryRatesCard(
-            items: [], dateRangeLabel: vm.dateRangeLabel, hasScores: false
-        )
-        .frame(width: 390)
-        .background(Color.btBG)
-        let emptyRenderer = ImageRenderer(content: emptyCard)
-        emptyRenderer.scale = 2
-        try writeEvidence(try XCTUnwrap(emptyRenderer.uiImage), name: "02-statistics-category-rates-empty")
+                let renderer = ImageRenderer(content: card)
+                renderer.scale = 2
+                let image = try XCTUnwrap(renderer.uiImage, "分类成功率卡应能渲染")
+                let png = try XCTUnwrap(image.pngData())
+                XCTAssertEqual(image.size.width, 390, accuracy: 0.5)
+                XCTAssertGreaterThan(image.size.height, 0)
+                // The simulator can run with read-only sources. Keep each original in its result bundle.
+                let attachment = XCTAttachment(data: png, uniformTypeIdentifier: "public.png")
+                let state = scored ? "rates" : "empty"
+                attachment.name = "statistics-card-\(state)-\(language.rawValue)"
+                attachment.lifetime = .keepAlways
+                add(attachment)
+            }
+        }
     }
-
-    private func writeEvidence(_ image: UIImage, name: String) throws {
-        let dir = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .appendingPathComponent("build/w6-screenshots", isDirectory: true)
-        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        let url = dir.appendingPathComponent("\(name).png")
-        try XCTUnwrap(image.pngData()).write(to: url)
-        print("[W6-evidence] \(url.path)")
-    }
-
-    // MARK: - 周目标只算 drill + cognitive
 
     func testGoalProgressSnapshotMatchesOriginalFormulasAcrossCalendarBoundaries() throws {
         context.autosaveEnabled = false

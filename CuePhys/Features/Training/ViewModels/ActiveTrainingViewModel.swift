@@ -172,8 +172,11 @@ struct ScheduledTrainingBlock {
     let planID: String?
     let lessonID: String?
     let drills: [ScheduledDrillSnapshot]
+    let allowsCurrentDrillNames: Bool
 
-    init(item: TodayScheduleItem) throws {
+    init(item: TodayScheduleItem, hasLinkedSession: Bool = false) throws {
+        guard item.payloadVersion == 1 else { throw DecodeError.invalidPayload }
+        allowsCurrentDrillNames = CueScheduledDrillNames.allowsCurrentNames(item, hasLinkedSession: hasLinkedSession)
         ownerKey = item.schedule?.ownerKey
         scheduleItemID = item.id
         sourceKind = item.sourceKind
@@ -191,10 +194,16 @@ struct ScheduledTrainingBlock {
         switch item.sourceKind {
         case TodayScheduleSourceKind.officialLesson:
             let payload = try decoder.decode(ScheduledLessonPayload.self, from: item.payloadSnapshot)
+            guard payload.version == payloadVersion else { throw DecodeError.invalidPayload }
             trainingTitle = payload.planTitle
             drills = payload.drills ?? Self.resolve(lesson: payload.lesson)
+            // Compare both parts of this snapshot, never today's bundle. A truncated
+            // prefix must not be launchable as a complete lesson from any entry point.
+            let planned = payload.lesson.phases.flatMap { $0.drills.map(\.drillId) }
+            guard drills.map(\.drillID) == planned else { throw DecodeError.invalidPayload }
         case TodayScheduleSourceKind.template:
             let payload = try decoder.decode(ScheduledTemplatePayload.self, from: item.payloadSnapshot)
+            guard payload.version == payloadVersion else { throw DecodeError.invalidPayload }
             trainingTitle = payload.title
             drills = payload.resolvedDrills ?? payload.drills.map {
                 Self.resolve(
@@ -203,17 +212,21 @@ struct ScheduledTrainingBlock {
                     phaseType: "focused", phaseTitle: "专项训练"
                 )
             }
+            guard drills.map(\.drillID) == payload.drills.map(\.drillID) else { throw DecodeError.invalidPayload }
         case TodayScheduleSourceKind.libraryDrill:
             let payload = try decoder.decode(ScheduledLibraryDrillPayload.self, from: item.payloadSnapshot)
+            guard payload.version == payloadVersion else { throw DecodeError.invalidPayload }
             trainingTitle = "自由训练"
             drills = [payload.resolvedDrill ?? Self.resolve(
                 drillID: payload.drillID, name: payload.title,
                 dose: PlanDrillDose(roundsPerFormation: payload.roundsPerFormation),
                 phaseType: "focused", phaseTitle: "动作库"
             )]
+            guard drills.first?.drillID == payload.drillID else { throw DecodeError.invalidPayload }
         default:
             throw DecodeError.invalidPayload
         }
+        guard !drills.isEmpty else { throw DecodeError.invalidPayload }
     }
 
     private static func resolve(lesson: PlanLesson) -> [ScheduledDrillSnapshot] {
@@ -266,6 +279,8 @@ struct DrillSummary: Identifiable {
         let id: Int
         let madeBalls: Int
         let targetBalls: Int
+        var unitLabel: String = ""
+        var isCompleted = false
     }
 
     var successRate: Double {
@@ -302,6 +317,35 @@ enum TrainingItemNote {
     }
 }
 
+/// One occurrence of a drill in the open training session. These choices never
+/// become app preferences, saved history or part of the drill definition.
+@MainActor @Observable
+final class DrillRecordOptions {
+    var showBallTable = true
+    var showSuccessRate = true
+    var showSetTimer = true {
+        didSet {
+            if showSetTimer != oldValue { setStartedAt = showSetTimer ? Date() : nil }
+        }
+    }
+    private var setStartedAt: Date?
+
+    func appear(now: Date = Date()) {
+        if showSetTimer && setStartedAt == nil { setStartedAt = now }
+    }
+
+    func disappear(minimized: Bool) {
+        if !minimized { setStartedAt = nil }
+    }
+
+    /// Keep the original wall-clock interval, including time spent minimized.
+    func finishInterval(now: Date = Date()) -> TimeInterval? {
+        guard showSetTimer else { return nil }
+        defer { setStartedAt = now }
+        return setStartedAt.map { now.timeIntervalSince($0) }
+    }
+}
+
 // MARK: - ViewModel
 
 @MainActor
@@ -311,6 +355,14 @@ final class ActiveTrainingViewModel: ObservableObject {
     private let access: ProContentAccess
     private let accessSessionRevision: Int
     private var startedBlockIDs: Set<UUID> = []
+    private var recordOptionsByID: [UUID: DrillRecordOptions] = [:]
+
+    func recordOptions(for drill: ActiveDrill) -> DrillRecordOptions {
+        if let existing = recordOptionsByID[drill.id] { return existing }
+        let options = DrillRecordOptions()
+        recordOptionsByID[drill.id] = options
+        return options
+    }
 
     var hasCurrentOwner: Bool {
         ownerKey == CurrentOwnerContext.shared.ownerKey
@@ -339,11 +391,21 @@ final class ActiveTrainingViewModel: ObservableObject {
     @Published var isEditingTrainingNote = false
     enum SaveFailure {
         case message(CueLanguage.Key)
+        case invalidScores(Int)
         case underlying(String)
+
+        static func access(_ error: Error) -> Self {
+            if let failure = error as? ProContentAccess.Failure {
+                return .message(failure.messageKey)
+            }
+            return .underlying(error.localizedDescription)
+        }
 
         func text(in language: CueLanguage) -> String {
             switch self {
             case .message(let key): return language.text(key)
+            case .invalidScores(let count):
+                return language.historyNumber(count == 1 ? .historyOneInvalid : .historyManyInvalid, count)
             case .underlying(let description): return description
             }
         }
@@ -351,11 +413,46 @@ final class ActiveTrainingViewModel: ObservableObject {
     @Published var saveFailure: SaveFailure?
     var saveError: String? { saveFailure?.text(in: .simplified) }
     @Published var didSaveSuccessfully: Bool = false
+    private(set) var savedSessionDate: Date?
+    var opensHistoryOnDismiss = false
     @Published var showingOverview: Bool = true
 
     // Stable identities preserve course ownership when drills are removed or appended.
     private var scheduledDrillOwners: [UUID: UUID] = [:]
     private var scheduledRequiredDrillIDs: [UUID: Set<UUID>] = [:]
+
+    #if DEBUG
+    // A sequence can contain different revisions of the same drill. Bind the
+    // verified text to this row once, never to a content ID or mutable index.
+    private var verifiedPlanID: String?
+    private var currentDrillNames: [UUID: [CueLanguage: String]] = [:]
+
+    private func captureDrillNames(id: UUID, resolve: (CueLanguage) -> String?) {
+        for language in CueLanguage.allCases where language != .simplified {
+            if let name = resolve(language) {
+                currentDrillNames[id, default: [:]][language] = name
+            }
+        }
+    }
+    #endif
+
+    func currentPlanText(language: CueLanguage) -> CuePlanText {
+        #if DEBUG
+        if hasCurrentOwner, !didSaveSuccessfully, let verifiedPlanID {
+            return .resolve(planID: verifiedPlanID, language: language)
+        }
+        #endif
+        return .resolve(planID: "", language: language)
+    }
+
+    func currentDrillName(id: UUID, language: CueLanguage) -> String? {
+        #if DEBUG
+        guard language != .simplified, !didSaveSuccessfully, hasCurrentOwner else { return nil }
+        return currentDrillNames[id]?[language]
+        #else
+        return nil
+        #endif
+    }
 
     // Recording state per drill
     @Published var drillSetsData: [[DrillSetData]] = []
@@ -389,11 +486,13 @@ final class ActiveTrainingViewModel: ObservableObject {
     #endif
 
     private var hasLoaded = false
-    private var timerStartDate: Date?
-    private var accumulatedBeforePause: Int = 0
+    // 只对整课用时使用连续时钟。休息通知仍按原有截止日期调度。
+    var trainingNow: () -> ContinuousClock.Instant = { .now }
+    private var timerStart: ContinuousClock.Instant?
+    private var accumulatedBeforePause: Duration = .zero
     private var restEndDate: Date?
     private var restLanguage = CueLanguage.simplified
-    private var restDrill: (id: String, original: String, planID: String?)?
+    private var restDrill: (original: String, names: [CueLanguage: String])?
     private var restAppActive = true
 
     var currentDrill: ActiveDrill? {
@@ -444,11 +543,16 @@ final class ActiveTrainingViewModel: ObservableObject {
         let mode = modeForSet(drillIndex: currentDrillIndex, setIndex: activeIdx)
 
         let formationKeys = orderedFormationKeys(in: sets)
-        let multiFormation = formationKeys.count > 1
+        let options = formationOptions(at: currentDrillIndex)
 
         var parts: [String] = []
         let key = formationKey(active)
-        if multiFormation, let fi = formationKeys.firstIndex(of: key) {
+        if options.count > 1, formationKeys != options.map(\.token),
+           let label = formationDisplayLabel(token: active.formationToken, name: active.formationName,
+                                             options: options, language: language) {
+            // A subset of the original layouts keeps the names printed above the rows.
+            parts.append(label)
+        } else if formationKeys.count > 1, let fi = formationKeys.firstIndex(of: key) {
             parts.append(language.progress(.layoutProgress, index: fi + 1, count: formationKeys.count))
         }
         let peers = sets.indices.filter { formationKey(sets[$0]) == key }
@@ -456,12 +560,42 @@ final class ActiveTrainingViewModel: ObservableObject {
 
         if mode == .sequence {
             parts.append(language.run(ordinal))
-            let shotNumber = min(max(active.madeBalls + 1, 1), max(active.targetBalls, 1))
+            let target = max(active.targetBalls, 1)
+            let shotNumber = active.madeBalls >= target ? target : max(active.madeBalls + 1, 1)
             parts.append(language.progress(.shotProgress, index: shotNumber, count: max(active.targetBalls, 1)))
             return parts.joined(separator: " · ")
         }
 
-        parts.append(language.progress(.shotProgress, index: ordinal, count: peers.count))
+        func setProgress(_ index: Int, of count: Int?) -> String {
+            let number = count.map { "\(index)/\($0)" } ?? "\(index)"
+            switch language {
+            case .simplified: return "第 \(number) 组"
+            case .traditional: return "第 \(number) 組"
+            case .english: return count.map { "Set \(index) of \($0)" } ?? "Set \(index)"
+            }
+        }
+
+        if mode == nil, drills[currentDrillIndex].unitLabel != "球" {
+            // Deleting rows keeps their IDs. Avoid claiming "Set 8 of 1".
+            let contiguous = sets.enumerated().allSatisfy { $0.element.id == $0.offset + 1 }
+            parts.append(setProgress(active.id, of: contiguous ? sets.count : nil))
+        } else if mode == .repetition, peers.enumerated().contains(where: { offset, i in
+            guard let shot = sets[i].shotIndex else { return false }
+            return shot != offset + 1
+        }) {
+            // Removing a row never renumbers a shot. A position can also recur
+            // within one layout (e.g. c022), so count its sets separately.
+            let position = active.shotIndex ?? ordinal
+            parts.append(CueGridText(language: language).shot(position))
+            let repeats = peers.filter { i in
+                i == activeIdx || (sets[i].mode == .repetition && sets[i].shotIndex == position)
+            }
+            if repeats.count > 1, let index = repeats.firstIndex(of: activeIdx) {
+                parts.append(setProgress(index + 1, of: repeats.count))
+            }
+        } else {
+            parts.append(language.progress(.shotProgress, index: ordinal, count: peers.count))
+        }
         return parts.joined(separator: " · ")
     }
 
@@ -553,7 +687,7 @@ final class ActiveTrainingViewModel: ObservableObject {
             .replacingOccurrences(of: "-v51.elapsedSeconds=", with: ""),
            let seeded = Int(raw) {
             elapsedSeconds = max(0, seeded)
-            accumulatedBeforePause = max(0, seeded)
+            accumulatedBeforePause = .seconds(elapsedSeconds)
         }
         #endif
     }
@@ -563,7 +697,7 @@ final class ActiveTrainingViewModel: ObservableObject {
     func loadDrills() async {
         guard !hasLoaded else { return }
         do { try access.require(mode) }
-        catch { saveFailure = .underlying(error.localizedDescription); isLoading = false; return }
+        catch { saveFailure = .access(error); isLoading = false; return }
         hasLoaded = true
         isLoading = true
         defer { isLoading = false }
@@ -614,11 +748,23 @@ final class ActiveTrainingViewModel: ObservableObject {
             // ⛔ 不得清空，否则与 View `.task` 竞态会抹掉预置项。
             break
         }
+        #if DEBUG
+        let nameSources = BundleContentReadContext()
+        #endif
         var scheduledOffset = 0
         for block in mode.scheduledBlocks {
             let ids = drills[scheduledOffset..<(scheduledOffset + block.drills.count)].map(\.id)
             scheduledRequiredDrillIDs[block.scheduleItemID] = Set(ids)
             for id in ids { scheduledDrillOwners[id] = block.scheduleItemID }
+            #if DEBUG
+            if block.allowsCurrentDrillNames, block.ownerKey == ownerKey {
+                let names = CueScheduledDrillNames(block: block, content: nameSources)
+                if case .scheduled = mode { verifiedPlanID = names.planID }
+                for (index, id) in ids.enumerated() {
+                    captureDrillNames(id: id) { names.name(at: index, language: $0) }
+                }
+            }
+            #endif
             scheduledOffset += block.drills.count
         }
         if let first = mode.scheduledBlocks.first { startedBlockIDs.insert(first.scheduleItemID) }
@@ -635,7 +781,7 @@ final class ActiveTrainingViewModel: ObservableObject {
         guard !isTimerSkipped, !isTimerRunning else { return }
         hasStartedTimer = true
         isTimerRunning = true
-        timerStartDate = Date()
+        timerStart = trainingNow()
         timerTask = Task { [weak self] in
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(1))
@@ -649,14 +795,16 @@ final class ActiveTrainingViewModel: ObservableObject {
         isTimerRunning = false
         timerTask?.cancel()
         timerTask = nil
-        recalculateElapsed()
-        accumulatedBeforePause = elapsedSeconds
-        timerStartDate = nil
+        guard let start = timerStart else { return }
+        accumulatedBeforePause += max(.zero, start.duration(to: trainingNow()))
+        timerStart = nil
+        elapsedSeconds = Int(accumulatedBeforePause.components.seconds)
     }
 
     private func recalculateElapsed() {
-        guard let start = timerStartDate else { return }
-        elapsedSeconds = accumulatedBeforePause + Int(Date().timeIntervalSince(start))
+        guard let start = timerStart else { return }
+        let elapsed = accumulatedBeforePause + max(.zero, start.duration(to: trainingNow()))
+        elapsedSeconds = Int(elapsed.components.seconds)
     }
 
     func restAppActivityChanged(active: Bool, now: Date = Date()) {
@@ -721,7 +869,7 @@ final class ActiveTrainingViewModel: ObservableObject {
             try access.require(block)
             startedBlockIDs.insert(blockID)
             return true
-        } catch { saveFailure = .underlying(error.localizedDescription); return false }
+        } catch { saveFailure = .access(error); return false }
     }
 
     func hasStartedDrill(at index: Int) -> Bool {
@@ -749,7 +897,7 @@ final class ActiveTrainingViewModel: ObservableObject {
         guard !drills.contains(where: { $0.drillId == content.id }) else { return }
         guard hasCurrentOwner else { saveFailure = .message(.trainingOwnerRestart); return }
         do { try access.requireDrills([content.id]) }
-        catch { saveFailure = .underlying(error.localizedDescription); return }
+        catch { saveFailure = .access(error); return }
         let formations = Self.formationOptions(for: content.id)
         // 自由训练无计划 dose ⇒ 用内容推荐轮数逐球形展开（契约 §5.6 / §6.6）。
         let resolved = TrainingDoseResolver.resolve(content: content, formationOptions: formations)
@@ -765,11 +913,21 @@ final class ActiveTrainingViewModel: ObservableObject {
             subcategory: content.subcategory,
             standardCriteria: content.standardCriteria
         )
+        let newSets = Self.makeSetData(for: drill)
+        guard canAppendTargets(newSets.map(\.targetBalls)) else { return }
+        #if DEBUG
+        if case .free = mode {
+            captureDrillNames(id: drill.id) { language in
+                let text = CueDrillText.resolve(drill: content, language: language)
+                return text.isLocalized ? text.name : nil
+            }
+        }
+        #endif
         drills.append(drill)
         if let lastBlock = mode.scheduledBlocks.last {
             scheduledDrillOwners[drill.id] = lastBlock.scheduleItemID
         }
-        drillSetsData.append(Self.makeSetData(for: drill))
+        drillSetsData.append(newSets)
         drillNotes.append("")
         drillFormations.append(formations)
     }
@@ -783,11 +941,16 @@ final class ActiveTrainingViewModel: ObservableObject {
     func removeDrill(at offsets: IndexSet) {
         guard hasCurrentOwner else { return }
         for index in offsets.sorted(by: >) {
+            recordOptionsByID.removeValue(forKey: drills[index].id)
+            #if DEBUG
+            currentDrillNames.removeValue(forKey: drills[index].id)
+            #endif
             drills.remove(at: index)
             if index < drillSetsData.count { drillSetsData.remove(at: index) }
             if index < drillNotes.count { drillNotes.remove(at: index) }
             if index < drillFormations.count { drillFormations.remove(at: index) }
         }
+        recheckPendingTotals()
         if currentDrillIndex >= drills.count {
             currentDrillIndex = max(0, drills.count - 1)
         }
@@ -889,6 +1052,7 @@ final class ActiveTrainingViewModel: ObservableObject {
         guard authorizeDrill(at: currentDrillIndex) else { return }
         guard currentDrillIndex < drillSetsData.count else { return }
         guard let activeIdx = drillSetsData[currentDrillIndex].firstIndex(where: { !$0.isCompleted }) else { return }
+        guard !drillSetsData[currentDrillIndex][activeIdx].hasInvalidScore else { return }
         drillSetsData[currentDrillIndex][activeIdx].isCompleted = true
 
         if drillSetsData[currentDrillIndex].allSatisfy({ $0.isCompleted }) {
@@ -902,6 +1066,7 @@ final class ActiveTrainingViewModel: ObservableObject {
         guard authorizeDrill(at: drillIndex) else { return }
         guard drillIndex < drillSetsData.count,
               setIndex < drillSetsData[drillIndex].count else { return }
+        guard !drillSetsData[drillIndex][setIndex].hasInvalidScore else { return }
         let wasCompleted = drillSetsData[drillIndex][setIndex].isCompleted
         // F-AT-02: animate completion / active-bar handoff
         withAnimation(BTMotion.easeFast) {
@@ -937,6 +1102,7 @@ final class ActiveTrainingViewModel: ObservableObject {
         let source = sets.first(where: { !$0.isCompleted }) ?? sets.last
         let nextId = (sets.map(\.id).max() ?? 0) + 1
         let target = source?.targetBalls ?? drills[drillIndex].ballsPerSet
+        guard canAppendTargets([target]) else { return }
         drillSetsData[drillIndex].append(DrillSetData(
             id: nextId,
             targetBalls: target,
@@ -954,6 +1120,7 @@ final class ActiveTrainingViewModel: ObservableObject {
         guard drillIndex < drillSetsData.count, drillIndex < drills.count else { return }
         let sets = drillSetsData[drillIndex]
         let nextId = (sets.map(\.id).max() ?? 0) + 1
+        guard canAppendTargets([choice.targetBalls]) else { return }
         let newSet = DrillSetData(
             id: nextId,
             targetBalls: choice.targetBalls,
@@ -1003,6 +1170,7 @@ final class ActiveTrainingViewModel: ObservableObject {
         guard drillIndex < drillSetsData.count,
               setIndex < drillSetsData[drillIndex].count else { return }
         drillSetsData[drillIndex].remove(at: setIndex)
+        recheckPendingTotals()
     }
 
     // MARK: - Rest Timer
@@ -1021,11 +1189,20 @@ final class ActiveTrainingViewModel: ObservableObject {
         // Preserve the drill that started this interval even when the user browses other drills.
         restLanguage = .current
         restDrill = currentDrill.map { drill in
-            let owner = scheduledDrillOwners[drill.id]
-            let official = mode.scheduledBlocks.first {
-                $0.scheduleItemID == owner && $0.sourceKind == TodayScheduleSourceKind.officialLesson
+            var names: [CueLanguage: String] = [:]
+            #if DEBUG
+            // Freeze this row before it can be removed. Free text has no catalog provenance.
+            let recordedID: String?
+            switch mode {
+            case .free: recordedID = nil
+            case .plan, .scheduled, .scheduledSequence: recordedID = drill.drillId
             }
-            return (drill.drillId, drill.nameZh, official?.planID)
+            for language in CueLanguage.allCases where language != .simplified && hasCurrentOwner {
+                names[language] = currentDrillName(id: drill.id, language: language)
+                    ?? CueRecordText.display(drill.nameZh, id: recordedID, language: language)
+            }
+            #endif
+            return (drill.nameZh, names)
         }
         liveActivityManager.startActivity(
             drillName: restDrill?.original ?? CueLanguage.simplified.text(.training),
@@ -1047,9 +1224,7 @@ final class ActiveTrainingViewModel: ObservableObject {
     private func restActivityState(end: Date) -> RestTimerAttributes.ContentState {
         let displayName: String?
         if let restDrill {
-            let plan = CuePlanText.resolve(planID: restDrill.planID ?? "", language: restLanguage)
-            let localized = plan.drillName(id: restDrill.id, original: restDrill.original, language: restLanguage)
-            displayName = localized == restDrill.original ? nil : localized
+            displayName = hasCurrentOwner ? restDrill.names[restLanguage] : nil
         } else {
             displayName = restLanguage.text(.training)
         }
@@ -1156,6 +1331,51 @@ final class ActiveTrainingViewModel: ObservableObject {
         }
     }
 
+    /// All scores are nonnegative and made <= target. Keeping the session
+    /// target representable also bounds every drill and made-ball subtotal.
+    private var remainingTargetCapacity: Int {
+        drillSetsData.joined().reduce(Int.max) { max(0, $0 - max(0, $1.targetBalls)) }
+    }
+
+    private func canAppendTargets(_ targets: [Int]) -> Bool {
+        var remaining = remainingTargetCapacity
+        for target in targets {
+            guard target <= remaining, target >= 0 else {
+                saveFailure = .message(.historyTotalOverflow)
+                return false
+            }
+            remaining -= target
+        }
+        return true
+    }
+
+    var invalidScoreCount: Int {
+        drillSetsData.joined().filter(\.hasInvalidScore).count
+    }
+
+    func focusInvalidScore() {
+        if let index = drillSetsData.firstIndex(where: { $0.contains(where: \.hasInvalidScore) }) {
+            currentDrillIndex = index
+            if currentDrillIndex == index { showingOverview = false }
+        }
+    }
+
+    // A smaller total or deletion can make a previously overflowing draft valid.
+    private func recheckPendingTotals() {
+        guard drillSetsData.joined().contains(where: { $0.targetDraft != nil }) else { return }
+        var remaining = remainingTargetCapacity
+        for i in drillSetsData.indices {
+            for j in drillSetsData[i].indices {
+                let row = drillSetsData[i][j]
+                guard let text = row.targetDraft,
+                      let count = TrainingIntegerInput.parse(text),
+                      count > 0, count >= row.madeBalls, count - row.targetBalls <= remaining else { continue }
+                remaining -= count - row.targetBalls
+                drillSetsData[i][j].editTarget(text)
+            }
+        }
+    }
+
     func setsBinding(for index: Int) -> Binding<[DrillSetData]> {
         Binding(
             get: { [weak self] in
@@ -1165,7 +1385,22 @@ final class ActiveTrainingViewModel: ObservableObject {
             set: { [weak self] newValue in
                 guard let self, index < self.drillSetsData.count else { return }
                 guard self.authorizeDrill(at: index) else { return }
-                self.drillSetsData[index] = newValue
+                let previous = self.drillSetsData[index]
+                guard previous.map(\.id) == newValue.map(\.id) else { return }
+                var rows = newValue
+                var remaining = self.remainingTargetCapacity
+                for i in rows.indices where previous[i].targetBalls != rows[i].targetBalls {
+                    let target = rows[i].targetBalls
+                    let old = previous[i].targetBalls
+                    if target <= 0 || target < rows[i].madeBalls || target - old > remaining {
+                        rows[i].targetDraft = String(target)
+                        rows[i].targetBalls = old
+                    } else {
+                        remaining -= target - old
+                    }
+                }
+                self.drillSetsData[index] = rows
+                self.recheckPendingTotals()
             }
         )
     }
@@ -1214,6 +1449,7 @@ final class ActiveTrainingViewModel: ObservableObject {
     }
 
     func endTraining() {
+        guard invalidScoreCount == 0 else { focusInvalidScore(); return }
         cleanup()
         trainingPhase = .note
     }
@@ -1245,6 +1481,12 @@ final class ActiveTrainingViewModel: ObservableObject {
         return Double(totalMade) / Double(totalPossible)
     }
 
+    var includesNonBallScores: Bool {
+        zip(drills, drillSetsData).contains { drill, sets in
+            !sets.isEmpty && CueScoreText.isNonBall(drill.unitLabel)
+        }
+    }
+
     var totalBallsMade: Int {
         drillSetsData.flatMap { $0 }.reduce(0) { $0 + $1.madeBalls }
     }
@@ -1263,7 +1505,11 @@ final class ActiveTrainingViewModel: ObservableObject {
                 level: drill.level,
                 totalBallsMade: made,
                 totalBallsPossible: possible,
-                sets: sets.map { DrillSummary.SetResult(id: $0.id, madeBalls: $0.madeBalls, targetBalls: $0.targetBalls) },
+                sets: sets.map {
+                    DrillSummary.SetResult(id: $0.id, madeBalls: $0.madeBalls,
+                                           targetBalls: $0.targetBalls, unitLabel: drill.unitLabel,
+                                           isCompleted: $0.isCompleted)
+                },
                 note: i < drillNotes.count ? drillNotes[i] : ""
             ))
         }
@@ -1277,6 +1523,8 @@ final class ActiveTrainingViewModel: ObservableObject {
     func saveTraining(context: ModelContext) async {
         if didSaveSuccessfully || trainingSaveInFlight { return }
         guard hasCurrentOwner else { saveFailure = .message(.trainingOwnerSave); return }
+        let invalid = invalidScoreCount
+        guard invalid == 0 else { saveFailure = .invalidScores(invalid); return }
         trainingSaveInFlight = true
         defer { trainingSaveInFlight = false }
         saveFailure = nil
@@ -1294,11 +1542,12 @@ final class ActiveTrainingViewModel: ObservableObject {
                     || (drillNotes.indices.contains(drillIndex) && TrainingItemNote.visible(drillNotes[drillIndex]) != nil)
             }
         }
-        if isSequence, recordedIndices.isEmpty, elapsedSeconds > 0,
+        // A timer paused in its first second can still reach the session note.
+        if isSequence, recordedIndices.isEmpty, elapsedSeconds > 0 || hasStartedTimer,
            let timedCourse = ranges.firstIndex(where: { $0.contains(currentDrillIndex) }) {
             recordedIndices = [timedCourse]
         }
-        guard recordedIndices.allSatisfy({ index in
+        guard !recordedIndices.isEmpty, recordedIndices.allSatisfy({ index in
             !blocks.indices.contains(index) || startedBlockIDs.contains(blocks[index].scheduleItemID)
         }) else { saveFailure = .message(.trainingNotStarted); return }
         var assignedMinutes = 0
@@ -1317,7 +1566,7 @@ final class ActiveTrainingViewModel: ObservableObject {
                     sets: drillSetsData[drillIndex].map { value in
                         .init(number: value.id, target: value.targetBalls, made: value.madeBalls,
                               formationToken: value.formationToken, formationName: value.formationName,
-                              duration: value.duration.map { Int($0.rounded()) })
+                              duration: value.durationSeconds)
                     })
             }
             let required = block.flatMap { scheduledRequiredDrillIDs[$0.scheduleItemID] } ?? []
@@ -1349,6 +1598,7 @@ final class ActiveTrainingViewModel: ObservableObject {
             }, publish: { receipt in
                 guard self.hasCurrentOwner else { return }
                 receipt.publish(in: context)
+                self.savedSessionDate = receipt.lastSessionDate
                 self.didSaveSuccessfully = true
             }, work: { writer in try draft.save(in: writer, persist: persist) })
             if !hasCurrentOwner { saveFailure = .message(.trainingOwnerSave) }

@@ -3,6 +3,7 @@ import SceneKit
 
 /// Constraint solving keeps its own model and actions inside the shared daily table shell.
 struct SiluTrainerView: View {
+    @Environment(\.cueLanguage) private var language
     let initialBoard: BoardSnapshot?
     init(initialBoard: BoardSnapshot? = nil) { self.initialBoard = initialBoard }
     @State private var informationPanel: PlanningPanel?
@@ -10,10 +11,17 @@ struct SiluTrainerView: View {
         automaticRecommendationEnabled: TablePreferencesStore.shared.automaticRecommendation(for: .silu))
     @AppStorage("silu.breakGameBallCount") private var breakGameBallCount = 15
     @State private var showsToolChoices = false
-    @ScaledMetric(relativeTo: .body) private var toolChoicesWidth = 112
+    @ScaledMetric(relativeTo: .body) private var scaledToolWidth: CGFloat = 112
+    private var toolChoicesWidth: CGFloat {
+        language == .english ? min(172, max(156, scaledToolWidth)) : scaledToolWidth
+    }
     private var busy: Bool { vm.isPlaying || vm.isComputing || vm.isAimTableDragging || vm.breakRunner?.isBusy == true }
-    private var toolName: String {
-        switch vm.activeTool { case .region: return "落区"; case .restPoint: return "落点"; case .passPoint: return "过点" }
+    private func toolName(compact: Bool) -> String {
+        switch vm.activeTool {
+        case .region: language.text(compact ? .planningAreaShort : .planningArea)
+        case .restPoint: language.text(compact ? .planningEndShort : .planningEnd)
+        case .passPoint: language.text(compact ? .planningViaShort : .planningVia)
+        }
     }
 
     @AppStorage("silu.allowSideSpin") private var savedAllowSideSpin = true
@@ -25,7 +33,7 @@ struct SiluTrainerView: View {
     }
     private var hides3DAssists: Bool { !tablePreferences.snapshot(for: .silu).enabled(.shows3DTrajectory) }
     var body: some View {
-        BTTeachingTablePage(vm: vm, titleLabel: TablePreferencePage.silu.layoutTitle, identifier: "silu", preferencePage: .silu,
+        BTTeachingTablePage(vm: vm, titleLabel: language.text(.proBenefitSolver), identifier: "silu", preferencePage: .silu,
             velocity: velocity, planning: controls,
             usesStandardTitle: true,
             pairedLeftContent: { layout in vm.isBreakMode ? AnyView(breakControls(layout)) : AnyView(leftControls(layout)) },
@@ -78,16 +86,16 @@ struct SiluTrainerView: View {
                     .frame(width: layout.topDiameter, height: layout.topDiameter)
                     .background { BTHUDControlBackground(shape: Circle()) }
                     .overlay(Circle().stroke(HUDStyle.hairline, lineWidth: 1))
-                Text(vm.isBreakMode ? "重开" : "开球").font(.btMicro).btHUDActionContent()
+                Text(language.text(vm.isBreakMode ? .spatialRackShort : .layoutBreak)).font(.btMicro).btHUDActionContent()
             }.frame(width: layout.columnWidth).contentShape(Rectangle())
         }
         .buttonStyle(BTHUDPressStyle())
         .disabled(busy || vm.temporaryTopDownActive || vm.cameraTransitionBusy)
         .opacity(busy || vm.temporaryTopDownActive || vm.cameraTransitionBusy ? 0.3 : 1)
-        .accessibilityLabel(vm.isBreakMode ? "重开" : "开球")
-        .accessibilityValue(BreakFlowRunner.title(for: vm.breakRunner?.game ?? BreakFlowRunner.game(forBallCount: breakGameBallCount)))
+        .accessibilityLabel(language.text(vm.isBreakMode ? .spatialRackShort : .layoutBreak))
+        .accessibilityValue((vm.breakRunner?.game ?? BreakFlowRunner.game(forBallCount: breakGameBallCount)).hudTitle(in: language))
         .accessibilityIdentifier(vm.isBreakMode ? "break.rerack" : "break.entry")
-        .freeControlItem(vm.isBreakMode ? "break.rerack" : "break.entry", name: "开球")
+        .freeControlItem(vm.isBreakMode ? "break.rerack" : "break.entry", key: vm.isBreakMode ? .layoutRerack : .layoutBreak)
     }
 
     private var velocity: Binding<Double> {
@@ -116,7 +124,7 @@ struct SiluTrainerView: View {
             allowsObservationWhileAnimating: true, allowsClothObservation: !vm.isBreakMode,
             paletteEnabled: !busy && !vm.isBreakMode,
             showsPlacementHint: vm.informationEvent.kind != .failure,
-            primaryTitle: vm.isBreakMode ? "开球" : (vm.isComputing && !vm.isAimTableDragging ? "计算中" : "击球"),
+            primaryKind: vm.isBreakMode ? .breakShot : (vm.isComputing && !vm.isAimTableDragging ? .calculating : .shoot),
             primaryEnabled: vm.isBreakMode ? !busy : vm.canStrike,
             onPrimary: {
                 if let runner = vm.breakRunner {
@@ -136,7 +144,7 @@ struct SiluTrainerView: View {
                 return { runner.nudgeAim(byDegrees: $0) }
             },
             closeupSnapshot: vm.solvedContactCloseup,
-            closeupUnavailableReason: vm.solvedContactCloseup != nil ? nil : "当前首碰暂无特写",
+            closeupUnavailableReason: vm.solvedContactCloseup != nil ? nil : language.text(.planningNoCloseup),
             onSpinChange: { x, y in
                 if let runner = vm.breakRunner { runner.spinX = x; runner.spinY = y }
                 else { vm.adjustCurrentSolution(spinX: x, spinY: y) }
@@ -162,8 +170,8 @@ struct SiluTrainerView: View {
                     .overlay(alignment: .top) {
                         VStack(spacing: layout.groupSpacing) {
                             toolChoiceButton
-                            action("清除", "eraser", "silu.clearConstraint", enabled: !busy && vm.hasConstraint) { vm.clearConstraint() }
-                                .freeControlItem("planning.clearConstraint", name: "清除约束")
+                            action(language.text(.planningClear), "eraser", "silu.clearConstraint", enabled: !busy && vm.hasConstraint) { vm.clearConstraint() }
+                                .freeControlItem("planning.clearConstraint", key: .layoutClearConstraints)
                         }
                     }
             }
@@ -171,7 +179,7 @@ struct SiluTrainerView: View {
                 TeachingSolutionButton(count: vm.solutions.count, currentIndex: vm.currentIndex,
                     enabled: !busy && !vm.temporaryTopDownActive, next: { vm.nextSolution() },
                     isModified: vm.isSolutionAdjusted)
-                    .freeControlItem("planning.nextSolution", name: "下一解")
+                    .freeControlItem("planning.nextSolution", key: .layoutNextSolution)
                     .frame(width: layout.horizontalActions ? layout.auxiliarySize * 2 + layout.groupSpacing : layout.columnWidth, alignment: layout.horizontalActions ? .leading : .center)
                     .frame(width: layout.columnWidth, alignment: layout.horizontalActions ? .trailing : .center)
             }
@@ -179,12 +187,13 @@ struct SiluTrainerView: View {
                 ? AnyLayout(HStackLayout(spacing: layout.groupSpacing))
                 : AnyLayout(VStackLayout(spacing: layout.groupSpacing))
             actions {
-                BTHUDCompactAction(title: "重打", symbol: "arrow.uturn.backward", size: layout.auxiliarySize) { vm.undoLastShot() }
+                BTHUDCompactAction(title: language.text(.tableRetryShort), symbol: "arrow.uturn.backward", size: layout.auxiliarySize) { vm.undoLastShot() }
                     .disabled(busy || vm.temporaryTopDownActive || !vm.canUndoShot)
-                    .accessibilityIdentifier("silu.undo").freeControlItem("shot.undo", name: "重打")
-                BTHUDCompactAction(title: "回放", symbol: "play.rectangle", size: layout.auxiliarySize) { vm.replayLastShot() }
+                    .accessibilityLabel(language.text(.layoutRetryShot))
+                    .accessibilityIdentifier("silu.undo").freeControlItem("shot.undo", key: .layoutRetryShot)
+                BTHUDCompactAction(title: language.text(.layoutReplay), symbol: "play.rectangle", size: layout.auxiliarySize) { vm.replayLastShot() }
                     .disabled(busy || vm.temporaryTopDownActive || !vm.canPlayback)
-                    .accessibilityIdentifier("silu.replay").freeControlItem("shot.replay", name: "回放")
+                    .accessibilityIdentifier("silu.replay").freeControlItem("shot.replay", key: .layoutReplay)
             }
             .frame(width: layout.horizontalActions ? layout.auxiliarySize * 2 + layout.groupSpacing : layout.auxiliarySize)
             .frame(width: layout.columnWidth, alignment: layout.horizontalActions ? .trailing : .center)
@@ -192,15 +201,17 @@ struct SiluTrainerView: View {
     }
     private var toolChoiceButton: some View {
         Button { showsToolChoices.toggle() } label: {
-            Text(toolName).font(.btCaption).foregroundStyle(.white).frame(width: 44, height: 44)
+            Text(toolName(compact: true)).font(.btCaption).foregroundStyle(.white)
+                .lineLimit(1).minimumScaleFactor(0.75).frame(width: 44, height: 44)
                 .background { BTHUDControlBackground(shape: RoundedRectangle(cornerRadius: BTRadius.md)) }
                 .overlay(RoundedRectangle(cornerRadius: BTRadius.md).stroke(HUDStyle.hairline, lineWidth: HUDStyle.hairlineWidth))
         }
         .buttonStyle(.plain)
         .overlay(alignment: .topTrailing) { TeachingMenuIndicator().allowsHitTesting(false) }
         .disabled(busy).opacity(busy ? 0.4 : 1)
+        .accessibilityLabel(toolName(compact: false))
         .accessibilityIdentifier("silu.tool")
-        .freeControlItem("planning.constraintTool", name: "约束工具")
+        .freeControlItem("planning.constraintTool", key: .layoutConstraintTool)
         .background {
             SiluToolPopover(isPresented: $showsToolChoices, width: toolChoicesWidth,
                             content: AnyView(toolChoices))
@@ -210,9 +221,9 @@ struct SiluTrainerView: View {
 
     private var toolChoices: some View {
         VStack(spacing: 0) {
-            toolChoice("落区", tool: .region, id: "region")
-            toolChoice("落点", tool: .restPoint, id: "restPoint")
-            toolChoice("过点", tool: .passPoint, id: "passPoint")
+            toolChoice(language.text(.planningArea), tool: .region, id: "region")
+            toolChoice(language.text(.planningEnd), tool: .restPoint, id: "restPoint")
+            toolChoice(language.text(.planningVia), tool: .passPoint, id: "passPoint")
         }
         .padding(.vertical, Spacing.xs)
         .frame(width: toolChoicesWidth)
@@ -223,7 +234,7 @@ struct SiluTrainerView: View {
         Button { vm.activeTool = tool; showsToolChoices = false } label: {
             HStack(spacing: Spacing.sm) {
                 BTSelectionIndicator(isSelected: vm.activeTool == tool)
-                Text(title).foregroundStyle(.btText)
+                Text(title).foregroundStyle(.btText).fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
             }
             .font(.btBody)
@@ -232,7 +243,7 @@ struct SiluTrainerView: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("silu.tool." + id)
-        .accessibilityValue(vm.activeTool == tool ? "已选" : "未选")
+        .accessibilityValue(language.text(vm.activeTool == tool ? .selected : .notSelected))
         .accessibilityAddTraits(vm.activeTool == tool ? .isSelected : [])
     }
 
@@ -245,50 +256,52 @@ struct SiluTrainerView: View {
     }
     private var menuItems: [DailyHUDMenuItem] {
         var items: [DailyHUDMenuItem] = [
-            .init(id: "silu.help", group: .help, title: "操作说明", disclosure: true, disabled: vm.isBreakMode, action: { informationPanel = .help }),
+            .init(id: "silu.help", group: .help, title: language.text(.planningHelp), disclosure: true, disabled: vm.isBreakMode, action: { informationPanel = .help }),
             .automaticRecommendation(enabled: vm.automaticRecommendationEnabled, disabled: busy || vm.isBreakMode) {
                 let enabled = !vm.automaticRecommendationEnabled
                 vm.setAutomaticRecommendation(enabled)
                 tablePreferences.setAutomaticRecommendation(enabled, for: .silu)
             },
-            .init(id: "silu.solveOptions", title: "求解范围"),
-            .init(id: "silu.sideSpin", group: .solve, title: "允许左右塞", selected: vm.allowSideSpin, disabled: busy || vm.isBreakMode, action: { vm.allowSideSpin.toggle(); savedAllowSideSpin = vm.allowSideSpin }),
-            .init(id: "silu.basicOnly", group: .solve, title: "仅基础走位（≤1库）", selected: vm.basicPositionOnly, disabled: busy || vm.isBreakMode, action: { vm.basicPositionOnly.toggle(); savedBasicPositionOnly = vm.basicPositionOnly })]
+            .init(id: "silu.solveOptions", title: language.text(.tableSolveRange)),
+            .init(id: "silu.sideSpin", group: .solve, title: language.text(.planningSpin), selected: vm.allowSideSpin, disabled: busy || vm.isBreakMode, action: { vm.allowSideSpin.toggle(); savedAllowSideSpin = vm.allowSideSpin }),
+            .init(id: "silu.basicOnly", group: .solve, title: language.text(.planningBasic), selected: vm.basicPositionOnly, disabled: busy || vm.isBreakMode, action: { vm.basicPositionOnly.toggle(); savedBasicPositionOnly = vm.basicPositionOnly })]
         if !vm.isBreakMode {
-            items += [.init(id: "silu.clear", group: .formation, title: "清空桌面", disabled: busy, action: { vm.clearTable() })]
+            items += [.init(id: "silu.clear", group: .formation, title: language.text(.tableClear), disabled: busy, action: { vm.clearTable() })]
         }
         return items
     }
     @ViewBuilder private var informationOverlay: some View {
         if let runner = vm.breakRunner {
             if let message = runner.actionRequiredMessage {
-                BTTeachingInformationLayer(items: [.init(text: message)])
+                BTTeachingInformationLayer(items: [.init(text: language.dailyMessage(message))])
             }
         } else {
             PlanningInformationOverlay(page: "silu", event: vm.informationEvent, prompt: compactPrompt,
                 solution: vm.currentSolution, busy: busy,
-                setupComplete: vm.hasConstraint && vm.selectedTargetKey != nil && vm.selectedPocketIndex >= 0, introduction: "拖球摆位，选择目标球、目标袋和约束；更多操作可查看说明。")
+                setupComplete: vm.hasConstraint && vm.selectedTargetKey != nil && vm.selectedPocketIndex >= 0, introduction: language.text(.planningIntro))
         }
     }
+    // This raw prompt is part of the notice identity. Translate only when drawing it.
     private var compactPrompt: String? {
-        if !vm.onTableKeys.contains(PositionPlayBall.cueKey) { return "请摆上母球" }
-        if vm.selectedTargetKey == nil { return "选择目标球" }
-        if vm.selectedPocketIndex < 0 { return "选择目标袋" }
+        if !vm.onTableKeys.contains(PositionPlayBall.cueKey) { return CueLanguage.simplified.text(.planningCue) }
+        if vm.selectedTargetKey == nil { return CueLanguage.simplified.text(.planningSelectBall) }
+        if vm.selectedPocketIndex < 0 { return CueLanguage.simplified.text(.planningSelectPocket) }
         guard !vm.hasConstraint else { return nil }
         switch vm.activeTool {
-        case .region: return "拖出落区"
-        case .restPoint: return "点选落点"
-        case .passPoint: return "点选过点"
+        case .region: return CueLanguage.simplified.text(.planningDraw)
+        case .restPoint: return CueLanguage.simplified.text(.planningMarkEnd)
+        case .passPoint: return CueLanguage.simplified.text(.planningMarkVia)
         }
     }
     private func informationSections(_ panel: PlanningPanel) -> [(String, String)] {
         var sections: [(String, String)] = []
-        if vm.informationEvent.kind == .failure { sections.append(("当前问题", vm.informationEvent.text)) }
-        else if let prompt = compactPrompt { sections.append(("当前步骤", prompt)) }
+        if vm.informationEvent.kind == .failure { sections.append((language.text(.planningIssue), language.planningMessage(vm.informationEvent.text))) }
+        else if let prompt = compactPrompt { sections.append((language.text(.planningStep), language.planningMessage(prompt))) }
         sections += [
-            ("摆球与选择", "拖动球调整球形；点选目标球和目标袋。选齐目标球、袋口和落区／落点／过点后自动求解；拖动或绘制松手后更新方案。"),
-            ("约束工具", "落区：从空白台面起拖，画出母球期望停下的区域。\n落点：点选母球期望停下的位置；琥珀十字表示目标，圆环表示容差。\n过点：点选母球需要经过的位置。\n任一工具下均可从球旁起拖移球，轻点目标球和袋口进行选择。"),
-            ("方案与微调", "轻点解按钮切换下一解，按钮显示当前序号和总数。调整打点、杆速后，当前方案标记“微调”。不满足约束或超出筛选范围的方案仍保留提示。")
+            (language.text(.planningSet), language.text(.planningSetHelp)),
+            (language.text(.planningTools), [language.text(.planningAreaHelp), language.text(.planningEndHelp),
+                language.text(.planningViaHelp), language.text(.planningMoveHelp)].joined(separator: "\n")),
+            (language.text(.planningAdjust), language.text(.planningAdjustHelp))
         ]
         return sections
     }

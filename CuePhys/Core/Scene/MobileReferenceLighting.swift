@@ -369,7 +369,7 @@ enum MobileReferenceLighting {
             if scene.declaredRenderRecipe == .liveReference {
                 func finish(_ material: SCNMaterial) {
                     applyHighlightHeadroom(to: material, exposureOffset: scene.cameraNode.camera?.exposureOffset ?? 0)
-                    applyTrainingBrightness(to: material)
+                    applyTrainingBrightness(to: material, cloth: material.name == "TaiNi" ? scene.installedClothColor : nil)
                 }
                 scene.tableNode?.enumerateChildNodes { node, _ in
                     for material in node.geometry?.materials ?? [] where material.name == "TaiNi" { finish(material) }
@@ -592,7 +592,7 @@ enum MobileReferenceLighting {
                 #endif
                 if scene.declaredRenderRecipe == .liveReference {
                     applyHighlightHeadroom(to: m, exposureOffset: scene.cameraNode.camera?.exposureOffset ?? 0)
-                    applyTrainingBrightness(to: m)
+                    applyTrainingBrightness(to: m, cloth: scene.installedClothColor)
                 }
             }
         }
@@ -841,12 +841,28 @@ enum MobileReferenceLighting {
     _output.color.rgb *= 1.0 + 0.35 * (1.0-clamp(trainingBrightnessPeak,0.0,1.0));
     """
 
-    private static func applyTrainingBrightness(to material: SCNMaterial) {
+    // C preview, after the existing display lift. TaiNi also covers the cushions
+    // and pocket ramps, so limit the gain to the horizontal playing surface.
+    static let greenBedArgument = "#pragma arguments\nfloat classicGreenBed;\n"
+    static let classicGreenBedGain = SIMD3<Float>(0.002, 1.044, 0.167)
+    static let greenBedFragment = """
+
+    if (classicGreenBed > 0.5) {
+        float bedWorldY = (scn_frame.inverseViewTransform * float4(_surface.position, 1.0)).y;
+        if (abs(bedWorldY - \(BTTablePhysics.surfaceY)) < 0.00018) {
+            _output.color.rgb *= float3(\(classicGreenBedGain.x), \(classicGreenBedGain.y), \(classicGreenBedGain.z));
+        }
+    }
+    """
+
+    private static func applyTrainingBrightness(to material: SCNMaterial, cloth: ClothColor? = nil) {
         var modifiers = material.shaderModifiers ?? [:]
         let fragment = modifiers[.fragment] ?? "#pragma body"
         guard !fragment.contains("// trainingBrightnessApproved") else { return }
-        modifiers[.fragment] = fragment + "\n" + trainingBrightnessFragment
+        let lifted = fragment + "\n" + trainingBrightnessFragment
+        modifiers[.fragment] = cloth == nil ? lifted : greenBedArgument + lifted + greenBedFragment
         material.shaderModifiers = modifiers
+        if let cloth { cloth.bindBedFinish(to: material) }
     }
 
     /// Output mapping shared by reference materials. Keep diffuse-range values
@@ -923,7 +939,7 @@ enum MobileReferenceLighting {
             for m in node.geometry?.materials ?? [] {
                 if m.normal.contents is UIColor { m.normal.contents = nil }
                 switch m.name ?? "" {
-                case "copp" where scene.cueStick?.style != .original:
+                case "copp" where scene.cueStick?.showsBreakFinish == true || scene.cueStick?.style != .original:
                     // Selected finishes own ferrule roughness; do not replace
                     // their texture when installing the room's surface finishes.
                     break

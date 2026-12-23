@@ -5,6 +5,93 @@ import CoreGraphics
 /// Capacity tests protect visible content and interaction slots. They do not
 /// substitute for Menu hit testing, glyph rendering, or system window resizing.
 final class DailyLayoutMetricsTests: XCTestCase {
+    func testTwoBallFreeScoreClearsBothObjectBallsOnCompactPhone() throws {
+        // SE 3, fixed 4 → 8. Compare the text-only readout with the full tappable score.
+        let size = CGSize(width: 537, height: 297)
+        let scale = try XCTUnwrap(CameraRig.landscapeOrthographicScale(
+            viewSize: size, halfLength: 1.4055, halfWidth: 0.7995))
+        let balls = try [CGPoint(x: 0.321804, y: -0.409670), CGPoint(x: -0.486486, y: -0.326828),
+                         CGPoint(x: 1.073388, y: -0.120375)].map {
+            try XCTUnwrap(BTTeachingNoticePlacement.ball(in: size, rotated: false, worldXZ: $0,
+                                                         pan: .zero, orthographicScale: scale))
+        }
+        for width: CGFloat in [138, 153, 176] {
+            let label = CGRect(x: (size.width - width) / 2, y: 53.5, width: width, height: 18)
+            XCTAssertTrue(label.intersects(balls[0]))
+            let dy = BTTeachingNoticePlacement.displacement(text: label, balls: balls, bottom: 106)
+            let dx = dy == 0 ? BTTeachingNoticePlacement.horizontalClearance(
+                text: label, balls: balls, viewportWidth: 450) : 0
+            let placed = label.offsetBy(dx: dx, dy: dy)
+            XCTAssertEqual(dx < 0, width == 176)
+            XCTAssertLessThanOrEqual(placed.maxY, 106)
+            XCTAssertTrue(CGRect(origin: .zero, size: size).contains(placed))
+            for ball in balls {
+                XCTAssertFalse(placed.intersects(ball.insetBy(dx: -3, dy: -3)))
+            }
+        }
+
+        // Native SE captures give the scroll content 44 pt even when AX reports 18 pt for its label.
+        for width: CGFloat in [139.5, 154.5, 177.5] {
+            let button = CGRect(x: (size.width - width) / 2, y: 40.5, width: width, height: 44)
+            func place(_ obstacles: [CGRect], top: CGFloat?) -> CGSize {
+                BTTeachingNoticePlacement.placement(text: button, balls: obstacles, viewportWidth: 450,
+                    bottom: 108, allowsHorizontal: true, top: top)
+            }
+            XCTAssertEqual(place([], top: 32.5), .zero)
+            // Without the spare top inset, Chinese must cross the ball and English has no safe row.
+            let original = place(balls, top: nil)
+            XCTAssertEqual(original.height, 0)
+            XCTAssertEqual(original.width, width == 177.5 ? 0 : (width == 139.5 ? 139 : 146))
+            let offset = place(balls, top: 32.5)
+            let moved = button.offsetBy(dx: offset.width, dy: offset.height)
+            XCTAssertEqual(offset.height, -8)
+            XCTAssertTrue((-40..<0).contains(offset.width))
+            XCTAssertGreaterThanOrEqual(moved.minY, 32.5)
+            XCTAssertLessThanOrEqual(moved.maxY, 108)
+            XCTAssertTrue(CGRect(origin: .zero, size: size).contains(moved))
+            for ball in balls {
+                XCTAssertFalse(moved.intersects(ball.insetBy(dx: -3, dy: -3)))
+            }
+        }
+    }
+
+    func testAngleReadoutAvoidsTwoRowsOfBallsAndKeypadLeavesPocketOpen() {
+        // SE ZBK. The cue ball clips the left end. A vertical shift would cover the object ball.
+        let text = CGRect(x: 157.5, y: 40.5, width: 222, height: 18)
+        let balls = [CGRect(x: 151.63, y: 55, width: 10.79, height: 10.79),
+                     CGRect(x: 208.32, y: 83.75, width: 10.79, height: 10.79)]
+        XCTAssertEqual(BTTeachingNoticePlacement.displacement(text: text, balls: balls, bottom: 108), 0)
+        let dx = BTTeachingNoticePlacement.horizontalClearance(text: text, balls: balls, viewportWidth: 455)
+        XCTAssertEqual(dx, 9)
+        XCTAssertFalse(balls.contains { $0.insetBy(dx: -3, dy: -3).intersects(text.offsetBy(dx: dx, dy: 0)) })
+        XCTAssertEqual(BTTeachingNoticePlacement.horizontalClearance(text: text, balls: balls, viewportWidth: 222), 0)
+        let pocket = CGRect(x: 260, y: 260, width: 17, height: 17)
+        let panel = AngleKeypadPlacement.resolve(stageWidth: 537, ballFrames: balls, customized: false, pocket: pocket)
+        XCTAssertEqual(panel, .init(width: 256, trailingInset: 0))
+        let otherBalls = [CGRect(x: 236, y: 198, width: 11, height: 11),
+                          CGRect(x: 384, y: 227, width: 11, height: 11)]
+        let corner = CGRect(x: 14, y: 260, width: 18, height: 18)
+        let fallback = AngleKeypadPlacement.resolve(stageWidth: 537, ballFrames: otherBalls, customized: false, pocket: corner)
+        XCTAssertEqual(fallback, .init(width: 232, trailingInset: 305))
+    }
+
+    func testAngleKeypadPreservesProjectedBallsAndCustomPositions() {
+        // SE landscape 667 × 375 pt, stage starts at (65, 61).
+        let balls = [CGRect(x: 242.5, y: 193, width: 11, height: 11),
+                     CGRect(x: 288, y: 151, width: 11, height: 11)]
+        func placement(_ frames: [CGRect], custom: Bool = false) -> AngleKeypadPlacement {
+            .resolve(stageWidth: 537, ballFrames: frames, customized: custom)
+        }
+        let original = AngleKeypadPlacement(width: 280, trailingInset: 0)
+        XCTAssertEqual(placement(balls), .init(width: 234, trailingInset: 0))
+        XCTAssertEqual(placement(balls.map { $0.offsetBy(dx: 80, dy: 0) }), .init(width: 280, trailingInset: 257))
+        XCTAssertEqual(placement(balls.map { $0.offsetBy(dx: -80, dy: 0) }), original)
+        XCTAssertEqual(placement(balls, custom: true), original)
+        XCTAssertEqual(placement([]), original)
+        XCTAssertEqual(placement([balls[0]]), original)
+        XCTAssertEqual(placement([balls[0].offsetBy(dx: -180, dy: 0), balls[1].offsetBy(dx: 150, dy: 0)]), .init(width: 280, trailingInset: 103))
+    }
+
     func testPadPerspectivePaletteUsesHeaderWithoutResizingOrMovingTheTable() throws {
         for size in [CGSize(width: 1133, height: 700), CGSize(width: 1366, height: 980),
                      CGSize(width: 834, height: 1166), CGSize(width: 800, height: 800)] {
@@ -682,6 +769,23 @@ extension DailyLayoutMetricsTests {
         }
     }
 
+    func testTeachingEnglishTitlesWrapOnWordsWithinTheExistingReservation() {
+        for compact in [false, true] {
+            for title in ["Two-ball position play", "Three-ball position play", "Multi-ball position play",
+                          "Cue ball target practice", "2D angle practice", "3D angle practice"] {
+                for width: CGFloat in [40, 60, 80] {
+                    let layout = BTTablePageTitleLayout(title, width: width, compact: compact, maximumSingleLineUnits: 6)
+                    XCTAssertEqual(layout.upper + " " + (layout.lower ?? ""), title)
+                    XCTAssertNil(layout.middle)
+                    XCTAssertEqual(layout.width, width)
+                    if title.hasSuffix("position play") { XCTAssertEqual(layout.lower, "position play") }
+                }
+            }
+        }
+        XCTAssertNil(BTTablePageTitleLayout("Bank shot", width: 200).lower)
+        XCTAssertEqual(BTTablePageTitleLayout("Bank shot practice", preferredLineBreak: 4).upper, "Bank")
+    }
+
     func testTeachingTitleKeepsShortTrainingNameOnOneLineAndSplitsLongTextEvenly() {
         let four = BTTablePageTitleLayout("2D\n角度")
         XCTAssertEqual(four.upper, "2D角度")
@@ -746,5 +850,83 @@ extension DailyLayoutMetricsTests {
         XCTAssertEqual(atlas.upper, "分离")
         XCTAssertEqual(atlas.lower, "图谱")
         XCTAssertEqual(atlas.middle, "角", "Keep the approved odd-count Chinese title design")
+    }
+}
+
+extension DailyLayoutMetricsTests {
+    func testKBallFittedNoticeTracksRotationZoomAndPan() throws {
+        let centre = CGPoint(x: 0.15, y: -0.35)
+        let pan = CGPoint(x: 0.05, y: 0.05)
+        let size = CGSize(width: 537, height: 297)
+        let landscape = try XCTUnwrap(BTTeachingNoticePlacement.ball(
+            in: size, rotated: false, worldXZ: centre, pan: pan, orthographicScale: 0.75))
+        XCTAssertEqual(landscape.midX, 268.5 + 19.8, accuracy: 0.01)
+        XCTAssertEqual(landscape.midY, 148.5 - 79.2, accuracy: 0.01)
+        let portrait = try XCTUnwrap(BTTeachingNoticePlacement.ball(
+            in: CGSize(width: 297, height: 537), rotated: true, worldXZ: centre, pan: pan,
+            orthographicScale: 537.0 / 396.0))
+        XCTAssertEqual(portrait.midX, 148.5 - 79.2, accuracy: 0.01)
+        XCTAssertEqual(portrait.midY, 268.5 - 19.8, accuracy: 0.01)
+        let zoomed = try XCTUnwrap(BTTeachingNoticePlacement.ball(
+            in: size, rotated: false, worldXZ: centre, pan: pan, orthographicScale: 0.375))
+        XCTAssertEqual(zoomed.width, 2 * landscape.width, accuracy: 0.01)
+        XCTAssertEqual(zoomed.midY, 148.5 - 158.4, accuracy: 0.01)
+    }
+
+    func testSmallPhoneRailPromptClearsFirstBallAfterRotation() {
+        // SE 3 landscape. Convert captured window positions into local stage points.
+        let text = CGRect(x: 153 - 65, y: 101.5 - 61, width: 363, height: 18)
+        let radius: CGFloat = 5.393013
+        let center = CGPoint(x: 202.34439 - 65, y: 103.71785 - 61)
+        let first = CGRect(x: center.x - radius, y: center.y - radius, width: 2 * radius, height: 2 * radius)
+        XCTAssertTrue(text.contains(center))
+        for height: CGFloat in [18, 38] {
+            let prompt = CGRect(origin: text.origin, size: CGSize(width: text.width, height: height))
+            let dy = BTTeachingNoticePlacement.displacement(text: prompt, balls: [first], bottom: 108)
+            XCTAssertGreaterThanOrEqual(prompt.minY + dy - first.maxY, 3)
+            XCTAssertLessThanOrEqual(prompt.maxY + dy, 108)
+        }
+    }
+
+    func testKBallResultClearsAllThreeBallsInStageCoordinates() {
+        // SE 3: stage origin (65, 61) in the window. Fixture uses local points.
+        let centers = [CGPoint(x: 282.5, y: 53.5), CGPoint(x: 307, y: 114), CGPoint(x: 367.5, y: 257)]
+        let radius: CGFloat = 5.39300537109375
+        let labels = [CGRect(x: 166, y: 40.5, width: 207, height: 18),
+                      CGRect(x: 142, y: 40.5, width: 254.5, height: 18),
+                      CGRect(x: 71, y: 40.5, width: 396.5, height: 18)]
+        for scale: CGFloat in [1, 1.25] {
+            let r = radius * scale
+            let balls = centers.map { CGRect(x: $0.x - r, y: $0.y - r, width: 2 * r, height: 2 * r) }
+            for label in labels {
+                let shift = BTTeachingNoticePlacement.displacement(text: label, balls: balls, bottom: 108.5)
+                XCTAssertEqual(shift, scale == 1 ? 22.5 : 24.5)
+                let moved = label.offsetBy(dx: 0, dy: shift)
+                XCTAssertLessThanOrEqual(moved.maxY, 108.5)
+                for center in centers {
+                    let dx = max(0, moved.minX - center.x, center.x - moved.maxX)
+                    let dy = max(0, moved.minY - center.y, center.y - moved.maxY)
+                    XCTAssertGreaterThanOrEqual(hypot(dx, dy) - r, 3)
+                }
+            }
+        }
+    }
+
+    func testNoticeClearsProjectedBallsWithoutCrossingTheReservedStrip() {
+        let kick = CGRect(x: 183, y: 87, width: 509, height: 38)
+        let one = CGRect(x: 280, y: 85, width: 12.5, height: 12.5)
+        let nine = CGRect(x: 518, y: 88, width: 12, height: 12)
+        func shift(_ frame: CGRect, _ obstacles: [CGRect], bottom: CGFloat = 160) -> CGFloat {
+            BTTeachingNoticePlacement.displacement(text: frame, balls: obstacles, bottom: bottom)
+        }
+        XCTAssertEqual(shift(kick, [one]), 15)
+        XCTAssertEqual(shift(CGRect(x: 327, y: 87, width: 221, height: 18), [nine]), 17)
+        XCTAssertEqual(shift(CGRect(x: 300, y: 87, width: 275, height: 18), [one]), 0)
+        XCTAssertEqual(shift(kick, []), 0)
+        XCTAssertEqual(shift(kick, [one], bottom: 138), 0)
+        let next = one.offsetBy(dx: 12, dy: 17)
+        XCTAssertEqual(shift(kick, [next, one], bottom: 170), 32)
+        XCTAssertEqual(shift(kick, [one, next], bottom: 170), 32)
+        XCTAssertEqual(shift(kick, [next, one], bottom: 150), 0)
     }
 }

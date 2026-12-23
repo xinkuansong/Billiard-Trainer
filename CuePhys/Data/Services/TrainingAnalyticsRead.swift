@@ -24,12 +24,23 @@ enum TrainingAnalyticsRead {
         repeat {
             let page = try await store.reportingPage(lease: lease, generation: generation,
                 window: .init(start: min(start, previousStart),
-                              end: TrainingStatisticsBuckets.end(now: scope.now, calendar: scope.calendar)), statisticsOnly: true, cursor: cursor,
+                              end: TrainingStatisticsBuckets.end(now: scope.now, calendar: scope.calendar)), statisticsOnly: false, cursor: cursor,
                 as: TrainingStatisticsRecord.self)
             for row in page.sessions { aggregate.add(row) }
             guard let next = page.next else { break }
             cursor = next
         } while true
+        // Pages are ordered newest first. Stop at the end of the comparison
+        // period, including the page crossing that boundary.
+        var offset = 0
+        repeat {
+            try Task.checkCancellation()
+            let page = try await store.cognitivePage(lease: lease, generation: generation, offset: offset)
+            for answer in page.answers { aggregate.add(answer) }
+            guard let next = page.nextOffset, let last = page.answers.last, last.date >= previousStart else { break }
+            offset = next
+        } while true
+        try Task.checkCancellation()
         return aggregate.result()
     }
 

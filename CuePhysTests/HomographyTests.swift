@@ -105,3 +105,84 @@ final class V79PhotoCalibrationCameraTests: XCTestCase {
         XCTAssertTrue(try XCTUnwrap(vm.scene.cameraNode.camera).usesOrthographicProjection)
     }
 }
+
+@MainActor
+final class PhotoLayoutLanguageTests: XCTestCase {
+    func testCoincidentPhotoMarksDeleteByIdentityAndKeepReplacement() throws {
+        let vm = BallExtractionViewModel()
+        vm.enterMarkBalls()
+        let spot = CGPoint(x: 0.5, y: 0.5)
+        vm.placeMark(at: spot)
+        let cue = try XCTUnwrap(vm.marks.first)
+        vm.activePaletteKey = "_3"
+        vm.placeMark(at: spot)
+        let old = try XCTUnwrap(vm.marks.last)
+        XCTAssertEqual(vm.marks.map(\.key), [PositionPlayBall.cueKey, "_3"])
+
+        // Repositioning the same number must keep the original identity.
+        vm.activePaletteKey = old.key
+        vm.placeMark(at: CGPoint(x: 0.501, y: 0.5))
+        let before = vm.marks
+        XCTAssertEqual(before.map(\.id), [cue.id, old.id])
+        vm.removeMark(id: old.id)
+        XCTAssertEqual(vm.marks, [cue])
+        XCTAssertEqual(vm.activePaletteKey, old.key)
+        vm.undo()
+        XCTAssertEqual(vm.marks, before)
+        vm.redo()
+        XCTAssertEqual(vm.marks, [cue])
+
+        vm.placeMark(at: spot)
+        let replacement = try XCTUnwrap(vm.marks.last)
+        XCTAssertEqual(replacement.key, old.key)
+        XCTAssertNotEqual(replacement.id, old.id)
+        vm.removeMark(id: old.id)
+        XCTAssertEqual(vm.marks, [cue, replacement])
+        vm.undo()
+        XCTAssertEqual(vm.marks, [cue])
+    }
+
+    func testPhotoStepsKeepMarksAndRailOrientation() throws {
+        let vm = BallExtractionViewModel()
+        vm.enterMarkBalls()
+        vm.placeMark(at: CGPoint(x: 0.36, y: 0.44))
+        vm.activePaletteKey = "_3"
+        vm.placeMark(at: CGPoint(x: 0.59, y: 0.49))
+        for rail in [BallExtractionViewModel.TableOrientation.longRailNear, .shortRailNear] {
+            vm.orientation = rail
+            let before = vm.snapshotFromMarks().onTable
+            XCTAssertEqual(Set(before.keys), [PositionPlayBall.cueKey, "_3"])
+            for lang in CueLanguage.allCases {
+                for step in BallExtractionViewModel.Step.allCases {
+                    for compact in [false, true] {
+                        let label = lang.photoStep(step, compact: compact)
+                        XCTAssertTrue(label.contains(String(step.rawValue + 1)))
+                        XCTAssertFalse(label.contains("{"))
+                        if lang == .simplified { XCTAssertTrue(label.hasSuffix(step.title)) }
+                    }
+                }
+                XCTAssertEqual(lang.photoSelection(PositionPlayBall.cueKey), lang.text(.extractSelectedCue))
+                XCTAssertTrue(lang.photoSelection("_3").contains("3"))
+                XCTAssertEqual(lang.photoNotice("母 号已在桌上"), lang.text(.extractCueOnTable))
+                XCTAssertEqual(lang.photoNotice("请填写模板名称"), lang.text(.formationNeedName))
+                XCTAssertEqual(lang.photoNotice("16 号已在桌上"), "16 号已在桌上")
+                XCTAssertTrue(lang.photoNotice("照片加载失败：{reason}照片").hasSuffix("{reason}照片") ||
+                              lang.photoNotice("照片加载失败：{reason}照片").hasSuffix("{reason}照片」"))
+                for n in 1...15 {
+                    XCTAssertEqual(lang.photoNotice("\(n) 号已在桌上"),
+                                   lang.text(.extractOnTable).replacingOccurrences(of: "{number}", with: String(n)))
+                }
+                let after = vm.snapshotFromMarks().onTable
+                for (key, value) in before {
+                    let position = try XCTUnwrap(after[key])
+                    XCTAssertEqual(value.x, position.x, accuracy: 1e-10)
+                    XCTAssertEqual(value.y, position.y, accuracy: 1e-10)
+                }
+            }
+        }
+        vm.undo()
+        XCTAssertEqual(vm.marks.count, 1)
+        vm.redo()
+        XCTAssertEqual(vm.marks.map(\.key), [PositionPlayBall.cueKey, "_3"])
+    }
+}

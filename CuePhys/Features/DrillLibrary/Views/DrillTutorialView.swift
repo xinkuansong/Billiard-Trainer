@@ -17,11 +17,12 @@ enum DrillTutorialImageStore {
                 return nil
             }
             #if DEBUG
-            if TutorialPilotArtwork.includes(name) {
-                return TutorialPilotArtwork.scene(name, url: url)
+            if TutorialPilotArtwork.requiresVerification(name) {
+                guard TutorialPilotArtwork.includes(name) else { return nil }
+                return TutorialPilotArtwork.scene(name, url: url).map(ClassicGreenIllustration.render)
             }
             #endif
-            return UIImage(contentsOfFile: url.path)
+            return UIImage(contentsOfFile: url.path).map(ClassicGreenIllustration.render)
         }
     }
 }
@@ -48,13 +49,49 @@ private extension View {
 }
 #endif
 
+/// Resolve the source once per reader, before looking in the shared bitmap cache.
+/// The same decision applies to inline images, gallery selection and paging.
+struct TutorialArtworkScope {
+    #if DEBUG
+    // nil is a legacy lesson. An empty set rejects all images for a stale source.
+    private let verifiedNames: Set<String>?
+    #endif
+
+    init(drill: DrillContent) {
+        #if DEBUG
+        if CueDrillText.reviewed.lessons[drill.id] == nil {
+            verifiedNames = nil
+        } else if let tutorial = drill.tutorial, CueDrillText.matchesBundledTutorial(drill) {
+            let sections = tutorial.formations?.flatMap(\.sections) ?? tutorial.sections ?? []
+            verifiedNames = Set(sections.compactMap(\.image))
+        } else {
+            verifiedNames = []
+        }
+        #endif
+    }
+
+    func image(named name: String) -> UIImage? {
+        #if DEBUG
+        if let verifiedNames {
+            guard verifiedNames.contains(name), TutorialPilotArtwork.includes(name) else { return nil }
+        } else if TutorialPilotArtwork.requiresVerification(name) {
+            return nil
+        }
+        #endif
+        return DrillTutorialImageStore.image(named: name)
+    }
+}
+
 struct DrillTutorialView: View {
     let drill: DrillContent
+    var inTrainingSheet = false
     @Environment(\.cueLanguage) private var language
 
     var body: some View {
         ProAccessGate(requiresPremium: drill.isPremium) {
-            TutorialReader(display: CueDrillText.resolve(drill: drill, language: language), drill: drill)
+            TutorialReader(display: CueDrillText.resolve(drill: drill, language: language),
+                           drill: drill, artwork: TutorialArtworkScope(drill: drill),
+                           inTrainingSheet: inTrainingSheet)
         }
     }
 }
@@ -64,7 +101,29 @@ struct TutorialReader: View {
     @Environment(\.cueLanguage) private var language
     private var contentLanguage: CueLanguage { display.isLocalized ? language : .simplified }
 
+    // Compact labels belong only to a translated guide. A missing translation
+    // must keep the original name, even when the rest of the app is in English.
+    private var compactTitle: String? {
+        guard contentLanguage == .english else { return nil }
+        switch drill.id {
+        case "drill_c076": return language.text(.tutorialSidespinShort)
+        case "drill_c001": return language.text(.tutorialStraightShort)
+        default: return display.needsFullHeading(in: language) ? language.text(.guide) : nil
+        }
+    }
+
     let drill: DrillContent
+    let artwork: TutorialArtworkScope
+    var inTrainingSheet = false
+
+    // A compact iOS 26 sheet at the medium detent renders a 44 pt
+    // control at about 42 pt. Expand outward into the existing margins.
+    private var extraHitWidth: CGFloat {
+        if #available(iOS 26.0, *), inTrainingSheet, UIDevice.current.userInterfaceIdiom == .phone {
+            return Spacing.xs
+        }
+        return 0
+    }
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
@@ -103,11 +162,12 @@ struct TutorialReader: View {
                 }
             }
             .overlay(alignment: .bottomTrailing) {
-                VStack(spacing: ScrollControlsMetrics.spacing) {
+                VStack(spacing: ScrollControlsMetrics.spacing - extraHitWidth) {
                     scrollButton(to: .top, proxy: proxy)
                     scrollButton(to: .bottom, proxy: proxy)
                 }
-                .padding(ScrollControlsMetrics.edgeInset)
+                .padding(.trailing, ScrollControlsMetrics.trailingInset - extraHitWidth)
+                .padding(.bottom, ScrollControlsMetrics.edgeInset - extraHitWidth / 2)
             }
             #if DEBUG
             .onChange(of: language) { _, _ in
@@ -122,7 +182,8 @@ struct TutorialReader: View {
             #endif
             .toolbar {
                 ToolbarItem(placement: .principal) {
-                    Text(display.name)
+                    Text(compactTitle ?? display.name)
+                        .accessibilityLabel(Text(display.name))
                         .font(.btHeadline)
                         .foregroundStyle(.btPrimary)
                         .lineLimit(1)
@@ -135,6 +196,9 @@ struct TutorialReader: View {
         .background(.btBG)
         .navigationTitle(display.name)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(Color.btBG, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
+        .toolbarColorScheme(colorScheme, for: .navigationBar)
         #if DEBUG
         .background {
             CueLocalizedBackItem(label: language.text(.back))
@@ -144,7 +208,7 @@ struct TutorialReader: View {
         .fullScreenCover(item: $viewer) { presentation in
             // A cover outlives the body that presented it. Resolve captions and
             // readouts from the live environment inside that presentation.
-            TutorialGallery(drill: drill, formationID: presentation.formationID,
+            TutorialGallery(drill: drill, artwork: artwork, formationID: presentation.formationID,
                             startIndex: presentation.startIndex)
         }
     }
@@ -181,10 +245,20 @@ struct TutorialReader: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 scrollAnchor(.top, formationIndex: index)
+                if compactTitle != nil {
+                    Text(display.name)
+                        .font(.btTitle2)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, Spacing.lg)
+                        .padding(.top, Spacing.md)
+                        .accessibilityAddTraits(.isHeader)
+                        .accessibilityIdentifier("tutorialFullTitle")
+                }
                 if display.isFallback {
                     Text(language.text(.tutorialFallback))
                         .font(.btCallout)
                         .padding(.horizontal, Spacing.lg)
+                        .padding(.trailing, Spacing.lg + ScrollControlsMetrics.textClearance)
                         .accessibilityIdentifier("tutorialTranslationFallback")
                 }
                 VStack(alignment: .leading, spacing: 0) {
@@ -218,6 +292,10 @@ struct TutorialReader: View {
         static let touchDiameter: CGFloat = 44
         static let spacing: CGFloat = Spacing.sm
         static let edgeInset: CGFloat = Spacing.lg
+        static let trailingInset: CGFloat = Spacing.sm
+        // Keep the complete reading column to the left of both buttons at any
+        // scroll position. Cards already have an outer and an inner margin.
+        static let textClearance = max(0, touchDiameter + trailingInset + Spacing.xs - 2 * Spacing.lg)
         static let readingGap: CGFloat = Spacing.md
         // At the bottom anchor the last paragraph ends above the entire control
         // stack. Keep this clearance derived from the same metrics as the overlay.
@@ -266,6 +344,8 @@ struct TutorialReader: View {
                 .frame(width: ScrollControlsMetrics.touchDiameter,
                        height: ScrollControlsMetrics.touchDiameter)
                 .background(.regularMaterial, in: Circle())
+                .padding(.trailing, extraHitWidth)
+                .padding(.vertical, extraHitWidth / 2)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -402,54 +482,59 @@ struct TutorialReader: View {
         let shotIndex = Self.shotStructureIndex(from: source.title)
 
         return VStack(alignment: .leading, spacing: Spacing.md) {
-            HStack(spacing: Spacing.sm) {
-                if isShot, let shotIndex {
-                    Text("\(shotIndex)")
-                        .font(.btCaption2)
-                        .fontWeight(.bold)
-                        .foregroundStyle(.white)
-                        .frame(width: 28, height: 28)
-                        .background(Color.btText.opacity(0.85))
-                        .clipShape(Circle())
-                } else {
-                    Image(systemName: icon)
-                        .font(.btFootnote14)
-                        .foregroundStyle(isShot ? Color.btText : accentColor)
-                        .frame(width: 28, height: 28)
-                        .background((isShot ? Color.btText : accentColor).opacity(0.12))
-                        .clipShape(Circle())
+            Group {
+                HStack(spacing: Spacing.sm) {
+                    if isShot, let shotIndex {
+                        Text("\(shotIndex)")
+                            .font(.btCaption2)
+                            .fontWeight(.bold)
+                            .foregroundStyle(Color.btBGSecondary)
+                            .frame(width: 28, height: 28)
+                            .background(Color.btText.opacity(0.85))
+                            .clipShape(Circle())
+                            .accessibilityHidden(true)
+                    } else {
+                        Image(systemName: icon)
+                            .font(.btFootnote14)
+                            .foregroundStyle(isShot ? Color.btText : accentColor)
+                            .frame(width: 28, height: 28)
+                            .background((isShot ? Color.btText : accentColor).opacity(0.12))
+                            .clipShape(Circle())
+                            .accessibilityHidden(true)
+                    }
+
+                    Text(section.title)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .font(isShot ? .btTitle2 : .btHeadline)
+                        .foregroundStyle(.btText)
+                        #if DEBUG && targetEnvironment(simulator)
+                        .readerLanguageTestTrigger("tutorialSection_\(source.title)", language: language)
+                        #endif
                 }
 
-                Text(section.title)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .font(isShot ? .btTitle2 : .btHeadline)
-                    .foregroundStyle(.btText)
-                    #if DEBUG && targetEnvironment(simulator)
-                    .readerLanguageTestTrigger("tutorialSection_\(source.title)", language: language)
-                    #endif
-            }
+                // content 可缺省或为空串（纯 items 节，如「常见错误与纠正」）：两者都不出段落块。
+                if let content = section.content, !content.isEmpty {
+                    paragraphs(content)
+                }
 
-            // content 可缺省或为空串（纯 items 节，如「常见错误与纠正」）：两者都不出段落块。
-            if let content = section.content, !content.isEmpty {
-                paragraphs(content)
-            }
+                if let params = section.params {
+                    TutorialReadout(params: params, language: contentLanguage,
+                                    identifier: "tutorialParams_" + (section.image ?? source.title))
+                }
 
-            if let params = section.params {
-                TutorialReadout(params: params, language: contentLanguage,
-                                identifier: "tutorialParams_" + (section.image ?? source.title))
-            }
-
-            if let items = section.items {
-                VStack(alignment: .leading, spacing: Spacing.md) {
-                    ForEach(Array(items.enumerated()), id: \.offset) { offset, item in
-                        itemRow(item, sourceLabel: source.items?[offset].label ?? item.label)
+                if let items = section.items {
+                    VStack(alignment: .leading, spacing: Spacing.md) {
+                        ForEach(Array(items.enumerated()), id: \.offset) { offset, item in
+                            itemRow(item, sourceLabel: source.items?[offset].label ?? item.label)
+                        }
                     }
                 }
             }
+            .padding(.trailing, ScrollControlsMetrics.textClearance)
 
             // F-TU-01: `image != nil` 但加载失败时显示弱占位（失败 chrome），图注仍可出现。
             if let imageName = section.image {
-                let uiImage = DrillTutorialImageStore.image(named: imageName)
+                let uiImage = artwork.image(named: imageName)
                 let hasClip = section.clip.flatMap {
                     DrillContentService.shared.tutorialClipURL(named: $0)
                 } != nil
@@ -485,6 +570,7 @@ struct TutorialReader: View {
 
                     if let caption = section.caption {
                         Text(caption)
+                            .padding(.trailing, ScrollControlsMetrics.textClearance)
                             .font(.btCaption)
                             .foregroundStyle(.btTextSecondary)
                     }
@@ -552,6 +638,7 @@ struct TutorialReader: View {
             .symbolRenderingMode(.palette)
             .foregroundStyle(.white, .black.opacity(0.35))
             .shadow(color: .black.opacity(0.4), radius: 6, y: 1)
+            .accessibilityHidden(true)
     }
 
     /// F-TU-04：静态配图可放大弱角标（右下，不抢 clip 播放标）。
@@ -570,6 +657,7 @@ struct TutorialReader: View {
             }
         }
         .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 
     /// F-TU-01：配图字段存在但 Bundle 加载失败时的弱占位（不进 Viewer）。
@@ -598,16 +686,16 @@ struct TutorialReader: View {
         let available = formations
         guard available.indices.contains(selectedFormation) else { return }
         let formation = available[selectedFormation]
-        let items = Self.mediaItems(for: formation.sections)
+        let items = Self.mediaItems(for: formation.sections, artwork: artwork)
         guard let start = items.firstIndex(where: { $0.id == imageName }) else { return }
         viewer = TutorialMediaViewer.Presentation(formationID: formation.id, startIndex: start)
     }
 
     /// 收集一组 section 里可全屏浏览的视觉素材（按出现顺序，仅含海报可加载者）。
-    static func mediaItems(for sections: [TutorialSection]) -> [TutorialMediaItem] {
+    static func mediaItems(for sections: [TutorialSection], artwork: TutorialArtworkScope) -> [TutorialMediaItem] {
         sections.compactMap { section in
             guard let imageName = section.image,
-                  let poster = DrillTutorialImageStore.image(named: imageName) else { return nil }
+                  let poster = artwork.image(named: imageName) else { return nil }
             let clipURL = section.clip.flatMap { DrillContentService.shared.tutorialClipURL(named: $0) }
             // Legacy non-pilot images still carry their own footer.
             var params: TutorialShotParams?
@@ -645,6 +733,7 @@ struct TutorialMediaItem: Identifiable {
 
 private struct TutorialGallery: View {
     let drill: DrillContent
+    let artwork: TutorialArtworkScope
     let formationID: String
     let startIndex: Int
     @Environment(\.cueLanguage) private var language
@@ -652,7 +741,7 @@ private struct TutorialGallery: View {
     var body: some View {
         let display = CueDrillText.resolve(drill: drill, language: language)
         let sections = display.formations?.first { $0.id == formationID }?.sections ?? display.sections ?? []
-        TutorialMediaViewer(items: TutorialReader.mediaItems(for: sections),
+        TutorialMediaViewer(items: TutorialReader.mediaItems(for: sections, artwork: artwork),
                             startIndex: startIndex,
                             language: display.isLocalized ? language : .simplified)
     }

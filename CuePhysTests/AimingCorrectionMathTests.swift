@@ -315,3 +315,32 @@ final class AimingCorrectionMathTests: XCTestCase {
         XCTAssertTrue(lowThicker, "低杆应相对中杆偏厚；low=\(lowBias) mid=\(midBias)")
     }
 }
+
+#if DEBUG
+extension AimingCorrectionMathTests {
+    @MainActor
+    func testAimingAdjustmentsKeepSquirtDriftAndTierLabelsDistinct() {
+        let left = AimingCorrectionMath.squirtDegrees(spinX: 0.25)
+        let right = AimingCorrectionMath.squirtDegrees(spinX: -0.25)
+        XCTAssertTrue(left < -0.01 && right > 0.01)
+        for lang in CueLanguage.allCases {
+            XCTAssertEqual(AimingCorrectionMath.SpinYTier.allCases.map { $0.adjustmentLabel(in: lang) },
+                           [lang.text(.sceneTipLow), lang.text(.sceneTipCenter), lang.text(.sceneTipHigh)])
+            XCTAssertEqual(LearnControlStrip.LiveAxes.defaultSpinXReadout(0.001, in: lang), lang.text(.adjustNone))
+            XCTAssertEqual(LearnControlStrip.LiveAxes.defaultSpinXReadout(0.25, in: lang), lang.text(.sceneTipLeft) + " +0.25")
+            XCTAssertEqual(LearnControlStrip.LiveAxes.defaultSpinXReadout(-0.25, in: lang), lang.text(.sceneTipRight) + " -0.25")
+            XCTAssertEqual(lang.adjustmentDirection(left), lang.text(.adjustNegative))
+            XCTAssertEqual(lang.adjustmentDirection(right), lang.text(.adjustPositive))
+            XCTAssertEqual(lang.adjustmentDirection(0.01), lang.text(.adjustNoSquirt))
+            XCTAssertEqual(lang.adjustmentDirection(-0.01), lang.text(.adjustNoSquirt))
+            let positiveDrift = lang.adjustmentDrift(meters: 0.0015, direction: "向右弯")
+            XCTAssertTrue(positiveDrift.contains("+1.5 mm") && positiveDrift.contains(lang.text(.adjustBendRight)))
+            let negativeDrift = lang.adjustmentDrift(meters: -0.0025, direction: "向左弯")
+            XCTAssertTrue(negativeDrift.contains("-2.5 mm") && negativeDrift.contains(lang.text(.adjustBendLeft)))
+            XCTAssertTrue(lang.adjustmentDrift(meters: 0, direction: "近似直").contains(lang.text(.adjustStraight)))
+            XCTAssertEqual(lang.adjustmentStatus("当前参数下几何不可行"), lang.text(.adjustInfeasible))
+            XCTAssertEqual(lang.adjustmentStatus("V2"), "V2")
+        }
+    }
+}
+#endif

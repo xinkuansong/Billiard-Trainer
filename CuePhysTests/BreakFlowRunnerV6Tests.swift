@@ -864,10 +864,20 @@ extension BreakFlowRunnerV6Tests {
     func testRealBreakKeepsRailsThroughDeliveryAndCancelledRerack() async throws {
         let vm = PositionPlayViewModel()
         vm.setupScene()
-        // Rack 11303 exercises rail delivery with the current production physics.
-        let seed: UInt64 = 1180286254055038828
-        let rack = RackLayout.make(.chineseEightBall, seed: seed, surfaceY: vm.scene.surfaceY)
-        let expected = BreakSimulator.breakShot(rack: rack, power: 10)
+        // Require a real object-ball pot even if physics revisions change a particular rack.
+        func pocketingRack() -> (UInt64, BreakResult)? {
+            let seeds: [UInt64] = [1180286254055038828, 52, 1221, 66] + (1...32).map { UInt64($0) }
+            for seed in seeds {
+                let rack = RackLayout.make(.chineseEightBall, seed: seed, surfaceY: vm.scene.surfaceY)
+                let result = BreakSimulator.breakShot(rack: rack, power: 10)
+                if result.settled, !result.cueScratched, !result.eightOnBreak, !result.pocketed.isEmpty {
+                    return (seed, result)
+                }
+            }
+            return nil
+        }
+        let (seed, expected) = try XCTUnwrap(pocketingRack(), "No completed break with an object-ball pot")
+        print("Break palette seed \(seed), pocketed \(expected.pocketed)")
         XCTAssertFalse(expected.pocketed.isEmpty)
         vm.startBreakFlow(game: .chineseEightBall, seed: seed)
         let runner = try XCTUnwrap(vm.breakRunner)
@@ -885,7 +895,9 @@ extension BreakFlowRunnerV6Tests {
         XCTAssertEqual(runner.phase, .settled)
         let rails = vm.scene.railInventory.snapshot()
         XCTAssertEqual(Set(rails.balls.map(\.key)), Set(expected.pocketed))
+        XCTAssertEqual(Set(vm.onTableKeys), Set(vm.scene.visibleBalls().keys))
         for ball in rails.balls {
+            XCTAssertFalse(vm.onTableKeys.contains(ball.key))
             XCTAssertTrue(try XCTUnwrap(vm.scene.allBallNodes[ball.key]).isHidden)
         }
         checkSettledBalls(vm.scene) { runner.confirmSettled() }
@@ -893,6 +905,7 @@ extension BreakFlowRunnerV6Tests {
         XCTAssertEqual(vm.scene.railInventory.snapshot(), rails, "Delivery is the same game")
         let board = vm.currentSnapshot()
         vm.startBreakFlow(game: .nineBall, seed: 7)
+        XCTAssertEqual(Set(vm.onTableKeys), Set(DailyClearanceGame.nineBall.paletteKeys))
         XCTAssertTrue(vm.scene.railInventory.snapshot().balls.isEmpty, "A new rack clears every chain")
         vm.breakRunner?.reRack()
         XCTAssertTrue(vm.scene.railInventory.snapshot().balls.isEmpty)
@@ -1130,5 +1143,104 @@ final class BreakGameplaySelectionTests: XCTestCase {
         XCTAssertTrue(runner.isBusy)
         vm.selectBreakGame(.chineseEightBall)
         XCTAssertEqual(runner.game, .nineBall, "A busy break cannot be replaced by a settings action")
+    }
+}
+
+@MainActor
+final class BallPaletteStateTests: XCTestCase {
+    func testSelectionCannotOverrideMissingBallsOrPreparedBreaks() {
+        for mode in [BTBallPaletteState.Mode.remaining, .placement] {
+            let placed = BTBallPaletteState(mode, onTable: true)
+            let off = BTBallPaletteState(mode, onTable: false, selected: true)
+            XCTAssertEqual(placed.opacity, mode == .remaining ? 1 : 0.3)
+            XCTAssertEqual(off.opacity, mode == .remaining ? 0.3 : 1)
+            XCTAssertFalse(off.showsSelection)
+            let selected = BTBallPaletteState(mode, onTable: true, selected: true)
+            XCTAssertTrue(selected.showsSelection)
+            XCTAssertEqual(selected.opacity, 1)
+            let racked = BTBallPaletteState(mode, onTable: true, selected: true, preparingBreak: true)
+            XCTAssertFalse(racked.showsSelection)
+            XCTAssertEqual(racked.opacity, placed.opacity)
+        }
+    }
+
+    func testDailyColdRackMatchesTheActualGameAndSettledInventory() throws {
+        let vm = PositionPlayViewModel()
+        vm.setupScene(loadsDefaultLayout: false)
+        defer { vm.cancelDailyAttempt() }
+        for game in DailyClearanceGame.allCases {
+            vm.beginDailyClearanceBreak(game: game.rackGame, seed: 1221) { _ in }
+            let runner = try XCTUnwrap(vm.breakRunner)
+            let inventory = Set(game.paletteKeys)
+            XCTAssertEqual(Set(vm.onTableKeys), inventory)
+            XCTAssertEqual(Set(vm.scene.visibleBalls().keys), inventory)
+            runner.reRack()
+            XCTAssertEqual(Set(vm.onTableKeys), inventory)
+            let potted = "_1"
+            var board = vm.currentSnapshot()
+            board.onTable.removeValue(forKey: potted)
+            runner.applySettledBoardForTesting(board, pocketedKeys: [potted])
+            XCTAssertEqual(Set(vm.onTableKeys), inventory.subtracting([potted]))
+            XCTAssertFalse(vm.isBreakMode)
+        }
+    }
+
+    func testDirectRackManualDeliveryAndCancelRestorePriorBoard() throws {
+        let vm = PositionPlayViewModel()
+        vm.setupScene()
+        let original = Set(vm.onTableKeys)
+        vm.startBreakFlow(game: .nineBall, manualDeliver: true)
+        let runner = try XCTUnwrap(vm.breakRunner)
+        let rack = Set(DailyClearanceGame.nineBall.paletteKeys)
+        XCTAssertEqual(Set(vm.onTableKeys), rack)
+        var board = vm.currentSnapshot()
+        board.onTable.removeValue(forKey: "_2")
+        runner.applySettledBoardForTesting(board, pocketedKeys: ["_2"])
+        XCTAssertEqual(Set(vm.onTableKeys), rack.subtracting(["_2"]))
+        runner.reRack()
+        XCTAssertEqual(Set(vm.onTableKeys), rack)
+        vm.cancelBreakFlow()
+        XCTAssertEqual(Set(vm.onTableKeys), original)
+    }
+
+    func testSpatialBreakPaletteMatchesEveryRackAndResetsAfterClear() throws {
+        let suite = "palette-spatial-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let vm = SpatialPracticeViewModel(defaults: defaults, ownerContext: CurrentOwnerContext(defaults: defaults))
+        vm.setupScene()
+        defer { vm.suspendTeachingActivity() }
+        let rig = try XCTUnwrap(vm.scene.cameraRig)
+        rig.viewportSize = CGSize(width: 844, height: 390)
+        for game in DailyClearanceGame.allCases {
+            vm.prepareBreak(ballCount: game.paletteKeys.count - 1, seed: 66)
+            for _ in 0..<240 { rig.update(deltaTime: 1.0 / 120) }
+            XCTAssertTrue(vm.isBreakMode)
+            XCTAssertEqual(Set(vm.onTableKeys), Set(game.paletteKeys))
+            XCTAssertEqual(Set(vm.scene.visibleBalls().keys), Set(game.paletteKeys))
+            let requested = Double(CueStick.minElevationRadians) * 180 / .pi
+            XCTAssertEqual(vm.input.preferredElevation ?? vm.input.elevation, requested, accuracy: 1e-8)
+            var access = try XCTUnwrap(vm.scene.cueStrikeAccess(aim: vm.input.aim))
+            access.fixedElevation = CueStick.minElevationRadians
+            let clearsAtMinimum = access.isAvailable(spinX: vm.input.spinX, spinY: vm.input.spinY)
+            XCTAssertEqual(vm.input.elevation == requested, clearsAtMinimum)
+            XCTAssertTrue(vm.cueAccessible)
+            print("Spatial rack \(game): requested \(requested), clears \(clearsAtMinimum), effective \(vm.input.elevation)")
+        }
+        vm.clear()
+        XCTAssertFalse(vm.isBreakMode)
+        XCTAssertTrue(vm.onTableKeys.isEmpty)
+        XCTAssertTrue(vm.scene.visibleBalls().isEmpty)
+    }
+
+    func testPracticeNamesFollowRolesAndRetryRestoresAllNumbers() {
+        let vm = PlanThreeViewModel()
+        let slots: [(String?, String)] = [("_6", ShotInput.targetBallName),
+            ("_4", ThreeBallQuestionPreparer.secondBallName), ("_8", ThreeBallQuestionPreparer.thirdBallName)]
+        let all = [PositionPlayBall.cueKey, "_6", "_4", "_8"]
+        for (index, name) in ([ShotInput.cueBallName] + slots.map { $0.1 }).enumerated() {
+            XCTAssertEqual(vm.practiceTableKeys(slots, pocketed: [name]), all.filter { $0 != all[index] })
+            XCTAssertEqual(vm.practiceTableKeys(slots, pocketed: []), all)
+        }
     }
 }

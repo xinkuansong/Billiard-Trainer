@@ -237,6 +237,16 @@ import SwiftData
         let second = vm.readRows.map { $0.key.id }; XCTAssertTrue(first.isDisjoint(with: second))
         await vm.loadReadDay(service: service, scope: scope)
         XCTAssertEqual(vm.readRows.map { $0.key.id }, second); XCTAssertEqual(vm.readPageIndex, 1)
+        // Ordinary return preserves page two. An explicit visit from a saved
+        // training summary should reveal the first page even on the same day.
+        vm.focusSavedTraining(at: now)
+        await vm.loadReadDay(service: service, scope: scope)
+        XCTAssertEqual(vm.readPageIndex, 0)
+        XCTAssertEqual(Set(vm.readRows.map { $0.key.id }), first)
+        vm.nextReadPage()
+        await vm.loadReadDay(service: service, scope: scope)
+        XCTAssertEqual(vm.readRows.map { $0.key.id }, second)
+        XCTAssertEqual(vm.readPageIndex, 1)
         context.deleteTrainingModel(original[0]); let newest = add(context, date: now.addingTimeInterval(300))
         try context.saveTrainingChanges()
         for _ in 0..<100 where service.generation != TrainingReadCommit.generation(in: container) {

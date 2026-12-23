@@ -2,7 +2,20 @@ import SwiftUI
 import SwiftData
 import UIKit
 
+extension CueDrillText {
+    /// Use the smallest phone's title budget on both screens so rotating
+    /// while reading never inserts or removes a heading above the scroll position.
+    func needsFullHeading(in language: CueLanguage) -> Bool {
+        guard isLocalized, language == .english else { return false }
+        // Match btHeadline and leave 96 pt on each side for the native items.
+        let font = UIFont.systemFont(ofSize: 17, weight: .semibold)
+        return (name as NSString).size(withAttributes: [.font: font]).width > 375 - 2 * 96
+    }
+}
+
 struct DrillDetailView: View {
+    @Environment(\.cueLanguage) private var language
+    @Environment(\.dynamicTypeSize) private var typeSize
     let drillId: String
     let ownerKey: String
 
@@ -66,6 +79,10 @@ struct DrillDetailView: View {
     }
 
     var body: some View {
+        let display = drill.map { CueDrillText.resolve(drill: $0, language: language) }
+        let details = display?.details(for: .landscape)
+        let title = display?.name ?? language.text(.libraryTitle)
+        let showHeading = display?.needsFullHeading(in: language) == true
         ZStack(alignment: .bottom) {
             ScrollView {
                 if let drill {
@@ -73,13 +90,26 @@ struct DrillDetailView: View {
                         tableSection(drill)
 
                         VStack(alignment: .leading, spacing: Spacing.sm) {
+                            if showHeading {
+                                Text(title)
+                                    .font(.btTitle2)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .accessibilityAddTraits(.isHeader)
+                                    .accessibilityIdentifier("drillDetail.fullTitle")
+                            }
                             tagsRow(drill)
 
                             // F-DD-01：露出 Bundle 已有 description（转化页信息权重）。
-                            Text(DrillCopyDisplay.text(drill.description, drillID: drill.id,
+                            if display?.isFallback == true {
+                                Text(language.text(.libraryFallback))
+                                    .font(.btCaption)
+                                    .foregroundStyle(.btTextSecondary)
+                            }
+                            Text(details?.description ?? DrillCopyDisplay.text(drill.description, drillID: drill.id,
                                 field: "description", orientation: .landscape))
                                 .font(.btSubheadline)
                                 .foregroundStyle(.btTextSecondary)
+                                .accessibilityIdentifier("drillDetail.description")
                                 .lineSpacing(3)
                                 .fixedSize(horizontal: false, vertical: true)
                                 .padding(.top, Spacing.xs)
@@ -94,22 +124,22 @@ struct DrillDetailView: View {
                             BTPremiumLock(mode: .progressive(visibleItems: 1), onSubscribeTap: {
                                 showSubscription = true
                             }) {
-                                coachingSection(drill, includeTutorialCTA: false, maxPoints: 2)
+                                coachingSection(drill, details: details, includeTutorialCTA: false, maxPoints: 2)
                             }
                         } else {
-                            coachingSection(drill, includeTutorialCTA: true)
-                            trainingRequirementsSection(drill)
+                            coachingSection(drill, details: details, includeTutorialCTA: true)
+                            trainingRequirementsSection(drill, details: details)
                         }
 
                         loadRadarSection(drill)
                     }
-                    .padding(.bottom, 100)
+                    .padding(.bottom, Spacing.lg)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 } else if didFinishLoading {
                     BTEmptyState(
                         icon: "exclamationmark.triangle",
-                        title: "动作暂不可用",
-                        subtitle: "内容可能已更新，请返回后选择其他动作。"
+                        title: language.text(.libraryUnavailable),
+                        subtitle: language.text(.libraryUnavailableHint)
                     )
                     .accessibilityIdentifier("drillDetail.unavailable")
                 } else {
@@ -119,10 +149,12 @@ struct DrillDetailView: View {
             }
             .background(.btBG)
 
-            if drill != nil {
-                bottomBar
-                    .frame(maxWidth: .infinity)
-                    .btTrainingPillObstacle()
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if drill != nil {
+                    bottomBar
+                        .frame(maxWidth: .infinity)
+                        .btTrainingPillObstacle()
+                }
             }
 
             if let toast {
@@ -130,15 +162,22 @@ struct DrillDetailView: View {
             }
         }
         .background { DailyTableOrientation(landscape: false, allowsTabletRotation: true) }
-        .navigationTitle(drill?.nameZh ?? "动作详情")
+        #if DEBUG
+        .background {
+            CueLocalizedBackItem(label: language.text(.back))
+                .frame(width: 0, height: 0)
+        }
+        #endif
+        .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
-        // 固定顶栏始终显示材质背景，避免滚动内容穿透状态栏/标题（UR-20260529 U-06）。
+        // 绿色标题需要实色底，避免滚动时与下方台呢混在一起（UR-20260529 U-06）。
         .toolbarBackground(.visible, for: .navigationBar)
-        .toolbarBackground(.ultraThinMaterial, for: .navigationBar)
+        .toolbarBackground(Color.btBG, for: .navigationBar)
         .toolbar(.hidden, for: .tabBar)
         .toolbar {
             ToolbarItem(placement: .principal) {
-                Text(drill?.nameZh ?? "动作详情")
+                Text(showHeading ? language.text(.libraryTitle) : title)
+                    .accessibilityLabel(Text(title))
                     .font(.btHeadline)
                     .foregroundStyle(.btPrimary)
                     .lineLimit(1)
@@ -152,7 +191,8 @@ struct DrillDetailView: View {
                         .contentTransition(.symbolEffect(.replace))
                         .symbolEffect(.bounce, value: isFavorited)
                 }
-                .accessibilityLabel(isFavorited ? "取消收藏" : "收藏")
+                .accessibilityLabel(language.text(isFavorited ? .libraryUnfavorite : .libraryFavorite))
+                .accessibilityIdentifier("drillDetail.favorite")
             }
         }
         .task {
@@ -237,10 +277,12 @@ struct DrillDetailView: View {
                                     .background(Circle().fill(Color.btPrimary.opacity(0.14)))
                                 VStack(alignment: .leading, spacing: 2) {
                                     // 序号制展示名，与录入/示意图切换器同一口径。
-                                    Text(formation.displayName)
+                                    Text(language.countText(.planDetailLayout, index + 1))
                                         .font(.btBody)
                                         .foregroundStyle(.btText)
-                                    Text("\(formation.stepCount) 杆 · \(formation.objectBallCount) 球")
+                                    let shots = language.countText(formation.stepCount == 1 ? .libraryShotOne : .libraryShotMany, formation.stepCount)
+                                    let balls = language.countText(formation.objectBallCount == 1 ? .libraryBallOne : .libraryBallMany, formation.objectBallCount)
+                                    Text(shots + " · " + balls)
                                         .font(.btCaption2)
                                         .foregroundStyle(.btTextSecondary)
                                 }
@@ -263,7 +305,7 @@ struct DrillDetailView: View {
                 }
                 .padding(.vertical, Spacing.sm)
             }
-            .navigationTitle("选择球形")
+            .navigationTitle(language.text(.libraryLayout))
             .navigationBarTitleDisplayMode(.inline)
         }
         .presentationDetents([.medium, .large])
@@ -273,47 +315,52 @@ struct DrillDetailView: View {
 
     // MARK: - Tags Row
 
-    private static let ballTypeDisplayNames: [String: String] = [
-        "chinese8": "中式台球",
-        "8ball": "中式台球",
-        "snooker": "斯诺克",
-        "nineBall": "9球",
-        "pool9": "9球",
-        "9ball": "9球",
-        "universal": "通用",
-    ]
+    private func gameName(_ game: String) -> String {
+        switch game {
+        case "chinese8", "8ball": language.text(.libraryEight)
+        case "snooker": language.text(.historySnooker)
+        case "nineBall", "pool9", "9ball": language.text(.libraryNine)
+        case "universal": language.text(.libraryAny)
+        default: game
+        }
+    }
+
+    private func categoryName(_ key: String) -> String {
+        DrillCategory(rawValue: key).map(language.libraryCategory) ?? key
+    }
 
     private func tagsRow(_ drill: DrillContent) -> some View {
-        MetadataLayout(spacing: Spacing.sm) {
-            BTLevelBadge(level: DrillLevel(rawValue: drill.level) ?? .L0)
+        let level = DrillLevel(rawValue: drill.level) ?? .L0
+        return MetadataLayout(spacing: Spacing.sm) {
+            BTLevelBadge(level: level, displayNameOverride: language.libraryLevel(level))
 
             ForEach(drill.ballType, id: \.self) { ball in
-                Text(Self.ballTypeDisplayNames[ball] ?? ball)
+                Text(gameName(ball))
                     .font(.btCaption2)
-                    .foregroundStyle(.btTextSecondary)
+                    .foregroundStyle(.btTextAnnotation)
                     .padding(.horizontal, Spacing.md)
                     .padding(.vertical, Spacing.xs)
                     .background(.btBGTertiary)
                     .clipShape(Capsule())
             }
 
-            Text(DrillCategory(rawValue: drill.category)?.nameZh ?? drill.category)
+            Text(categoryName(drill.category))
                 .font(.btCaption2)
-                .foregroundStyle(.btTextSecondary)
+                .foregroundStyle(.btTextAnnotation)
                 .padding(.horizontal, Spacing.md)
                 .padding(.vertical, Spacing.xs)
                 .background(.btBGTertiary)
                 .clipShape(Capsule())
 
-            // 副分类次徽章（v31 R1）：只影响浏览/筛选，统计不记，故视觉次于主分类。
+            // 副分类只影响浏览和筛选。用空心边框区分主次，保留小字对比度。
             ForEach(drill.secondaryCategories ?? [], id: \.self) { secondary in
-                Text(DrillCategory(rawValue: secondary)?.nameZh ?? secondary)
+                Text(categoryName(secondary))
                     .font(.btCaption2)
-                    .foregroundStyle(.btTextTertiary)
+                    .foregroundStyle(.btTextAnnotation)
                     .padding(.horizontal, Spacing.md)
                     .padding(.vertical, Spacing.xs)
                     .overlay(Capsule().stroke(Color.btSeparator, lineWidth: 1))
-                    .accessibilityLabel("副分类 \(DrillCategory(rawValue: secondary)?.nameZh ?? secondary)")
+                    .accessibilityLabel(language.libraryTitle(.librarySecondary, categoryName(secondary)))
             }
         }
     }
@@ -386,6 +433,7 @@ struct DrillDetailView: View {
     ///   - maxPoints: 锁态 progressive 预览收束点数（F-DD-09）；`nil` = 全部。
     private func coachingSection(
         _ drill: DrillContent,
+        details: CueDrillText.Details?,
         includeTutorialCTA: Bool,
         maxPoints: Int? = nil
     ) -> some View {
@@ -398,7 +446,7 @@ struct DrillDetailView: View {
         return VStack(alignment: .leading, spacing: Spacing.md) {
             // DR-057：精讲为标题行 trailing 文字链，避免卡内再造主色全宽钮与底栏 CTA 抢权。
             HStack(alignment: .center, spacing: Spacing.sm) {
-                Text("训练要点")
+                Text(language.text(.libraryPoints))
                     .font(.btHeadline)
                     .foregroundStyle(.btText)
 
@@ -409,15 +457,18 @@ struct DrillDetailView: View {
                         showTutorial = true
                     } label: {
                         HStack(spacing: 2) {
-                            Text("查看精讲")
+                            Text(language.text(.libraryGuide))
                                 .font(.btCallout)
                             Image(systemName: BTIcon.chevronRight)
                                 .font(.btCaption.weight(.semibold))
                         }
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
                         .foregroundStyle(.btPrimary)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("查看精讲")
+                    .accessibilityLabel(language.text(.libraryGuide))
+                    .accessibilityIdentifier("drillDetail.guide")
                 }
             }
 
@@ -431,7 +482,7 @@ struct DrillDetailView: View {
                             .background(.btPrimary)
                             .clipShape(Circle())
 
-                        Text(DrillCopyDisplay.text(point, drillID: drill.id,
+                        Text(details?.coachingPoints[index] ?? DrillCopyDisplay.text(point, drillID: drill.id,
                             field: "coachingPoints[\(index)]", orientation: .landscape))
                             .font(.btCallout)
                             .foregroundStyle(.btText)
@@ -454,19 +505,20 @@ struct DrillDetailView: View {
 
     /// 达标目标与建议训练量同属「怎么练」。六轴负荷不在此卡（见页底雷达，DR-071）。
     /// 长目标使用全宽纵向排版，不再与短数值强行二等分。
-    private func trainingRequirementsSection(_ drill: DrillContent) -> some View {
+    private func trainingRequirementsSection(_ drill: DrillContent, details: CueDrillText.Details?) -> some View {
         VStack(alignment: .leading, spacing: Spacing.lg) {
-            Text("训练要求")
+            Text(language.text(.libraryRequirements))
                 .font(.btHeadline)
                 .foregroundStyle(.btText)
 
             VStack(alignment: .leading, spacing: Spacing.xs) {
-                Label("达标目标", systemImage: BTIcon.target)
+                Label(language.text(.libraryGoal), systemImage: BTIcon.target)
                     .font(.btCaption)
                     .foregroundStyle(.btTextSecondary)
 
-                standardCriteriaView(DrillCopyDisplay.text(drill.standardCriteria, drillID: drill.id,
+                standardCriteriaView(details?.standardCriteria ?? DrillCopyDisplay.text(drill.standardCriteria, drillID: drill.id,
                     field: "standardCriteria", orientation: .landscape))
+                    .accessibilityIdentifier("drillDetail.criteria")
             }
 
             Divider()
@@ -524,31 +576,26 @@ struct DrillDetailView: View {
         let options = TrainingDoseResolver.formationOptions(forDrillId: drill.id)
         let resolved = TrainingDoseResolver.resolve(content: drill, formationOptions: options)
         let lines = resolved.suggestedDoseLines()
-        let totalText = resolved.suggestedDoseTotalText()
+        let totalText = lines.isEmpty ? nil : language.countText(
+            resolved.totalBalls == 1 ? .libraryTotalOne : .libraryTotalMany, resolved.totalBalls
+        )
 
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            Label("建议训练量", systemImage: "square.stack.3d.up")
+            Label(language.text(.libraryDose), systemImage: "square.stack.3d.up")
                 .font(.btCaption)
                 .foregroundStyle(.btTextSecondary)
 
-            ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
-                HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
-                    if let title = line.title {
-                        Text(title)
-                            .font(.btFootnote)
-                            .foregroundStyle(.btTextSecondary)
-                            .frame(minWidth: 44, alignment: .leading)
+            ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
+                let mode = resolved.groups[index].mode
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
+                        doseLabels(index: index, mode: mode, factors: line.text)
                     }
-                    if let modeLabel = line.modeLabel {
-                        Text(modeLabel)
-                            .font(.btFootnote)
-                            .foregroundStyle(.btTextTertiary)
+                    .fixedSize(horizontal: true, vertical: true)
+                    VStack(alignment: .leading, spacing: Spacing.xs) {
+                        doseLabels(index: index, mode: mode, factors: line.text)
                     }
-                    Text(line.text)
-                        .font(.btBodyMedium)
-                        .foregroundStyle(.btText)
-                        .monospacedDigit()
-                        .lineLimit(1)
+                    .fixedSize(horizontal: false, vertical: true)
                 }
             }
 
@@ -564,10 +611,27 @@ struct DrillDetailView: View {
         .accessibilityIdentifier("suggestedDoseSection")
     }
 
+    @ViewBuilder
+    private func doseLabels(index: Int, mode: DrillContent.DoseMode?, factors: String) -> some View {
+        Text(language.countText(.planDetailLayout, index + 1))
+            .font(.btFootnote)
+            .foregroundStyle(.btTextSecondary)
+            .frame(minWidth: 44, alignment: .leading)
+        if let mode {
+            Text(language.text(mode == .sequence ? .planDetailSequence : .planDetailRepeat))
+                .font(.btFootnote)
+                .foregroundStyle(.btTextTertiary)
+        }
+        Text(factors)
+            .font(.btBodyMedium)
+            .foregroundStyle(.btText)
+            .monospacedDigit()
+    }
+
     /// 页底六轴雷达。数据 = drill 代表分；展示分 = 存储分 + 1（1–5）。无 load 时仍画网格、不崩。
     private func loadRadarSection(_ drill: DrillContent) -> some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
-            Text(LoadRadarCopy.sectionTitle)
+            Text(language.text(.libraryRadar))
                 .font(.btHeadline)
                 .foregroundStyle(.btText)
 
@@ -588,7 +652,10 @@ struct DrillDetailView: View {
     // MARK: - Bottom Bar（E15：恢复「加入训练」且接线落库）
 
     private var bottomBar: some View {
-        HStack(spacing: Spacing.md) {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: Spacing.sm))
+            : AnyLayout(HStackLayout(spacing: Spacing.md))
+        return layout {
             if isLocked {
                 Button { showSubscription = true } label: {
                     BTProUnlockLabel()
@@ -602,20 +669,20 @@ struct DrillDetailView: View {
                     HStack(spacing: Spacing.xs) {
                         Image(systemName: "plus.circle")
                             .font(.btFootnote14)
-                        Text("加入训练")
+                        Text(language.text(.libraryAdd))
                     }
                 }
-                .buttonStyle(BTButtonStyle.primary)
+                .buttonStyle(BTButtonStyle.wrappingPrimary)
                 .accessibilityIdentifier("addToTrainingButton")
 
                 Button { startTryout() } label: {
                     HStack(spacing: Spacing.xs) {
                         Image(systemName: BTIcon.playCircleFilled)
                             .font(.btFootnote14)
-                        Text("上手试打")
+                        Text(language.text(.libraryTry))
                     }
                 }
-                .buttonStyle(BTButtonStyle.primary)
+                .buttonStyle(BTButtonStyle.wrappingPrimary)
                 .accessibilityIdentifier("bottomTryoutButton")
             }
         }
@@ -637,9 +704,9 @@ struct DrillDetailView: View {
             showAddToTraining = false
             flashAddResult(result)
         } catch let error as ProContentAccess.Failure {
-            BTToast.present(error.localizedDescription, tone: .warning) { toast = $0 }
+            BTToast.present(language.text(error.messageKey), tone: .warning) { toast = $0 }
         } catch {
-            BTToast.present("加入失败，请稍后重试", tone: .error) { toast = $0 }
+            BTToast.present(language.text(.planDetailAddFailed), tone: .error) { toast = $0 }
         }
     }
 
@@ -654,13 +721,13 @@ struct DrillDetailView: View {
             )
             showAddToTraining = false
             switch result {
-            case .added: BTToast.present("已加入今日安排") { toast = $0 }
-            case .alreadyPresent: BTToast.present("已在今日安排", tone: .info) { toast = $0 }
+            case .added: BTToast.present(language.text(.homeAddedLesson)) { toast = $0 }
+            case .alreadyPresent: BTToast.present(language.text(.homeAlreadyScheduled), tone: .info) { toast = $0 }
             }
         } catch let error as ProContentAccess.Failure {
-            BTToast.present(error.localizedDescription, tone: .warning) { toast = $0 }
+            BTToast.present(language.text(error.messageKey), tone: .warning) { toast = $0 }
         } catch {
-            BTToast.present("加入失败，请稍后重试", tone: .error) { toast = $0 }
+            BTToast.present(language.text(.planDetailAddFailed), tone: .error) { toast = $0 }
         }
     }
 
@@ -679,11 +746,11 @@ struct DrillDetailView: View {
             showAddToTraining = false
             flashAddResult(result)
         } catch let error as ProContentAccess.Failure {
-            BTToast.present(error.localizedDescription, tone: .warning) { toast = $0 }
+            BTToast.present(language.text(error.messageKey), tone: .warning) { toast = $0 }
         } catch DrillTrainingPlanService.ServiceError.emptyName {
-            BTToast.present("请填写模版名称", tone: .warning) { toast = $0 }
+            BTToast.present(language.text(.libraryNewName), tone: .warning) { toast = $0 }
         } catch {
-            BTToast.present("创建失败，请稍后重试", tone: .error) { toast = $0 }
+            BTToast.present(language.text(.libraryCreationFailed), tone: .error) { toast = $0 }
         }
     }
 
@@ -692,12 +759,12 @@ struct DrillDetailView: View {
         switch result {
         case .added(let planName, let appearsInToday):
             text = appearsInToday
-                ? "已加入今日训练「\(planName)」"
-                : "已加入模版「\(planName)」"
+                ? language.libraryTitle(.libraryAddedToday, planName)
+                : language.libraryTitle(.libraryAdded, planName)
         case .alreadyPresent(let planName, let appearsInToday):
             text = appearsInToday
-                ? "已在今日训练「\(planName)」中"
-                : "已在模版「\(planName)」中"
+                ? language.libraryTitle(.libraryInToday, planName)
+                : language.libraryTitle(.libraryInPlan, planName)
         }
         BTToast.present(text, tone: .success) { toast = $0 }
     }
@@ -725,7 +792,7 @@ struct DrillDetailView: View {
                     }
                 }
             } catch is CancellationError { }
-            catch { BTToast.present("收藏保存失败，请稍后重试", tone: .error) { toast = $0 } }
+            catch { BTToast.present(language.text(.libraryFavoriteError), tone: .error) { toast = $0 } }
         }
     }
 }
@@ -733,6 +800,7 @@ struct DrillDetailView: View {
 // MARK: - Add to training sheet
 
 private struct AddDrillToTrainingSheet: View {
+    @Environment(\.cueLanguage) private var language
     let drill: DrillContent
     let customPlans: [CustomPlan]
     let onAddToToday: () -> Void
@@ -740,7 +808,20 @@ private struct AddDrillToTrainingSheet: View {
     let onCreatePlan: (_ name: String) -> Void
 
     @Environment(\.dismiss) private var dismiss
-    @State private var newPlanName: String = ""
+    // Only the generated suggestion follows the language. Never rewrite an edited name.
+    @State private var editedName: String?
+    private var drillName: String { CueDrillText.resolve(drill: drill, language: language).name }
+    private var suggestedName: String { language.libraryTitle(.librarySuggestion, drillName) }
+    private var newPlanName: Binding<String> {
+        Binding(get: { editedName ?? suggestedName }, set: { editedName = $0 })
+    }
+
+    private func subtitle(_ plan: CustomPlan) -> String {
+        let count = plan.drills.count
+        let items = language.countText(count == 1 ? .libraryItemOne : .libraryItemMany, count)
+        return DrillTrainingPlanService.planContainsDrill(plan, drillId: drill.id)
+            ? language.libraryTitle(.libraryIncludes, items) : items
+    }
 
     var body: some View {
         NavigationStack {
@@ -748,16 +829,14 @@ private struct AddDrillToTrainingSheet: View {
                 todaySection
 
                 if !customPlans.isEmpty {
-                    Section("我的模版") {
+                    Section(language.text(.historyTemplates)) {
                         ForEach(customPlans, id: \.id) { plan in
                             Button {
                                 onAddToPlan(plan)
                             } label: {
                                 planRow(
                                     title: plan.name,
-                                    subtitle: DrillTrainingPlanService.planContainsDrill(plan, drillId: drill.id)
-                                        ? "已包含 · \(plan.drills.count) 项"
-                                        : "\(plan.drills.count) 项",
+                                    subtitle: subtitle(plan),
                                     systemImage: "list.bullet.clipboard",
                                     emphasized: false
                                 )
@@ -768,40 +847,35 @@ private struct AddDrillToTrainingSheet: View {
                     }
                 }
 
-                Section("新建模版") {
-                    PlanNameInput(text: $newPlanName)
+                Section(language.text(.homeNewTemplate)) {
+                    PlanNameInput(text: newPlanName)
                     Button {
                         requestCreatePlan()
                     } label: {
-                        Label("创建并加入「\(drill.nameZh)」", systemImage: "plus.circle.fill")
+                        Label(language.libraryTitle(.libraryCreate, drillName), systemImage: "plus.circle.fill")
                     }
                     .accessibilityIdentifier("createPlanAndAddButton")
                 }
             }
-            .navigationTitle("加入训练")
+            .navigationTitle(language.text(.libraryAdd))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") { dismiss() }
+                    Button(language.text(.accountCancel)) { dismiss() }
                 }
             }
         }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
-        .onAppear {
-            if newPlanName.isEmpty {
-                newPlanName = "从动作库 · \(drill.nameZh)"
-            }
-        }
     }
 
     @ViewBuilder
     private var todaySection: some View {
-        Section("今日安排") {
+        Section(language.text(.homeTodaySchedule)) {
             Button(action: onAddToToday) {
                 planRow(
-                    title: "加入今日安排",
-                    subtitle: "作为独立训练项，不影响当前官方计划",
+                    title: language.text(.homeAddLesson),
+                    subtitle: language.text(.libraryIndependent),
                     systemImage: "sun.max.fill",
                     emphasized: true
                 )
@@ -812,8 +886,8 @@ private struct AddDrillToTrainingSheet: View {
     }
 
     private func requestCreatePlan() {
-        let name = newPlanName.trimmingCharacters(in: .whitespacesAndNewlines)
-        let fallback = "从动作库 · \(drill.nameZh)"
+        let name = newPlanName.wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines)
+        let fallback = suggestedName
         let resolved = name.isEmpty ? fallback : name
         onCreatePlan(resolved)
     }
@@ -848,6 +922,7 @@ private struct AddDrillToTrainingSheet: View {
 /// Owns the initial tap so UIKit's caret-placement gesture cannot undo the selection.
 /// Once editing starts, all touches and marked-text handling belong to UITextField.
 private struct PlanNameInput: UIViewRepresentable {
+    @Environment(\.cueLanguage) private var language
     @Binding var text: String
 
     func makeUIView(context: Context) -> PlanNameInputView {
@@ -856,6 +931,9 @@ private struct PlanNameInput: UIViewRepresentable {
 
     func updateUIView(_ view: PlanNameInputView, context: Context) {
         view.onChange = { text = $0 }
+        view.field.placeholder = language.text(.libraryTemplateName)
+        view.field.accessibilityLabel = language.text(.libraryTemplateName)
+        view.field.accessibilityHint = language.text(.libraryTemplateHint)
         if view.field.markedTextRange == nil, view.field.text != text {
             view.field.text = text
         }
@@ -876,12 +954,9 @@ private final class PlanNameInputView: UIView, UITextFieldDelegate {
 
     override init(frame: CGRect) {
         super.init(frame: frame)
-        field.placeholder = "模版名称"
         field.font = .preferredFont(forTextStyle: .body)
         field.adjustsFontForContentSizeCategory = true
         field.returnKeyType = .done
-        field.accessibilityLabel = "模版名称"
-        field.accessibilityHint = "点按后全选名称，可直接输入替换"
         field.accessibilityIdentifier = "newPlanNameField"
         field.delegate = self
         field.activate = { [weak self] in self?.activateEditing() ?? false }
@@ -921,7 +996,9 @@ private final class PlanNameInputView: UIView, UITextFieldDelegate {
 
     func textFieldDidEndEditing(_ textField: UITextField) {
         activationButton.isHidden = false
-        onChange?(textField.text ?? "")
+        // A focus change alone must not turn a localized suggestion into a user edit.
+        if didEdit { onChange?(textField.text ?? "") }
+        didEdit = false
     }
 
     func textFieldShouldReturn(_ textField: UITextField) -> Bool {
@@ -929,7 +1006,10 @@ private final class PlanNameInputView: UIView, UITextFieldDelegate {
         return true
     }
 
+    private var didEdit = false
+
     @objc private func textChanged() {
+        didEdit = true
         // Publish the visible draft even during composition; updateUIView never
         // writes back into marked text, so creation cannot read the old name.
         onChange?(field.text ?? "")

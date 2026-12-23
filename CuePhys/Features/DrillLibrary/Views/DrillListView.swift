@@ -2,6 +2,8 @@ import SwiftUI
 import SwiftData
 
 struct DrillListView: View {
+    @Environment(\.cueLanguage) private var language
+    @Environment(\.dynamicTypeSize) private var typeSize
     let ownerKey: String
     @StateObject private var viewModel = DrillListViewModel()
     @EnvironmentObject private var subscriptionManager: SubscriptionManager
@@ -32,10 +34,63 @@ struct DrillListView: View {
     @State private var scrollToken = 0
     private static let gridTopAnchor = "drillGridTop"
 
-    private let gridColumns = [
-        GridItem(.flexible(), spacing: Spacing.md),
-        GridItem(.flexible(), spacing: Spacing.md),
-    ]
+    // Changing the language can turn one column into two. Track the viewed
+    // drill, not a point offset. This reference is local to the list and its
+    // updates do not invalidate the grid while scrolling.
+    private struct GridFilter: Equatable {
+        let query: String
+        let category: DrillCategory?
+        let level: DrillLevelFilter
+        let badge: DrillBadgeFilter
+        let ball: BallTypeFilter
+        let reset: Int
+    }
+
+    private var gridFilter: GridFilter {
+        GridFilter(query: viewModel.searchText, category: viewModel.categoryFilter,
+                   level: viewModel.levelFilter, badge: viewModel.badgeFilter,
+                   ball: viewModel.ballTypeFilter, reset: scrollToken)
+    }
+
+    private final class ReadingPosition {
+        var filter: GridFilter?
+        var language: CueLanguage?
+        var drillID: String?
+        var atTop = true
+    }
+    @State private var reading = ReadingPosition()
+
+    private var usesEnglishGrid: Bool {
+        language == .english && !typeSize.isAccessibilitySize
+    }
+
+    @Environment(\.horizontalSizeClass) private var widthClass
+
+    // Preserve room for the first result above the iPad keyboard suggestion bar.
+    private var compactEnglishSearch: Bool {
+        usesEnglishGrid && widthClass == .compact && UIDevice.current.userInterfaceIdiom == .pad
+            && !viewModel.searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    private var librarySearchText: Binding<String> {
+        guard language == .english else { return $viewModel.searchText }
+        return Binding(get: { viewModel.searchText }, set: viewModel.setEnglishSearchText)
+    }
+
+    private var gridHorizontalPadding: CGFloat {
+        usesEnglishGrid ? Spacing.xs : Spacing.md
+    }
+
+    private var gridColumns: [GridItem] {
+        if typeSize.isAccessibilitySize { return [GridItem(.flexible())] }
+        if usesEnglishGrid {
+            return Array(repeating: GridItem(.flexible(), spacing: Spacing.sm, alignment: .top), count: 2)
+        }
+        return [
+            GridItem(.flexible(), spacing: Spacing.md),
+            GridItem(.flexible(), spacing: Spacing.md)
+        ]
+    }
 
     private var readScope: TrainingReadScope {
         .init(ownerKey: ownerKey, now: calendar.startOfDay(for: readDay), calendar: calendar,
@@ -48,9 +103,10 @@ struct DrillListView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            BTLibrarySearchBar(placeholder: "搜索动作", text: $viewModel.searchText) {
+            BTLibrarySearchBar(placeholder: language.text(.librarySearch), text: librarySearchText) {
                 libraryFilterMenu
             }
+            .modifier(EnglishLibrarySearchInsets())
             // v28 W3: keep a single quick-chip row (level), aligned with Training Tab.
             levelChips
                 .padding(.bottom, Spacing.xs)
@@ -64,8 +120,8 @@ struct DrillListView: View {
             mainContent
         }
         .background { BTBlueprintBackground(style: .library).ignoresSafeArea() }
-        .alert("收藏保存失败，请稍后重试", isPresented: $favoriteSaveFailed) {
-            Button("知道了", role: .cancel) {}
+        .alert(language.text(.libraryFavoriteError), isPresented: $favoriteSaveFailed) {
+            Button(language.text(.summaryDismiss), role: .cancel) {}
         }
         .task {
             await viewModel.loadDrills()
@@ -103,33 +159,33 @@ struct DrillListView: View {
     }
 
     private var libraryFilterMenu: some View {
-        BTCompactMenu {
-            BTCompactMenuSection("球种") {
+        BTCompactMenu(scrollsAtAccessibilitySizes: true) {
+            BTCompactMenuSection(language.text(.libraryGame)) {
                 ForEach(BallTypeFilter.displayCases) { filter in
                     BTCompactMenuAction {
                         withAnimation(BTMotion.easeFast) {
                             viewModel.ballTypeFilter = filter
                         }
                     } label: {
-                        BTCompactMenuChoiceLabel(title: filter.rawValue, isSelected: viewModel.ballTypeFilter == filter)
+                        BTCompactMenuChoiceLabel(title: language.gameLabel(filter), isSelected: viewModel.ballTypeFilter == filter)
                     }
                     .accessibilityIdentifier("ballTypeMenu_\(filter.rawValue)")
                 }
             }
             Divider()
-            BTCompactMenuSection("动作类型") {
+            BTCompactMenuSection(language.text(.libraryType)) {
                 ForEach(DrillBadgeFilter.allCases) { filter in
                     BTCompactMenuAction {
                         withAnimation(BTMotion.easeFast) {
                             viewModel.badgeFilter = filter
                         }
                     } label: {
-                        BTCompactMenuChoiceLabel(title: filter.menuLabel, isSelected: viewModel.badgeFilter == filter)
+                        BTCompactMenuChoiceLabel(title: language.typeLabel(filter), isSelected: viewModel.badgeFilter == filter)
                     }
                 }
             }
             if libraryFilterActiveCount > 0 {
-                BTCompactMenuAction("清除筛选", role: .destructive) {
+                BTCompactMenuAction(language.text(.libraryReset), role: .destructive) {
                     withAnimation(BTMotion.easeFast) {
                         viewModel.ballTypeFilter = .all
                         viewModel.badgeFilter = .all
@@ -163,18 +219,82 @@ struct DrillListView: View {
         .accessibilityIdentifier("badgeFilterMenu")
         .accessibilityLabel(
             libraryFilterActiveCount > 0
-                ? "筛选，已选 \(libraryFilterActiveCount) 项"
-                : "筛选球种与动作类型"
+                ? language.countText(.libraryActive, libraryFilterActiveCount)
+                : language.text(.libraryFilter)
         )
     }
 
     // MARK: - Main Content (Sidebar + Grid)
 
+    @ViewBuilder
     private var mainContent: some View {
+        if usesEnglishGrid {
+            GeometryReader { proxy in
+                if proxy.size.width < 375 {
+                    VStack(spacing: 0) {
+                        compactCategories
+                        if !viewModel.isLoading && viewModel.drillsByCategory.isEmpty {
+                            GeometryReader { bounds in
+                                ScrollView {
+                                    gridEmptyState
+                                        .fixedSize(horizontal: false, vertical: true)
+                                        .frame(minHeight: bounds.size.height)
+                                }
+                                .scrollBounceBehavior(.basedOnSize)
+                            }
+                            .transition(.opacity)
+                        } else {
+                            drillGrid
+                        }
+                    }
+                } else {
+                    sidebarContent
+                }
+            }
+        } else {
+            sidebarContent
+        }
+    }
+
+    private var sidebarContent: some View {
         HStack(alignment: .top, spacing: 0) {
             categorySidebar
             drillGrid
         }
+    }
+
+    private var compactCategories: some View {
+        ScrollViewReader { proxy in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 0) {
+                    compactCategory(nil)
+                    ForEach(DrillCategory.allCases) { category in
+                        compactCategory(category)
+                    }
+                }
+            }
+            .frame(height: 60)
+            .background(Color.btBGSecondary)
+            .onChange(of: viewModel.categoryFilter, initial: true) { _, category in
+                proxy.scrollTo(category?.id ?? "全部", anchor: .center)
+            }
+        }
+    }
+
+    private func compactCategory(_ category: DrillCategory?) -> some View {
+        sidebarItem(
+            label: category.map { language.libraryCategory($0) } ?? language.text(.homeAllLevels),
+            category: category,
+            isSelected: viewModel.categoryFilter == category
+        ) {
+            viewModel.categoryFilter = category
+            scrollToken &+= 1
+        }
+        .lineLimit(2)
+        .frame(width: 92, height: 60)
+        .contentShape(Rectangle())
+        .accessibilityAddTraits(viewModel.categoryFilter == category ? .isSelected : [])
+        .id(category?.id ?? "全部")
     }
 
     // MARK: - Category Sidebar
@@ -183,7 +303,7 @@ struct DrillListView: View {
         ScrollView(.vertical, showsIndicators: false) {
             VStack(spacing: 0) {
                 sidebarItem(
-                    label: "全部",
+                    label: language.text(.homeAllLevels),
                     category: nil,
                     isSelected: viewModel.categoryFilter == nil
                 ) {
@@ -193,7 +313,7 @@ struct DrillListView: View {
 
                 ForEach(DrillCategory.allCases) { category in
                     sidebarItem(
-                        label: category.nameZh,
+                        label: language.libraryCategory(category),
                         category: category,
                         isSelected: viewModel.categoryFilter == category
                     ) {
@@ -203,7 +323,7 @@ struct DrillListView: View {
                 }
             }
         }
-        .frame(width: 76)
+        .frame(width: language == .english && typeSize.isAccessibilitySize ? 96 : 76)
         .background(Color.btBGSecondary)
     }
 
@@ -223,11 +343,12 @@ struct DrillListView: View {
                 Text(label)
                     .font(isSelected ? .btCaption.weight(.semibold) : .btCaption)
                     .foregroundStyle(isSelected ? .btPrimary : .btTextSecondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, Spacing.xs)
             }
             .frame(maxWidth: .infinity)
-            .frame(height: 60)
+            .frame(minHeight: 60)
             .background(isSelected ? Color.btBG : .clear)
             .overlay(alignment: .leading) {
                 if isSelected {
@@ -238,7 +359,7 @@ struct DrillListView: View {
             }
         }
         .buttonStyle(.plain)
-        .accessibilityIdentifier("sidebar_\(label)")
+        .accessibilityIdentifier("sidebar_\(category?.nameZh ?? "全部")")
     }
 
     // MARK: - Drill Grid
@@ -249,16 +370,32 @@ struct DrillListView: View {
             BTDrillListSkeleton()
                 .transition(.opacity)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else if language == .english && !viewModel.searchText.isEmpty && viewModel.drillsByCategory.isEmpty {
+            ViewThatFits(in: .vertical) {
+                gridEmptyState.fixedSize(horizontal: false, vertical: true)
+                compactEnglishNoResults
+            }
+            .transition(.opacity)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if viewModel.drillsByCategory.isEmpty {
             gridEmptyState
                 .transition(.opacity)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
-            ScrollViewReader { proxy in
+            GeometryReader { viewport in
+                gridContent(midline: viewport.size.height / 2)
+            }
+        }
+    }
+
+    private func gridContent(midline: CGFloat) -> some View {
+        let filter = gridFilter
+        return ScrollViewReader { proxy in
             ScrollView {
                 // One lazy layout owns all card positions. Nesting independent
                 // lazy grids inside a lazy stack loses row estimates on iOS 17 pop.
-                LazyVGrid(columns: gridColumns, spacing: Spacing.md, pinnedViews: [.sectionHeaders]) {
+                LazyVGrid(columns: gridColumns, spacing: compactEnglishSearch ? Spacing.xs : Spacing.md,
+                          pinnedViews: [.sectionHeaders]) {
                     ForEach(viewModel.drillsByCategory, id: \.category.id) { group in
                         Section {
                             ForEach(group.drills) { drill in
@@ -274,26 +411,57 @@ struct DrillListView: View {
                                     )
                                 }
                                 .buttonStyle(.plain)
+                                .onGeometryChange(for: Bool.self) { card in
+                                    let frame = card.frame(in: .named(Self.gridTopAnchor))
+                                    let margin = Spacing.md / 2
+                                    return (frame.minY - margin ..< frame.maxY + margin).contains(midline)
+                                } action: { centered in
+                                    guard centered, overviewVisible, reading.language == language else { return }
+                                    reading.filter = filter
+                                    reading.drillID = drill.id
+                                }
                                 .id(drill.id)
                                 .accessibilityIdentifier("drillCard_\(drill.id)")
                             }
                         } header: {
                             sectionHeader(category: group.category)
-                                .padding(.horizontal, -Spacing.md)
-                                .padding(.vertical, Spacing.xl - Spacing.md)
+                                .padding(.horizontal, -gridHorizontalPadding)
+                                .padding(.vertical, compactEnglishSearch ? 0 : Spacing.xl - Spacing.md)
                                 .background(Color.btBG)
                         }
                     }
                 }
-                .padding(.horizontal, Spacing.md)
+                .padding(.horizontal, gridHorizontalPadding)
                 .frame(maxWidth: .infinity)
+                .onGeometryChange(for: Bool.self) { grid in
+                    grid.frame(in: .named(Self.gridTopAnchor)).minY >= -1
+                } action: { atTop in
+                    if overviewVisible, reading.language == language { reading.atTop = atTop }
+                }
                 .id(Self.gridTopAnchor)
                 .padding(.bottom, Spacing.xxxxl)
             }
             .frame(maxWidth: .infinity)
+            .coordinateSpace(name: Self.gridTopAnchor)
+            .task(id: overviewVisible ? language : nil) {
+                guard overviewVisible else { return }
+                let previous = reading.language
+                reading.language = language
+                guard let previous, (previous == .english) != (language == .english),
+                      !reading.atTop, reading.filter == filter, let id = reading.drillID else { return }
+                // Tab restoration first applies the previous pixel offset. Resolve
+                // the stored drill against the new grid once the tab has returned.
+                await Task.yield()
+                guard !Task.isCancelled, overviewVisible, filter == gridFilter,
+                      viewModel.drillsByCategory.contains(where: { $0.drills.contains { $0.id == id } })
+                else { return }
+                proxy.scrollTo(id, anchor: .center)
+            }
             // Q19.1：点击/重复点击分组即回组顶。立即滚一次（同分组内容不变的情形），
             // 再于筛选去抖（300ms）+ 列表重建后补滚一次（切换分组的情形）。
             .onChange(of: scrollToken) { _, _ in
+                reading.drillID = nil
+                reading.atTop = true
                 withAnimation(BTMotion.easeChrome) {
                     proxy.scrollTo(Self.gridTopAnchor, anchor: .top)
                 }
@@ -305,13 +473,12 @@ struct DrillListView: View {
             }
             // Preserve the existing scroll offset across detail navigation.
             .transition(.opacity)
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
 
     private func sectionHeader(category: DrillCategory) -> some View {
-        BTLibrarySectionHeader(title: category.nameZh, caption: category.caption) {
+        BTLibrarySectionHeader(title: language.libraryCategory(category), caption: language.libraryCaption(category),
+                               stableTitle: category.nameZh, wrapsCaption: true) {
             BTLibraryCategoryIcon(symbol: BTLibraryCategorySymbol(category: category))
         }
     }
@@ -323,7 +490,7 @@ struct DrillListView: View {
             HStack(spacing: Spacing.sm) {
                 ForEach(DrillLevelFilter.allCases) { filter in
                     BTFilterChip(
-                        title: filter.rawValue,
+                        title: language.levelLabel(filter),
                         isSelected: viewModel.levelFilter == filter,
                         accessibilityIdentifier: "levelFilter_\(filter.rawValue)"
                     ) {
@@ -344,25 +511,61 @@ struct DrillListView: View {
 
     // MARK: - Empty State
 
+    private var hasActiveFilters: Bool {
+        viewModel.levelFilter != .all || viewModel.categoryFilter != nil || libraryFilterActiveCount > 0
+    }
+
+    // The keyboard can leave less height than the standard badge and padding require.
+    private var compactEnglishNoResults: some View {
+        let actionTitle = language.text(hasActiveFilters ? .libraryClear : .libraryBrowse)
+        return GeometryReader { bounds in
+            ScrollView {
+                VStack(spacing: Spacing.sm) {
+                    Button { viewModel.setEnglishSearchText("") } label: {
+                        Image(systemName: "magnifyingglass")
+                            .font(.btTitle2)
+                            .foregroundStyle(.btPrimary)
+                            .frame(width: Spacing.xxxxl, height: Spacing.xxxxl)
+                            .background(Color.btPrimary.opacity(0.15), in: Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(actionTitle)
+                    Text(language.text(.libraryEmpty))
+                        .font(.btHeadline)
+                        .foregroundStyle(.btText)
+                    Text(language.text(.libraryEmptyHint))
+                        .font(.btCallout)
+                        .foregroundStyle(.btTextSecondary)
+                    Button(actionTitle) { viewModel.setEnglishSearchText("") }
+                        .buttonStyle(BTButtonStyle.wrappingPrimary)
+                        .padding(.horizontal, Spacing.lg)
+                }
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(Spacing.md)
+                .frame(maxWidth: .infinity, minHeight: bounds.size.height)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+        .accessibilityIdentifier("drillListEmptyState")
+    }
+
     private var gridEmptyState: some View {
         Group {
             if !viewModel.searchText.isEmpty {
                 BTEmptyState(
                     icon: "magnifyingglass",
-                    title: "没有找到相关动作",
-                    subtitle: "试试其他关键词或浏览分类",
-                    actionTitle: "浏览全部动作",
-                    action: { viewModel.searchText = "" }
+                    title: language.text(.libraryEmpty),
+                    subtitle: language.text(.libraryEmptyHint),
+                    actionTitle: language.text(hasActiveFilters ? .libraryClear : .libraryBrowse),
+                    action: { librarySearchText.wrappedValue = "" }
                 )
-            } else if viewModel.levelFilter != .all
-                        || viewModel.badgeFilter != .all
-                        || viewModel.ballTypeFilter != .all
-                        || viewModel.categoryFilter != nil {
+            } else if hasActiveFilters {
                 BTEmptyState(
                     icon: "line.3.horizontal.decrease",
-                    title: "没有符合筛选的动作",
-                    subtitle: "试试调整等级、角标、球种或分类",
-                    actionTitle: "清除筛选",
+                    title: language.text(.libraryNoMatch),
+                    subtitle: language.text(.libraryFilterHint),
+                    actionTitle: language.text(.libraryReset),
                     action: {
                         viewModel.levelFilter = .all
                         viewModel.badgeFilter = .all
@@ -373,8 +576,8 @@ struct DrillListView: View {
             } else {
                 BTEmptyState(
                     icon: "tray",
-                    title: "该分类暂无训练项目",
-                    subtitle: "试试选择其他分类或球种"
+                    title: language.text(.libraryEmptyCategory),
+                    subtitle: language.text(.libraryCategoryHint)
                 )
             }
         }
@@ -409,6 +612,49 @@ struct DrillListView: View {
     }
 }
 
+private extension CueLanguage {
+    func libraryCaption(_ category: DrillCategory) -> String {
+        switch category {
+        case .fundamentals: text(.libraryBasicsCaption)
+        case .accuracy: text(.libraryAccuracyCaption)
+        case .cueAction: text(.libraryStrokeCaption)
+        case .separation: text(.libraryAnglesCaption)
+        case .positioning: text(.libraryPositionCaption)
+        case .forceControl: text(.librarySpeedCaption)
+        case .specialShots: text(.librarySpecialCaption)
+        case .combined: text(.libraryMixedCaption)
+        }
+    }
+
+    func gameLabel(_ filter: BallTypeFilter) -> String {
+        switch filter {
+        case .all: text(.homeAllLevels)
+        case .nineBall: text(.libraryNine)
+        case .chinese8: text(.libraryEight)
+        case .universal: text(.libraryAny)
+        }
+    }
+
+    func typeLabel(_ filter: DrillBadgeFilter) -> String {
+        switch filter {
+        case .all: text(.libraryAllTypes)
+        case .singleShotTutorial: text(.librarySingle)
+        case .multiShotTutorial: text(.libraryMulti)
+        case .rulesetTutorial: text(.libraryRules)
+        }
+    }
+
+    func levelLabel(_ filter: DrillLevelFilter) -> String {
+        switch filter {
+        case .all: text(.homeAllLevels)
+        case .beginner: libraryLevel(.L0)
+        case .elementary: libraryLevel(.L1)
+        case .intermediate: libraryLevel(.L2)
+        case .advanced: libraryLevel(.L3)
+        }
+    }
+}
+
 #Preview("Light") {
     NavigationStack {
         DrillListView()
@@ -426,4 +672,29 @@ struct DrillListView: View {
     .environment(AppRouter())
     .modelContainer(for: [DrillFavorite.self, TrainingSession.self], inMemory: true)
     .preferredColorScheme(.dark)
+}
+
+/// The iPad window controls can overlap the search band in a floating window.
+/// Measure the full band, independently of the inner field's resulting width.
+struct EnglishLibrarySearchInsets: ViewModifier {
+    @Environment(\.cueLanguage) private var language
+    @State private var controls = UIEdgeInsets.zero
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *), language == .english, UIDevice.current.userInterfaceIdiom == .pad {
+            content
+                .padding(.leading, max(0, controls.left - Spacing.lg))
+                .padding(.trailing, max(0, controls.right - Spacing.lg))
+                .background {
+                    DailyWindowControlInsets { insets, _, _ in
+                        controls = insets
+                    }
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+                }
+        } else {
+            content
+        }
+    }
 }

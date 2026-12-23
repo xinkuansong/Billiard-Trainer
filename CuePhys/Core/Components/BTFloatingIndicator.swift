@@ -167,6 +167,7 @@ struct BTTrainingPillDragLayout {
 }
 
 private struct BTDraggableTrainingPill<Pill: View>: View {
+    @Environment(\.cueLanguage) private var language
     @ObservedObject var position: BTTrainingPillPosition
     let viewport: CGRect
     let available: CGRect
@@ -198,11 +199,11 @@ private struct BTDraggableTrainingPill<Pill: View>: View {
                         position.verticalFraction = layout.fraction(at: end)
                     }
             )
-            .accessibilityHint("可拖动调整位置，松手后贴靠右侧")
-            .accessibilityAction(named: Text("上移浮窗")) {
+            .accessibilityHint(language.text(.pillDrag))
+            .accessibilityAction(named: Text(language.text(.pillUp))) {
                 position.verticalFraction = layout.fraction(at: CGPoint(x: docked.x, y: docked.y - pillSize.height))
             }
-            .accessibilityAction(named: Text("下移浮窗")) {
+            .accessibilityAction(named: Text(language.text(.pillDown))) {
                 position.verticalFraction = layout.fraction(at: CGPoint(x: docked.x, y: docked.y + pillSize.height))
             }
             .position(x: center.x - hostOrigin.x, y: center.y - hostOrigin.y)

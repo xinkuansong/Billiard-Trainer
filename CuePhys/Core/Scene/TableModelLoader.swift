@@ -457,6 +457,55 @@ final class TableModelLoader {
     }
 }
 
+/// Prime the actual display pipeline once. The staging view has no page,
+/// input handlers or game delegate. Its frame never enters the window clip.
+@MainActor
+private final class TableEntryDraw: NSObject, SCNSceneRendererDelegate {
+    let view: LayoutAwareSceneView
+    private let clip: UIView
+
+    init?(scene: AngleTrainingScene) {
+        guard TableResourceCache.canPrimeRenderer, UIApplication.shared.applicationState == .active,
+              let window = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene })
+                .first(where: { $0.activationState == .foregroundActive })?.keyWindow,
+              let camera = scene.cameraNode else { return nil }
+        // Interactive owners install these six markers. Commit the
+        // prepared replacements before priming the renderer so its geometry
+        // matches the first business frame. addPocketMarkers is idempotent.
+        _ = scene.addPocketMarkers()
+        clip = UIView(frame: CGRect(x: 0, y: 0, width: 1, height: 1))
+        view = LayoutAwareSceneView(frame: CGRect(x: 2, y: 2, width: 64, height: 64))
+        super.init()
+        clip.clipsToBounds = true
+        clip.isUserInteractionEnabled = false
+        clip.accessibilityElementsHidden = true
+        view.antialiasingMode = .multisampling4X
+        view.isPlaying = false
+        view.rendersContinuously = false
+        view.delegate = self
+        view.scene = scene
+        view.pointOfView = camera
+        clip.addSubview(view)
+        window.insertSubview(clip, at: 0)
+        view.setNeedsDisplay()
+        // UIKit may suppress the draw. Never wait on a completion to enter.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { [weak self] in self?.park() }
+    }
+
+    nonisolated func renderer(_ renderer: SCNSceneRenderer, didRenderScene scene: SCNScene, atTime time: TimeInterval) {
+        DispatchQueue.main.async { [weak self] in self?.park() }
+    }
+
+    func park() {
+        guard clip.superview != nil else { return }
+        view.delegate = nil
+        view.isPlaying = false
+        view.removeFromSuperview()
+        clip.removeFromSuperview()
+        view.frame = .zero
+    }
+}
+
 /// Process-wide asset budget; live page state is never cached here. A single
 /// detached table may be lent to one new scene at a time. Simultaneous windows
 /// get independent node trees, and returning one cannot mutate another.
@@ -478,6 +527,126 @@ final class TableResourceCache: NSObject {
     private var warmedKey: String?
     private var requestedWarmup = false
     private let warmQueue = DispatchQueue(label: "com.qiuji.table-assets", qos: .utility)
+
+    private let entryQueue = DispatchQueue(label: "com.qiuji.table-entry", qos: .userInitiated)
+    private var entryToken: TableWarmToken?
+    private var entryScene: AngleTrainingScene?
+    private var firstDraw: TableEntryDraw?
+
+    func takeRenderer(for scene: AngleTrainingScene) -> LayoutAwareSceneView? {
+        guard isForeground, let draw = firstDraw, draw.view.scene === scene else { return nil }
+        firstDraw = nil
+        draw.park()
+        return draw.view
+    }
+
+    private func discardFirstDraw() {
+        firstDraw?.park()
+        firstDraw?.view.pointOfView = nil
+        firstDraw?.view.scene = nil
+        firstDraw = nil
+    }
+
+    private var feltToken = TableWarmToken()
+
+    func sampleFelt(_ render: @escaping @Sendable () -> UIImage?) async -> UIImage? {
+        guard isForeground else { return nil }
+        let token = feltToken
+        let image: UIImage? = await withCheckedContinuation { continuation in
+            entryQueue.async {
+                let value = autoreleasepool { token.isCancelled ? nil : render() }
+                continuation.resume(returning: value)
+            }
+        }
+        return token.isCancelled ? nil : image
+    }
+
+    /// Start alongside model decoding. The worker owns a single unused scene
+    /// until it publishes on the main queue. A miss never waits for this work.
+    private func stageEntry(table: TableStyle, reusing parts: AngleTrainingScene.ReusableTable? = nil) {
+        guard self === Self.shared, MobileTableRendering.isEnabled,
+              idleTable === parts, entryScene == nil, entryToken == nil else { return }
+        #if DEBUG
+        guard !ProcessInfo.processInfo.arguments.contains(where: {
+            $0.hasPrefix("-daily3D.") || $0.hasPrefix("-dailyClearance.")
+        }) else { return }
+        #endif
+        let token = TableWarmToken()
+        idleTable = nil
+        entryToken = token
+        let primeSurface = Self.canPrimeRenderer
+        let primeContent = parts == nil && primeSurface
+        if primeContent {
+            DispatchQueue.global(qos: .utility).async {
+                _ = FreePlayView.entryContentTypes
+            }
+        }
+        let room = RoomStyle.selected, light = RoomMainLight.selected(), cloth = ClothColor.selected()
+        let sights = UserDefaults.standard.object(forKey: "showsTableSights.v1") as? Bool ?? true
+        entryQueue.async { [weak self] in
+            let scene: AngleTrainingScene? = autoreleasepool {
+                guard !token.isCancelled else { return nil }
+                _ = FreePlayView.entryBodyType
+                _ = BakedTrainingRoom.make(style: room, mainLight: light)
+                // The normal scene binds these through required accessors.
+                // In speculative work, first use the throwing cache entry points.
+                do {
+                    for name in ["WoodCoat_Wood", "LeatherMicro_roughness", "LeatherMicro_normal"] {
+                        guard !token.isCancelled else { return nil }
+                        _ = try TableSurfaceTextures.cachedTexture(name)
+                    }
+                } catch {
+                    TableModelLoader.logger.error("Entry textures deferred: \(String(describing: error), privacy: .public)")
+                    return nil
+                }
+                guard !token.isCancelled else { return nil }
+                let value = AngleTrainingScene.stageEntry(room: room, table: table, sights: sights, cloth: cloth, reusing: parts)
+                if primeSurface, !token.isCancelled { value?.prepareEntrySurface() }
+                SCNTransaction.flush()
+                return value
+            }
+            DispatchQueue.main.async { [weak self] in
+                guard let self, self.entryToken === token else { return }
+                self.entryToken = nil
+                guard !token.isCancelled, self.isForeground, self.activeScenes == 0,
+                      self.idleTable == nil else { return }
+                self.entryScene = scene
+                if parts == nil, let scene, let draw = TableEntryDraw(scene: scene) {
+                    self.firstDraw = draw
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 5) { [weak self, weak draw] in
+                        guard let self, let draw, self.firstDraw === draw else { return }
+                        self.discardFirstDraw()
+                    }
+                }
+            }
+        }
+    }
+
+    func takeEntry() -> AngleTrainingScene? {
+        defer { entryScene = nil }
+        guard isForeground, activeScenes == 0, let scene = entryScene,
+              scene.stagedModelIdentity == ModelAssetTrial.identity("TaiQiuZhuo"),
+              scene.installedReferenceRoomStyle == RoomStyle.selected,
+              scene.installedRoomMainLight == RoomMainLight.selected(),
+              scene.ballStickerStyle == BallStickerStyle.selected(),
+              scene.cueStick?.style == CueStyle.selected(),
+              scene.installedClothColor == ClothColor.selected(),
+              scene.showsTableSights == (UserDefaults.standard.object(forKey: "showsTableSights.v1") as? Bool ?? true),
+              scene.installedTableStyle == (TableStyle(rawValue: UserDefaults.standard.string(forKey: TableStyle.preferenceKey) ?? "") ?? .defaultStyle)
+        else { discardFirstDraw(); return nil }
+        firstDraw?.park()
+        return scene
+    }
+
+    private func stopEntryPreparation() {
+        entryToken?.cancel()
+        entryToken = nil
+        discardFirstDraw()
+        entryScene = nil
+        feltToken.cancel()
+        entryQueue.sync {}
+        feltToken = TableWarmToken()
+    }
 
     override init() {
         ownership = TableResourceOwnership()
@@ -527,6 +696,9 @@ final class TableResourceCache: NSObject {
     }
     private func didAcquire() {
         expiry?.cancel(); expiry = nil
+        if entryScene != nil { discardFirstDraw() }
+        entryScene = nil
+        entryToken?.cancel()
         record("acquire")
     }
     func takeTable(key: String) -> AngleTrainingScene.ReusableTable? {
@@ -535,10 +707,21 @@ final class TableResourceCache: NSObject {
         defer { idleTable = nil }
         return idleTable
     }
-    func release(_ table: AngleTrainingScene.ReusableTable?, generation leaseGeneration: UInt64) {
+    func release(_ table: AngleTrainingScene.ReusableTable?, generation leaseGeneration: UInt64,
+                 prepareReturn: Bool = false) {
         ownership.release()
         table?.detach()
-        if isForeground, leaseGeneration == generation, let table { idleTable = table }
+        if isForeground, leaseGeneration == generation, let table {
+            idleTable = table
+            // Move the detached parts, never the played scene. A fast return
+            // during assembly can still take the ordinary nonblocking path.
+            if prepareReturn, self === Self.shared, activeScenes == 0,
+               UIDevice.current.userInterfaceIdiom == .phone, MobileTableRendering.isEnabled,
+               entryScene == nil, entryToken == nil {
+                let style = TableStyle(rawValue: UserDefaults.standard.string(forKey: TableStyle.preferenceKey) ?? "") ?? .defaultStyle
+                stageEntry(table: style, reusing: table)
+            }
+        }
         record("release")
         scheduleExpiry()
     }
@@ -565,7 +748,7 @@ final class TableResourceCache: NSObject {
         } else { purge(reason: "expired") }
     }
 
-    /// Called after the home view is visible and again at each live entry.
+    /// Called when the tabs mount under the welcome screen and at each live entry.
     /// Repeated requests coalesce; only the selected appearance is prepared.
     func warmForEntry() {
         requestedWarmup = true
@@ -578,7 +761,12 @@ final class TableResourceCache: NSObject {
         let token = TableWarmToken(); warmToken = token
         let ticket = generation
         record("preparing")
-        warmQueue.async { [weak self] in
+        // A cold entry can otherwise block on the worker's model and mesh locks.
+        // Keep appearance refreshes and work during a live scene at utility QoS.
+        let elevated = !warmed && activeScenes == 0
+        if elevated { stageEntry(table: table) }
+        warmQueue.async(qos: elevated ? .userInitiated : .unspecified,
+                        flags: elevated ? .enforceQoS : []) { [weak self] in
             let succeeded: Bool = autoreleasepool {
                 do {
                     try TableModelLoader.preloadAppearance(ball: ball, cue: cue, table: table,
@@ -609,6 +797,7 @@ final class TableResourceCache: NSObject {
     @objc private func resignActive() {
         isForeground = false
         warmToken?.cancel()
+        stopEntryPreparation()
         // Stop before didEnterBackground: Metal is still permitted during this
         // transition. The worker never synchronously waits for the main actor.
         warmQueue.sync {}
@@ -635,6 +824,7 @@ final class TableResourceCache: NSObject {
         expiry?.cancel(); expiry = nil
         idleTable = nil
         warmToken?.cancel()
+        stopEntryPreparation()
         // A warm worker never waits for the main actor. Drain its current CPU
         // stage before clearing caches so an obsolete worker cannot refill them.
         warmQueue.sync {}
@@ -720,4 +910,11 @@ private final class TableWarmToken: @unchecked Sendable {
     private var cancelled = false
     var isCancelled: Bool { lock.lock(); defer { lock.unlock() }; return cancelled }
     func cancel() { lock.lock(); cancelled = true; lock.unlock() }
+}
+
+extension TableResourceCache {
+    static var canPrimeRenderer: Bool {
+        UIDevice.current.userInterfaceIdiom == .phone && MobileTableRendering.isEnabled
+            && !ProcessInfo.processInfo.isLowPowerModeEnabled && ProcessInfo.processInfo.thermalState == .nominal
+    }
 }

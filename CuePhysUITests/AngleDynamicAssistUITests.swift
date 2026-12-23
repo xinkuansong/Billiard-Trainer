@@ -626,3 +626,86 @@ final class AngleDynamicAssistUITests: XCTestCase {
         app.terminate()
     }
 }
+
+extension AngleDynamicAssistUITests {
+    func testDynamicLanguagesKeepReadingsAndIndependentDisplayChoices() throws {
+        continueAfterFailure = false
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        var initialNumbers: [String]?
+        for (code, title, hint, cut, aim, pot, multiple, yes, no) in [
+            ("zh-Hans", "角度与瞄准", "母球和目标球都可以拖动，指标实时联动", "切角", "瞄准管道", "进球管道", "多目标球模式", "是", "否"),
+            ("zh-Hant", "角度與瞄準", "拖曳母球或目標球，讀數會即時更新。", "切角", "瞄準通道", "進球通道", "多目標球模式", "是", "否"),
+            ("en", "Angles and aiming", "Drag the cue ball or object ball to update the readings.", "Cut angle", "Aim corridor", "Object ball corridor", "Multiple object balls", "Yes", "No")
+        ] {
+            let domain = UUID().uuidString
+            let app = XCUIApplication.launchClean(extraArgs: [
+                "-forcePremium", "-v50.inMemoryStore", "-freeLayout.ephemeral", "-app.language.v1", code,
+                "-dailyInteraction.sharedPage=angleDynamic", "-dailyLayout.probe", "-angleDynamic.hasDraggedOnce", "NO",
+                "-angleDynamic.showsAngle", "YES", "-angleDynamic.showsAimLine", "YES", "-angleDynamic.showsPotLine", "YES",
+                "-angleDynamic.showsAimPipe", "NO", "-angleDynamic.showsPotPipe", "NO"
+            ], environment: ["BOARD_MEMORY_TEST_DOMAIN": domain, "TABLE_PREFERENCES_TEST_DOMAIN": domain])
+            defer { app.terminate() }
+            func element(_ suffix: String) -> XCUIElement {
+                app.descendants(matching: .any).matching(identifier: "angleDynamic." + suffix).firstMatch
+            }
+            func evidence(_ stage: String) {
+                let name = "language-angleDynamic-" + code + "-" + stage
+                let screen = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+                screen.name = name
+                screen.lifetime = .keepAlways
+                add(screen)
+                let tree = XCTAttachment(string: app.debugDescription)
+                tree.name = name + "-tree"
+                tree.lifetime = .keepAlways
+                add(tree)
+            }
+            let more = app.buttons["angleDynamic.more"]
+            func close() {
+                app.buttons["angleDynamic.dismissMenu"].coordinate(withNormalizedOffset: .init(dx: 0.1, dy: 0.5)).tap()
+                XCTAssertTrue(app.buttons["angleDynamic.dismissMenu"].waitForNonExistence(timeout: 8))
+            }
+            XCTAssertTrue(more.waitForExistence(timeout: 45))
+            let page = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", title)).firstMatch
+            XCTAssertTrue(page.waitForExistence(timeout: 10))
+            let guidance = element("status")
+            XCTAssertTrue(guidance.waitForExistence(timeout: 10))
+            XCTAssertEqual(guidance.label, hint)
+            let metrics = element("metrics")
+            XCTAssertTrue(metrics.waitForExistence(timeout: 10))
+            let initial = metrics.label
+            XCTAssertTrue(initial.contains(cut))
+            for unit in ["°", "mm", "%"] { XCTAssertTrue(initial.contains(unit)) }
+            let numbers = initial.matches(of: #/[0-9]+(?:\.[0-9]+)?(?:°|mm|%)?/#).map { String($0.output) }
+            XCTAssertGreaterThanOrEqual(numbers.count, 4)
+            if let initialNumbers { XCTAssertEqual(numbers, initialNumbers) } else { initialNumbers = numbers }
+            evidence("table")
+            more.tap()
+            let aimRow = menuItem("aimPipe", in: app)
+            XCTAssertEqual(aimRow.label, aim)
+            aimRow.tap()
+            XCTAssertEqual(menuItem("potPipe", in: app).label, pot)
+            evidence("display")
+            close()
+            XCTAssertEqual(metrics.label, initial)
+            let layout = try XCTUnwrap(element("layoutState").value as? String)
+            XCTAssertTrue(layout.contains("aimPipe=true potPipe=false"))
+            more.tap()
+            let toggle = menuItem("multipleTargets", in: app)
+            XCTAssertEqual(toggle.label, multiple)
+            XCTAssertEqual(toggle.value as? String, no)
+            toggle.tap()
+            XCTAssertEqual(toggle.value as? String, yes)
+            evidence("multiple-menu")
+            close()
+            XCTAssertTrue((element("multiTargetState").value as? String)?.contains("enabled=true selected=_8") == true)
+            XCTAssertEqual(element("layoutState").value as? String, layout)
+            evidence("multiple-table")
+            more.tap()
+            menuItem("multipleTargets", in: app).tap()
+            close()
+            XCTAssertEqual(metrics.label, initial)
+            XCTAssertEqual(guidance.label, hint)
+        }
+    }
+}

@@ -40,7 +40,7 @@ settings:
       # 日常 Xcode Run 使用优化版；排查逐行调试问题时可临时覆盖为 -Onone。
       SWIFT_OPTIMIZATION_LEVEL: "-O"
     Release:
-      EXCLUDED_SOURCE_FILE_NAMES: "$(inherited) CueLanguagePilot.json CuePlan-en.json CuePlan-zh-Hant.json CueDrill-*.json CueTutorialFigures.json"
+      EXCLUDED_SOURCE_FILE_NAMES: "$(inherited) CueLanguagePilot.json CuePlan-*.json CueContentIndex.json CueRecordText.json CueDrill-*.json CueTutorialFigures.json InfoPlist.xcstrings"
 
 targets:
   CuePhys:
@@ -88,6 +88,7 @@ targets:
           - "Resources/BallStickers/**"
           - "Resources/CueStyles/**"
           - "Resources/Plans/**"
+          - "Resources/BrandFilms/**"
           - "Resources/PocketPipe/**"
           # v25 W1：引擎渲染视频已下线；历史 MP4 已于 2026-10-11 按用户授权清理，仍不进包。
           - "Resources/Videos/**"
@@ -138,6 +139,9 @@ targets:
       - path: CuePhys/Resources/Audio/RestTimer/countdown.wav
         buildPhase: resources
       - path: CuePhys/Resources/Audio
+        type: folder
+        buildPhase: resources
+      - path: CuePhys/Resources/BrandFilms
         type: folder
         buildPhase: resources
       - path: CuePhys/Resources/Plans
@@ -229,7 +233,7 @@ targets:
         WECHAT_LINK_HOST: "$(WECHAT_LINK_HOST)"
         WECHAT_UNIVERSAL_LINK: "$(WECHAT_UNIVERSAL_LINK)"
         UILaunchScreen:
-          UIColorName: ""
+          UIColorName: "BrandLaunch"
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationLandscapeLeft
@@ -318,7 +322,8 @@ schemes:
         CuePhysUITests: [test]
     run:
       config: Debug
-      storeKitConfiguration: CuePhys/Resources/Products.storekit
+      # Leave StoreKit Configuration unset for device sandbox runs.
+      # Automated StoreKit tests load Products.storekit through SKTestSession.
     test:
       config: Debug
       targets:

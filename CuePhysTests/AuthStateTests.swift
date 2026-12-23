@@ -1,3 +1,5 @@
+import StoreKit
+import StoreKitTest
 import Combine
 import Security
 import XCTest
@@ -190,15 +192,18 @@ final class AuthStateTests: XCTestCase {
             let state = makeSubscriptionAuthState()
             let snapshots = purchasedEntitlements
             let manager = SubscriptionManager(entitlementLoader: { snapshots },
-                                              listenForUpdates: false, useDebugOverrides: false)
+                                              recoveryDefaults: defaults, listenForUpdates: false, useDebugOverrides: false)
             manager.bind(to: state)
             state.login(user: AppUser(id: "pro-user", provider: .apple))
             await manager.checkEntitlements()
             XCTAssertTrue(manager.isPremium)
+            let marker = "storekit.lifetime.lastVerifiedOwner"
+            XCTAssertNotNil(defaults.string(forKey: marker))
             if deleteAccount { state.finishAccountDeletion() }
             else { state.invalidateSession() }
             XCTAssertFalse(manager.isPremium)
             await manager.checkEntitlements()
+            XCTAssertEqual(defaults.string(forKey: marker) == nil, deleteAccount)
             XCTAssertFalse(manager.isPremium)
         }
     }
@@ -316,6 +321,37 @@ final class AuthStateTests: XCTestCase {
         XCTAssertEqual(manager.entitlementSnapshots, latest)
         XCTAssertEqual(manager.isPremium, !latest.isEmpty)
         XCTAssertTrue(manager.hasResolvedEntitlements)
+    }
+
+    func testProOverlappingRefreshWaitsForRevocationBeforeReturning() async {
+        let (state, manager, loader) = await readyEntitlementManager(initial: purchasedEntitlements)
+        defer { loader.finishAll(); withExtendedLifetime(state) {} }
+        XCTAssertTrue(manager.isPremium)
+        let firstStarted = expectation(description: "manual check started")
+        let newerStarted = expectation(description: "refund update started")
+        loader.onRead = { index in
+            if index == 1 { firstStarted.fulfill() }
+            if index == 2 { newerStarted.fulfill() }
+        }
+        let manual = Task {
+            await manager.checkEntitlements()
+            return manager.isPremium
+        }
+        await fulfillment(of: [firstStarted], timeout: 2)
+        let transaction = Task { await manager.checkEntitlements() }
+        await fulfillment(of: [newerStarted], timeout: 2)
+        loader.resolve(1, with: purchasedEntitlements)
+        // Deliver the older response first. The suspended caller must not
+        // report the previous membership while the refund is still in flight.
+        try? await Task.sleep(for: .milliseconds(30))
+        XCTAssertTrue(manager.isRefreshingEntitlements)
+        loader.resolve(2, with: [])
+        let accessAtReturn = await manual.value
+        await transaction.value
+        XCTAssertFalse(accessAtReturn)
+        XCTAssertFalse(manager.isPremium)
+        XCTAssertFalse(manager.isRefreshingEntitlements)
+        XCTAssertEqual(loader.suspendedReads, 2)
     }
 
     func testProOlderValidResponseCannotUndoNewerRevocation() async {
@@ -471,6 +507,134 @@ final class AuthStateTests: XCTestCase {
             let restored = await manager.restorePurchases()
             XCTAssertFalse(restored)
         }
+    }
+
+    func testGuestSyncGuidanceDistinguishesTemporaryAgeGateFromLocalOnlyRecords() async {
+        defaults.set(true, forKey: "hasCompletedOnboarding")
+        let backend = MockBackend(behavior: .networkFailure)
+        let state = AuthState(backend: backend, credentials: MockCredentials(hasRefreshToken: false), defaults: defaults)
+        await state.bootstrap()
+        XCTAssertTrue(state.isAnonymous)
+        XCTAssertNil(state.guestSyncRestriction)
+        state.chooseLocalTrainingForAge()
+        XCTAssertEqual(state.guestSyncRestriction, .loginAgeLocal)
+        let owner = DeviceGuestIdentity.ownerKey(in: defaults)
+        defaults.set("2000-01-01", forKey: AuthState.localOnlyDayKey(in: defaults))
+        XCTAssertFalse(state.localTrainingOnly)
+        XCTAssertFalse(state.canImportGuestData)
+        XCTAssertEqual(state.guestSyncRestriction, .syncGuestLocalOnly)
+        XCTAssertEqual(DeviceGuestIdentity.ownerKey(in: defaults), owner)
+        XCTAssertFalse(state.cloudSyncEnabled)
+        let fetches = await backend.fetchCount
+        XCTAssertEqual(fetches, 0)
+    }
+
+    func testGuestExitPersistsWithoutRevokingOrChangingAge() async {
+        let backend = MockBackend(behavior: .networkFailure)
+        let credentials = MockCredentials(hasRefreshToken: false)
+        let owner = CurrentOwnerContext(defaults: defaults)
+        let state = AuthState(backend: backend, credentials: credentials, defaults: defaults, ownerContext: owner)
+        state.loginAnonymously()
+        let guest = state.currentUser?.id
+        GuestAgeAnswer.save(.from25to34, in: defaults)
+        let cleared = credentials.clearCount
+        state.exitGuestMode()
+        state.exitGuestMode()
+        XCTAssertTrue(state.hasExitedGuestMode)
+        XCTAssertFalse(state.isAnonymous)
+        XCTAssertNil(state.currentUser)
+        XCTAssertFalse(state.canExitGuestMode)
+        let restarted = AuthState(backend: backend, credentials: credentials, defaults: defaults, ownerContext: owner)
+        await restarted.bootstrap()
+        XCTAssertTrue(restarted.hasExitedGuestMode)
+        XCTAssertTrue(restarted.hasEligibleGuestAgeAnswer)
+        XCTAssertEqual(GuestAgeAnswer.eligibleBand(in: defaults), .from25to34)
+        XCTAssertEqual(credentials.clearCount, cleared)
+        let calls = await (backend.fetchCount, backend.logoutCount)
+        XCTAssertEqual(calls.0, 0)
+        XCTAssertEqual(calls.1, 0)
+        restarted.reenterGuestMode()
+        XCTAssertEqual(credentials.clearCount, cleared)
+        XCTAssertEqual(restarted.currentUser?.id, guest)
+        XCTAssertFalse(restarted.hasExitedGuestMode)
+        restarted.exitGuestMode()
+        restarted.login(user: AppUser(id: "test-account", provider: .apple))
+        restarted.exitGuestMode()
+        XCTAssertTrue(restarted.isLoggedIn)
+        XCTAssertFalse(restarted.canExitGuestMode)
+        XCTAssertEqual(owner.ownerKey, OwnerKey.account("test-account"))
+    }
+
+    func testRestrictedGuestExitPreservesAgeAndLocalOnlyOwnership() async {
+        let state = makeSubscriptionAuthState()
+        state.chooseLocalTrainingForAge()
+        let key = AuthState.localOnlyDayKey(in: defaults)
+        let birthKey = "ownerProfile." + DeviceGuestIdentity.ownerKey(in: defaults) + ".birthDate"
+        state.exitGuestMode()
+        XCTAssertEqual(defaults.string(forKey: key), AuthState.beijingDay())
+        let restarted = makeSubscriptionAuthState()
+        await restarted.bootstrap()
+        XCTAssertTrue(restarted.hasExitedGuestMode)
+        XCTAssertTrue(restarted.localTrainingOnly)
+        XCTAssertFalse(restarted.canImportGuestData)
+        restarted.login(user: AppUser(id: "not-allowed", provider: .apple))
+        XCTAssertTrue(restarted.isAnonymous)
+        XCTAssertFalse(restarted.isLoggedIn)
+        restarted.exitGuestMode()
+        defaults.set("2020-01-01", forKey: birthKey)
+        defaults.set("2000-01-01", forKey: key)
+        XCTAssertTrue(restarted.localTrainingOnly)
+        restarted.reenterGuestMode()
+        XCTAssertTrue(restarted.localTrainingOnly)
+        XCTAssertEqual(defaults.string(forKey: birthKey), "2020-01-01")
+        defaults.removeObject(forKey: birthKey)
+        XCTAssertFalse(restarted.localTrainingOnly)
+        XCTAssertFalse(restarted.hasEligibleGuestAgeAnswer)
+        XCTAssertFalse(restarted.canImportGuestData)
+    }
+
+    func testOnlyExplicitGuestExitAllowsAgeReselection() async {
+        let state = makeSubscriptionAuthState()
+        state.chooseLocalTrainingForAge()
+        XCTAssertFalse(state.canStartLogin)
+        state.exitGuestMode()
+        XCTAssertTrue(state.canStartLogin)
+        XCTAssertTrue(state.localTrainingOnly)
+        XCTAssertFalse(state.hasEligibleGuestAgeAnswer)
+        state.reenterGuestMode()
+        XCTAssertFalse(state.canStartLogin)
+        state.exitGuestMode()
+        let restarted = makeSubscriptionAuthState()
+        await restarted.bootstrap()
+        XCTAssertTrue(restarted.canStartLogin)
+        XCTAssertTrue(restarted.localTrainingOnly)
+        restarted.login(user: AppUser(id: "corrected", provider: .wechat), ageReconfirmedAfterExit: true)
+        XCTAssertTrue(restarted.isLoggedIn)
+        XCTAssertFalse(restarted.localTrainingOnly)
+        XCTAssertFalse(restarted.canImportGuestData)
+        XCTAssertNil(defaults.string(forKey: AuthState.localOnlyDayKey(in: defaults)))
+    }
+
+    func testReselectionCannotOverrideKnownBirthdays() async {
+        let state = makeSubscriptionAuthState()
+        let key = "ownerProfile." + DeviceGuestIdentity.ownerKey(in: defaults) + ".birthDate"
+        state.chooseLocalTrainingForAge()
+        state.exitGuestMode()
+        defaults.set("2020-01-01", forKey: key)
+        XCTAssertFalse(state.canStartLogin)
+        defaults.removeObject(forKey: key)
+        XCTAssertTrue(state.canStartLogin)
+        let child = AppUser(id: "child", provider: .apple, birthDate: "2020-01-01")
+        state.login(user: child, ageReconfirmedAfterExit: true)
+        XCTAssertFalse(state.isLoggedIn)
+        state.exitGuestMode()
+        let restarted = makeSubscriptionAuthState()
+        await restarted.bootstrap()
+        XCTAssertFalse(restarted.canStartLogin)
+        restarted.login(user: AppUser(id: "other", provider: .apple), ageReconfirmedAfterExit: true)
+        XCTAssertTrue(restarted.localTrainingOnly)
+        XCTAssertFalse(restarted.isLoggedIn)
+        XCTAssertFalse(restarted.canImportGuestData)
     }
 
     func testBootstrapWithoutTokenReturnsStableGuestAfterOnboarding() async {
@@ -885,5 +1049,78 @@ final class SignedKeychainAccessTests: XCTestCase {
         XCTAssertEqual(result as? Data, Data("updated".utf8))
         XCTAssertEqual(SecItemDelete(query as CFDictionary), errSecSuccess)
         XCTAssertEqual(SecItemCopyMatching(read as CFDictionary, &result), errSecItemNotFound)
+    }
+}
+
+extension AuthStateTests {
+    // LifetimeAgeTests verifies purchase dates on macOS. Here the variable is
+    // the server response at launch, independent of the StoreKit transaction age.
+    func testProColdLaunchAfterSessionRenewal() async throws { try await checkReturningMember(status: 200) }
+    func testProColdLaunchAfterSessionExpiry() async throws { try await checkReturningMember(status: 401) }
+    func testProColdLaunchWithoutNetwork() async throws { try await checkReturningMember(status: nil) }
+
+    private func checkReturningMember(status: Int?) async throws {
+        let session = try SKTestSession(configurationFileNamed: "Products")
+        session.resetToDefaultState()
+        session.disableDialogs = true
+        session.clearTransactions()
+        defer { session.clearTransactions() }
+        let user = AppUser(id: "returning-owner", provider: .apple)
+        let id = StoreKitService.lifetimeID
+        let token = StoreKitService.accountToken(for: user.id)
+        let tx = try await session.buyProduct(identifier: id, options: [.appAccountToken(token)])
+        XCTAssertEqual(tx.productType, .nonConsumable)
+        XCTAssertNil(tx.expirationDate)
+        XCTAssertEqual(tx.appAccountToken, token)
+
+        func makeManager(_ auth: AuthState) -> SubscriptionManager {
+            let manager = SubscriptionManager(recoveryDefaults: defaults, listenForUpdates: false,
+                useDebugOverrides: false, restoreOperation: { XCTFail("Unexpected manual restore") },
+                purchaseOperation: { _, _ in XCTFail("Unexpected purchase") })
+            manager.bind(to: auth)
+            return manager
+        }
+        func verify(_ manager: SubscriptionManager) async {
+            await manager.checkEntitlements(coalescing: true)
+            XCTAssertTrue(manager.isPremium)
+            XCTAssertFalse(manager.needsLifetimeRecovery)
+            XCTAssertFalse(manager.canPurchase(productID: id))
+            XCTAssertEqual(manager.accessDecision(requiresPremium: true), .allowed)
+            XCTAssertEqual(manager.entitlementSnapshots.first?.transactionID, tx.id)
+        }
+
+        do {
+            let first = makeSubscriptionAuthState()
+            let manager = makeManager(first)
+            first.login(user: user)
+            await verify(manager)
+        }
+
+        let credentials = MockCredentials(hasRefreshToken: true)
+        credentials.trustedLocalAccount = .init(userID: user.id, provider: user.provider)
+        let backend = APIClientProfileTests.returningMemberBackend(refreshStatus: status, userID: user.id)
+        let auth = AuthState(backend: backend, credentials: credentials, defaults: defaults,
+                             ownerContext: CurrentOwnerContext(defaults: defaults))
+        let manager = makeManager(auth)
+        XCTAssertFalse(manager.isPremium)
+        await auth.bootstrap()
+        var paths = ["/user/profile"]
+        if status != nil { paths.append("/auth/refresh") }
+        if status == 200 { paths.append("/user/profile") }
+        XCTAssertEqual(APIClientProfileTests.returningMemberPaths, paths)
+        if status == 401 {
+            XCTAssertEqual(auth.phase, .signedOut)
+            XCTAssertNil(credentials.trustedLocalAccount)
+            XCTAssertFalse(manager.isPremium)
+            XCTAssertEqual(manager.accessDecision(requiresPremium: true), .requiresLogin)
+            auth.login(user: user)
+        } else if status == nil {
+            XCTAssertEqual(auth.phase, .offlineAccount(user))
+        } else {
+            XCTAssertTrue(auth.isLoggedIn)
+            XCTAssertEqual(auth.currentUser?.id, user.id)
+        }
+        await verify(manager)
+        XCTAssertEqual(session.allTransactions().filter { $0.state == .purchased }.count, 1)
     }
 }

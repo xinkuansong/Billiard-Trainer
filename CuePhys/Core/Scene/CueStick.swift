@@ -332,6 +332,8 @@ final class CueStick {
     let rootNode: SCNNode
     private let usesModelCueStick: Bool
     private(set) var style: CueStyle = .original
+    private(set) var activeBreakStyle: BreakCueStyle?
+    var showsBreakFinish: Bool { activeBreakStyle != nil }
     private var styleMaterials: [SCNMaterial] = []
     private var fadeMaterials: [SCNMaterial] = []
     private(set) var fadeOpacity: CGFloat = 1
@@ -425,6 +427,31 @@ final class CueStick {
     @discardableResult
     func applyStyle(_ selected: CueStyle) -> Bool {
         guard selected != style else { return true }
+        // Room refreshes can reapply the playing cue while the rack is active.
+        if !showsBreakFinish, !installFinish(selected) { return false }
+        style = selected
+        return true
+    }
+
+    func setBreakFinish(_ enabled: Bool) {
+        applyBreakFinish(enabled ? .selected() : nil)
+    }
+
+    func applyBreakFinish(_ selected: BreakCueStyle?) {
+        guard selected != activeBreakStyle else { return }
+        if installFinish(style, breakStyle: selected) {
+            activeBreakStyle = selected
+        } else if selected == nil {
+            // Never leave a break cue on the table if a playing texture is missing.
+            _ = installFinish(.original)
+            activeBreakStyle = nil
+            style = .original
+        } else if selected != .ember, installFinish(style, breakStyle: .ember) {
+            activeBreakStyle = .ember
+        }
+    }
+
+    private func installFinish(_ selected: CueStyle, breakStyle: BreakCueStyle? = nil) -> Bool {
         guard usesModelCueStick else { return false }
         if finishGeometry.isEmpty {
             var candidates: [SCNNode] = []
@@ -446,10 +473,9 @@ final class CueStick {
         }
         // Original geometry and its materials are never mutated. Restoring the
         // original also retains SceneKit's embedded USDZ texture bindings.
-        let originalTip = finishGeometry.flatMap { $0.original.materials }.first { $0.name == "PiTou" }
-        guard selected == .original || CueStyleModel.apply(selected, to: styleMaterials, originalTip: originalTip) else { return false }
-        for item in finishGeometry { item.node.geometry = selected == .original ? item.original : item.styled }
-        style = selected
+        let original = breakStyle == nil && selected == .original
+        guard original || CueStyleModel.apply(selected, to: styleMaterials, breakStyle: breakStyle) else { return false }
+        for item in finishGeometry { item.node.geometry = original ? item.original : item.styled }
         if usesMaterialFade { prepareOpacityAnimation() }
         return true
     }
@@ -905,4 +931,11 @@ struct CueStrikeAccess {
         return best
     }
 
+}
+
+extension CueStrikeAccess {
+    // Keep unavailableMessage untouched. Existing callers compare it before rendering a notice.
+    static func displayUnavailableMessage(in language: CueLanguage) -> String {
+        language.text(.sceneBlocked)
+    }
 }

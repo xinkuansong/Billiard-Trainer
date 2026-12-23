@@ -788,3 +788,76 @@ final class V80IllustrationBoundaryTests: XCTestCase {
         XCTAssertTrue(ghost.isHidden,"Interactive no-hit preview cannot reuse an illustration's geometric ghost")
     }
 }
+
+#if DEBUG
+extension AngleDynamicAssistTests {
+    func testDynamicAngleReadingsKeepShiftOffsetAndOverlapSeparate() {
+        let en = CueLanguage.english, cn = CueLanguage.simplified, tw = CueLanguage.traditional
+        let angle = 30.0
+        let radius = Double(AngleSceneCalculator.ballRadius) * 1000
+        let values = AngleDynamicReadout(enabled: true, angle: angle, thickness: AngleSceneCalculator.thicknessName(cutAngle: angle),
+            ratio: AngleSceneCalculator.lateralDisplacement(cutAngle: angle),
+            millimeters: AngleSceneCalculator.lateralDisplacementMM(cutAngle: angle, ballRadius: radius),
+            percent: AngleSceneCalculator.contactPointOffset(cutAngle: angle) * 100)
+        XCTAssertEqual(values.cut, "30°")
+        XCTAssertEqual(values.ratio, "1.00")
+        XCTAssertEqual(values.distance, "28.6mm")
+        XCTAssertEqual(values.offset, "50%")
+        XCTAssertEqual(values.thickness, "半球")
+        XCTAssertEqual(tw.dynamicThickness(values.thickness), "半顆球")
+        XCTAssertEqual(en.dynamicThickness(values.thickness), "Half-ball hit")
+        XCTAssertEqual(en.dynamicThickness(values.thickness, compact: true), "1/2 ball")
+        let samples: [(Double, String, String)] = [(0,"全球","Full hit"), (14.5,"3/4 球","3/4 ball"),
+            (30,"半球","1/2 ball"), (48.6,"1/4 球","1/4 ball"), (70,"—","—"), (81,"极薄球","Very thin")]
+        for (degrees, raw, compact) in samples {
+            XCTAssertEqual(AngleSceneCalculator.thicknessName(cutAngle: degrees), raw)
+            XCTAssertEqual(cn.dynamicThickness(raw), raw)
+            XCTAssertEqual(en.dynamicThickness(raw, compact: true), compact)
+        }
+        let hidden = AngleDynamicReadout(enabled: false, angle: angle, thickness: "半球", ratio: 1,
+                                         millimeters: radius, percent: 50)
+        XCTAssertEqual([hidden.cut, hidden.thickness, hidden.ratio, hidden.distance, hidden.offset],
+                       ["—", "—", "—", "—", "—"])
+        XCTAssertEqual(tw.dynamicMessage("白球遮挡进球路线"), tw.text(.multiCueInWay))
+        XCTAssertEqual(en.dynamicMessage("有球遮挡进球路线"), "Another ball blocks the shot.")
+        XCTAssertEqual(en.dynamicMessage("附近没有可用网格点，请先移开其它球。"), en.text(.dynamicGridNearby))
+        XCTAssertEqual(en.dynamicMessage("暂时无法生成合法网格球形。"), en.text(.dynamicGridGenerate))
+        XCTAssertTrue(en.dynamicMessage("球形暂时无法吸附，已保留原位并关闭吸附。").contains("snapping is now off"))
+        XCTAssertEqual(tw.dynamicMessage("自訂 · 白球遮挡进球路线"), "自訂 · 白球遮挡进球路线")
+        XCTAssertEqual(en.dynamicThickness("旧值"), "旧值")
+    }
+
+    func testDynamicLanguageProjectionPreservesLiveTableAndPreferenceState() throws {
+        let prefs = try defaults()
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let vm = AngleDynamicViewModel(displayDefaults: prefs, boardMemory: BoardMemory(page: "angle", root: root))
+        vm.setupScene()
+        XCTAssertTrue(vm.showsFeasibleMetrics)
+        let snapshot = [vm.cutAngleDegrees, vm.dOverR, vm.displacementMM, vm.offsetPercent]
+        let positions = vm.scene.allBallNodes.mapValues { $0.simdTransform }
+        let target = vm.selectedTargetKey, pocket = vm.selectedPocketIndex
+        let raw = vm.thicknessName, error = vm.infeasibleReason
+        let switches = [vm.showsAimLine, vm.showsPotLine, vm.showsAngle, vm.showsAimPipe, vm.showsPotPipe, vm.multipleTargetsEnabled]
+        let config = vm.gridConfiguration
+        for language in CueLanguage.allCases {
+            let reading = AngleDynamicReadout(enabled: vm.showsFeasibleMetrics, angle: vm.cutAngleDegrees,
+                thickness: vm.thicknessName, ratio: vm.dOverR, millimeters: vm.displacementMM, percent: vm.offsetPercent)
+            XCTAssertEqual(reading.cut, "\(Int(snapshot[0].rounded()))°")
+            XCTAssertEqual(reading.distance, String(format: "%.1fmm", snapshot[2]))
+            XCTAssertFalse(language.dynamicThickness(reading.thickness).isEmpty)
+            XCTAssertEqual(language.dynamicMessage(error), "")
+            XCTAssertEqual(snapshot, [vm.cutAngleDegrees, vm.dOverR, vm.displacementMM, vm.offsetPercent])
+            XCTAssertEqual(vm.thicknessName, raw)
+            XCTAssertEqual(vm.infeasibleReason, error)
+            XCTAssertEqual(vm.selectedTargetKey, target)
+            XCTAssertEqual(vm.selectedPocketIndex, pocket)
+            XCTAssertEqual(switches, [vm.showsAimLine, vm.showsPotLine, vm.showsAngle, vm.showsAimPipe, vm.showsPotPipe, vm.multipleTargetsEnabled])
+            XCTAssertEqual(config.density, vm.gridConfiguration.density)
+            XCTAssertEqual(config.snapping, vm.gridConfiguration.snapping)
+            XCTAssertEqual(vm.scene.allBallNodes.mapValues { $0.simdTransform }, positions)
+        }
+        vm.selectedPocketIndex = -1
+        XCTAssertFalse(vm.showsFeasibleMetrics)
+    }
+}
+#endif

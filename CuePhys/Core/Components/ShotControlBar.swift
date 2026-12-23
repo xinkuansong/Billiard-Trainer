@@ -9,6 +9,7 @@ import SwiftUI
 ///
 /// 主操作按钮（求解 / 试打等）由 `trailing` 槽位注入；背景、外边距与布局归属由调用方持有。
 struct ShotControlBar<Trailing: View>: View {
+    @Environment(\.cueLanguage) private var language
     let spinX: Double
     let spinY: Double
     /// 只读读数：`velocity == nil` 显示「尚无解」；副标题为解摘要（塞 / 吃库 / 余量）。
@@ -24,7 +25,7 @@ struct ShotControlBar<Trailing: View>: View {
 
             VStack(alignment: .leading, spacing: 1) {
                 // 引擎反解力度 = 方案量值 → 金；「尚无解」为状态文案保持白。
-                Text(velocity.map { "\(PowerDisplay.name($0)) \(String(format: "%.1f", $0)) m/s" } ?? "尚无解")
+                Text(velocity.map { "\(PowerDisplay.name($0, words: language.powerWords)) \(String(format: "%.1f", $0)) m/s" } ?? language.text(.tableNoSolution))
                     .font(.system(size: 12, weight: .bold, design: .rounded))
                     .foregroundStyle(velocity != nil ? HUDStyle.valueAdjustable : .white)
                     .monospacedDigit()
@@ -46,6 +47,7 @@ struct ShotControlBar<Trailing: View>: View {
 /// B 类反解页「试打」入口（T-P18-08）：带当前球局快照跳自由击球（编排台自由模式）。
 /// 紧凑胶囊，放在 `ShotControlBar` trailing 槽位。
 struct ShotTryFreePlayButton: View {
+    @Environment(\.cueLanguage) private var language
     var isEnabled: Bool = true
     let action: () -> Void
 
@@ -54,7 +56,7 @@ struct ShotTryFreePlayButton: View {
             HStack(spacing: 4) {
                 Image(systemName: "scope")
                     .font(.system(size: 11, weight: .bold))
-                Text("试打")
+                Text(language.text(.tableTryShot))
                     .font(.system(size: 12, weight: .bold, design: .rounded))
             }
             .foregroundStyle(.white)
@@ -63,7 +65,7 @@ struct ShotTryFreePlayButton: View {
             .background(isEnabled ? Color.btPhysicsAdjustable : .white.opacity(0.12), in: Capsule())
         }
         .buttonStyle(BTPressableStyle.capsule)
-        .accessibilityLabel("试打")
+        .accessibilityLabel(language.text(.tableTryShot))
         .disabled(!isEnabled)
     }
 }

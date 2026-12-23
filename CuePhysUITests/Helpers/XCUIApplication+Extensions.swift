@@ -130,11 +130,12 @@ extension XCUIApplication {
 
     // MARK: - Launch Helpers
 
-    static func launchClean(extraArgs: [String] = [], environment: [String:String] = [:]) -> XCUIApplication {
+    static func launchClean(extraArgs: [String] = [], environment: [String:String] = [:],
+                            locale: String = "zh_CN") -> XCUIApplication {
         let app = XCUIApplication()
         app.launchEnvironment.merge(environment) { _, supplied in supplied }
         app.launchArguments += ["-AppleLanguages", "(zh-Hans)"]
-        app.launchArguments += ["-AppleLocale", "zh_CN"]
+        app.launchArguments += ["-AppleLocale", locale]
         // 跳过 Onboarding，避免新鲜模拟器上 TabBar 尚未出现导致 switchTab 失败。
         app.launchArguments += ["-hasCompletedOnboarding", "YES"]
         // Account tests bypass both legacy onboarding and the new first-run flow.
@@ -239,5 +240,77 @@ extension XCTestCase {
         start.press(forDuration: 0.1, thenDragTo: start.withOffset(delta),
             withVelocity: .init(rawValue: 100), thenHoldForDuration: 8)
         XCTAssertEqual(XCTWaiter.wait(for: [captured], timeout: 10), .completed)
+    }
+}
+
+extension XCUIApplication {
+    /// During the portrait-to-landscape handoff iOS 17 can expose an enabled
+    /// button before its activation point has a valid window coordinate.
+    func waitForTrainingControlFrame(_ control: XCUIElement, timeout: TimeInterval = 20,
+                                     file: StaticString = #filePath, line: UInt = #line) {
+        let phone = UIDevice.current.userInterfaceIdiom == .phone
+        let window = windows.firstMatch
+        let settled = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            guard window.exists, control.exists else { return false }
+            let bounds = window.frame
+            guard !bounds.isEmpty, !phone || bounds.width > bounds.height else { return false }
+            let frame = control.frame
+            return !frame.isEmpty && bounds.contains(frame) && window.frame == bounds && control.frame == frame
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [settled], timeout: timeout), .completed,
+                       "No stable training control frame in the active window", file: file, line: line)
+    }
+}
+
+extension XCTestCase {
+    func revealTableMenuItem(_ id: String, in app: XCUIApplication, capture: (String) -> Void) -> XCUIElement {
+        // The root menu remains mounted behind a submenu to preserve its scroll position.
+        let scrolls = app.scrollViews.matching(identifier: "dailyClearance.menuScroll")
+            .containing(.button, identifier: id)
+        let ready = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            guard scrolls.count == 1 else { return false }
+            return scrolls.element.isHittable
+                && scrolls.element.buttons.matching(identifier: id).count == 1
+        }, object: app)
+        let result = XCTWaiter.wait(for: [ready], timeout: 5)
+        if result != .completed {
+            capture(id + "-menu-unavailable")
+            let details = XCTAttachment(string: "matches=\(scrolls.count)\n" + app.debugDescription)
+            details.name = id + "-menu-candidates"
+            details.lifetime = .keepAlways
+            add(details)
+            XCTFail("Expected one visible menu containing \(id)")
+            return app.buttons[id].firstMatch
+        }
+        let scroll = scrolls.element
+        let item = scroll.buttons.matching(identifier: id).element
+        var observations: [String] = []
+        for attempt in 0..<12 {
+            let viewport = scroll.frame.intersection(app.windows.firstMatch.frame)
+            let target = item.frame
+            let hittable = viewport.contains(target) && item.isHittable
+            observations.append("attempt=\(attempt) viewport=\(viewport) target=\(target) hittable=\(hittable)")
+            if hittable && viewport.contains(target) { break }
+            guard !viewport.isNull, viewport.height > 40, viewport.width > 0,
+                  !target.isNull, target.height > 0 else { break }
+            // A full swipe can fling past this middle row and then back to the
+            // opposite end. Move toward its actual frame, with no release fling.
+            let distance = min(max(abs(target.midY - viewport.midY), 12), viewport.height * 0.3)
+            let start = app.coordinate(withNormalizedOffset: .zero)
+                .withOffset(CGVector(dx: viewport.midX - app.frame.minX, dy: viewport.midY - app.frame.minY))
+            start.press(forDuration: 0.1,
+                        thenDragTo: start.withOffset(CGVector(dx: 0, dy: target.midY < viewport.midY ? distance : -distance)),
+                        withVelocity: .slow, thenHoldForDuration: 0.2)
+        }
+        if !item.isHittable || !scroll.frame.intersection(app.windows.firstMatch.frame).contains(item.frame) {
+            capture(id + "-reveal-failed")
+            let details = XCTAttachment(string: observations.joined(separator: "\n") + "\n" + app.debugDescription)
+            details.name = id + "-reveal-frames-and-AX"
+            details.lifetime = .keepAlways
+            add(details)
+        }
+        XCTAssertTrue(item.isHittable, id)
+        XCTAssertTrue(scroll.frame.intersection(app.windows.firstMatch.frame).contains(item.frame), id)
+        return item
     }
 }

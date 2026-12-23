@@ -4,6 +4,7 @@ struct DrillRecordView: View {
     @Environment(\.cueLanguage) private var language
     @Environment(\.dynamicTypeSize) private var typeSize
     let drill: ActiveDrill
+    @Bindable var options: DrillRecordOptions
     var displayName: String? = nil
     var sessionHeader: TrainingSessionHeading? = nil
     @Binding var setsData: [DrillSetData]
@@ -20,13 +21,8 @@ struct DrillRecordView: View {
     var addSetChoices: [DrillAddSetChoice] = []
     var onAddSetChoice: ((DrillAddSetChoice, Int?) -> Void)? = nil
 
-    /// Default expanded (球台示意).
-    @State private var showBallTable = true
     @State private var isNoteFocused = false
-    @State private var showSetTimer = true
-    @State private var showSuccessRate = true
     @State private var showRestPicker = false
-    @State private var activeSetStartTime: Date?
     @State private var tutorialDrill: DrillContent?
     @State private var tableDrillContent: DrillContent?
     @State private var showTutorialUnavailable = false
@@ -50,6 +46,12 @@ struct DrillRecordView: View {
     }
 
     var body: some View {
+        ScrollViewReader { proxy in
+            recordView(proxy)
+        }
+    }
+
+    private func recordView(_ proxy: ScrollViewProxy) -> some View {
         ScrollView {
             VStack(spacing: Spacing.lg) {
                 sessionHeader
@@ -67,12 +69,15 @@ struct DrillRecordView: View {
                 }
 
                 BTSetInputGrid(
+                    revealScore: { proxy.scrollTo($0) },
                     sets: $setsData,
+                    unitLabel: drill.unitLabel,
+                    drillID: drill.drillId,
                     onAddSet: onAddSet,
                     onComplete: handleCompleteSet,
                     onDeleteSet: onDeleteSet,
-                    showSetTimer: showSetTimer,
-                    showSuccessRate: showSuccessRate,
+                    showSetTimer: options.showSetTimer,
+                    showSuccessRate: options.showSuccessRate,
                     formationOptions: formationOptions,
                     sectionByFormation: true,
                     addSetChoices: addSetChoices,
@@ -94,18 +99,11 @@ struct DrillRecordView: View {
         .task(id: drill.drillId) {
             tableDrillContent = await DrillContentService.shared.loadDrillFromBundle(id: drill.drillId)
         }
-        .onAppear {
-            if showSetTimer {
-                activeSetStartTime = Date()
-            }
-        }
-        .onChange(of: showSetTimer) { _, newValue in
-            activeSetStartTime = newValue ? Date() : nil
-        }
+        .onAppear { options.appear() }
         // F-TU-05: keep sheet presentation; unify chrome (close + detent + drag indicator).
         .sheet(item: $tutorialDrill) { content in
             NavigationStack {
-                DrillTutorialView(drill: content)
+                DrillTutorialView(drill: content, inTrainingSheet: true)
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
                             Button {
@@ -142,6 +140,7 @@ struct DrillRecordView: View {
             completedSets: setsData.filter { $0.isCompleted }.count,
             madeBalls: totalMade,
             targetBalls: totalTarget,
+            unitLabel: drill.unitLabel,
             accessory: .tutorial,
             onTap: openTutorial
         )
@@ -177,7 +176,8 @@ struct DrillRecordView: View {
 
                 HStack(spacing: Spacing.xs) {
                     // F-AT-09: numericText on made/target as well as rate
-                    Text(language.progress(.totalMade, index: totalMade, count: totalTarget))
+                    Text(CueGridText(language: language, unitLabel: drill.unitLabel, drillID: drill.drillId)
+                        .runningScore(made: totalMade, target: totalTarget))
                         .font(.btCaption)
                         .foregroundStyle(.btTextSecondary)
                         .contentTransition(.numericText())
@@ -186,7 +186,7 @@ struct DrillRecordView: View {
                     if totalTarget > 0 {
                         Text("·")
                             .foregroundStyle(.btTextTertiary)
-                        Text("\(Int(successRate * 100))%")
+                        Text("\(TrainingSuccessRate.percent(made: totalMade, target: totalTarget) ?? 0)%")
                             .font(.btCaption)
                             .fontWeight(.medium)
                             .foregroundStyle(successRateColor)
@@ -264,6 +264,7 @@ struct DrillRecordView: View {
                 Image(systemName: "timer")
                     .font(large ? .callout : .btCallout)
                     .foregroundStyle(.btTextSecondary)
+                    .accessibilityHidden(true)
 
                 Text(language.text(.restSettings))
                     .font(large ? .callout : .btCallout)
@@ -271,7 +272,7 @@ struct DrillRecordView: View {
             }
             if !large { Spacer() }
             HStack(spacing: Spacing.sm) {
-                Text("\(restDuration)s")
+                Text(language.restLength(restDuration))
                     .font(large ? .subheadline.weight(.medium) : .btSubheadlineMedium)
                     .foregroundStyle(.btPrimary)
                     .padding(.horizontal, Spacing.sm)
@@ -290,6 +291,7 @@ struct DrillRecordView: View {
                         .foregroundStyle(.btPrimary)
                 }
                 .buttonStyle(.plain)
+                .accessibilityIdentifier("drillRecord.editRest")
             }
         }
         .padding(.horizontal, Spacing.md)
@@ -298,7 +300,7 @@ struct DrillRecordView: View {
         .clipShape(RoundedRectangle(cornerRadius: BTRadius.md))
         .sheet(isPresented: $showRestPicker) {
             restDurationPicker
-                .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.height(280)])
+                .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.height(360)])
                 .presentationDragIndicator(.visible)
         }
     }
@@ -306,22 +308,24 @@ struct DrillRecordView: View {
     private var restDurationPicker: some View {
         VStack(spacing: Spacing.lg) {
             Text(language.text(.restDuration))
-                .font(.btHeadline)
+                .font(typeSize.isAccessibilitySize ? .headline : .btHeadline)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, Spacing.lg)
                 .foregroundStyle(.btText)
 
-            Picker(language.text(.restDuration), selection: $restDuration) {
-                Text("30s").tag(30)
-                Text("45s").tag(45)
-                Text("60s").tag(60)
-                Text("90s").tag(90)
-                Text("120s").tag(120)
-            }
-            .pickerStyle(.wheel)
+            RestDurationWheel(seconds: $restDuration, language: language)
+                .frame(height: 216)
 
-            Button(language.text(.confirm)) {
+            Button {
                 showRestPicker = false
+            } label: {
+                Text(language.text(.confirm))
+                    .font(typeSize.isAccessibilitySize ? .headline : .btHeadline)
+                    .padding(.vertical, typeSize.isAccessibilitySize ? Spacing.sm : 0)
             }
-            .buttonStyle(BTButtonStyle.primary)
+            .buttonStyle(BTButtonStyle.wrappingPrimary)
+            .accessibilityIdentifier("drillRecord.confirmRest")
             .padding(.horizontal, Spacing.xxl)
         }
         .padding(.vertical, Spacing.lg)
@@ -334,8 +338,8 @@ struct DrillRecordView: View {
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.sm))
             : AnyLayout(HStackLayout(spacing: Spacing.xl))
         return layout {
-            toggleItem(label: language.text(.timeSets), isOn: $showSetTimer)
-            toggleItem(label: language.text(.showRate), isOn: $showSuccessRate)
+            toggleItem(label: language.text(.timeSets), isOn: $options.showSetTimer)
+            toggleItem(label: language.text(.showRate), isOn: $options.showSuccessRate)
             if !typeSize.isAccessibilitySize { Spacer() }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -359,7 +363,7 @@ struct DrillRecordView: View {
                     .font(typeSize.isAccessibilitySize ? .footnote : .btFootnote14)
                     .foregroundStyle(isOn.wrappedValue ? .btText : .btTextSecondary)
             }
-            .frame(minHeight: typeSize.isAccessibilitySize ? 44 : nil)
+            .frame(minWidth: 44, minHeight: 44)
             .contentShape(Rectangle())
         }
         .buttonStyle(BTPressableStyle.row)
@@ -383,7 +387,7 @@ struct DrillRecordView: View {
             // F-AT-03: single chevron + rotation; content transition via springPanel
             Button {
                 withAnimation(BTMotion.springPanel) {
-                    showBallTable.toggle()
+                    options.showBallTable.toggle()
                 }
             } label: {
                 HStack(spacing: Spacing.xs) {
@@ -393,12 +397,15 @@ struct DrillRecordView: View {
                     Image(systemName: BTIcon.chevronDown)
                         .font(.btCaption.weight(.medium))
                         .foregroundStyle(.btTextTertiary)
-                        .rotationEffect(.degrees(showBallTable ? 180 : 0))
+                        .rotationEffect(.degrees(options.showBallTable ? 180 : 0))
+                        .accessibilityHidden(true)
                 }
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
             }
             .buttonStyle(BTPressableStyle.row)
 
-            if showBallTable {
+            if options.showBallTable {
                 VStack(alignment: .leading, spacing: Spacing.sm) {
                     // Live detail preview: true-size balls (ballScale 1.0), full table — not baked 1.8× thumbnails.
                     if let content = tableDrillContent {
@@ -435,16 +442,83 @@ struct DrillRecordView: View {
     // MARK: - Set Completion with Timer
 
     private func handleCompleteSet(_ index: Int) {
-        if showSetTimer && !setsData[index].isCompleted {
-            if let startTime = activeSetStartTime {
-                setsData[index].duration = Date().timeIntervalSince(startTime)
-            }
-        } else if setsData[index].isCompleted {
+        let duration = options.finishInterval()
+        if setsData[index].isCompleted {
             setsData[index].duration = nil
+        } else if let duration {
+            setsData[index].duration = duration
         }
         onCompleteSet(index)
-        if showSetTimer {
-            activeSetStartTime = Date()
+    }
+}
+
+private extension CueLanguage {
+    func restLength(_ seconds: Int) -> String {
+        countText(seconds == 1 ? .secondOne : .secondOther, seconds)
+    }
+}
+
+/// The session clock redraws the record every second. Keep the system wheel's
+/// rows and scroll position intact during those updates and while it settles.
+private struct RestDurationWheel: UIViewRepresentable {
+    @Binding var seconds: Int
+    let language: CueLanguage
+    static let durations = [30, 45, 60, 90, 120]
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    func makeUIView(context: Context) -> UIPickerView {
+        let wheel = UIPickerView()
+        wheel.delegate = context.coordinator
+        wheel.dataSource = context.coordinator
+        wheel.accessibilityLabel = language.text(.restDuration)
+        if let row = Self.durations.firstIndex(of: seconds) {
+            wheel.selectRow(row, inComponent: 0, animated: false)
+        }
+        return wheel
+    }
+
+    func updateUIView(_ wheel: UIPickerView, context: Context) {
+        let coordinator = context.coordinator
+        let translated = coordinator.owner.language != language
+        coordinator.owner = self
+        if translated {
+            wheel.accessibilityLabel = language.text(.restDuration)
+            wheel.reloadAllComponents()
+        }
+        // A user's gesture can have moved the wheel before the selection
+        // delegate fires. Only apply an independent change to the bound value.
+        if translated || coordinator.lastValue != seconds {
+            coordinator.lastValue = seconds
+            if let row = Self.durations.firstIndex(of: seconds) {
+                wheel.selectRow(row, inComponent: 0, animated: false)
+            }
+        }
+    }
+
+    @MainActor
+    final class Coordinator: NSObject, UIPickerViewDataSource, UIPickerViewDelegate {
+        var owner: RestDurationWheel
+        var lastValue: Int
+
+        init(_ owner: RestDurationWheel) {
+            self.owner = owner
+            lastValue = owner.seconds
+        }
+
+        func numberOfComponents(in pickerView: UIPickerView) -> Int { 1 }
+
+        func pickerView(_ pickerView: UIPickerView, numberOfRowsInComponent component: Int) -> Int {
+            RestDurationWheel.durations.count
+        }
+
+        func pickerView(_ pickerView: UIPickerView, titleForRow row: Int, forComponent component: Int) -> String? {
+            owner.language.restLength(RestDurationWheel.durations[row])
+        }
+
+        func pickerView(_ pickerView: UIPickerView, didSelectRow row: Int, inComponent component: Int) {
+            lastValue = RestDurationWheel.durations[row]
+            if owner.seconds != lastValue { owner.seconds = lastValue }
         }
     }
 }
@@ -471,6 +545,7 @@ private struct DrillRecordPreview: View {
         DrillSetData(id: 5, targetBalls: 15),
     ]
     @State private var restDuration = 60
+    @State private var options = DrillRecordOptions()
     @State private var note = ""
 
     var body: some View {
@@ -497,6 +572,7 @@ private struct DrillRecordPreview: View {
                     cueDirection: CanvasPoint(x: 0, y: -1)
                 )
             ),
+            options: options,
             setsData: $sets,
             note: $note,
             onAddSet: { sets.append(DrillSetData(id: sets.count + 1, targetBalls: 15)) },

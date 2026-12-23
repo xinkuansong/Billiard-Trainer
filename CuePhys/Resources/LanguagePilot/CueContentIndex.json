@@ -1,0 +1,2116 @@
+{
+  "drill_c001": {
+    "category": "fundamentals",
+    "languages": {
+      "en": {
+        "landscape": {
+          "coaching/057106cb09f84f21/text": "Find the line from the object ball to the top left corner pocket. Step into your stance along the cue ball’s aiming line and use a soft stroke.",
+          "description": "Practice nearly straight-in shots from different positions on one half of the table, all into the top left corner pocket. As the line to the pocket changes, keep your stroke straight and use a soft touch to control how far the cue ball follows."
+        },
+        "sha256": "34c2644db14b5360342a00dbea5ad1d6e6d21ed062ce83e092a6509edd7636d8"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "coaching/057106cb09f84f21/text": "先看清楚目標球通往左上角袋的進球線，再沿著母球的瞄準線站好，輕輕出桿。",
+          "description": "在半張球檯上練習近乎直線的球，從不同位置把目標球打進左上角袋。進袋方向一變，就重新瞄準，讓球桿沿直線送出，並用輕柔的力道控制母球跟進的距離。"
+        },
+        "sha256": "4a83fe6ded1d28aabf9cd8dd97f394fa939a2790cf289f3077d18b9f74cc82af"
+      }
+    },
+    "roles": {
+      "常见错误与纠正": "corrections",
+      "接近直线，也要重新看准": "principle",
+      "进球与停位分开看": "practice"
+    },
+    "source": "f590c39b1436eb93e3dc0519f298d387ef4d47f5c645a434e37f3be3d14534ee"
+  },
+  "drill_c003": {
+    "category": "cueAction",
+    "languages": {
+      "en": {
+        "landscape": {
+          "coaching/71ffa696acfb3778/text": "Line up the 8 ball for the top left corner pocket. Strike above center for follow, except on the first shot of Layout 2, where you strike at center. Use a smooth stroke and control your speed to keep the cue ball on the table.",
+          "standardCriteria": "Layout 1 · Play all 4 distances with a soft stroke above center at the height shown.\nLayout 2 · Use all 5 tip positions, from center to the highest point shown.\nPocket the 8 ball in the top left corner pocket and have the cue ball roll forward and stay on the table. To pass each setup, do this 3 times in a row without changing the setup."
+        },
+        "sha256": "a5d27918ce437c1e0e3a9280d762a941bb358ad413be58bc07421a2d12b582c0"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "coaching/71ffa696acfb3778/text": "瞄準 8 號球進左上角袋，平順出桿，控制力道讓母球跟進後留在檯面上。高桿打在母球中心上方，球形 2 的第一桿先打中心。",
+          "standardCriteria": "球形 1 · 用中高桿輕打，完成 4 種球距。\n球形 2 · 從母球中心到圖示的最高點，練完 5 種高度的擊球點。\n每一桿都要把 8 號球打進左上角袋，讓母球往前跟進後留在檯面上。同一種設定連續成功 3 次就過關。"
+        },
+        "sha256": "49e4deeda8b6c45ad5144f6b3e5930667b7598e78e5f183561d27de6a20b3940"
+      }
+    },
+    "roles": {
+      "常见错误与纠正": "corrections",
+      "打点高度与跟进": "principle",
+      "按跟进需要选择打点": "practice",
+      "让母球向前跟进": "principle",
+      "跟进够用就好": "practice"
+    },
+    "source": "1a2ab38b7a8523c9fe4a8b99e01c9ce13352c6ce6d56fd6a61109c8db388e6a2"
+  },
+  "drill_c004": {
+    "category": "cueAction",
+    "languages": {
+      "en": {
+        "landscape": {
+          "coaching/2223f8a3d6d436c2/text": "Line up the object ball for the top left corner pocket. Hit the spot you picked below center so the cue ball draws back after contact and stays on the table.",
+          "standardCriteria": "Layout 1 · Keep the same low tip position and try four stroke speeds.\nLayout 2 · Keep the same low tip position and use a medium stroke at four distances.\nPocket the object ball in the top left corner pocket and keep the cue ball on the table. To pass, do this 3 times in a row at each speed in Layout 1 and at each distance in Layout 2."
+        },
+        "sha256": "11627e4d0073c8202300a065c2cb91839be5d3e176f7fad7df06bfa33b1b28df"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "coaching/2223f8a3d6d436c2/text": "看準目標球進左上角袋的路線，打準母球中心下方的擊球點，讓母球碰到目標球後往回拉，留在檯面上。",
+          "standardCriteria": "球形 1 · 保持相同的低擊球點，練習四種力道。\n球形 2 · 保持相同的低擊球點，用中等力道練習四種距離。\n每一桿都要把目標球打進左上角袋，母球也要留在檯面上。每種力道或距離各連續成功 3 次才算過關。"
+        },
+        "sha256": "0e6eedc0775991da11fb9dac16e644fb74ac8ae954dba74a125c897f7ba224c4"
+      }
+    },
+    "roles": {
+      "两种距离，两个重点": "practice",
+      "低杆也要打准长路线": "principle",
+      "分清回拉与吃库后的停位": "practice",
+      "常见错误与纠正": "corrections",
+      "用低杆控制回拉": "principle"
+    },
+    "source": "899ca067c84dc772aca0a11f5dd43748172924e50d0059e671482612288b07c2"
+  },
+  "drill_c005": {
+    "category": "positioning",
+    "languages": {
+      "en": {
+        "landscape": {},
+        "sha256": "4685f51c0188439994d094133900dbe579f9e76d67d7114abc559012a4c4f26d"
+      },
+      "zh-Hant": {
+        "landscape": {},
+        "sha256": "1234c5fc88acbd66c191b040cdfc4ee3d0ae7011dfc83bfbd3ce0f9ac4f6d7fc"
+      }
+    },
+    "roles": {
+      "常见错误与纠正": "corrections",
+      "技术原理": "principle",
+      "走位判断": "practice"
+    },
+    "source": "d9df5377456b096643e734c4d714f23d9886a87b134be588122f6a19e026d458"
+  },
+  "drill_c009": {
+    "category": "fundamentals",
+    "languages": {
+      "en": {
+        "landscape": {
+          "coaching/9e79a63791b64b42/text": "The lower your starting position, the more carefully you need to line up the path between the jaws of the pocket. Don’t try to force the ball in by hitting harder.",
+          "coaching/a813e6f2efb52ec4/text": "Stand behind the cue ball and find the line to the bottom left corner pocket. Stroke softly along that line, hitting the center of the cue ball.",
+          "description": "Work from top to bottom, hitting the center of the cue ball softly to send it directly into the bottom left corner pocket. The lower your starting position, the less room you have for error, so keep your stroke on your aiming line.",
+          "standardCriteria": "The standalone drill defaults to 15 shots from each of the seven positions. To pass, pocket the cue ball in the bottom left corner 3 times in a row from each position. Hit the center of the cue ball softly throughout."
+        },
+        "sha256": "dded875422023e7a77553bbd0cfbcd18971657d4c0856ddda9f9e8d61e1ebe5a"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "coaching/9e79a63791b64b42/text": "起點越靠下，越要看準兩側袋角之間的進袋路線。別加重力道把球硬打進去。",
+          "coaching/a813e6f2efb52ec4/text": "站在母球後方看清楚通往左下角袋的路線，沿著瞄準線輕輕打母球中心。",
+          "description": "從上到下依序換位置，輕輕打母球中心，讓母球直接滾進左下角袋。起點越靠下，進袋的空間越小，出桿時更要沿著瞄準線走直。",
+          "standardCriteria": "單獨練習這個動作時，預設七個起點各打 15 球。每個起點都要連續 3 次把母球打進左下角袋，才算通過。全程都要輕輕打母球中心。"
+        },
+        "sha256": "d7c0854e858a66b39765740d1349d783f9567563e822fe6f8545402e8393af2e"
+      }
+    },
+    "roles": {
+      "常见错误与纠正": "corrections",
+      "怎样看练习结果": "practice",
+      "越靠右，越要送准方向": "principle"
+    },
+    "source": "e29e3704adbd462a53ba46991efba6828efdb40c235fd5965cfc8a686c0c9a88"
+  },
+  "drill_c010": {
+    "category": "fundamentals",
+    "languages": {
+      "en": {
+        "landscape": {
+          "description": "Send the 8 ball into the top left corner pocket and bring the cue ball to a near stop on contact. Work from short shots to long ones and see how striking below center at different speeds affects the spin left when the balls meet.",
+          "standardCriteria": "To pass, make 3 successful shots in a row at each of the seven distances. On every successful shot, the 8 ball must go into the top left corner pocket and the cue ball must stop near the 8 ball’s starting position."
+        },
+        "sha256": "720a190660db6a2570730667a1ff612ed8c7434db9bba1ac4dbe31e0c8d2bdd6"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "description": "把 8 號球打進左上角袋，讓母球碰球後盡量停住。從近到遠練習定桿，試著調整擊球點比母球中心低多少、出桿用多大力道，從母球碰球後的移動，判斷兩球相碰時母球還剩多少前旋或後旋。",
+          "standardCriteria": "七種距離都要各自連續成功 3 次才算通過。每次都要把 8 號球打進左上角袋，並讓母球停在 8 號球原來的位置附近。"
+        },
+        "sha256": "aa5bfd647454e92be8b53592a7e0d23ed4e239c8f75a37bc1f8ba8d5d184bb39"
+      }
+    },
+    "roles": {
+      "技术原理": "principle",
+      "母球没定住时": "corrections",
+      "继续练习": "practice"
+    },
+    "source": "d2072fa113f063ae55babc6bd532659266c8c5394856c935b8b555384b9b112f"
+  },
+  "drill_c011": {
+    "category": "accuracy",
+    "languages": {
+      "en": {
+        "landscape": {
+          "standardCriteria": "At each of the five positions, pocket the 8 ball in the top left corner pocket 3 times in a row. The cue ball must stay on the table every time."
+        },
+        "sha256": "fffa66f9ac94144c50d13afbe2f05c18f185401cdde795a8335ddf3647892285"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "standardCriteria": "五個球位各要連續 3 次把 8 號球打進左上角袋，每次母球都要留在檯面上。"
+        },
+        "sha256": "69a7ee883157e4a2767e2dd1bfce6cc9baeafc31ecb86b1be39a0999c201e41b"
+      }
+    },
+    "roles": {
+      "打偏了，先分清问题": "corrections",
+      "近台球也要看清进袋路线": "principle",
+      "进球后，母球也要留台": "practice"
+    },
+    "source": "5ca9b54bf9b3de8f3d257479572bd063ce8271aedbac05e4c469f7a6d3293697"
+  },
+  "drill_c012": {
+    "category": "fundamentals",
+    "languages": {
+      "en": {
+        "landscape": {},
+        "sha256": "cb1fd9adb4292caddbe7cece8c26fadc1c459ef57da5dcfcdcb7d50371299888"
+      },
+      "zh-Hant": {
+        "landscape": {},
+        "sha256": "ed40428b9a1c3f0d39fec882c33b044f8ec02bd125e0043ff23e17685d6f30d2"
+      }
+    },
+    "roles": {
+      "常见错误与纠正": "corrections",
+      "换个方向看中袋": "principle",
+      "进袋之外还看什么": "practice"
+    },
+    "source": "784256105f5162924b4bd547d9179d8ebc296032476fe71cb65a7fbfa0c4810a"
+  },
+  "drill_c013": {
+    "category": "accuracy",
+    "languages": {
+      "en": {
+        "landscape": {
+          "coaching/2fa4bbbc21fc2898/text": "Look from the top left corner pocket back toward the 8 ball to find its line to the pocket. Then move behind the cue ball to find your aiming line. Don’t aim straight at the center of the 8 ball.",
+          "description": "Practice sending the 8 ball into the top left corner pocket from close up and then from farther away. Judge how full to hit the 8 ball on nearly straight shots, adjust your aim when the cut changes sides and stroke along your new line.",
+          "standardCriteria": "Use the tip position and stroke speed shown to send the 8 ball into the top left corner pocket. Make the shot at least once from each of the 8 positions in Layout 1 and the 9 positions in Layout 2. To pass a position, make the shot 3 times in a row from that spot."
+        },
+        "sha256": "f3793bbec75af2aa98e5bad80ff69169898c1093c7fd3d9bd426bb3a627f4a43"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "coaching/2fa4bbbc21fc2898/text": "先從左上角袋往回看 8 號球，確認進球線，再站到母球後方找出瞄準線。別直接瞄準 8 號球的球心。",
+          "description": "從不同位置把 8 號球打進左上角袋，練習判斷接近直線時要打多厚、換邊後要怎麼瞄。先從近距離開始，再把母球擺遠，每一桿都看準厚薄，沿著瞄準線出桿。",
+          "standardCriteria": "照示範的擊球點和力道，把 8 號球打進左上角袋。球形 1 的 8 個位置和球形 2 的 9 個位置都要各打進至少 1 次。在同一個位置連續打進 3 次，這個位置就算過關。"
+        },
+        "sha256": "bdbfe0309fe17218ea673af09d8b8322c8dbb3291333f28e9e62fd90413de92b"
+      }
+    },
+    "roles": {
+      "常见错误与纠正": "corrections",
+      "技术原理": "principle",
+      "练习提醒": "practice"
+    },
+    "source": "14637c913015920e317b3408ed14de9ecc17dcece921f39e153e019d7e8344e0"
+  },
+  "drill_c014": {
+    "category": "cueAction",
+    "languages": {
+      "en": {
+        "landscape": {
+          "description": "Work from short shots to long ones. Pocket the 8 ball in the top left corner pocket and bring the cue ball to a near stop on contact. Match your tip position and stroke speed to the distance between the balls so you can still stop the cue ball on the longer shots.",
+          "standardCriteria": "Pocket the 8 ball in the top left corner pocket and stop the cue ball within about 5 cm of the 8 ball’s starting position. To pass, do both 3 times in a row at each of the seven distances."
+        },
+        "sha256": "23a969f713ee69c0830cb7cf55766063328f7bbc8929f41916938b066ba50018"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "description": "由近到遠，把 8 號球打進左上角袋，讓母球碰球後大致停住。依兩球的距離搭配擊球點和力道。距離拉長，也要能把母球停住，光打得到 8 號球還不夠。",
+          "standardCriteria": "七種距離都要把 8 號球打進左上角袋，母球要停在離 8 號球原位約 5 公分以內。每種距離各連續成功 3 次才算過關。"
+        },
+        "sha256": "42120b67d3b7da43c33c730a94ec3658fd726b48d9912d7e3e20cca9cc20f659"
+      }
+    },
+    "roles": {
+      "技术原理": "principle",
+      "继续练习": "practice",
+      "远了定不住时": "corrections"
+    },
+    "source": "6a84c994ae667bd455e7c08cbcfe8e7f8417cf1785ba390d28a5131c11d1209d"
+  },
+  "drill_c015": {
+    "category": "cueAction",
+    "languages": {
+      "en": {
+        "landscape": {
+          "coaching/f4b2179effa4fd15/text": "Use a soft stroke above center to pocket the 8 ball in the top left corner pocket. Let the cue ball follow and stay on the table. Resist the urge to hit hard on longer shots.",
+          "standardCriteria": "At each of the eight distances, strike above center at the height shown, pocket the 8 ball in the top left corner pocket and keep the cue ball on the table. To pass, do this 3 times in a row at each distance."
+        },
+        "sha256": "4d3502d08ef277c0aefcbdc938196498e013172b2b2db71763d2d3e43adfb0e6"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "coaching/f4b2179effa4fd15/text": "用中高桿輕打，把 8 號球打進左上角袋，讓母球跟進後留在檯面上。距離拉長了，也別突然加重力道。",
+          "standardCriteria": "八種距離都要用中高桿把 8 號球打進左上角袋，母球也要留在檯面上。每種距離各連續成功 3 次才算過關。"
+        },
+        "sha256": "c241c41e2aab69cd71cc0fca75365b1aa14656d78ec006488d69f79a3e47cb0a"
+      }
+    },
+    "roles": {
+      "常见错误与纠正": "corrections",
+      "距离拉开，仍要打准中高杆": "principle",
+      "远距也要控制停位": "practice"
+    },
+    "source": "d3caab47b65f571427edf8b349a57ada12221c4b147978ffeeb9453de8d30439"
+  },
+  "drill_c016": {
+    "category": "cueAction",
+    "languages": {
+      "en": {
+        "landscape": {
+          "standardCriteria": "At each of the six tip positions, pocket the 8 ball in the top left corner pocket and get the cue ball to stop, follow or draw back as shown. To pass, do this 3 times in a row at each tip position."
+        },
+        "sha256": "8fce4c4a6d163921fbeff274f9261f1a993d5bdb21dc3505fbeec3499d91f676"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "standardCriteria": "六種擊球點都要把 8 號球打進左上角袋，母球也要依照各桿的示範，接近停住、往前跟或往回拉。每種擊球點各連續成功 3 次才算過關。"
+        },
+        "sha256": "bc257c493c2ce7573e8d9fdf8284e9189573b9703c7bdfb837da2276f203e0aa"
+      }
+    },
+    "roles": {
+      "停位差别不明显时": "corrections",
+      "技术原理": "principle",
+      "继续练习": "practice"
+    },
+    "source": "82ec791d95d6bfcc6fc990db55a4b661d5187803c9b725079715731838ea4f90"
+  },
+  "drill_c017": {
+    "category": "cueAction",
+    "languages": {
+      "en": {
+        "landscape": {
+          "coaching/6d0c8f5f38b9516b/text": "Line up the 8 ball for the top left corner pocket. Strike low with enough speed to see the cue ball draw back after contact.",
+          "standardCriteria": "At each of the five distances, strike below center, pocket the 8 ball in the top left corner pocket and get the cue ball to draw back visibly. To pass, do this 3 times in a row at each distance."
+        },
+        "sha256": "02dabd89fa6a57120ae448ce20299fb90910ffad46bb141b16dc0535ad3d6180"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "coaching/6d0c8f5f38b9516b/text": "瞄準 8 號球進左上角袋，打在母球中心下方，力道要夠，讓母球碰球後明顯往回拉。",
+          "standardCriteria": "五種距離都要打在母球中心下方，把 8 號球打進左上角袋，讓母球明顯往回拉。每種距離各連續成功 3 次才算過關。"
+        },
+        "sha256": "12a990db4189922429cc9ae6e709ea0a04298d8fdc512fbd7f56aaf4a6b6786b"
+      }
+    },
+    "roles": {
+      "回拉距离要服务停位": "practice",
+      "常见错误与纠正": "corrections",
+      "长距离仍要保住回拉": "principle"
+    },
+    "source": "afd85e94db94905d9448be0ae885938ba0ca66bd1996bd31c30c9234d27a2390"
+  },
+  "drill_c018": {
+    "category": "cueAction",
+    "languages": {
+      "en": {
+        "landscape": {
+          "coaching/dff5359c0ec33de2/text": "Pocket the 8 ball in the bottom left corner pocket. Watch whether the cue ball comes back into the table off the short rail on the left or continues to a long rail.",
+          "description": "Play the same small cut with the tip at center height, above center and below center. Try left and right sidespin at each height. Learn how to bring the cue ball back into the table off the short rail on the left or send it on to a long rail.",
+          "standardCriteria": "For each of the 9 combinations, pocket the 8 ball in the bottom left corner pocket at least once while keeping the cue ball on the table. At each tip height, compare left and right sidespin and explain which leaves the cue ball higher up the diagram."
+        },
+        "sha256": "fd0bcfa76752a8648fdd792cfff5e26a04ddcd4daf2c9942701d15775503a608"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "coaching/dff5359c0ec33de2/text": "把 8 號球打進左下角袋，看看母球碰到左側短庫後，是回到檯內，還是繼續往長庫走。",
+          "description": "同一顆小角度球，分別用中桿、中高桿和中低桿搭配左右塞打進。看母球碰到左側短庫後怎麼走，練習選擇讓母球回到檯內，或繼續往長庫走的打法。",
+          "standardCriteria": "9 種打法各至少成功 1 次。每次都要把 8 號球打進左下角袋，讓母球留在檯面上。還要能說出同一組裡，左塞和右塞的母球停點在上下方向上有什麼差別。"
+        },
+        "sha256": "32867b95a6e2be20cb3f71be4354ee6ffce94c900c3309c765826c45cb514ac3"
+      }
+    },
+    "roles": {
+      "常见错误与纠正": "corrections",
+      "怎样选择路线": "practice",
+      "技术原理": "principle"
+    },
+    "source": "447d37765f3f9deab4bff94dc83815df509f8bd91f1cbd665c994da8321f008d"
+  },
+  "drill_c020": {
+    "category": "cueAction",
+    "languages": {
+      "en": {
+        "landscape": {
+          "standardCriteria": "Try both left and right sidespin at all 8 angles. For each of the 16 shots, pocket the 8 ball in the top left corner pocket at least once while keeping the cue ball on the table. At each position, point out where the cue ball stops with each spin."
+        },
+        "sha256": "a3d0833264890b029a0b80d066039ea8ebfc059daed51af11856055bd5e960a3"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "standardCriteria": "8 個角度各練左塞和右塞，共 16 種打法。每種都要至少成功 1 次，把 8 號球打進左上角袋，讓母球留在檯面上。還要能指出從同一個位置加左塞和加右塞，母球的停點差在哪裡。"
+        },
+        "sha256": "3ce5dbdf7c707eb00a157a45dbfc6cbba0fffad26539a46bc3f8a4f1339818d2"
+      }
+    },
+    "roles": {
+      "常见错误与纠正": "corrections",
+      "技术原理": "principle",
+      "把路线用到走位中": "practice"
+    },
+    "source": "54913f2e83b483cedcbf7758d2b2e067299ca58e359285c01dc3c8e4e9b0988a"
+  },
+  "drill_c021": {
+    "category": "cueAction",
+    "languages": {
+      "en": {
+        "landscape": {
+          "standardCriteria": "Try left and right sidespin at each of the 6 angles. For each of the 12 shots, pocket the 8 ball in the top left corner pocket at least once while keeping the cue ball on the table. At each spot, point out how the curve of the draw changes with left and right sidespin."
+        },
+        "sha256": "5e7611a03e7060fa4a1b97e67f079746de30e64557b5a76a975bb189d24382df"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "standardCriteria": "6 個角度各練左塞和右塞，共 12 種打法。每種都要至少成功 1 次，把 8 號球打進左上角袋，讓母球留在檯面上。還要能指出從同一個位置加左塞和加右塞，母球往回拉的弧線有什麼差別。"
+        },
+        "sha256": "9c7b7bd38d8a5c12e7c0796d71057d603353d1da39c9f1771553c271082bd2db"
+      }
+    },
+    "roles": {
+      "判断回拉路线": "practice",
+      "常见错误与纠正": "corrections",
+      "技术原理": "principle"
+    },
+    "source": "96b68ffdc68fc9094ead83058fb4de24b1735cd92a43a121f8e686703af759c5"
+  },
+  "drill_c022": {
+    "category": "fundamentals",
+    "languages": {
+      "en": {
+        "landscape": {},
+        "sha256": "c78b70fe2a125e1021da2a8691417dc2ff8f3a6ccb3bb81881133b604dfb14a1"
+      },
+      "zh-Hant": {
+        "landscape": {},
+        "sha256": "51b160613bfbf1ddb84cd87b5d1bce5c08712a5c65f30fb80ee1134fd00d2464"
+      }
+    },
+    "roles": {
+      "借回程看出杆": "principle",
+      "常见错误与纠正": "corrections",
+      "横台与纵台的区别": "practice",
+      "沿长距离把方向打准": "principle",
+      "看清偏差从哪里开始": "practice"
+    },
+    "source": "2d6b56acee42f93a0701463eb1bfccea44e2985c8216ded0387395bff61dec97"
+  },
+  "drill_c023": {
+    "category": "fundamentals",
+    "languages": {
+      "en": {
+        "landscape": {
+          "coaching/a450c0be623c7855/text": "Choose your tip position and speed for stop, follow or draw. Pocket the 8 ball in the top left corner pocket.",
+          "standardCriteria": "On all eight variations, pocket the 8 ball in the top left corner pocket and keep the cue ball on the table. It should stop near the point of contact, follow or draw back as intended. Keep the 8 ball on line even when you change tip position or add speed."
+        },
+        "sha256": "51ced48d80b86a8ce8a3a103976de08acdd8c70b4775351cd01fd40d1cfcbeab"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "coaching/a450c0be623c7855/text": "先決定要讓母球定住、跟進還是拉回，再選好擊球點和力道，把 8 號球打進左上角袋。",
+          "standardCriteria": "八種打法都要把 8 號球打進左上角袋，讓母球依照這一桿的目標，停在兩球相碰的位置附近、往前跟或往回拉，並留在檯面上。換了擊球點或加大力道，8 號球的進袋方向仍要穩定。"
+        },
+        "sha256": "5c3745ddb259fef2f84a72c322297b7858d9263ba66cca43637bbc8165cef938"
+      }
+    },
+    "roles": {
+      "加力或换打点后不稳定时": "corrections",
+      "技术原理": "principle",
+      "继续练习": "practice"
+    },
+    "source": "76904ac90f11ca5bed1b9b7702df56fa7215a63d6254514f5f9a8d83a5d44003"
+  },
+  "drill_c024": {
+    "category": "separation",
+    "languages": {
+      "en": {
+        "landscape": {
+          "coaching/0a9d57e56ed948f9/text": "Trace the line from the 8 ball to the bottom side pocket. Picture the cue ball heading toward the short rail on the left after contact.",
+          "description": "Cut the 8 ball into the bottom side pocket from different angles, striking just below center so the cue ball has little topspin or backspin at contact. Picture a line at right angles to the 8 ball’s path to predict which way the cue ball will go before it hits a rail.",
+          "standardCriteria": "From each of the 6 angles, pocket the 8 ball in the bottom side pocket at least once with the cue ball heading to the side you predicted after contact."
+        },
+        "sha256": "f0b48dfd90600e80c40d5dea8a8af0fbfeb4aa258f70a026b20081e4945b7184"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "coaching/0a9d57e56ed948f9/text": "先看清楚 8 號球到下中袋的進球線，再想像母球碰球後往左側短庫走的路線。",
+          "description": "從不同角度把 8 號球打進下中袋，擊球點稍低於球心，讓母球碰球時幾乎沒有前旋或後旋。用垂直於進球線的方向預判母球怎麼走，再比較碰庫後的停點。",
+          "standardCriteria": "6 個角度各至少成功 1 次，把 8 號球打進下中袋，母球碰球後往事先判斷的那一側走。"
+        },
+        "sha256": "2a81e171db635ba492a4bcd3c75fa411acef5f87565936f38396b9f5702edff1"
+      }
+    },
+    "roles": {
+      "常见错误与纠正": "corrections",
+      "用进球线判断分离方向": "principle",
+      "进阶练习": "practice"
+    },
+    "source": "25b518146f5cbac44b524d4ef9a036d6d4bff7965fb1f3e630c9916a51eff3ee"
+  },
+  "drill_c025": {
+    "category": "separation",
+    "languages": {
+      "en": {
+        "landscape": {
+          "standardCriteria": "Layout 1 · Pocket the 8 ball in the bottom side pocket at least once from each of the 6 angles.\nLayout 2 · Pocket the 8 ball in the bottom left corner pocket at least once from each of the 7 angles.\nKeep the cue ball on the table in both layouts."
+        },
+        "sha256": "da06f2c10fd9ed8170671d4db8b6c88009e5cb714589ec07b85ad165a4ca8b89"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "standardCriteria": "球形 1 · 從 6 個角度把 8 號球打進下中袋，每個角度至少打進 1 次。\n球形 2 · 從 7 個角度把 8 號球打進左下角袋，每個角度至少打進 1 次。\n兩個球形都要讓母球留在檯面上。"
+        },
+        "sha256": "8a78a568b722a834567588303447e738565765b06a4a59196881bbafb681d470"
+      }
+    },
+    "roles": {
+      "常见错误与纠正": "corrections",
+      "薄球为什么仍会走很远": "principle",
+      "进阶练习": "practice",
+      "长距离薄球，先看分离再看回程": "principle"
+    },
+    "source": "b54f57fd345970d7b7afd60c57b1d1985b73479039ec771015d715f32cfabd37"
+  },
+  "drill_c026": {
+    "category": "separation",
+    "languages": {
+      "en": {
+        "landscape": {
+          "coaching/ce001b0b2cd16562/text": "Before playing the 8 ball to the bottom side pocket, check which side of the pocket line the cue ball is on. Will it travel to the right or left after contact?",
+          "description": "Pocket the 8 ball in the bottom side pocket on nearly straight shots from both sides of the line. Predict which way the cue ball will go, then vary speed at center ball and tip height at a fixed speed to control follow, draw and the route off the rails.",
+          "standardCriteria": "Layout 1 · Try all 5 nearly straight angles.\nLayout 2 · Try all 7 speeds.\nLayout 3 · Try all 5 tip heights.\nAt each setting, pocket the 8 ball in the bottom side pocket at least once and keep the cue ball on the table. If both balls drop, the shot doesn’t count."
+        },
+        "sha256": "4d0a6feaa224ba65336ba33f869bd8f2eca21feddf91099cafcb8c9bd8279769"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "coaching/ce001b0b2cd16562/text": "打 8 號球進下中袋前，先看母球在進球線的哪一邊，預判碰球後會往右還是往左走。",
+          "description": "把 8 號球打進下中袋，從接近直線的兩側練習打厚球，預判母球往哪邊分離。再分別改變中桿的力道和擊球點的高度，控制母球跟進、拉回和碰庫的路線。",
+          "standardCriteria": "球形 1 · 練 5 個接近直線的角度。\n球形 2 · 練 7 種力道。\n球形 3 · 練 5 種擊球點高度。\n每種都要至少成功 1 次，把 8 號球打進下中袋，讓母球留在檯面上。兩顆球都進袋就不算成功。"
+        },
+        "sha256": "88c1067b30a959af27b4f3d39af4b03d4d4c84a614e08cd80b04c8d3f07b9e8f"
+      }
+    },
+    "roles": {
+      "同样打中杆，力度也会改变路线": "principle",
+      "小角度也要分清两侧": "principle",
+      "常见错误与纠正": "corrections",
+      "用高低打点选择路线": "principle",
+      "进阶练习": "practice"
+    },
+    "source": "d23806a6c01ed9e0863166d5a99d66681a37ca94be8195186384f4d898295ba4"
+  },
+  "drill_c027": {
+    "category": "separation",
+    "languages": {
+      "en": {
+        "landscape": {
+          "coaching/48cabb60cfd04588/text": "Note where the cue ball first hits the bottom long rail, then where it stops after it comes off the left short rail.",
+          "coaching/49247e2770647f8a/text": "Reset both balls and keep the stroke soft. As you raise the tip, see whether the cue ball follows more toward the bottom side pocket.",
+          "description": "Pocket the 8 ball in the bottom side pocket from the same setup each time. Start at center and move the tip higher. Watch how follow narrows the angle between the two paths. Separate the cue ball’s forward curve from its rebound off the rails.",
+          "standardCriteria": "Pocket the 8 ball in the bottom side pocket at least once at each of the 4 tip heights. Describe how the cue ball’s finish changes from the center hit to the highest hit."
+        },
+        "sha256": "bad069d3a567607a859c6b99a2bd913b02633ff642671424801e008c78b8409e"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "coaching/48cabb60cfd04588/text": "先看母球第一次碰到下方長庫的位置，再看碰過左側短庫後停在哪裡。",
+          "coaching/49247e2770647f8a/text": "每次擺回原位，一樣輕打。逐次提高擊球點，看看母球會不會更往下中袋的方向跟進。",
+          "description": "每次把球擺在相同的位置，從母球正中心開始，逐次打高，把 8 號球送進下中袋。看看母球怎麼往前跟，讓兩球的分離角變小。先看跟進的路線，再看母球碰庫後怎麼彈回來。",
+          "standardCriteria": "用 4 種不同高度的擊球點，各至少把 8 號球打進下中袋一次，並能說出打正中心和用最高擊球點時，母球的停點有什麼不同。"
+        },
+        "sha256": "1fd55739afc3997cff82d3e4506b4026fb1efaf210630de32cdc4b27d6d7bcbf"
+      }
+    },
+    "roles": {
+      "常见错误与纠正": "corrections",
+      "技术原理": "principle",
+      "把跟进用到走位中": "practice"
+    },
+    "source": "6dc39bd892f3e8847a31319f3f155e8f98f49c123d6d53c5e5214aa201d3b116"
+  },
+  "drill_c028": {
+    "category": "separation",
+    "languages": {
+      "en": {
+        "landscape": {
+          "coaching/ca39db6a3c67ab70/text": "Reset both balls and use a medium stroke. As you lower the tip, watch the cue ball curve toward the top of the diagram after contact.",
+          "description": "Pocket the 8 ball in the bottom side pocket from the same setup each time. Start at center and lower the tip. Watch backspin make the cue ball curve toward the top of the diagram and widen the angle between the two paths. Check the route before and after a rail or pocket jaw changes it.",
+          "standardCriteria": "Pocket the 8 ball in the bottom side pocket at least once at each of the 4 tip heights. Describe how the cue ball’s finish changes from the center hit to the lowest hit."
+        },
+        "sha256": "3e00fc61ac5ba91544189294b408e0b8e76e5e671131684f03b0b271f22435c2"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "coaching/ca39db6a3c67ab70/text": "每次擺回原位，維持中等力道。逐次降低擊球點，看看母球碰球後怎麼往上彎。",
+          "description": "每次把球擺在相同的位置，從母球正中心開始，逐次打低，把 8 號球送進下中袋。觀察後旋怎麼讓母球往上彎，拉開兩球的分離角。分開看母球碰庫或碰到袋角前後的路線。",
+          "standardCriteria": "用 4 種不同高度的擊球點，各至少把 8 號球打進下中袋一次，並能說出打正中心和用最低擊球點時，母球的停點有什麼不同。"
+        },
+        "sha256": "646e716318eb61eaaf585de1f501d38a6de14d8fdd32596f33a47322c7d4effa"
+      }
+    },
+    "roles": {
+      "常见错误与纠正": "corrections",
+      "技术原理": "principle",
+      "把低杆用到走位中": "practice"
+    },
+    "source": "5e0407d5fea817cc3a65136f2cb7ae9ba6dcb5696e93562e857dd3c1a288fd5d"
+  },
+  "drill_c029": {
+    "category": "separation",
+    "languages": {
+      "en": {
+        "landscape": {
+          "coaching/8f9bcdd91c680786/text": "Decide whether the cue ball should travel to the right or left along the tangent line. Hit below center so it has little topspin or backspin left at contact.",
+          "description": "Pocket the 8 ball in the bottom side pocket from different angles on both sides of the pocket line. Hit below center to keep the cue ball close to the tangent line after contact. Predict which way it will go, then practice finishing in the same area each time you repeat a setup.",
+          "standardCriteria": "Succeed at least once from each of the 6 positions. Pocket the 8 ball in the bottom side pocket and leave the cue ball close to the area shown for that shot."
+        },
+        "sha256": "c0d04b777c951c973bb7187c1007c42613dfbae18a514e92f7b5a24f18e50b1c"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "coaching/8f9bcdd91c680786/text": "先判斷母球會沿切線往右還是往左走。擊球點選在球心下方，讓母球碰球時幾乎沒有前旋或後旋。",
+          "description": "從進球線兩側換不同角度，把 8 號球打進下中袋。擊球點選在球心下方，讓母球碰球後走得接近切線。先判斷母球會往哪邊走，再練習從同一個位置出桿，讓母球每次都停在差不多的地方。",
+          "standardCriteria": "6 個位置各至少成功一次。把 8 號球打進下中袋，母球也要停在和該桿示範相近的區域。"
+        },
+        "sha256": "160483801229d4579789704592505397bc93d24d70dfc377fe3be77f744f8cb4"
+      }
+    },
+    "roles": {
+      "两侧角度的判断": "practice",
+      "常见错误与纠正": "corrections",
+      "技术原理": "principle"
+    },
+    "source": "5779fdb8892c8fcb552632bdb2657b59b53e210bbd5ed17d17edb5bd4ebb7a5f"
+  },
+  "drill_c030": {
+    "category": "separation",
+    "languages": {
+      "en": {
+        "landscape": {
+          "coaching/d12dbe760a99669b/text": "Decide whether to play the 8 ball into the top left or bottom left corner, then work out which side of the 8 ball to leave the cue ball on.",
+          "coaching/d5c1a64e70e17503/text": "A short route may need no rails. To come back around, choose a two-rail route along the top or bottom of the diagram.",
+          "description": "Pocket the 1 ball in the bottom side pocket and leave a shot on the 8 ball into one of the two corner pockets on the left. Plan one ball ahead. Use the position of the 8 ball to choose tip height, speed and a route with or without rails.",
+          "standardCriteria": "Succeed at least once from each of the 5 setups. Pocket the 1 ball in the bottom side pocket and leave the cue ball in the area shown for the next shot on the 8 ball."
+        },
+        "sha256": "cfd532c6947e4f63fa7526f7f36b5cdd2fadbb1c2510c84de5e530b96933c615"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "coaching/d12dbe760a99669b/text": "先選好 8 號球要打左上角袋還是左下角袋，再想母球應該停在 8 號球的哪一側。",
+          "coaching/d5c1a64e70e17503/text": "走位距離短，可以不碰庫。需要繞回來時，再選擇從上側或下側碰兩庫的路線。",
+          "description": "把 1 號球打進下中袋，同時替 8 號球留下攻左側角袋的角度。先看 8 號球的位置，再決定擊球點的高低、力道和碰庫路線。練習打這一顆時，就先想好下一顆。",
+          "standardCriteria": "5 個位置各至少成功一次。把 1 號球打進下中袋，讓母球停在該桿預留給下一顆 8 號球的走位區域。"
+        },
+        "sha256": "3a25f98e30333b7b6613655488f0c70ceb0b14c8be02b7c1fcde3d27d0da604c"
+      }
+    },
+    "roles": {
+      "从下一颗倒推路线": "practice",
+      "常见错误与纠正": "corrections",
+      "技术原理": "principle"
+    },
+    "source": "86317ea03d209b500b99d277fc4786ee084829305dd4383f86364988f517db40"
+  },
+  "drill_c031": {
+    "category": "separation",
+    "languages": {
+      "en": {
+        "landscape": {
+          "coaching/05c351bb97589d14/text": "For targets at the bottom, hit above center to follow through to the ball. Lower the tip in steps as the targets move to the left and the top.",
+          "description": "Pocket the 1 ball in the bottom side pocket and send the cue ball directly into the designated ball by a rail. Check whether the target is at the bottom, on the left or at the top. Choose tip height and speed to control the cue ball’s path off the 1 ball.",
+          "standardCriteria": "Succeed at least once on each of the 13 shots. Pocket the 1 ball in the bottom side pocket and have the cue ball hit the designated ball directly."
+        },
+        "sha256": "c4272f1b08113bea13afbb2ec23b08fc417c6af9739f023a8af6bf5e8d88a0a5"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "coaching/05c351bb97589d14/text": "目標在下方時，擊球點偏高，讓母球跟過去。目標移到左側和上方時，逐步降低擊球點。",
+          "description": "把 1 號球打進下中袋，同時讓母球直接碰到庫邊指定的球。先看目標在下方、左側還是上方，再選擇擊球點和力道，控制母球離開 1 號球後的方向。",
+          "standardCriteria": "13 桿各至少成功一次。把 1 號球打進下中袋，母球還要直接碰到該桿事先指定的球。"
+        },
+        "sha256": "625c7c58c4b2808cfde4f22e0427101ef2160d863ba520ecd7f1f7c134fdf1ba"
+      }
+    },
+    "roles": {
+      "常见错误与纠正": "corrections",
+      "技术原理": "principle",
+      "进阶练习": "practice"
+    },
+    "source": "25045fe92c10b32374f72c6e0270e96d052ba8091dd0598fa8bfde361527c042"
+  },
+  "drill_c032": {
+    "category": "accuracy",
+    "languages": {
+      "en": {
+        "landscape": {
+          "coaching/13465735e6aabb4a/text": "Look along the entire line from the 8 ball to the bottom left corner pocket. Then step behind the cue ball to find your aiming line. The overlap between the balls is only part of what you need to see.",
+          "coaching/676a3475a23a5bb0/text": "As you move the cue ball down the diagram, hit the 8 ball a little thinner each time. Keep the same soft stroke through center. Avoid adding sidespin or steering the cue at the last moment.",
+          "description": "Send the 8 ball from mid-table into the bottom left corner pocket, moving the cue ball to practice progressively thinner hits. The 8 ball has a long way to travel, so judge how full to hit it and watch whether it starts on the line you picked to the pocket.",
+          "standardCriteria": "Use a soft stroke through the center of the cue ball to send the 8 ball into the bottom left corner pocket. Make the shot at least once from each of the 7 positions. To pass a position, make the shot 3 times in a row from that spot."
+        },
+        "sha256": "411b17eab1fc94b0617ecd8ba9915ef7ddd5e3bfcfab8640d7b31309c01b4a46"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "coaching/13465735e6aabb4a/text": "先看清楚 8 號球到左下角袋的整條進球線，再站到母球後方確定瞄準方向。別只注意兩顆球重疊了多少。",
+          "coaching/676a3475a23a5bb0/text": "母球每往下移一個位置，8 號球就要打得再薄一點。照樣輕輕打母球中心，不必加側旋，也別在出桿時把球桿往旁邊撥。",
+          "description": "把球檯中段的 8 號球打進左下角袋，隨著母球換位，練習從厚到薄的切球。8 號球離袋口較遠，要看準厚薄，讓它沿著選好的進球線走。",
+          "standardCriteria": "輕輕打母球中心，把 8 號球送進左下角袋。7 個位置都要各打進至少 1 次。在同一個位置連續打進 3 次，這個位置就算過關。"
+        },
+        "sha256": "566ae733080a6f4c41e5db8382b9f4d9fc5f3991533987be5e0115a89713206a"
+      }
+    },
+    "roles": {
+      "常见错误与纠正": "corrections",
+      "技术原理": "principle",
+      "练习提醒": "practice"
+    },
+    "source": "e50f55363f5d0fe45929ce36b903123db2e678270b56119371b4f10ee58fc9a3"
+  },
+  "drill_c033": {
+    "category": "accuracy",
+    "languages": {
+      "en": {
+        "landscape": {
+          "coaching/08b5a4676eda60d5/text": "Check the line from the 8 ball to the bottom left corner pocket. Then step behind the cue ball and line up the cut. Even with the 8 ball close to the pocket, take time to judge how full to hit it.",
+          "description": "The 8 ball is close to the bottom left corner pocket, but the cue ball starts at the far end of the table. From each position, judge how full to hit the 8 ball and practice sending the cue ball straight along your aiming line.",
+          "standardCriteria": "Use a medium stroke through the center of the cue ball to send the 8 ball into the bottom left corner pocket. Make the shot at least once from each of the 8 positions. To pass a position, make the shot 3 times in a row from that spot."
+        },
+        "sha256": "7eef3eb73590558d611f02311824c0020b65b933efe52f8a7c257e0c4aab0687"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "coaching/08b5a4676eda60d5/text": "先看清楚 8 號球到左下角袋的進球線，再站到母球後方找出瞄準線。就算 8 號球離袋口近，也要看準厚薄。",
+          "description": "8 號球靠近左下角袋，母球卻在球檯另一端。從不同位置進攻，練習看準厚薄，讓母球沿著瞄準線走完這段長距離。",
+          "standardCriteria": "用中等力道打母球中心，把 8 號球送進左下角袋。8 個位置都要各打進至少 1 次。在同一個位置連續打進 3 次，這個位置就算過關。"
+        },
+        "sha256": "09ffa791362767d2d2cd9199b54024c66b0fe422641783bbe5f0b7182d568276"
+      }
+    },
+    "roles": {
+      "常见错误与纠正": "corrections",
+      "技术原理": "principle",
+      "练习提醒": "practice"
+    },
+    "source": "37e02c4fea35fd7335b1bf5a4080954595181d4338e4bec62bb19836267a5abb"
+  },
+  "drill_c034": {
+    "category": "positioning",
+    "languages": {
+      "en": {
+        "landscape": {
+          "description": "Pocket the 1 ball in the bottom side pocket and get position on the 8 ball without touching a rail. As the 8 ball moves, use tip height and speed to control the direction and distance of your follow or draw.",
+          "standardCriteria": "Succeed from at least 3 of the 5 positions. Pocket the 1 ball in the bottom side pocket and leave the cue ball in the planned area for the 8 ball without hitting a rail."
+        },
+        "sha256": "8fab42bcf9008cbe4df75b1a7e2d414c1d8b853c8e083d87670d206893d11d2a"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "description": "把 1 號球打進下中袋，母球不碰庫，直接替不同位置的 8 號球走位。用擊球點和力道控制母球跟進或拉回的方向和距離，讓它停在需要的位置。",
+          "standardCriteria": "5 個位置中至少完成 3 個。把 1 號球打進下中袋，母球不碰庫，停在預留給 8 號球的進攻區域。"
+        },
+        "sha256": "cb00da2b3247b6dd61119809f691336d90a712906e9b235dbc5e096649d491d9"
+      }
+    },
+    "roles": {
+      "停位判断": "practice",
+      "常见错误与纠正": "corrections",
+      "技术原理": "principle"
+    },
+    "source": "70cbdcf31ced201e4ec0f15f3a6e76ce8a98836a38c02aa96939924907d019c9"
+  },
+  "drill_c035": {
+    "category": "positioning",
+    "languages": {
+      "en": {
+        "landscape": {},
+        "sha256": "d7a898b64e0a931309f6b277acdf896b3abd91a5e1031a3e826aa65fdcc1ea40"
+      },
+      "zh-Hant": {
+        "landscape": {},
+        "sha256": "23d68a6a3f254ffd944cdc3d0d618a85fdc777e8c87fd538ec47c4b7b3b5bf34"
+      }
+    },
+    "roles": {
+      "常见错误与纠正": "corrections",
+      "技术原理": "principle",
+      "进阶练习": "practice"
+    },
+    "source": "07c6c763c2a857adccc0fa58e43525317329efe12428906f372d9b1e9290017e"
+  },
+  "drill_c036": {
+    "category": "positioning",
+    "languages": {
+      "en": {
+        "landscape": {},
+        "sha256": "af26b51a0db201850ba13f1a26e3bf46966ffaf0af32b3a2bda70212c8600315"
+      },
+      "zh-Hant": {
+        "landscape": {},
+        "sha256": "b0b38a77b625cb02092858f1591fc63714bf016982f509bc537d09c04727be5b"
+      }
+    },
+    "roles": {
+      "常见错误与纠正": "corrections",
+      "技术原理": "principle",
+      "路线比较": "practice"
+    },
+    "source": "98f6ab775c5385d03576e9c26acc134b41bc92a930f8753323ee9cc20ef7d6b6"
+  },
+  "drill_c037": {
+    "category": "positioning",
+    "languages": {
+      "en": {
+        "landscape": {
+          "coaching/3ec338a32545ba16/text": "Use a soft stroke at or above center to reach the bottom long rail. Use a medium stroke with draw to reach the top long rail.",
+          "coaching/da7d18e09c3935b8/text": "Picture where you want to be for the 8 ball in the top left corner, then compare routes off the top and bottom rails.",
+          "description": "Try three one-rail routes from the same setup. A center hit or follow takes the cue ball to the bottom long rail. Draw takes it to the top long rail. All three leave the 8 ball for the top left corner. Compare the paths and pick the one that gives you the most control.",
+          "standardCriteria": "Succeed once with a center hit, once with a hit above center and once with the full draw shot shown. Pocket the 1 ball in the bottom side pocket and leave a shot on the 8 ball into the top left corner with room to cue."
+        },
+        "sha256": "57b19bc5e8457539d9c2a75eda03fb849cf95abea7be35b374a88112a961b772"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "coaching/3ec338a32545ba16/text": "用中桿或高桿輕打，讓母球碰下方長庫。用低桿則配中等力道，把母球拉到上方長庫。",
+          "coaching/da7d18e09c3935b8/text": "先想好 8 號球打左上角袋要留什麼位置，再比較從上下兩側碰庫的路線。",
+          "description": "同一個球形，用中桿或高桿讓母球碰下方長庫，也可以用低桿把母球拉到上方長庫。兩邊都能借一庫，替 8 號球留下打左上角袋的位置。比較不同走法，選一種自己能掌握路線和停點的打法。",
+          "standardCriteria": "中桿、中高桿和純低桿各完成 1 次。把 1 號球打進下中袋，讓母球停在能接著打 8 號球進左上角袋的區域，並留出出桿的空間。"
+        },
+        "sha256": "5d59bd178c37a9ca224761eac7bccc4aa173e59c376e6c4cf3116da55e02ecab"
+      }
+    },
+    "roles": {
+      "常见错误与纠正": "corrections",
+      "技术原理": "principle",
+      "选择打法": "practice"
+    },
+    "source": "573eea90caf355b3dc5274ab5f624d43aade1ae775b317eb043f9ff955f774a6"
+  },
+  "drill_c038": {
+    "category": "positioning",
+    "languages": {
+      "en": {
+        "landscape": {},
+        "sha256": "dea3d00a3f1595995512add440a940634a1251b6c0d20a21e9a5ff4d9862b62f"
+      },
+      "zh-Hant": {
+        "landscape": {},
+        "sha256": "e84c29d156af739104b93692a43ca88eede1f16129efbb859359ba7c8014b34b"
+      }
+    },
+    "roles": {
+      "常见错误与纠正": "corrections",
+      "技术原理": "principle",
+      "路线选择": "practice"
+    },
+    "source": "9a361331d8613e2164d5b3a6e3535f58e96f79812e5764f5dc7b7e7a967f2cde"
+  },
+  "drill_c039": {
+    "category": "positioning",
+    "languages": {
+      "en": {
+        "landscape": {
+          "standardCriteria": "Pocket the 1 through the 8 in order without a miss. Use the designated pockets and keep the cue ball on the table throughout. After each of the first seven shots, leave a clear, nearly straight shot on the next ball. After the 7, you should have an easy shot on the 8 into the top right corner."
+        },
+        "sha256": "b075987ff104099ee736b046727ce88c2726ffa795c7e800946018415cad7bda"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "standardCriteria": "從 1 號球到 8 號球依序連續打進指定袋，母球全程留在檯面上。前七桿打完，下一顆都要能直接打進，角度也要接近直線。打完 7 號球，8 號球要能順手打進右上角袋。"
+        },
+        "sha256": "c7cad47218d4a690733ab1e8bfadc0cb44e767b866b991b7c1f38f12c68286ce"
+      }
+    },
+    "roles": {
+      "常见错误与纠正": "corrections",
+      "技术原理": "principle",
+      "把下一杆留简单": "practice"
+    },
+    "source": "97ae99c847f593f84b7a6042e17b89a1ce410a678a19fc6752eaf52298063c5c"
+  },
+  "drill_c040": {
+    "category": "positioning",
+    "languages": {
+      "en": {
+        "landscape": {
+          "standardCriteria": "On all ten shots, pocket the 1 in the bottom side pocket and keep the cue ball on the table along the three-rail route shown. From the same or similar layouts, you should see clear differences between follow and draw and between left and right sidespin."
+        },
+        "sha256": "c08eda503fffd6138f5820366e0047c25111d445f8651c445171913ff0c8de6b"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "standardCriteria": "十次都要把 1 號球打進下中袋，母球留在檯面上，並走完圖中的三庫路線。在相同或相近的球形下，能清楚看出高桿與低桿、左塞與右塞的路線差別。"
+        },
+        "sha256": "e4081a1d629360923fa5dc55549f860d7fa6636681666e607638d31fe4619083"
+      }
+    },
+    "roles": {
+      "常见错误与纠正": "corrections",
+      "技术原理": "principle",
+      "路线选择": "practice"
+    },
+    "source": "ce990ef0e5ba1eab26f8be0d3926accaa14541e104302140d1fe2f64d79f8cce"
+  },
+  "drill_c041": {
+    "category": "positioning",
+    "languages": {
+      "en": {
+        "landscape": {
+          "description": "Pocket the 1 near the left end of the table and send the cue ball to the other end for the 8. Choose a one- or two-rail route and combine tip height, sidespin and speed to leave the angle you want.",
+          "standardCriteria": "On all twelve shots, pocket the 1 in the bottom left corner and keep the cue ball on the table, following the route shown into the opposite half. From similar layouts, you should see clear differences between follow and draw and between left and right sidespin."
+        },
+        "sha256": "1b4f3b1d3bf8a6d5ebd9ed850b9d49be3d23ff75d54d375cf7e207eb318d699e"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "description": "打進左端的 1 號球，讓母球走到另一端，準備打 8 號球。依下一桿的進球方向，決定用高桿還是低桿、加哪一側的塞、走一庫還是兩庫，練習控制長距離走位的方向和停點。",
+          "standardCriteria": "十二次都要把 1 號球打進左下角袋，母球留在檯面上，並沿圖中路線進入對角的另半檯。球形相近時，能清楚分辨高桿、低桿和不同方向的塞所走出的路線。"
+        },
+        "sha256": "7683e995743aafbc1eea6dfd9df8e173ec6491aafdd89290a8963c3284c035e9"
+      }
+    },
+    "roles": {
+      "常见错误与纠正": "corrections",
+      "技术原理": "principle",
+      "路线选择": "practice"
+    },
+    "source": "f7babacc21d7f7850286bd0f1c86b504e3b737125edf745f95d0ce6d7044770b"
+  },
+  "drill_c042": {
+    "category": "positioning",
+    "languages": {
+      "en": {
+        "landscape": {
+          "coaching/aa7a09bd0802f89e/text": "In the five-ball run, leave nearly straight shots on the 2 and 4 balls so you can follow through to the other side. Before shooting the 4 ball, find the line for the 5 ball to the top left corner.",
+          "standardCriteria": "Layout 1 · On each independent opening shot, pocket the 1 ball in the top side pocket and follow the route shown into position for the 2 ball.\nLayout 2 · Complete all 5 shots in order without a break. Leave a direct shot on the next ball after each of the first 4 shots. Shot 4 must leave a comfortable shot on the 5 ball into the top left corner."
+        },
+        "sha256": "c54eb23af98afff51b9c5114e5bc353503b3ec5d084286a505024a78c2716b21"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "coaching/aa7a09bd0802f89e/text": "連打五顆時，替 2 號球和 4 號球留接近直球的角度，方便跟進。打 4 號球之前，先看好 5 號球進左上角袋的路線。",
+          "standardCriteria": "球形 1 · 每一種首桿都要把 1 號球打進上中袋，讓母球照示範路線走到替 2 號球預留的區域。\n球形 2 · 依序連續完成 5 桿，前 4 桿打完都能直接接下一顆。打完 4 號球，要留下能順利把 5 號球打進左上角袋的位置。"
+        },
+        "sha256": "05d167f7ebbc58a2313f34c7a7dd8cc3905ef3bbc121755d2f41991f1e3e1b0a"
+      }
+    },
+    "roles": {
+      "常见错误与纠正": "corrections",
+      "技术原理": "principle",
+      "进阶练习": "practice"
+    },
+    "source": "5ac0b2c025e6ec42d7f2f43c28290683ee07f5bcdf62ab9035ec574a9dbdab73"
+  },
+  "drill_c044": {
+    "category": "forceControl",
+    "languages": {
+      "en": {
+        "landscape": {},
+        "sha256": "65d1d0dd78a1a5a2cfc61d671c62d242161cbe88dd8a4fc3ac2ea1ed94f662a8"
+      },
+      "zh-Hant": {
+        "landscape": {},
+        "sha256": "a89416f47d656b2ada66453e5da2abd00a23f56b096b4815389bfc07f904c47c"
+      }
+    },
+    "roles": {
+      "常见错误与纠正": "corrections",
+      "技术原理": "principle",
+      "进阶练习": "practice"
+    },
+    "source": "f1d99d7e137caedc97e3f851d54a8531c2e19f2d56f350eda54f42160a32ef5a"
+  },
+  "drill_c045": {
+    "category": "forceControl",
+    "languages": {
+      "en": {
+        "landscape": {
+          "coaching/d852fbdb9432997e/text": "Remember both the rail count and the finish. Two and four rails both leave the cue ball near the left end, but the distances are different."
+        },
+        "sha256": "407d4aedbbbb988aa61c1edbda3460fb331b880fff7dee7bb7ea84bdeea7b16d"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "coaching/d852fbdb9432997e/text": "把碰庫次數和停點一起記住。兩庫和四庫都停在左端，來回走的距離卻不同。"
+        },
+        "sha256": "8c165e4be09868668fd6c1c04071311e6e8e9f54f2b97ff47acc4d155d66495d"
+      }
+    },
+    "roles": {
+      "常见错误与纠正": "corrections",
+      "技术原理": "principle",
+      "进阶练习": "practice"
+    },
+    "source": "b4f8292b014d31db22d173594a1d94841c4b9e02a24a14df18aa363d203a33a0"
+  },
+  "drill_c046": {
+    "category": "forceControl",
+    "languages": {
+      "en": {
+        "landscape": {
+          "coaching/f0f43928f9810788/text": "Pick the corner on the left for the next shot. Get to the other side of the object ball and leave a makeable angle.",
+          "description": "Reset the object ball near the foot spot and alternate between the two corners on the left. Play from where the cue ball stops. Vary tip height and speed to move between the upper and lower halves while leaving an angle for the next shot."
+        },
+        "sha256": "5d75e46e6e4c836159cd2c95d737bfdbd29054af9ed5d40c006a1b7ac103b30a"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "coaching/f0f43928f9810788/text": "出桿前先選好下一桿要打左側哪個角袋，讓母球走到目標球另一側，留出進球角度。",
+          "description": "把目標球擺回置球點附近，左側上下角袋輪流打，母球從上一桿的停點接著打。用擊球點和力道控制母球上下來回，打進眼前這顆，也替下一桿留好角度。"
+        },
+        "sha256": "f21688ad479844a9e9b62e2980666e2f70ca68bcd3389b7ad3d8a30ccb823e7c"
+      }
+    },
+    "roles": {
+      "常见错误与纠正": "corrections",
+      "技术原理": "principle",
+      "进阶练习": "practice"
+    },
+    "source": "fe7938280e39a8b47b4410098372d87d010bc368d97eba84e46f9930dc8e0da9"
+  },
+  "drill_c047": {
+    "category": "forceControl",
+    "languages": {
+      "en": {
+        "landscape": {
+          "standardCriteria": "At every speed in each of the 4 setups, pocket the 1 ball in the bottom left corner without scratching. Produce distinct follow distances within each setup."
+        },
+        "sha256": "17882e2c74a37eee5cb1a5612b2fef6cea893e7bed62ac28dffa6dab4656a3e9"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "standardCriteria": "4 種擺法，每種都要用各段力道把 1 號球打進左下角袋，母球留在檯面上。同一種擺法要能打出不同的跟進距離。"
+        },
+        "sha256": "cac9a529dcd52d64ca83bc239efa592084032cd27c457551f9a509823e0b1178"
+      }
+    },
+    "roles": {
+      "常见错误与纠正": "corrections",
+      "技术原理": "principle",
+      "进阶练习": "practice"
+    },
+    "source": "2a3f6f703a8d1cd162ee71a1d767dbfee5bee3576f14c2b232f45d4798bfdc8b"
+  },
+  "drill_c048": {
+    "category": "forceControl",
+    "languages": {
+      "en": {
+        "landscape": {
+          "description": "Pocket the 1 ball in the bottom left corner and control your draw on short and long shots at different angles. Keep the setup and tip position fixed within each group. Vary your speed to compare short draw, long draw and routes off the rails.",
+          "standardCriteria": "Use all 3 speeds in each of the 4 setups. Pocket the 1 ball in the bottom left corner with clear draw and no scratch on every shot. Produce distinct draw distances within each setup."
+        },
+        "sha256": "3210046d5ec6f54146829adb9d433afac8698f1477d22af5823f511434763242"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "description": "打低桿把 1 號球送進左下角袋，練習在不同距離和角度下控制母球拉回。每組固定球位和擊球點，改變力道，從短拉、長拉練到碰庫，看看母球最後停在哪裡。",
+          "standardCriteria": "4 種擺法各練 3 段力道。每桿都要把 1 號球打進左下角袋，母球明顯拉回，留在檯面上。同一種擺法要能打出不同的拉回距離。"
+        },
+        "sha256": "f5c6e6e3e1fe1167addbb1488fe6812cfa2d1a04bfa1d3aee6630b9e3c360c86"
+      }
+    },
+    "roles": {
+      "常见错误与纠正": "corrections",
+      "技术原理": "principle",
+      "进阶练习": "practice"
+    },
+    "source": "6b8510fc6d4de9f52626131589d23f8fc3cbb8d4a2818f9c1630d3b55b097728"
+  },
+  "drill_c049": {
+    "category": "forceControl",
+    "languages": {
+      "en": {
+        "landscape": {},
+        "sha256": "9e74d02c471af3926ffe6dd8bfff1e1f51aab90c03a1d74b23f54feb827418b4"
+      },
+      "zh-Hant": {
+        "landscape": {},
+        "sha256": "c5f2af2a9d72f5da7e37b6286c946fe20a6934f10ead18d3728cd2169bbacf1c"
+      }
+    },
+    "roles": {
+      "常见错误与纠正": "corrections",
+      "技术原理": "principle",
+      "进阶练习": "practice"
+    },
+    "source": "15e66577667a95830bd7dea730ae30ff61e6bace2ba1780d52a868c00941790f"
+  },
+  "drill_c050": {
+    "category": "forceControl",
+    "languages": {
+      "en": {
+        "landscape": {
+          "coaching/803030ca342519b9/text": "Watch how far the cue ball comes off the rail. Check the angle and distance you leave on the 8 ball for the top left corner.",
+          "description": "Use a soft stroke below center to pocket the 1 ball at different distances and angles. Leave the cue ball at the left end for a shot on the 8 ball into the top left corner. Learn when to hold it close and when to let it travel farther."
+        },
+        "sha256": "d23b0fed5d37d252ce2d05dd86e3f58eb57d67cc5f25786036f7d707ee933b8b"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "coaching/803030ca342519b9/text": "留意母球碰庫後還走了多遠，再看打 8 號球進左上角袋的角度和距離。",
+          "description": "從不同距離和角度，輕打低桿把 1 號球打進袋，讓母球停在球檯左端，接著打 8 號球進左上角袋。有時母球只要走一小段，有時得走得更遠才到位。"
+        },
+        "sha256": "689c8d333cdfa8ae3e246ba50ca55ec8aa396857a63e2be736b0d0ada2808dde"
+      }
+    },
+    "roles": {
+      "常见错误与纠正": "corrections",
+      "技术原理": "principle",
+      "进阶练习": "practice"
+    },
+    "source": "4f892b668f5d93b52491692398c4528c9ed60db1ef870dfbb01bcbc351688416"
+  },
+  "drill_c051": {
+    "category": "forceControl",
+    "languages": {
+      "en": {
+        "landscape": {
+          "description": "Keep the cue ball and 1 ball in place and move the 8 ball to four different spots. Choose the speed and tip position to pocket the 1 in the top left corner and finish on the side you need for the 8. Build from a short one-rail route to longer routes across the table using several rails.",
+          "standardCriteria": "Complete all 4 shots. Pocket the 1 ball in the top left corner and leave the cue ball in the area shown. To pass, reach the target area twice in a row with the same shot."
+        },
+        "sha256": "7a4bda98864858a615b09c98ee7c421ecc2ee0f5a8747d15b6fc8e548c604716"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "description": "母球和 1 號球的起點不變，8 號球換四個位置。選好力道和擊球點，把 1 號球打進左上角袋，讓母球停在方便接打 8 號球的那一側。先從一庫短距離走位開始，再練跨檯的多庫路線。",
+          "standardCriteria": "4 種打法都要完成。把 1 號球打進左上角袋，母球停在圖示區域。同一種打法連續成功 2 次就通過。"
+        },
+        "sha256": "85db4034215b31a2f5994053dcbf67bbf41daecb9a46957462de10a3a62e9432"
+      }
+    },
+    "roles": {
+      "常见错误与纠正": "corrections",
+      "技术原理": "principle",
+      "进阶练习": "practice"
+    },
+    "source": "f238118d99c48e5b35744ae709cbb92a0dd6fa007ed8f9891b97cf19afe3a4c8"
+  },
+  "drill_c052": {
+    "category": "accuracy",
+    "languages": {
+      "en": {
+        "landscape": {
+          "coaching/f88ab26464fc906a/text": "Trace the line from the bottom left corner pocket back to the 8 ball. Pick out where the balls need to meet, then stroke along your aiming line and hit the cue ball at center.",
+          "description": "Cut the 8 ball from the same spot into the bottom left corner pocket, working up from a moderate cut to an extremely thin one. With the cue ball a long way from the 8 ball, practice judging how thin to hit the 8 ball and how much speed it needs to reach the pocket.",
+          "standardCriteria": "Pocket the 8 ball in the bottom left corner pocket at least once from each of the 7 cue ball positions. To pass a position, make 3 in a row from that same spot. Strike the cue ball at center throughout and match the stroke speeds shown for shots 5–7."
+        },
+        "sha256": "049f823c1a5329fcbbaaf25e998a4e0b0f39ad47d43e33636583df53ce647808"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "coaching/f88ab26464fc906a/text": "從左下角袋沿著進球線看回 8 號球，先看準兩球要在哪裡接觸，再沿著瞄準線出桿，打在母球中心。",
+          "description": "固定 8 號球的位置，從中大角度一路練到極薄的切球，把 8 號球切進左下角袋。兩球相隔較遠，要看準母球該碰多薄，也要掌握力道，讓 8 號球有足夠的速度進袋。",
+          "standardCriteria": "母球有 7 個起點，每個起點都要把 8 號球打進左下角袋至少 1 次。在同一個起點連續打進 3 次，該位置才算通過。每一桿都打母球中心，第 5 到第 7 桿要用示範的力道。"
+        },
+        "sha256": "f85259fb9b89c9c039d0529715ec52950b0f2805a92f26df893e94eea376f697"
+      }
+    },
+    "roles": {
+      "常见错误与纠正": "corrections",
+      "看清厚薄与到袋速度": "practice",
+      "薄球既要碰准，也要送到": "principle"
+    },
+    "source": "8356ae6f61d0b351052e06b5a5844ab59f950155b8bed9aef7f362c382feccb6"
+  },
+  "drill_c053": {
+    "category": "accuracy",
+    "languages": {
+      "en": {
+        "landscape": {
+          "coaching/514851f2ebfd6e95/text": "Trace the line from the bottom side pocket back to the 8 ball. Pick out the contact point on the 8 ball, then stroke softly along your aiming line and strike the cue ball at center.",
+          "description": "Practice cutting the 8 ball both ways into the bottom side pocket, first with room to stroke and then with the cue ball near the rail. Judge how full to hit the 8 ball on nearly straight shots and on thinner cuts.",
+          "standardCriteria": "Layout 1 · Pocket the 8 ball in the bottom side pocket at least once from each of the 10 positions.\nLayout 2 · Pocket the 8 ball in the bottom side pocket at least once from each of the 13 positions, keeping the cue ball on the table.\nUse a soft stroke at the center of the cue ball in both layouts."
+        },
+        "sha256": "fc13294ceee7efb8e201967d70b424e6ba6aa5884c63040649ef86a03a866d9b"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "coaching/514851f2ebfd6e95/text": "從下中袋往回看 8 號球的進球線，找準母球要碰到 8 號球的位置，再沿著瞄準線輕輕打母球中心。",
+          "description": "從進球線兩側把 8 號球切進下中袋，練習隨著角度變化判斷厚薄。先在出桿空間充足的位置練，再換到靠近庫邊的位置，接近直線的球和較薄的切球都要打準。",
+          "standardCriteria": "球形 1 · 從 10 個位置各把 8 號球打進下中袋至少 1 次。\n球形 2 · 從 13 個位置各把 8 號球打進下中袋至少 1 次，而且母球要留在檯面上。\n兩種球形都要輕輕打母球中心。"
+        },
+        "sha256": "b1dfcbca856f16cc4385aadea63deba8425256dab644a1a7f4ce16fdd615c786"
+      }
+    },
+    "roles": {
+      "常见错误与纠正": "corrections",
+      "换到另一侧，也要重新看厚薄": "principle",
+      "近直线和角度球都要认真瞄": "practice",
+      "靠库也要保持原来的瞄准": "practice",
+      "靠库时先把出杆空间留好": "principle"
+    },
+    "source": "5a75646354c5f39d88bc2abc8fc529c0f5fc56a321b8a2979d403910fa33f297"
+  },
+  "drill_c054": {
+    "category": "specialShots",
+    "languages": {
+      "en": {
+        "landscape": {
+          "coaching/db62c42e0936817a/text": "Trace the bank off the bottom long rail into the top left corner. Then decide how full to hit the 8 ball.",
+          "description": "Bank the 8 ball off the bottom long rail into the top left corner. Approach the 8 from the right and left, hitting low on the cue ball. Match the cut and speed to the bank and keep the cue ball on the table.",
+          "standardCriteria": "On at least 4 of 10 attempts, hit low on the cue ball, bank the 8 ball into the top left corner and keep the cue ball on the table."
+        },
+        "sha256": "05e350010e412319dbe98c431b8c17c34f043c53a4254bb179ebeda4130944b1"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "coaching/db62c42e0936817a/text": "先看 8 號球怎麼碰下方長庫再進左上角袋，再決定母球要碰多厚。",
+          "description": "把母球從 8 號球的右上方逐步移到左上方，用低桿讓 8 號球碰下方長庫後進左上角袋。依照灌球路線選好厚薄和力道，還要讓母球留在檯面上。",
+          "standardCriteria": "練 10 次，至少有 4 次用低桿把 8 號球灌進左上角袋，母球也留在檯面上。"
+        },
+        "sha256": "737acee1d04390d8cc756fe088876656da24bf73a65cdbe525e62a7d2620550c"
+      }
+    },
+    "roles": {
+      "先看 8 号怎样吃库进袋": "principle",
+      "常见错误与纠正": "corrections",
+      "怎样判断这一杆": "practice"
+    },
+    "source": "00ec89c9d2abe64abf39f58aa247e400c83577add3ebb6b3b608b6732b2ef013"
+  },
+  "drill_c055": {
+    "category": "specialShots",
+    "languages": {
+      "en": {
+        "landscape": {
+          "coaching/9979895ca05a4ccf/text": "Trace the 8 ball’s path off the bottom long rail to the top side pocket. Then decide how full to hit the 8 from your starting spot.",
+          "description": "Bank the 8 ball off the bottom long rail into the top side pocket from five starting spots. This side pocket gives you a little more room to practice aiming with a center hit and with left sidespin. Keep the cue ball on the table.",
+          "standardCriteria": "On at least 3 of 10 attempts, bank the 8 ball into the top side pocket and keep the cue ball on the table."
+        },
+        "sha256": "e57276642376e78e23c7bcb6d78ade585e356158e4b4ceb8e2a17dd21aecc607"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "coaching/9979895ca05a4ccf/text": "先看 8 號球怎麼碰下方長庫再進上中袋，再從母球的位置看要碰多厚。",
+          "description": "從五個起點讓 8 號球碰下方長庫後進上中袋。這種角度打中袋，進球的空間比較大。練習打母球中心和加左塞時怎麼瞄準，也要讓母球留在檯面上。",
+          "standardCriteria": "練 10 次，至少有 3 次把 8 號球灌進上中袋，母球也留在檯面上。"
+        },
+        "sha256": "2c539efa3ac2746bdc52f2e788511bb7d708447da5fcf32ac9557d045e44cce9"
+      }
+    },
+    "roles": {
+      "常见错误与纠正": "corrections",
+      "把翻袋路线接到中袋": "principle",
+      "翻进之后，还要留台": "practice"
+    },
+    "source": "859b043c4e1da8ba1cf088c312374b2938d3ddf4e994b8c08185a26036ff114c"
+  },
+  "drill_c056": {
+    "category": "specialShots",
+    "languages": {
+      "en": {
+        "landscape": {
+          "coaching/ca2ea6f15a031907/text": "Line up the 1 for the top left corner and trace the cue ball’s path from the 1 straight to the 2 without a rail.",
+          "description": "Pocket the 1 ball in the top left corner and send the cue ball directly into the 2 to open up your next shot. Choose draw or a near-center hit to suit the position of the 2. Plan where to hit it and where both balls should finish.",
+          "standardCriteria": "On at least 4 of 10 attempts, pocket the 1 in the top left corner, send the cue ball directly into the 2 without touching a rail first and keep the cue ball on the table."
+        },
+        "sha256": "4fd95a948d3867ad4e4bc69079097f85f0aef8c21f65fe52b63d006b3f028039"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "coaching/ca2ea6f15a031907/text": "瞄準 1 號球打左上角袋，同時看好母球碰到 1 號球後直接去碰 2 號球的路線，途中不碰庫。",
+          "description": "把 1 號球打進左上角袋，讓母球直接撞開 2 號球，製造下一桿的進攻機會。看 2 號球的位置，決定要拉回還是打接近母球中心的位置。除了看母球碰到哪裡，也要看兩顆球最後停在哪裡。",
+          "standardCriteria": "練 10 次，至少有 4 次把 1 號球打進左上角袋，母球途中不碰庫，直接撞到 2 號球，最後留在檯面上。"
+        },
+        "sha256": "a19e59178959562e10edca022d9ada02915fc48b25b794a713d9050b2073cbff"
+      }
+    },
+    "roles": {
+      "K 球后的选择": "practice",
+      "常见错误与纠正": "corrections",
+      "技术原理": "principle",
+      "留意再次碰撞": "practice",
+      "直接 K 与借库 K": "practice"
+    },
+    "source": "64391f6f6253e231b046a060e4ca7f961825398ba4ec9dd08f2c3aff2a9f05d1"
+  },
+  "drill_c057": {
+    "category": "specialShots",
+    "languages": {
+      "en": {
+        "landscape": {
+          "coaching/1103e0868c606c27/text": "Line up the 1 for the top left corner and pick a spot on the rail that sends the cue ball into the 2.",
+          "coaching/e7decd9b04112159/text": "Draw to the top long rail in layout 1. Hit partway above center to follow to the same rail in layout 2. Hit partway below center to reach the left short rail in layout 3.",
+          "standardCriteria": "Use the stroke shown for each layout. On at least 6 of 10 attempts, send the cue ball from the 1 off a rail into the 2. On at least 2 of those attempts, also pocket the 1 in the top left corner."
+        },
+        "sha256": "2c1646a69bbdef05ced9ca4fec9e91d52940158cb6242188c7adbfdeb17e01f9"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "coaching/1103e0868c606c27/text": "瞄準 1 號球打左上角袋，同時選好母球的碰庫點，讓母球彈向 2 號球。",
+          "coaching/e7decd9b04112159/text": "球形 1 用低桿拉回碰上方長庫，球形 2 用中高桿跟進碰上方長庫，球形 3 用中低桿碰左側短庫。",
+          "standardCriteria": "三種球形各用示範的桿法。練 10 次，至少有 6 次讓母球碰到 1 號球後，先碰一庫再撞到 2 號球。其中至少有 2 次也要把 1 號球打進左上角袋。"
+        },
+        "sha256": "77671f866dc2b945b6907036c6d35029c469108f44def92e6050be78399c1191"
+      }
+    },
+    "roles": {
+      "K 球后看哪里": "practice",
+      "先选路线，再选杆法": "practice",
+      "常见错误与纠正": "corrections",
+      "技术原理": "principle",
+      "接打 2 号": "practice"
+    },
+    "source": "62e6ac15109ba0e94622a2ff957f03fbc35f3bc0b7872ddc751a90485038b52c"
+  },
+  "drill_c058": {
+    "category": "specialShots",
+    "languages": {
+      "en": {
+        "landscape": {
+          "coaching/6e99dab58af222bb/text": "Trace the line from the 1 ball to the bottom left corner. From the cue ball’s position, decide how much of the 1 to hit. Avoid forcing the cue parallel to the rail.",
+          "description": "Pocket the 1 ball near the bottom long rail in the bottom left corner. Read the pocket line and deliver the cue accurately. Use soft follow when the ball is tight to the rail and a medium center hit with a bigger gap. Compare the cut and speed each setup needs.",
+          "standardCriteria": "On at least 5 of 10 attempts, pocket the 1 ball along the rail into the bottom left corner. Use soft follow when it’s tight to the rail and a center hit at medium speed when it’s farther off."
+        },
+        "sha256": "09d872782d932d783c4a399cb402b4d0876384f74f5da8c7145058f6b724e69d"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "coaching/6e99dab58af222bb/text": "先看 1 號球通往左下角袋的路線，再從母球的位置決定要碰多厚。球桿不用刻意擺得和庫邊平行。",
+          "description": "把靠近下側長庫的 1 號球打進左下角袋。先看清楚進球線，再準確出桿。球緊靠庫邊時輕打高桿，離庫遠一點時用中等力道打球心，體會兩種球形需要的厚薄和力道。",
+          "standardCriteria": "10 次中至少有 5 次把 1 號球沿庫打進左下角袋。緊靠庫邊時輕打高桿，離庫遠一點時用中等力道打球心。"
+        },
+        "sha256": "56e93514fbbe6a9c2d5746e0d6921c7b7b227a92ee85cb45065494ad1c33a6e8"
+      }
+    },
+    "roles": {
+      "分清两种靠库球": "practice",
+      "常见错误与纠正": "corrections",
+      "离库后，重新看厚薄": "principle",
+      "紧靠库边，用高杆轻推": "principle",
+      "轻推也要守住方向": "practice"
+    },
+    "source": "5cca99adbceb39640941ff0dd4391c19a409b14b3505fab3eac1ec1fa13c3cbf"
+  },
+  "drill_c060": {
+    "category": "specialShots",
+    "languages": {
+      "en": {
+        "landscape": {},
+        "sha256": "61050231980dca7557f40bb0fee656fac9102e9115362ed05dc89d1c618e899c"
+      },
+      "zh-Hant": {
+        "landscape": {},
+        "sha256": "961eb8aac6013b9f2fd90c4f224cda4bd448b68b0a1259603dc7c6ad86587dc7"
+      }
+    },
+    "roles": {
+      "常见错误与纠正": "corrections",
+      "打完怎样判断": "practice",
+      "技术原理": "principle"
+    },
+    "source": "1f6db60860a070d8a6007396bf4f65f5191ea8f568da4866fa8519981b0760c2"
+  },
+  "drill_c063": {
+    "category": "accuracy",
+    "languages": {
+      "en": {
+        "landscape": {
+          "coaching/45bca3b1992e81cf/text": "Trace the line from the bottom left corner pocket back to the object ball to find the contact point. Strike the cue ball at center and follow through along your aiming line. Don’t swing the cue sideways to make the cut.",
+          "description": "Cut the object balls near the short rail on the left into the bottom left corner pocket. Practice judging how thin to hit each ball and how much speed to add for the longer, thinner cut.",
+          "standardCriteria": "Set up each shot separately. Pocket the 1 ball and the 2 ball in the bottom left corner pocket. Strike the cue ball at center with a soft stroke for the 1 and a medium stroke for the 2. To pass, make each shot 3 times in a row."
+        },
+        "sha256": "f6874d44b192849df8ef30f4544c08189898d6cc0a622beacbf315d437a45d1f"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "coaching/45bca3b1992e81cf/text": "從左下角袋往回看目標球的進球線，找出母球該碰的位置。沿著瞄準線出桿，打母球中心，別把球桿往旁邊甩來切球。",
+          "description": "把靠近左側短庫的目標球切進左下角袋，練習判斷中大角度的球要打多薄。目標球離袋口更遠、又要切得更薄時，除了要碰得準，力道也要夠，球才到得了袋口。",
+          "standardCriteria": "兩桿分開擺球練習，目標都是左下角袋。打 1 號球時，輕輕打母球中心。換成 2 號球時，改用中等力道打母球中心。兩種球位都要各連續打進 3 次才算過關。"
+        },
+        "sha256": "119c6f8e24c59dc75b9000301fa0d9dd075ec6c7159a40296e591453e551ccdd"
+      }
+    },
+    "roles": {
+      "两种球形怎么区别": "practice",
+      "常见错误与纠正": "corrections",
+      "靠近底库的角度球怎么打": "principle"
+    },
+    "source": "6a9810b74135befd5cb079d8036cfa3ba570f69a76ed3c8dbda79295f92d86fd"
+  },
+  "drill_c064": {
+    "category": "combined",
+    "languages": {
+      "en": {
+        "landscape": {
+          "coaching/d4c99cf83b57c2c1/text": "In the example, draw off the top long rail to finish above the 2. Then follow off the bottom long rail to finish below the 3.",
+          "standardCriteria": "Complete at least 5 of 10 runs in order from 1 to 3. Use draw to finish above the 2, hit above center to finish below the 3 with a nearly straight shot, then hit center to pocket the 3."
+        },
+        "sha256": "1915149571e1f6f866ba40fdee66cee3a2e7070c9e8d8836121e08c102ad2a27"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "coaching/d4c99cf83b57c2c1/text": "示範的第一桿用低桿碰上方長庫，停在 2 號球上方。第二桿用中高桿碰下方長庫，停在 3 號球下方。",
+          "standardCriteria": "練 10 組，至少有 5 組依序連續打進 1、2、3 號球。第一桿用低桿留在 2 號球上方，第二桿用中高桿留在 3 號球下方，讓最後一桿接近直線，再打母球中心收尾。"
+        },
+        "sha256": "cf6660e0c6ac25ec571ef21255229ad92d553e1ac74455ca3210ed87e3e6ef40"
+      }
+    },
+    "roles": {
+      "先想好怎样接到第三颗": "principle",
+      "常见错误与纠正": "corrections",
+      "换个摆位仍然先想第三颗": "practice"
+    },
+    "source": "18c18ae1d37dd66ed8abeaf49d6a5d674f6679144b2018f81af5ef012a4b5a04"
+  },
+  "drill_c065": {
+    "category": "combined",
+    "languages": {
+      "en": {
+        "landscape": {},
+        "sha256": "f45a48d871121f8ee66c579b96b1e9be0d3bdc9061670a0c77c7a735a8b889a6"
+      },
+      "zh-Hant": {
+        "landscape": {},
+        "sha256": "d9505d827aba6fe3b5abce5b379307634d7ac0149edaa79a5686ff1238c16f65"
+      }
+    },
+    "roles": {
+      "什么时候结束": "end",
+      "复盘与练习": "review",
+      "常见错误与纠正": "corrections",
+      "怎么摆": "setup",
+      "怎么进行": "play",
+      "技术原理": "principle"
+    },
+    "source": "a784f60fc2eb8e1bfb66174b8874986684d0b1a39f6c7f10294fa0175974fa18"
+  },
+  "drill_c068": {
+    "category": "combined",
+    "languages": {
+      "en": {
+        "landscape": {},
+        "sha256": "5aaafe0d4459af7ed4741b2b572524c081f213299a785c65ccbe162b4359441b"
+      },
+      "zh-Hant": {
+        "landscape": {},
+        "sha256": "9c4a6320b68f4466fbdb095e15f2122f8cb2a79c40ff4920c43efc78818c426f"
+      }
+    },
+    "roles": {
+      "从断点往前找原因": "review",
+      "失败判定": "failure",
+      "常见错误与纠正": "corrections",
+      "怎么摆": "setup",
+      "怎么计分": "scoring",
+      "让三球规划接着往后走": "principle"
+    },
+    "source": "2fd081ead93ac173adb8ba1dfab4d2ab539d1046975122d678fcda079c8aa3ba"
+  },
+  "drill_c069": {
+    "category": "combined",
+    "languages": {
+      "en": {
+        "landscape": {
+          "standardCriteria": "Layout 1 · Complete all 8 opening shots. Pocket the 1 in the top side pocket and follow the cue ball route shown for each shot.\nLayout 2 · Run all 10 balls into the designated pockets. Shot 9 must leave a comfortable shot on the 10 into the bottom left corner."
+        },
+        "sha256": "a0a7322101824b82c13dfe39bff30ebf937b6b82d33feda1f81cd63186e67962"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "standardCriteria": "球形 1 · 完成八種第一桿的練習，每次都把 1 號球打進上中袋，讓母球走出各自要求的路線。\n球形 2 · 按照指定袋口連續打完 10 桿。第 9 桿打完，還要能順利把 10 號球打進左下角袋。"
+        },
+        "sha256": "802cc7ce13a17a26c0fdbf21cf930c2f3b2014712136300af5af32a9a17f370c"
+      }
+    },
+    "roles": {
+      "常见错误与纠正": "corrections",
+      "技术原理": "principle",
+      "继续练什么": "practice"
+    },
+    "source": "d779c36ad0f709d79e1294256a7535f6eb95e8502c845a737ed7ebee355444e6"
+  },
+  "drill_c070": {
+    "category": "combined",
+    "languages": {
+      "en": {
+        "landscape": {},
+        "sha256": "adccef5052202087f0594a1d53b0ee53ebd02b7659d55d41c3c90fe2e6c31dcf"
+      },
+      "zh-Hant": {
+        "landscape": {},
+        "sha256": "c368372d7c85a56583f303aa142322fe532cd5280b1620d7c1b15d1105c32189"
+      }
+    },
+    "roles": {
+      "8 号之后还要接得上": "principle",
+      "回看整段衔接": "review",
+      "失败判定": "failure",
+      "常见错误与纠正": "corrections",
+      "怎么摆": "setup",
+      "怎么计分": "scoring"
+    },
+    "source": "32a1accfad7a972df74a489ab4769e770e163554b8cec16350bc3e4f269c5898"
+  },
+  "drill_c071": {
+    "category": "combined",
+    "languages": {
+      "en": {
+        "landscape": {
+          "coaching/d2162e5a0ac2763f/text": "Picture how the cue ball will get away from the left short rail and which side of the 2 to finish on. Choose your tip height and route to leave a useful angle and distance.",
+          "description": "Pocket the 1 ball near the left short rail. Move the cue ball away from that rail either directly or off a cushion to get position on the 2, keeping the route to the 3 in mind. Then run 15 balls, changing sides and pockets as you work along the line.",
+          "standardCriteria": "In layout 1, complete all 8 opening shots near the left short rail. Pocket the 1 in the top left corner and follow the cue ball route shown for each shot. In layout 2, make all 15 shots in a row in the designated pockets. Shot 14 must leave a good shot on the 15 in the top right corner."
+        },
+        "sha256": "95498984e9fc9ea54b4651c5588de0b8167ca66c91db3a362d1ce3ca146f3050"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "coaching/d2162e5a0ac2763f/text": "先想母球怎麼離開左側短庫、該停在 2 號球哪一側，再決定擊球點的高低和要不要碰庫。球距和角度都要適合接打。",
+          "description": "打進靠近左側短庫的 1 號球。看是要讓母球直接離開庫邊，還是碰庫後再離開，才能替 2 號球留位，也要想好怎麼接到 3 號球。再練十五球連續蛇彩，沿著整排球依序打，練習換邊、換袋和收尾。",
+          "standardCriteria": "球形 1 在左側短庫附近練 8 種第一桿的打法，每桿都把 1 號球打進左上角袋，母球照各圖的路線離開庫邊。球形 2 依序打進指定袋口，連續完成 15 桿。第 14 桿打完，還要能順利把 15 號球打進右上角袋。"
+        },
+        "sha256": "80ce99165332826c6abc27c917e42c5f3b15c792e66f25e3e2878a2085967001"
+      }
+    },
+    "roles": {
+      "常见错误与纠正": "corrections",
+      "技术原理": "principle",
+      "继续练什么": "practice"
+    },
+    "source": "291e5ee7878f7a0e1fdd4e34e5336b13a349a26b6e2f715b2edaa2f38dbc16e5"
+  },
+  "drill_c072": {
+    "category": "accuracy",
+    "languages": {
+      "en": {
+        "landscape": {
+          "standardCriteria": "Pocket the 1 ball in the bottom left corner pocket and the 2 ball in the top left corner pocket. On both shots, strike below center on the cue ball with a firm stroke. To pass, make each shot 3 times in a row."
+        },
+        "sha256": "882b175125dc7a94a59d03824336f864818c7ef6639c31233b78a7ce34a9143d"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "standardCriteria": "把 1 號球打進左下角袋，2 號球打進左上角袋。兩桿都用中大力打在母球中心下方。兩個方向各連續打進 3 次才算過關。"
+        },
+        "sha256": "4b9e893b237055891b18f81de2a96a66589c46e3176f1dc01f64bf0298c16fce"
+      }
+    },
+    "roles": {
+      "常见错误与纠正": "corrections",
+      "把远台动作保持完整": "practice",
+      "距离拉长，方向更要守住": "principle"
+    },
+    "source": "b54204a97c957e5387873888749afb51e89980493498475a40c5d46d1da30bc5"
+  },
+  "drill_c073": {
+    "category": "cueAction",
+    "languages": {
+      "en": {
+        "landscape": {
+          "standardCriteria": "Layout 1 · Pocket the cue ball in the top left corner pocket at all 7 settings, starting with no sidespin.\nLayout 2 · At each of the 8 combinations of sidespin and speed, pocket the 8 ball in the bottom side pocket and keep the cue ball on the table.\nTo pass, make 3 successful shots in a row at each setting."
+        },
+        "sha256": "116c7d29cb79f9b15be6d844c585bb4e9f5c576c4f50017c26134cc7af314511"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "standardCriteria": "球形 1 · 從不加塞開始，7 種塞量都要把母球打進左上角袋。\n球形 2 · 塞量和力道共 8 種組合，每一種都要把 8 號球打進下中袋，讓母球留在檯面上。\n每種打法各連續成功 3 次才算過關。"
+        },
+        "sha256": "125055e377bfd9aa822d5dea9264a08693d8b4ba55b1d3b90de9051591308482"
+      }
+    },
+    "roles": {
+      "加塞后，出杆方向要留出补偿": "principle",
+      "带塞进球，也要管住母球": "principle",
+      "常见错误与纠正": "corrections",
+      "把让点用到进球中": "practice",
+      "近台带塞进球的要领": "practice"
+    },
+    "source": "acd7973a5804f99cb8a27ad822a90b558a647f8c08bf82133d5c76c60ecc164a"
+  },
+  "drill_c074": {
+    "category": "cueAction",
+    "languages": {
+      "en": {
+        "landscape": {
+          "standardCriteria": "Layout 1 · Send the cue ball straight into the bottom right corner pocket on all 6 shots.\nLayout 2 · Try all 9 combinations of sidespin and speed. Pocket the 8 ball in the bottom left corner pocket and stop the cue ball near the 8 ball’s starting position.\nTo pass, make 3 successful shots in a row at each setting."
+        },
+        "sha256": "e794b1f2af3d6d30fbac715798beaf83ce8b92e6569422e91a6e8c0327e6ab20"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "standardCriteria": "球形 1 · 練完 6 桿，每一桿都要把母球直接打進右下角袋。\n球形 2 · 練完 9 種塞量和力道的組合。每一種都要把 8 號球打進左下角袋，讓母球停在 8 號球原位附近。\n每種設定各連續成功 3 次才算過關。"
+        },
+        "sha256": "3542fffac893da92f4ed61111134805909036e64b79ad688d2ada949451e23cf"
+      }
+    },
+    "roles": {
+      "常见错误与纠正": "corrections",
+      "把进球和停球合在一起": "practice",
+      "路程长，更要守住出杆方向": "principle",
+      "进袋与路线一起看": "practice",
+      "进远台球，把母球留在碰撞附近": "principle"
+    },
+    "source": "b9658561cd53a3c835c6696d231b97a99ccf305b14c2404014157334866f8786"
+  },
+  "drill_c075": {
+    "category": "cueAction",
+    "languages": {
+      "en": {
+        "landscape": {
+          "standardCriteria": "Layout 1 · Try all 7 tip positions at center height.\nLayouts 2 and 3 · Try all 5 tip positions above center and all 5 below center.\nAt each setting, pocket the 8 ball in the bottom side pocket at least once while keeping the cue ball on the table. For each layout, name the spin settings in order from the smallest aiming adjustment to the largest."
+        },
+        "sha256": "f61472ce00611f72c9ad2d1dcb08dcaae1e709f9e6e522087f9915cb51e19bf1"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "standardCriteria": "球形 1 · 擊球點和母球中心同高，練 7 種設定。\n球形 2 和 3 · 分別用中高桿和中低桿，各練 5 種設定。\n每種設定都要至少成功 1 次，把 8 號球打進下中袋，讓母球留在檯面上。還要能依照不同的塞量，說出瞄準時需要補償的幅度從小到大的順序。"
+        },
+        "sha256": "db532faf0626f6a9601a97937b26e720c013bf5dca9bd7ef8c5f0c4d85cfb6a4"
+      }
+    },
+    "roles": {
+      "中杆带塞，进球后还要避开角袋": "principle",
+      "低杆拉回，再用侧塞改变吃库路线": "principle",
+      "小力高杆，跟进吃右长库": "principle",
+      "常见错误与纠正": "corrections",
+      "把塞量和母球路线对应起来": "practice",
+      "用停位理解塞量": "practice",
+      "记住高杆吃库后的差别": "practice"
+    },
+    "source": "5757ccbd1c84ede6cd0c943346bd8da8fa53f866f735470cc3583af5a93d131e"
+  },
+  "drill_c076": {
+    "category": "accuracy",
+    "languages": {
+      "en": {
+        "landscape": {
+          "standardCriteria": "Layout 1 · Play the 8 ball to the top side pocket from each of the 7 positions.\nLayout 2 · Play the 8 ball to the top left corner pocket from each of the 7 positions.\nUse about half a tip of sidespin. To pass, pocket the 8 ball at least once with left sidespin and at least once with right sidespin from every position in both layouts."
+        },
+        "sha256": "143c21b0ef3319d35e16458e0610ed26085c3bdd1dfe61ffb9eab83ac8a9e2f1"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "standardCriteria": "球形 1 · 從 7 個位置分別把 8 號球打進上中袋，每個位置用左塞、右塞各至少打進 1 次。\n球形 2 · 從 7 個位置分別把 8 號球打進左上角袋，每個位置用左塞、右塞各至少打進 1 次。\n每一桿都加約半顆皮頭的側旋，8 號球進袋才算。"
+        },
+        "sha256": "fac538926ce8c00e8889ea14c8d249f1d7ba1eb5196fcf283592861cfe102148"
+      }
+    },
+    "roles": {
+      "带塞进球，也看吃库后的路线": "principle",
+      "常见错误与纠正": "corrections",
+      "换成角袋，重新看厚薄和第一库": "principle",
+      "练习提醒": "practice"
+    },
+    "source": "487d976918a5dfb7554433fa7ea7518b39667b4cf3a92dbc39e1c79fb988557b"
+  },
+  "drill_c077": {
+    "category": "accuracy",
+    "languages": {
+      "en": {
+        "landscape": {
+          "description": "Cut the 8 ball into the top left corner pocket with right sidespin and watch where the cue ball goes off the rails. Each cut gets thinner, so keep the cue on line as you add speed on the last two shots.",
+          "standardCriteria": "Pocket the 8 ball in the top left corner pocket at least once from each of the 5 starting positions. Use about half a tip of right sidespin throughout. Use a soft stroke for the first 3 positions and the speed shown for each of the last 2."
+        },
+        "sha256": "2b41282bf138c0dbcc8ddd976340c7595a3623799d6da637e8cc735e8bbd3224"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "description": "用右塞把 8 號球切進左上角袋，觀察母球碰庫後往哪裡走。換個起點，球就要切得更薄，最後兩桿還要加重力道，出桿時要守住瞄準線。",
+          "standardCriteria": "從 5 個起點各把 8 號球打進左上角袋至少 1 次。全程加約半顆皮頭的右塞。前 3 個起點輕打，後 2 個依照各自圖示的力道出桿。"
+        },
+        "sha256": "bdf1710e834121c1a4480d682eeaead8ee77a512970c3baa9b174133b68fe780"
+      }
+    },
+    "roles": {
+      "常见错误与纠正": "corrections",
+      "把进球和母球路线一起看": "practice",
+      "薄球加塞，先稳住进球方向": "principle"
+    },
+    "source": "ac0b88371e3c62b28c59222c8d05bb24200f885708a73c9f4e5b06f1f1c4cbd8"
+  },
+  "drill_c078": {
+    "category": "accuracy",
+    "languages": {
+      "en": {
+        "landscape": {
+          "coaching/c20781c7c80d74fa/text": "While standing, trace the path from the 8 ball to the bottom left corner pocket. Choose your aiming line for the sidespin you’re using, then get down and stroke along that line.",
+          "description": "Pocket the 8 ball in the bottom left corner pocket from long range, comparing high left and low right sidespin at different angles. Watch the cue ball’s path on both shots and avoid scratching when you hit low with right sidespin.",
+          "standardCriteria": "From each of the 8 starting positions, pocket the 8 ball in the bottom left corner pocket at least once with each tip position, high left and low right. Match the tip position and speed shown. On the low right shot, the cue ball must also stay on the table."
+        },
+        "sha256": "d218f4ecae4e18156567fd7aeeb0631adb296392d8459255ab7c67d3dc467f2e"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "coaching/c20781c7c80d74fa/text": "站著看清楚 8 號球到左下角袋的路線，再決定加側旋時要往哪裡瞄。俯身後順著瞄準線出桿。",
+          "description": "從遠處把 8 號球打進左下角袋，在不同角度下比較高桿左塞和低桿右塞。練習加側旋進球時，也要看清楚母球走的路線，尤其用低桿右塞時，得避免母球掉進袋裡。",
+          "standardCriteria": "從 8 個起點分別用高桿左塞、低桿右塞，把 8 號球打進左下角袋。每個起點的兩種打法都要各成功至少 1 次。照圖示的擊球點和力道出桿，低桿右塞還要讓母球留在檯面上才算成功。"
+        },
+        "sha256": "3241315d0017a30c8c6af623de5076fa4c72aa94edf805d2cfe8b4ffb6fae0ab"
+      }
+    },
+    "roles": {
+      "常见错误与纠正": "corrections",
+      "把打法与整条路线对应起来": "practice",
+      "远台带塞，进球也要看母球": "principle"
+    },
+    "source": "997c438783627c4785306e0b31b341812478e09b566a7501cd826743c688cc2f"
+  },
+  "drill_c079": {
+    "category": "positioning",
+    "languages": {
+      "en": {
+        "landscape": {
+          "description": "Run four balls, alternating between the top left and bottom left corners. Use one rail for position on each of the first 3 shots. Match tip height, sidespin and speed to leave a makeable shot with an angle to switch sides again."
+        },
+        "sha256": "4527cd0fdca9e78a9e0d7f79bf38031fa14394a3dc24255f82ece3bb7fcb67cf"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "description": "依序把四顆球交替打進左上和左下角袋。前 3 桿各借一庫替下一顆走位。搭配擊球點、塞量和力道，讓下一顆好打，也要留出繼續換邊的角度。"
+        },
+        "sha256": "7b6582b007652cd5da2a92dfd874fea776723ec8732707ccc01bdd5cf977c3e8"
+      }
+    },
+    "roles": {
+      "常见错误与纠正": "corrections",
+      "技术原理": "principle",
+      "把下一次换边一起想好": "practice"
+    },
+    "source": "43241ca57a7e44da2eb457118ff1f10f08f09e28c589772cba0eb9b11f76eafc"
+  },
+  "drill_c080": {
+    "category": "positioning",
+    "languages": {
+      "en": {
+        "landscape": {
+          "description": "Alternate between the 1 and 2 balls, playing them into corner pockets at opposite ends. Replace each ball you pocket. Move between the right and left halves of the table, using tip height, sidespin and the rails to leave a good angle and distance for the next shot."
+        },
+        "sha256": "fb5eb2091bee4fa2234ab11c3f2ee062aac39bf1f01948a7eb40aa4030560e52"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "description": "輪流把 1 號球和 2 號球打進兩端的角袋，進袋的球補回來再打。練習在左右半檯之間來回走位，搭配高低桿、左右塞和碰庫路線，替下一桿留下好打的角度和距離。"
+        },
+        "sha256": "0e7574631341066174b1824dd22b7ec235a73b456071321cc7a635ff735f3ac5"
+      }
+    },
+    "roles": {
+      "为下一次往返留空间": "practice",
+      "常见错误与纠正": "corrections",
+      "技术原理": "principle"
+    },
+    "source": "544085e2871b0cafdb326ccf13e8eae60a42b9a7d7f080a003d368410d471d1b"
+  },
+  "drill_c081": {
+    "category": "positioning",
+    "languages": {
+      "en": {
+        "landscape": {
+          "coaching/6b79d6e807a8bb45/text": "Picture the line from the next ball to the top left corner. Leave the cue ball below and to its right, with the next rail route in mind.",
+          "description": "Play the four balls in the horizontal row into the top left corner in order. Come back off one or two rails to leave a good angle on the next ball and room to keep playing position."
+        },
+        "sha256": "a0dd9ad155c0332d414ddbcd2e7a747ab96d8aaa12c81424dcdbee30100b5e57"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "coaching/6b79d6e807a8bb45/text": "先看下一顆球進左上角袋的路線，把母球留在它的右下方，想好接下來還要怎麼碰庫。",
+          "description": "把排成橫列的四顆球依序打進左上角袋。讓母球走一庫或兩庫，回到適合接打下一顆球的位置。每次打同一個袋，都要留出進球的角度和繼續走位的空間。"
+        },
+        "sha256": "464e7012dfa92500e8f1dbb5512078d3c1d2ffab529378f1f15dbc64e3c59aff"
+      }
+    },
+    "roles": {
+      "同一个袋，不同的留位": "practice",
+      "常见错误与纠正": "corrections",
+      "技术原理": "principle"
+    },
+    "source": "07e779286a6a77269eed1f34e9782834848c8e3fa249dff1f6cbc3b6235b7805"
+  },
+  "drill_c082": {
+    "category": "positioning",
+    "languages": {
+      "en": {
+        "landscape": {
+          "coaching/fc886b4198d430d6/text": "Identify the next ball and pocket before shooting. From the column, play position for the 8. From the 8, get on the ball at the other end of the column.",
+          "coaching/fc8b863500dc2051/text": "Control the roll off the long rail on the way left to the 8. Plan the two-rail route back to the right. Match tip height, sidespin and speed to each angle.",
+          "description": "Work in from alternate ends of the column. Play the 8 after each ball and put it back each time you pocket it. Vary your stroke, sidespin and speed to travel off the rails between the two ends of the table."
+        },
+        "sha256": "759634c2681760119ec37b229c98c6557a235d5d2bb0ced87838d648ecb0b619"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "coaching/fc886b4198d430d6/text": "先確認下一顆和要打的袋口。打縱排的球要回來接 8 號球，打 8 號球要回去接縱列另一端的球。",
+          "coaching/fc8b863500dc2051/text": "往左接 8 號球時，控制好碰長庫後的距離。往右接球時，先排好兩庫路線。每桿依角度搭配擊球點、塞量和力道。",
+          "description": "從縱排兩端輪流往中間打。每打進一顆就回頭打 8 號球，8 號球進袋後再擺回去。搭配不同的桿法、塞量和力道，借庫做中長距離的走位，把球檯兩端的進攻接起來。"
+        },
+        "sha256": "10b7e00a5965b4d218457a5a8dd3c4bb8a07f9d745e461fb61f9ba34f1df0a35"
+      }
+    },
+    "roles": {
+      "常见错误与纠正": "corrections",
+      "技术原理": "principle",
+      "把来回两杆连起来看": "practice"
+    },
+    "source": "e4e480f3deeb70af25494fe701c807c0d911cf64406a6d6a7099a0f5b222342e"
+  },
+  "drill_c083": {
+    "category": "separation",
+    "languages": {
+      "en": {
+        "landscape": {
+          "coaching/010243eac2d11b90/text": "Pick a target ball. Picture the cue ball’s path to the left short rail and its path from there to the target.",
+          "description": "Pocket the 8 ball in the bottom left corner and send the cue ball off the left short rail into a ball you pick in the vertical column. Choose tip height, sidespin and speed to reach a target at the top or bottom.",
+          "standardCriteria": "Succeed on 3 different targets in a row. Each time, pocket the 8 ball in the bottom left corner and have the cue ball hit your chosen target after it comes off the rail."
+        },
+        "sha256": "26e3de85cf354c8f7c54dbb53079a914966db97aece77da526b5f8b80c941b35"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "coaching/010243eac2d11b90/text": "先選好要碰哪一顆，想像母球走到左側短庫，再從庫邊彈向指定球的兩段路線。",
+          "description": "把 8 號球打進左下角袋，讓母球碰左側短庫後，再碰到縱排裡指定的球。看目標在上側還是下側，搭配擊球點的高低、左右塞和力道，控制母球彈回來的方向。",
+          "standardCriteria": "連續成功碰到 3 顆不同的指定球。每一桿都要把 8 號球打進左下角袋，母球碰庫後再碰到事先選好的球。"
+        },
+        "sha256": "9489bca909e73c5065720b9da199fad187b91e67e16650c61730daaf6d9661df"
+      }
+    },
+    "roles": {
+      "常见错误与纠正": "corrections",
+      "技术原理": "principle",
+      "进阶练习": "practice"
+    },
+    "source": "508faab20c33b66c526bd8e883d61009446f4072930a4105fdcb8eca523c9f3f"
+  },
+  "drill_c084": {
+    "category": "separation",
+    "languages": {
+      "en": {
+        "landscape": {
+          "coaching/3f9677925fdb9692/text": "For targets at the bottom, hit near center or just above it. As you move up the column, lower the tip instead of simply adding speed.",
+          "coaching/833e533a9dc70f61/text": "Find your target in the vertical column. Picture the line to the pocket for the 8 ball and the cue ball’s route to the target.",
+          "description": "Pocket the 8 ball in the bottom left corner and send the cue ball directly into a ball you pick in the vertical column. Use tip height and speed to reach that ball without touching a rail.",
+          "standardCriteria": "Succeed on at least 5 of the 8 targets. Pocket the 8 ball in the bottom left corner and have the cue ball hit your chosen target without touching a rail."
+        },
+        "sha256": "706f0a44a42eea02d6bd410c92513efdba33ef40e1bbf3a4e9803caf5ae1946e"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "coaching/3f9677925fdb9692/text": "要碰下側的球，打在球心附近或稍微偏高。目標往上移時，逐步降低擊球點，別只顧著加重力道。",
+          "coaching/833e533a9dc70f61/text": "先看指定球在縱排的哪一側，同時想好 8 號球的進球線和母球走到指定球的路線。",
+          "description": "把 8 號球打進左下角袋，讓母球不碰庫，直接碰到縱排裡指定的球。調整擊球點的高低和力道，控制母球離開 8 號球後往哪裡走、走多遠。",
+          "standardCriteria": "8 顆指定球中至少完成 5 顆。每一桿都要把 8 號球打進左下角袋，母球直接碰到事先選好的球，全程不碰庫。"
+        },
+        "sha256": "7c4f86a40c2e7a7b9196ecf7b2a13cac75b2dfc910052a4c5072a9b7f852b534"
+      }
+    },
+    "roles": {
+      "常见错误与纠正": "corrections",
+      "技术原理": "principle",
+      "进阶练习": "practice"
+    },
+    "source": "fa2d4f64c8d783256bf03d74c89175d07ae1d073e3126af101db17092f75c1b3"
+  },
+  "drill_c085": {
+    "category": "specialShots",
+    "languages": {
+      "en": {
+        "landscape": {
+          "coaching/ee541c8285604c5c/text": "Play the 15 into the top side pocket every time. As you vary your stroke and speed, keep hitting the spot you’ve chosen and deliver the cue along your aiming line.",
+          "standardCriteria": "Complete each of the 14 shots at least once. Pocket the 15 in the top side pocket and take the route shown to the designated ball. A hard shot that strays well off the route doesn’t count."
+        },
+        "sha256": "a5b2b469c1178ba81f25b71681ea6b02e6135321828f7ee09b1e672999a0261a"
+      },
+      "zh-Hant": {
+        "landscape": {
+          "coaching/ee541c8285604c5c/text": "15 號球都打上中袋。換桿法或力道時，照樣要打準選好的擊球點，穩住出桿方向。",
+          "standardCriteria": "14 桿各至少成功一次。15 號球進上中袋，母球沿著這一桿的路線碰到指定號碼的球。大力出桿時，母球明顯偏離路線就不算成功。"
+        },
+        "sha256": "bb9117fb9fb458b0b703f636382b75ece652e6cfe7aa18012f85ff1fa5d1306c"
+      }
+    },
+    "roles": {
+      "常见错误与纠正": "corrections",
+      "技术原理": "principle",
+      "把路线用到其他球形": "practice"
+    },
+    "source": "c2e1227821464c00a6d772e331e090bfd2b7c15bd3c93bfc3ddac8284df49c5e"
+  },
+  "plan_accuracy": {
+    "drills": [
+      "drill_c011",
+      "drill_c013",
+      "drill_c023",
+      "drill_c032"
+    ],
+    "languages": {
+      "en": {
+        "landscape": {},
+        "sha256": "623d4d5689b28e9eec8897ebbd05ab144bb6b333467993676fef4da470a31104"
+      },
+      "zh-Hant": {
+        "landscape": {},
+        "sha256": "4597ed9812055c60cebbc93fe2ae4ad54daf7481db35445e8ce93ea58a0e9ae2"
+      }
+    },
+    "source": "c0c0e88c85b0c40b9cb603521100b7ae1249096b0986ca899bbbadc77c9b9b38"
+  },
+  "plan_accuracy3": {
+    "drills": [
+      "drill_c013",
+      "drill_c023",
+      "drill_c076",
+      "drill_c077",
+      "drill_c078"
+    ],
+    "languages": {
+      "en": {
+        "landscape": {},
+        "sha256": "0f780e9bb411ca135b69d5c4707dca698644dd45a3c05d707cc88bbd3f7d81ca"
+      },
+      "zh-Hant": {
+        "landscape": {},
+        "sha256": "479bc9b8d75513dd9e05b26a2e9ea29818d9f8a203d02e10ece80ad62f6df08d"
+      }
+    },
+    "source": "d07552eb221e8367bbda4249920895b8e96daf17db04049345a83eea67287989"
+  },
+  "plan_advanced": {
+    "drills": [
+      "drill_c023",
+      "drill_c054",
+      "drill_c055",
+      "drill_c056",
+      "drill_c057",
+      "drill_c058",
+      "drill_c060",
+      "drill_c085"
+    ],
+    "languages": {
+      "en": {
+        "landscape": {},
+        "sha256": "ff98283ab9bd88a3c5cc1cc81f7af125da284e5a37e654309b7d670acdf30a95"
+      },
+      "zh-Hant": {
+        "landscape": {},
+        "sha256": "9bc00b005c209aabd9acf1509dc8f7b382be69fa7b956258e8b835ef7a0ae108"
+      }
+    },
+    "source": "ec6372e84ffcd9bc36cdc495e5dc55c864f4137d21ba935887b67b82de117462"
+  },
+  "plan_beginner": {
+    "drills": [
+      "drill_c001",
+      "drill_c009",
+      "drill_c010",
+      "drill_c012",
+      "drill_c022",
+      "drill_c023"
+    ],
+    "languages": {
+      "en": {
+        "landscape": {},
+        "sha256": "9bd74692659866dc1d2b3d20f476fb566b1c6675d227de547f797ed11c9b780b"
+      },
+      "zh-Hant": {
+        "landscape": {},
+        "sha256": "e2970abf0819791b5137f70d866ef8663e549116c1b614fd9c206b68ff414e8b"
+      }
+    },
+    "source": "aa0987f1b2ad3d8441242c04db2bfe0fb94ebeaff2b1a48f71860d8d586d9da4"
+  },
+  "plan_cueball": {
+    "drills": [
+      "drill_c003",
+      "drill_c004",
+      "drill_c014",
+      "drill_c015",
+      "drill_c016",
+      "drill_c017",
+      "drill_c023"
+    ],
+    "languages": {
+      "en": {
+        "landscape": {},
+        "sha256": "622389fcdc02e0f75110231f6b7be736f3a7f4c293547633faa55f55dac9c61e"
+      },
+      "zh-Hant": {
+        "landscape": {},
+        "sha256": "d664075fc1e5ea2bdf90e077a0bc87db0649cd20488b8a3dc69b7fe9c85bae0c"
+      }
+    },
+    "source": "0dca385479e1a2bd8ab03897e4f4f7975eaefc53e33b1338e038406f343ce738"
+  },
+  "plan_english": {
+    "drills": [
+      "drill_c014",
+      "drill_c018",
+      "drill_c020",
+      "drill_c021",
+      "drill_c023",
+      "drill_c073",
+      "drill_c074",
+      "drill_c075"
+    ],
+    "languages": {
+      "en": {
+        "landscape": {},
+        "sha256": "12e7a78960ee5372fc81e67e66b275489811630b42ce4664b5437b09221de192"
+      },
+      "zh-Hant": {
+        "landscape": {},
+        "sha256": "5168c91e2fd3c2572758908f7064b813b5b7e207489a1686b302d74d89c4b689"
+      }
+    },
+    "source": "5095fef60b1b4ff8177d5fdc9d9949e770eda909986eac050abf8f6dfa02a071"
+  },
+  "plan_force": {
+    "drills": [
+      "drill_c023",
+      "drill_c044",
+      "drill_c045",
+      "drill_c046",
+      "drill_c047",
+      "drill_c048",
+      "drill_c049",
+      "drill_c050",
+      "drill_c051"
+    ],
+    "languages": {
+      "en": {
+        "landscape": {},
+        "sha256": "0f06032abc2da79926fb22c793c2be4858189c80f1ba9544142db5ed55ebdbf3"
+      },
+      "zh-Hant": {
+        "landscape": {},
+        "sha256": "2501341e93389fcc14547f31abf80af98e2305ca0af5ec3ba15f19bb95dcacbb"
+      }
+    },
+    "source": "75c862741691bd8d5930a6e8432af4d67faa1bed852464ff9f251e7d872da7b6"
+  },
+  "plan_fullskill": {
+    "drills": [
+      "drill_c023",
+      "drill_c064",
+      "drill_c065",
+      "drill_c068",
+      "drill_c069",
+      "drill_c070",
+      "drill_c071"
+    ],
+    "languages": {
+      "en": {
+        "landscape": {},
+        "sha256": "6334759fa1af09bc86670d1e8925656ded80d47a63befcaf266eace33b68ed81"
+      },
+      "zh-Hant": {
+        "landscape": {},
+        "sha256": "3e0331cc51b8d7aa79b4f33862a115b43e41da30dad9fe4b543dee2bd6dfc1ef"
+      }
+    },
+    "source": "51b8d2b06edd4dfc656ed2fd251b2177a8926d8b64752aaa7f25a7b704f66fc6"
+  },
+  "plan_intermediate": {
+    "drills": [
+      "drill_c023",
+      "drill_c032",
+      "drill_c033",
+      "drill_c052",
+      "drill_c053",
+      "drill_c063",
+      "drill_c072"
+    ],
+    "languages": {
+      "en": {
+        "landscape": {},
+        "sha256": "95073dc75da68dd458cd913dd7f2c0d1abe957f9a3fcd9ac361f25389f341c62"
+      },
+      "zh-Hant": {
+        "landscape": {},
+        "sha256": "31c8cd8d0b35b4e22865409dc1978cf053bd11642a5387730f2c3c77a97f93a7"
+      }
+    },
+    "source": "6beb77c9b9f3dd667099f801f198096a627165d60afdcb121dd2b316bfa3c409"
+  },
+  "plan_positioning": {
+    "drills": [
+      "drill_c005",
+      "drill_c023",
+      "drill_c034",
+      "drill_c035",
+      "drill_c036",
+      "drill_c037",
+      "drill_c079",
+      "drill_c081"
+    ],
+    "languages": {
+      "en": {
+        "landscape": {},
+        "sha256": "91946d1aab1692e31ae3db37a7f4ea2e18e19a161750d0b4b3d26678bcbfe960"
+      },
+      "zh-Hant": {
+        "landscape": {},
+        "sha256": "a00b51386410a8a7c35f15a411b05074f291e75fd1574ad25308eb839eaf737e"
+      }
+    },
+    "source": "55eb256bf023ea7df731d4d07e83383aa8f7d1101e1bd191376a02f508967806"
+  },
+  "plan_positioning2": {
+    "drills": [
+      "drill_c023",
+      "drill_c036",
+      "drill_c038",
+      "drill_c039",
+      "drill_c040",
+      "drill_c041",
+      "drill_c042",
+      "drill_c079",
+      "drill_c080",
+      "drill_c082"
+    ],
+    "languages": {
+      "en": {
+        "landscape": {},
+        "sha256": "d82ce8a2eb8015dd8faecf1f92b440bf27dfcef27294aef15a632cc6414f1410"
+      },
+      "zh-Hant": {
+        "landscape": {},
+        "sha256": "4a7c83b1c63d3cc8c75bbbb155faa83f5fff6f10190840d37f389eeacfa7b5ca"
+      }
+    },
+    "source": "6d75eb791afb0314820671382a63d8792f6b3ebf3234544d4454131c9e8c5c08"
+  },
+  "plan_separation": {
+    "drills": [
+      "drill_c023",
+      "drill_c024",
+      "drill_c025",
+      "drill_c026",
+      "drill_c027",
+      "drill_c028",
+      "drill_c029",
+      "drill_c030",
+      "drill_c031",
+      "drill_c032",
+      "drill_c083",
+      "drill_c084"
+    ],
+    "languages": {
+      "en": {
+        "landscape": {},
+        "sha256": "35cb205cd3b75a65d35f417248eae82c6a277fa5b352c01c7c414df84bf740d2"
+      },
+      "zh-Hant": {
+        "landscape": {},
+        "sha256": "5f924af6c347ebb60ecbff0ccfad0dae6fdad122540596a3f7d23ab531dfdcc4"
+      }
+    },
+    "source": "a00cc8ae02f60a612a397d2feaa71d1fc2793155f2b4ba31e62769981cdd450c"
+  }
+}

@@ -7,9 +7,54 @@ struct DrillSetData: Identifiable {
     let id: Int
     var madeBalls: Int
     var targetBalls: Int
+    /// A partial total (e.g. the 1 in 15 → 12) never replaces a valid score.
+    /// Kept in the live session so minimizing or changing language doesn't lose it.
+    var targetDraft: String?
+
+    var displayedTarget: String { targetDraft ?? String(targetBalls) }
+    var hasInvalidScore: Bool {
+        targetDraft != nil || targetBalls <= 0 || madeBalls < 0 || madeBalls > targetBalls
+    }
+
+    mutating func editTarget(_ text: String) {
+        guard let count = TrainingIntegerInput.parse(text), count > 0, count >= madeBalls else {
+            targetDraft = text
+            return
+        }
+        targetDraft = nil
+        targetBalls = count
+    }
+
+    func scoreError(in language: CueLanguage, unitLabel: String = "球") -> String? {
+        scoreError(using: CueGridText(language: language, unitLabel: unitLabel))
+    }
+
+    func scoreError(using copy: CueGridText) -> String? {
+        guard hasInvalidScore else { return nil }
+        let language = copy.language
+        let knownUnit = copy.unitLabel == "球" || CueScoreText.isNonBall(copy.unitLabel)
+        let score = CueScoreText(language: language, includesNonBallScores: knownUnit && !copy.countsPocketedBalls)
+        if madeBalls < 0 { return score.invalid }
+        if displayedTarget.isEmpty { return language.text(.historyTargetInvalid) }
+        guard let count = TrainingIntegerInput.parse(displayedTarget) else {
+            return language.text(.historyTotalOverflow)
+        }
+        if count <= 0 { return language.text(.historyTargetInvalid) }
+        if count < madeBalls { return score.tooHigh(count) }
+        return language.text(.historyTotalOverflow)
+    }
     var isCompleted: Bool
     var isWarmup: Bool
     var duration: TimeInterval?
+
+    // Preserve the measured interval for activity detection. The grid and history share whole seconds.
+    var durationSeconds: Int? { duration.map { Int($0.rounded()) } }
+
+    var completedTimeText: String? {
+        guard isCompleted, let seconds = durationSeconds else { return nil }
+        return String(format: "%d:%02d", seconds / 60, seconds % 60)
+    }
+
     /// 本组打的是哪个球形（契约 §4.1）。单球形 drill 为 nil。
     var formationToken: String?
     /// 球形显示名，随组次一起快照落库（契约 §6.5）。
@@ -59,8 +104,10 @@ struct DrillAddSetChoice: Identifiable {
     var id: String { token ?? "_single" }
 
     /// 菜单短标签（「球形1」式）。
-    var menuLabel: String {
-        if let displayName { return displayName }
+    var menuLabel: String { menuLabel(in: .simplified) }
+
+    func menuLabel(in language: CueLanguage) -> String {
+        if let displayName { return currentLayoutLabel(displayName, in: language) }
         guard let name else { return "本球形" }
         return DrillFormationOption(token: token ?? "", name: name).shortLabel
     }
@@ -83,16 +130,30 @@ struct DrillFormationOption: Identifiable, Hashable, Sendable {
     }
 
     /// 用户可见标签：优先序号制映射名。
-    var displayLabel: String { displayName ?? shortLabel }
+    var displayLabel: String { displayLabel(in: .simplified) }
+
+    func displayLabel(in language: CueLanguage) -> String {
+        guard let displayName else { return shortLabel }
+        return currentLayoutLabel(displayName, in: language)
+    }
+}
+
+// Only the generated displayName from DrillTryoutBoardStore carries an ordinal.
+// A recorded name can contain exactly the same characters. Never parse that field.
+private func currentLayoutLabel(_ generated: String, in language: CueLanguage) -> String {
+    guard language != .simplified, generated.hasPrefix("球形"),
+          let ordinal = Int(generated.dropFirst(2)), ordinal > 0,
+          generated == "球形\(ordinal)" else { return generated }
+    return language.countText(.planDetailLayout, ordinal)
 }
 
 /// 展示层球形名映射：优先按 token 命中 `options` 的序号制映射名；
 /// 命不中（旧快照 / 选项缺失）回落落库原始名的短标签。
 func formationDisplayLabel(
-    token: String?, name: String?, options: [DrillFormationOption]
+    token: String?, name: String?, options: [DrillFormationOption], language: CueLanguage = .simplified
 ) -> String? {
     if let token, let hit = options.first(where: { $0.token == token }) {
-        return hit.displayLabel
+        return hit.displayLabel(in: language)
     }
     guard let name else { return nil }
     return DrillFormationOption(token: "", name: name).shortLabel
@@ -100,9 +161,65 @@ func formationDisplayLabel(
 
 // MARK: - Score grid display text
 
+/// Presentation only. Missing and unknown legacy units retain the original wording.
+struct CueScoreText {
+    let language: CueLanguage
+    let includesNonBallScores: Bool
+
+    static func isNonBall(_ unit: String) -> Bool { unit == "局" || unit == "次" }
+
+    /// Qualify only known, consistent snapshots. Never consult the current drill for historical data.
+    private func recordedUnit(_ units: [String]) -> String? {
+        guard includesNonBallScores, let unit = units.first,
+              unit == "球" || Self.isNonBall(unit), units.allSatisfy({ $0 == unit }) else { return nil }
+        return unit
+    }
+
+    func recordedScore(made: Int, target: Int, units: [String]) -> String {
+        guard let unit = recordedUnit(units) else { return "\(made)/\(target)" }
+        return CueGridText(language: language, unitLabel: unit).cardScore(made: made, target: target)
+    }
+
+    func unitHeading(_ units: [String]) -> String? {
+        guard let unit = recordedUnit(units) else { return nil }
+        return CueGridText(language: language, unitLabel: unit).unitName(singular: false)
+    }
+
+    private var neutral: Bool { language == .simplified && includesNonBallScores }
+
+    var metric: String { neutral ? "成功数" : language.text(.historyShotsMade) }
+    var heading: String { neutral ? "成功" : language.text(.historyMadeColumn) }
+    var invalid: String { neutral ? "成功数需为 0 或正整数" : language.text(.historyMadeInvalid) }
+
+    func total(_ count: Int) -> String {
+        neutral ? "累计成功数 \(count)" : language.historyNumber(.historyTotalMade, count)
+    }
+
+    func field(_ number: Int) -> String {
+        neutral ? "第\(number)组成功数" : language.historyNumber(.historyMadeLabel, number)
+    }
+
+    func tooHigh(_ target: Int) -> String {
+        neutral ? "成功数不能大于总数（\(target)）" : language.historyNumber(.historyMadeTooHigh, target)
+    }
+}
+
 /// Display only. Keep shot positions, section ordinals and persistent set IDs distinct.
 struct CueGridText {
     let language: CueLanguage
+    let unitLabel: String
+    let countsPocketedBalls: Bool
+
+    init(language: CueLanguage) {
+        self.init(language: language, unitLabel: "球")
+    }
+
+    init(language: CueLanguage, unitLabel: String, drillID: String? = nil) {
+        self.language = language
+        self.unitLabel = unitLabel
+        // The straight-return drill scores the cue ball's path. Its stored unit stays 球.
+        self.countsPocketedBalls = unitLabel == "球" && drillID != "drill_c022"
+    }
 
     func localized(_ simplified: String, _ traditional: String, _ english: String) -> String {
         switch language {
@@ -112,8 +229,12 @@ struct CueGridText {
         }
     }
 
-    var made: String { localized("进球", "進球", "Made") }
-    var total: String { localized("总球", "總球", "Total") }
+    var made: String {
+        countsPocketedBalls ? localized("进球", "進球", "Made") : localized("成功", "成功", "Success")
+    }
+    var total: String {
+        unitLabel == "球" ? localized("总球", "總球", "Total") : localized("总数", "總數", "Total")
+    }
     var formation: String { localized("球形", "球形", "Layout") }
     var time: String { localized("时间", "時間", "Time") }
     var rate: String { localized("成功率", "成功率", "Success rate") }
@@ -196,9 +317,35 @@ struct CueGridText {
     }
 
     func score(_ set: DrillSetData, row: Row) -> String {
-        let score = "\(set.madeBalls)/\(set.targetBalls)"
-        let unit = set.targetBalls == 1 ? "shot" : "shots"
-        return localized("\(row.name), \(score)球", "\(row.name), \(score)球", "\(row.name), \(score) \(unit)")
+        "\(row.name), " + quantity(made: set.madeBalls, target: set.displayedTarget)
+    }
+
+    func cardScore(made: Int, target: Int) -> String {
+        quantity(made: made, target: String(target))
+    }
+
+    // Shot positions and run numbers identify a row, not the unit of its score.
+    private func quantity(made: Int, target: String) -> String {
+        let score = "\(made)/\(target)"
+        guard language == .english else { return score + unitLabel }
+        return score + " " + unitName(singular: TrainingIntegerInput.parse(target) == 1)
+    }
+
+    func unitName(singular: Bool) -> String {
+        guard language == .english else { return unitLabel }
+        let unit: String
+        switch unitLabel {
+        case "球": unit = singular ? "shot" : "shots"
+        case "局": unit = language.text(singular ? .statsRackOne : .statsRacks)
+        case "次": unit = language.text(singular ? .statsAttemptOne : .statsAttempts)
+        default: unit = unitLabel
+        }
+        return unit
+    }
+
+    func runningScore(made: Int, target: Int) -> String {
+        if countsPocketedBalls { return language.progress(.totalMade, index: made, count: target) }
+        return localized("成功 ", "成功 ", "Successes ") + cardScore(made: made, target: target)
     }
 
     func formationLabel(_ set: DrillSetData, name: String?) -> String {
@@ -211,7 +358,12 @@ struct CueGridText {
 // MARK: - BTSetInputGrid
 
 struct BTSetInputGrid: View {
+    struct ScoreRowID: Hashable { let value: Int }
+    var revealScore: (ScoreRowID) -> Void = { _ in }
+
     @Binding var sets: [DrillSetData]
+    var unitLabel: String = "球"
+    var drillID: String? = nil
     var onAddSet: () -> Void
     var onComplete: (Int) -> Void
     var onDeleteSet: ((Int) -> Void)? = nil
@@ -228,7 +380,7 @@ struct BTSetInputGrid: View {
     var onAddSetChoice: ((DrillAddSetChoice, Int?) -> Void)? = nil
 
     @Environment(\.cueLanguage) private var language
-    private var copy: CueGridText { CueGridText(language: language) }
+    private var copy: CueGridText { CueGridText(language: language, unitLabel: unitLabel, drillID: drillID) }
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -275,7 +427,7 @@ struct BTSetInputGrid: View {
     private func sectionTitle(token: String, name: String?, ordinal: Int) -> String {
         // 序号制映射名优先（token 命中选项）；旧快照回落落库原始名。
         if let mapped = formationDisplayLabel(token: token.isEmpty ? nil : token,
-                                              name: name, options: formationOptions) {
+                                              name: name, options: formationOptions, language: language) {
             return mapped
         }
         if let name, !name.isEmpty { return name }
@@ -309,16 +461,20 @@ struct BTSetInputGrid: View {
                             formationSectionHeader(title)
                         }
                         ForEach(Array(section.indices.enumerated()), id: \.element) { ordinal, index in
+                            let rowID = ScoreRowID(value: sets[index].id)
                             SetRow(
                                 setData: $sets[index],
+                                copy: copy,
                                 rowState: rowState(for: index),
                                 row: copy.row(sets[index], ordinal: ordinal + 1, column: column),
                                 showSetTimer: showSetTimer,
                                 showSuccessRate: showSuccessRate,
                                 formationOptions: formationOptions,
+                                revealScore: { revealScore(rowID) },
                                 onComplete: { onComplete(index) },
                                 onDelete: onDeleteSet != nil ? { onDeleteSet?(index) } : nil
                             )
+                            .id(rowID)
                             if index < sets.count - 1 {
                                 Divider()
                                     .foregroundStyle(.btSeparator)
@@ -363,6 +519,10 @@ struct BTSetInputGrid: View {
             Text(copy.heading(column))
                 .frame(width: 32)
             Text(copy.made)
+                // With all five columns enabled, keep the final letter of
+                // Success on the same line without narrowing the input below.
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
                 .frame(maxWidth: .infinity)
             Text(copy.total)
                 .frame(maxWidth: .infinity)
@@ -376,9 +536,10 @@ struct BTSetInputGrid: View {
                     .frame(maxWidth: .infinity)
             }
             if showSuccessRate {
-                Text(copy.rate)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
+                Text(language == .english ? "Rate" : copy.rate)
+                    .accessibilityLabel(Text(copy.rate))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                     .frame(maxWidth: .infinity)
             }
             Image(systemName: "checkmark")
@@ -476,7 +637,7 @@ struct BTSetInputGrid: View {
     @ViewBuilder
     private func addMenuEntry(for choice: DrillAddSetChoice) -> some View {
         let label = choice.name == nil && choice.displayName == nil
-            ? copy.localized("本球形", "此球形", "This layout") : choice.menuLabel
+            ? copy.localized("本球形", "此球形", "This layout") : choice.menuLabel(in: language)
         if choice.mode == .repetition, choice.shotCount > 1 {
             Menu(label) {
                 ForEach(1...choice.shotCount, id: \.self) { shot in
@@ -515,16 +676,18 @@ struct BTSetInputGrid: View {
 
 private struct SetRow: View {
     @Binding var setData: DrillSetData
+    let copy: CueGridText
     let rowState: BTSetInputGrid.RowState
     let row: CueGridText.Row
     let showSetTimer: Bool
     let showSuccessRate: Bool
     let formationOptions: [DrillFormationOption]
+    let revealScore: () -> Void
+    @State private var isEditingScore = false
     let onComplete: () -> Void
     var onDelete: (() -> Void)? = nil
 
-    @Environment(\.cueLanguage) private var language
-    private var copy: CueGridText { CueGridText(language: language) }
+    private var language: CueLanguage { copy.language }
 
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -533,28 +696,24 @@ private struct SetRow: View {
         Binding(
             get: { setData.madeBalls > 0 ? "\(setData.madeBalls)" : "" },
             set: { newValue in
-                if let val = Int(newValue), val >= 0 {
-                    setData.madeBalls = min(val, setData.targetBalls)
-                } else if newValue.isEmpty {
-                    setData.madeBalls = 0
-                }
+                guard let val = newValue.isEmpty ? 0 : TrainingIntegerInput.parse(newValue), val >= 0 else { return }
+                var updated = setData
+                updated.madeBalls = min(val, updated.targetBalls)
+                if let draft = updated.targetDraft { updated.editTarget(draft) }
+                setData = updated
             }
         )
     }
 
     private var targetBallsText: Binding<String> {
         Binding(
-            get: { "\(setData.targetBalls)" },
-            set: { newValue in
-                if let val = Int(newValue), val > 0 {
-                    setData.targetBalls = val
-                }
-            }
+            get: { setData.displayedTarget },
+            set: { setData.editTarget($0) }
         )
     }
 
     var body: some View {
-        Group {
+        VStack(alignment: .leading, spacing: 0) {
             if typeSize.isAccessibilitySize {
                 scoreCard
             } else {
@@ -563,6 +722,22 @@ private struct SetRow: View {
                     .accessibilityLabel(rowAccessibilityLabel)
                     .accessibilityIdentifier("setInputRow.\(setData.id)")
             }
+            if let issue = setData.scoreError(using: copy) {
+                Text(verbatim: issue)
+                    .font(.btCaption)
+                    .foregroundStyle(.btDestructive)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, Spacing.lg)
+                    .padding(.bottom, Spacing.sm)
+                    .accessibilityIdentifier("setInputError.\(setData.id)")
+                    .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)) { _ in
+                        if isEditingScore { revealScore() }
+                    }
+            }
+        }
+        // iOS keeps the text field visible, but the validation line can sit behind the number pad.
+        .onChange(of: isEditingScore && setData.hasInvalidScore) { _, needsReveal in
+            if needsReveal { revealScore() }
         }
         .background(rowState == .completed ? Color.btPrimary.opacity(0.06) : Color.clear)
         .overlay(alignment: .leading) {
@@ -624,9 +799,17 @@ private struct SetRow: View {
                 }
             }
 
-            HStack(alignment: .top, spacing: Spacing.md) {
-                scoreField(made: true)
-                scoreField(made: false)
+            // A longer heading may need more than half the row. Keep the inputs
+            // aligned and stack the pair only if both full headings cannot fit.
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .top, spacing: Spacing.md) {
+                    scoreField(made: true, inline: true)
+                    scoreField(made: false, inline: true)
+                }
+                VStack(spacing: Spacing.md) {
+                    scoreField(made: true, inline: false)
+                    scoreField(made: false, inline: false)
+                }
             }
             if !formationOptions.isEmpty {
                 formationColumn
@@ -642,14 +825,14 @@ private struct SetRow: View {
         .accessibilityElement(children: .contain)
     }
 
-    private func scoreField(made: Bool) -> some View {
+    private func scoreField(made: Bool, inline: Bool) -> some View {
         let title = made ? copy.made : copy.total
         let color: Color = made ? .btText : .btTextSecondary
         return VStack(spacing: Spacing.xs) {
             Text(title)
                 .font(.caption)
                 .foregroundStyle(.btTextSecondary)
-                .fixedSize(horizontal: false, vertical: true)
+                .fixedSize(horizontal: inline, vertical: true)
                 .accessibilityHidden(true)
             if setData.isCompleted {
                 Text(verbatim: String(made ? setData.madeBalls : setData.targetBalls))
@@ -662,6 +845,7 @@ private struct SetRow: View {
                                textStyle: .headline, color: color,
                                accessibilityLabel: copy.fieldName(row, title: title),
                                identifier: made ? "setInputMade.\(setData.id)" : "setInputTotal.\(setData.id)",
+                               isEditing: $isEditingScore,
                                onConfirm: confirmSetInput)
                     .background(inputCellFill, in: RoundedRectangle(cornerRadius: BTRadius.xs))
                     .overlay {
@@ -695,7 +879,7 @@ private struct SetRow: View {
         if setData.isFormationLocked,
            let mapped = formationDisplayLabel(token: setData.formationToken,
                                               name: setData.formationName,
-                                              options: formationOptions) {
+                                              options: formationOptions, language: language) {
             label += copy.localized(", 球形：", ", 球形：", ", layout: ") + mapped
         }
         return label
@@ -753,7 +937,8 @@ private struct SetRow: View {
             } else {
                 SetNumberField(text: madeBallsText, placeholder: "-",
                                textStyle: .headline, color: .btText,
-                               accessibilityLabel: copy.fieldName(setData.id, title: copy.made),
+                               accessibilityLabel: copy.fieldName(row, title: copy.made),
+                               isEditing: $isEditingScore,
                                onConfirm: confirmSetInput)
             }
         }
@@ -780,7 +965,8 @@ private struct SetRow: View {
             } else {
                 SetNumberField(text: targetBallsText, placeholder: "",
                                textStyle: .subheadline, color: .btTextSecondary,
-                               accessibilityLabel: copy.fieldName(setData.id, title: copy.total),
+                               accessibilityLabel: copy.fieldName(row, title: copy.total),
+                               isEditing: $isEditingScore,
                                onConfirm: confirmSetInput)
             }
         }
@@ -789,7 +975,7 @@ private struct SetRow: View {
     }
 
     private func confirmSetInput() {
-        guard !setData.isCompleted else { return }
+        guard !setData.isCompleted, !setData.hasInvalidScore else { return }
         onComplete()
     }
 
@@ -814,7 +1000,8 @@ private struct SetRow: View {
         }
         // F-AT-02: press feedback on highest-frequency complete control
         .buttonStyle(BTPressableStyle.row)
-        .highPriorityGesture(TapGesture().onEnded { onComplete() })
+        .highPriorityGesture(TapGesture().onEnded { if !setData.hasInvalidScore { onComplete() } })
+        .disabled(setData.hasInvalidScore)
         .accessibilityLabel(setData.isCompleted ? copy.localized("已完成", "已完成", "Completed")
                                                  : copy.localized("标记完成", "標記完成", "Mark complete"))
     }
@@ -850,7 +1037,7 @@ private struct SetRow: View {
     private var formationDisplayText: String? {
         formationDisplayLabel(token: setData.formationToken,
                               name: setData.formationName,
-                              options: formationOptions)
+                              options: formationOptions, language: language)
     }
 
     @ViewBuilder
@@ -879,8 +1066,8 @@ private struct SetRow: View {
 
     private var timerColumn: some View {
         Group {
-            if setData.isCompleted, let duration = setData.duration {
-                Text(Self.formatDuration(duration))
+            if let time = setData.completedTimeText {
+                Text(time)
                     .font(typeSize.isAccessibilitySize ? .caption : .btCaption)
                     .fontWeight(.medium)
                     .foregroundStyle(.btTextSecondary)
@@ -897,7 +1084,7 @@ private struct SetRow: View {
         Group {
             if setData.isCompleted, setData.targetBalls > 0 {
                 let rate = Double(setData.madeBalls) / Double(setData.targetBalls)
-                Text("\(Int(rate * 100))%")
+                Text("\(TrainingSuccessRate.percent(made: setData.madeBalls, target: setData.targetBalls) ?? 0)%")
                     .font(typeSize.isAccessibilitySize ? .caption : .btCaption)
                     .fontWeight(.medium)
                     .foregroundStyle(Self.rateColor(rate))
@@ -908,13 +1095,6 @@ private struct SetRow: View {
             }
         }
         .frame(maxWidth: .infinity)
-    }
-
-    private static func formatDuration(_ seconds: TimeInterval) -> String {
-        let totalSeconds = Int(seconds)
-        let mins = totalSeconds / 60
-        let secs = totalSeconds % 60
-        return String(format: "%d:%02d", mins, secs)
     }
 
     private static func rateColor(_ rate: Double) -> Color {
@@ -942,13 +1122,14 @@ struct BTFormationMenu: View {
     @Binding var name: String?
     var accessibilityText: String
     var wrapsLabel = false
+    var recordedLabel: String? = nil
 
     @Environment(\.cueLanguage) private var language
     private var copy: CueGridText { CueGridText(language: language) }
 
     /// 用户可见标签统一走序号制映射（token 优先，旧快照名回落短标签）。
     private var selectedLabel: String? {
-        formationDisplayLabel(token: token, name: name, options: options)
+        recordedLabel ?? formationDisplayLabel(token: token, name: name, options: options, language: language)
     }
 
     var body: some View {
@@ -958,7 +1139,7 @@ struct BTFormationMenu: View {
                     token = option.token
                     name = option.name
                 } label: {
-                    Label(option.displayLabel, systemImage: token == option.token
+                    Label(option.displayLabel(in: language), systemImage: token == option.token
                         ? BTIcon.checkmarkSquare : BTIcon.square)
                 }
             }
@@ -1053,6 +1234,7 @@ private struct SetNumberField: UIViewRepresentable {
     let color: Color
     let accessibilityLabel: String
     var identifier: String? = nil
+    @Binding var isEditing: Bool
     let onConfirm: () -> Void
 
     func makeCoordinator() -> Coordinator { Coordinator(parent: self) }
@@ -1100,6 +1282,9 @@ private struct SetNumberField: UIViewRepresentable {
         var parent: SetNumberField
         init(parent: SetNumberField) { self.parent = parent }
 
+        func textFieldDidBeginEditing(_ textField: UITextField) { parent.isEditing = true }
+        func textFieldDidEndEditing(_ textField: UITextField) { parent.isEditing = false }
+
         @objc func changed(_ field: UITextField) {
             parent.text = field.text ?? ""
             // Reflect the existing score binding's validation immediately.
@@ -1108,7 +1293,7 @@ private struct SetNumberField: UIViewRepresentable {
 
         func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange,
                        replacementString string: String) -> Bool {
-            string.allSatisfy { $0 >= "0" && $0 <= "9" }
+            string.unicodeScalars.allSatisfy { $0.properties.numericType == .decimal }
         }
 
         func textFieldShouldReturn(_ textField: UITextField) -> Bool {

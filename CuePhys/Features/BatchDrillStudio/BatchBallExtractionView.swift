@@ -14,6 +14,7 @@ import SwiftUI
 import SceneKit
 
 struct BatchBallExtractionView: View {
+    @Environment(\.cueLanguage) private var language
     @ObservedObject var context: BatchAuthoringContext
     @StateObject private var vm = BallExtractionViewModel()
 
@@ -56,6 +57,9 @@ struct BatchBallExtractionView: View {
                                     isVisible: $showsPlacementHint))
         .btToast(Binding(get: { vm.toast }, set: { vm.toast = $0 }))
         .coordinateSpace(name: "batchExtract")
+        #if DEBUG
+        .onAppear { vm.loadConfirmationDemoIfRequested() }
+        #endif
         .background { DailyTableOrientation(landscape: false, allowsTabletRotation: true) }
         .environment(\.colorScheme, .dark)
         .btDarkToolChrome(drill.map { "建球形 · \($0.drillId)" } ?? "建球形")
@@ -591,11 +595,17 @@ struct BatchBallExtractionView: View {
         let marked = vm.marks.contains { $0.key == key }
         let d = BTBallPaletteMetrics.compactDiameter
         return PoolBallFace(key: key, diameter: d)
-            .opacity(marked ? 0.28 : 1)
+            .opacity(BTBallPaletteState(.placement, onTable: marked, selected: vm.activePaletteKey == key).opacity)
             .overlay(Circle().stroke(vm.activePaletteKey == key ? BallRoleStyle.current.color : .clear, lineWidth: 2.5))
             .frame(width: BTBallPaletteMetrics.minimumHitSize,
                    height: BTBallPaletteMetrics.minimumHitSize)
             .contentShape(Rectangle())
+            .accessibilityElement(children: .ignore)
+            .accessibilityIdentifier("extraction.markSlot.\(key)")
+            .accessibilityLabel(language.tableBallName(key))
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAddTraits(vm.activePaletteKey == key ? .isSelected : [])
+            .accessibilityAction { vm.activePaletteKey = key }
             .onTapGesture { vm.activePaletteKey = key }
     }
 

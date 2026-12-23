@@ -3,9 +3,10 @@ import SwiftUI
 struct MultiBallPracticeView: View {
     let is3D: Bool
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.cueLanguage) private var language
     @State private var configuration: MultiBallConfiguration
     @State private var started = false
-    @State private var restoreError: String?
+    @State private var restoreFailed = false
     init(is3D: Bool = false) {
         self.is3D = is3D
         _configuration = State(initialValue: .load(is3D: is3D))
@@ -22,22 +23,24 @@ struct MultiBallPracticeView: View {
         }
         .onAppear(perform:restore)
         .overlay {
-            if let restoreError {
+            if restoreFailed {
                 BTDecisionPanel {
-                    Text(restoreError).accessibilityIdentifier("multiBall.restoreIssue")
-                    Button("重试", action: restore).buttonStyle(BTDecisionActionStyle(isPrimary: true))
+                    Text(language.text(.practiceReadFailed)).accessibilityIdentifier("multiBall.restoreIssue")
+                    Button(language.text(.layoutRetry), action: restore).buttonStyle(BTDecisionActionStyle(isPrimary: true))
                         .accessibilityIdentifier("multiBall.retryRestore")
-                    Button("返回") { dismiss() }.buttonStyle(BTDecisionActionStyle())
+                    Button(language.text(.back)) { dismiss() }.buttonStyle(BTDecisionActionStyle())
                         .accessibilityIdentifier("multiBall.exitRestore")
                 }
             }
         }
     }
     private func restore() {
-        do { if try MultiBallPracticeController.hasCheckpoint() { started=true };restoreError=nil }
-        catch {
+        do {
+            if try MultiBallPracticeController.hasCheckpoint() { started = true }
+            restoreFailed = false
+        } catch {
             PracticeRecoveryDiagnostics.record(error,stage:"multiBall.restore")
-            restoreError="暂时无法读取练习，请重试。"
+            restoreFailed = true
         }
     }
 }
@@ -51,36 +54,44 @@ struct MultiBallSettingsView: View {
     @State private var pendingFreePractice = false
     @State private var pendingStart = false
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.cueLanguage) private var language
     let isRestart: Bool
     var is3D = false
     let onStart: (MultiBallConfiguration) -> Void
     let onCancel: () -> Void
     var body: some View {
         Form {
-            Section("玩法") {
-                Picker("玩法", selection: $configuration.game) {
-                    ForEach([MultiBallConfiguration.Game.chineseEight, .rotation], id: \.self) { Text($0.title).tag($0) }
+            Section(language.text(.practiceGame)) {
+                Picker(language.text(.practiceGame), selection: $configuration.game) {
+                    ForEach([MultiBallConfiguration.Game.chineseEight, .rotation], id: \.self) { game in
+                        Text(language.text(game == .rotation ? .profileZhuifen : .multiEightEndgame)).tag(game)
+                    }
                 }
                 .pickerStyle(.segmented).accessibilityIdentifier("multiBall.game")
             }
             Section {
-                Picker("训练模式", selection: $configuration.positionMode) {
-                    ForEach(MultiBallConfiguration.PositionMode.allCases, id: \.self) { Text($0.title).tag($0) }
+                Picker(language.text(.practiceMode), selection: $configuration.positionMode) {
+                    ForEach(MultiBallConfiguration.PositionMode.allCases, id: \.self) { mode in
+                        Text(language.text(mode == .planned ? .multiPlanned : .multiIndependent)).tag(mode)
+                    }
                 }
                 .pickerStyle(.segmented).accessibilityIdentifier("multiBall.positionMode")
-            } header: { Text("训练模式") }
-            Section("练习说明") { BTTrainingSettingsNote(practiceInstructions) }
+            } header: { Text(language.text(.practiceMode)) }
+            Section(language.text(.practiceInstructions)) {
+                BTTrainingSettingsNote(configuration.instructions(in: language))
+                    .accessibilityIdentifier("multiBall.instructions")
+            }
             Group {
-                Section("训练量") {
+                Section(language.text(.practiceVolume)) {
                     BTTrainingModePicker(project: .multiBall, isPremium: subscription.isPremium, remainingToday: limiter.remainingToday, freePractice: Binding(get: { configuration.freePractice }, set: { free in
                         if free && !subscription.isPremium { pendingFreePractice = true; showSubscription = true }
                         else { configuration.freePractice = free }
                     })).accessibilityIdentifier("multiBall.length")
                 }
             }
-            Section(configuration.game == .rotation ? "目标球数" : "己方球数（含黑八）") {
+            Section(language.text(configuration.game == .rotation ? .multiTargetCount : .multiOwnCount)) {
                 ForEach(configuration.game == .rotation ? MultiBallConfiguration.rotationCounts : Array(4...8), id: \.self) { count in
-                    choice("\(count) 颗", selected: configuration.count == count,
+                    choice(language.countText(.multiBallCount, count), selected: configuration.count == count,
                            id: "multiBall.\(configuration.game == .rotation ? "rotationCount" : "ownCount").\(count)") {
                         if configuration.game == .rotation { configuration.rotationCount = count }
                         else { configuration.ownCount = count }
@@ -88,35 +99,39 @@ struct MultiBallSettingsView: View {
                 }
             }
             if configuration.game == .chineseEight {
-                Section("对手球") {
-                    choice("0 颗", selected: !configuration.randomOpponents, id: "multiBall.opponents.zero") { configuration.randomOpponents = false }
-                    choice("随机 1–7 颗", selected: configuration.randomOpponents, id: "multiBall.opponents.random") { configuration.randomOpponents = true }
+                Section(language.text(.multiOpponents)) {
+                    choice(language.countText(.multiBallCount, 0), selected: !configuration.randomOpponents, id: "multiBall.opponents.zero") { configuration.randomOpponents = false }
+                    choice(language.text(.multiRandomOpponents), selected: configuration.randomOpponents, id: "multiBall.opponents.random") { configuration.randomOpponents = true }
                 }
             }
-            Section("显示") {
-                Toggle("规划球标记", isOn: $configuration.showsPlanningMarkers)
+            Section(language.text(.tableDisplay)) {
+                Toggle(language.text(.multiPlanningMarkers), isOn: $configuration.showsPlanningMarkers)
                     .accessibilityIdentifier("multiBall.planningMarkers")
             }
             BTTrainingSettingsResetSection {
                 configuration = .init()
-                resetNotice.show("已恢复默认设置", tone: .success, priority: .mode)
+                resetNotice.show(language.text(.practiceDefaultsRestored), tone: .success, priority: .mode)
             }
         }
         .accessibilityIdentifier("multiBall.settingsForm")
-        .overlay { if let message = resetNotice.message { BTToastBanner(message: message) } }
-        .navigationTitle("训练设置")
+        .overlay {
+            if let message = resetNotice.message {
+                BTToastBanner(message: BTToastMessage(language.text(.practiceDefaultsRestored), tone: message.tone))
+            }
+        }
+        .navigationTitle(language.text(.templateSettings))
         .navigationBarTitleDisplayMode(.inline).navigationBarBackButtonHidden(true)
         .toolbar(.hidden, for: .tabBar)
         .toolbar {
             ToolbarItem(placement: .principal) {
-                Text("训练设置").font(.btHeadline).foregroundStyle(.btPrimary)
+                Text(language.text(.templateSettings)).font(.btHeadline).foregroundStyle(.btPrimary)
                     .accessibilityAddTraits(.isHeader)
             }
             ToolbarItem(placement: .topBarLeading) {
-                Button(isRestart ? "取消" : "返回", action: onCancel).accessibilityIdentifier("multiBall.settingsCancel")
+                Button(language.text(isRestart ? .layoutCancel : .back), action: onCancel).accessibilityIdentifier("multiBall.settingsCancel")
             }
             ToolbarItem(placement: .topBarTrailing) {
-                Button(isRestart ? "重新开始" : "开始练习", action: start)
+                Button(language.text(isRestart ? .layoutRestart : .practiceStart), action: start)
                 .fontWeight(.semibold).accessibilityIdentifier("multiBall.start")
             }
         }
@@ -129,14 +144,6 @@ struct MultiBallSettingsView: View {
         }) { SubscriptionView() }
         .onChange(of: scenePhase) { _, phase in if phase == .active { limiter.refreshDay() } }
         .onDisappear { resetNotice.clear() }
-    }
-    private var practiceInstructions: String {
-        let game = configuration.game == .rotation
-            ? "母球自由球上手，按号码从小到大逐颗打进，练习连续走位。"
-            : "母球自由球上手，先打完分配给自己的全色球或花色球，最后打黑八；对手球留在桌上作为障碍。"
-        return game + (configuration.positionMode == .planned
-            ? "提前规划接下来的三颗球，并为第二颗球指定袋口；追分会自动安排球序，每杆结束后查看走位得分。"
-            : "不用提前指定下一颗球，按当前玩法自行选择和完成每一杆。")
     }
     private func start() {
         limiter.refreshDay()
@@ -156,7 +163,21 @@ struct MultiBallSettingsView: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier(id)
-        .accessibilityValue(selected ? "已选" : "未选")
+        .accessibilityValue(language.text(selected ? .selected : .notSelected))
         .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+}
+
+private extension MultiBallConfiguration {
+    func instructions(in language: CueLanguage) -> String {
+        let opening: CueLanguage.Key = game == .rotation ? .multiRotationNote : .multiEightNote
+        let play: CueLanguage.Key = positionMode == .independent
+            ? .multiIndependentNote : (game == .rotation ? .multiRotationPlan : .multiEightPlan)
+        #if DEBUG
+        let display = language.presentationLanguage(requiring: [opening, play])
+        #else
+        let display = CueLanguage.simplified
+        #endif
+        return [display.text(opening), display.text(play)].joined(separator: display == .english ? " " : "")
     }
 }

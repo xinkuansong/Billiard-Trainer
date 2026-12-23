@@ -14,7 +14,9 @@ enum TutorialPilotArtwork {
         do {
             guard let url = Bundle.main.url(forResource: "CueTutorialFigures", withExtension: "json")
             else { throw CocoaError(.fileNoSuchFile) }
-            return try JSONDecoder().decode([String: Entry].self, from: Data(contentsOf: url))
+            let data = try Data(contentsOf: url)
+            guard CueDrillText.approvedPosterManifest(data) else { throw CocoaError(.fileReadCorruptFile) }
+            return try JSONDecoder().decode([String: Entry].self, from: data)
         } catch {
             NSLog("CueTutorialFigures.json: %@", String(describing: error))
             return [:]
@@ -22,7 +24,14 @@ enum TutorialPilotArtwork {
     }()
 
     static func includes(_ name: String) -> Bool {
-        name.hasPrefix("drill_c001_") || name.hasPrefix("drill_c010_")
+        entries[name] != nil
+    }
+
+    /// A missing or stale manifest cannot tell us whether a shot still has a footer.
+    /// Keep the enrolled names out of the legacy decoder even for foreign/OTA content.
+    static func requiresVerification(_ name: String) -> Bool {
+        if !entries.isEmpty { return includes(name) }
+        return CueDrillText.reviewed.lessons.keys.contains { name.hasPrefix($0 + "_") }
     }
 
     static func scene(_ name: String, url: URL) -> UIImage? {
@@ -52,22 +61,12 @@ struct TutorialReadout: View {
     let identifier: String
 
     static func tip(_ p: TutorialShotParams, language: CueLanguage) -> String {
-        let words = language == .english
-            ? SpinDisplay.Words(center: "Center", high: "High ", low: "Low ", left: "Left ", right: "Right ")
-            : SpinDisplay.Words()
-        return SpinDisplay.readout(spinX: p.spinX, spinY: p.spinY, words: words)
+        SpinDisplay.readout(spinX: p.spinX, spinY: p.spinY, words: language.tipWords)
     }
 
     static func speed(_ p: TutorialShotParams, language: CueLanguage) -> String {
-        let words: PowerDisplay.Words
-        switch language {
-        case .simplified: words = .init()
-        case .traditional: words = .init(tap: "輕推", soft: "輕")
-        case .english: words = .init(tap: "Very soft", soft: "Soft", medium: "Medium",
-                                     firm: "Firm", hard: "Hard")
-        }
         let value = String(format: "%.1f", p.velocity)
-        return "\(PowerDisplay.name(p.velocity, words: words)) · \(value) m/s"
+        return "\(PowerDisplay.name(p.velocity, words: language.powerWords)) · \(value) m/s"
     }
 
     var body: some View {

@@ -186,6 +186,7 @@ final class AimPointTrainingViewModel: ObservableObject {
 // MARK: - View
 
 struct AimPointTrainingView: View {
+    @Environment(\.cueLanguage) private var language
     @Environment(\.modelContext) private var modelContext
     @EnvironmentObject private var subscriptionManager: SubscriptionManager
     @StateObject private var vm = AimPointTrainingViewModel(limiter: .shared)
@@ -195,7 +196,7 @@ struct AimPointTrainingView: View {
         ScrollView {
             VStack(spacing: Spacing.lg) {
                 figureCard
-                Text(String(format: "球半径 R = %.1f mm · 偏移以目标球心为基准", AimPointTrainingViewModel.ballRadiusMM))
+                Text(language.ghostMillimeters(.ghostRadius, AimPointTrainingViewModel.ballRadiusMM))
                     .font(.btFootnote).foregroundStyle(.btText)
                     .multilineTextAlignment(.center)
                     .accessibilityIdentifier("aimPointDiagram.radius")
@@ -222,10 +223,10 @@ struct AimPointTrainingView: View {
         .background { DailyTableOrientation(landscape: false, allowsTabletRotation: true) }
         .angleSaveErrorBanner(message: vm.saveErrorMessage) { vm.retryFailedSaves() }
         .trainingBackgroundMusic()
-        .btAdaptiveToolChrome("假想球练习")
+        .btAdaptiveToolChrome(language.text(.historyGhostBall))
         .toolbar {
             ToolbarItem(placement: .principal) {
-                Text("假想球练习").font(.btHeadline).foregroundStyle(.btPrimary)
+                Text(language.text(.historyGhostBall)).font(.btHeadline).foregroundStyle(.btPrimary)
             }
             // C31 / G25：本页为 2D 特写图（无 AngleTrainingScene）→ 无可配台面网格，不并三点（留档）。
         }
@@ -245,37 +246,42 @@ struct AimPointTrainingView: View {
 
     /// P8.6：统计恒单行（紧凑档 + 短标签 + lineLimit(1)，禁止折行）。
     private var statsCapsule: some View {
-        HStack {
-            HStack(spacing: Spacing.sm) {
-                BTAdaptiveToolReadout(label: "题", value: "\(vm.sessionResults.count)", size: .compact)
-                divider
-                BTAdaptiveToolReadout(label: "均差",
-                          value: vm.sessionResults.isEmpty
-                              ? "—" : String(format: "%.1fmm", vm.sessionMeanAbsMM),
-                          size: .compact)
-                if let hist = vm.historicalMeanAbsMM {
-                    divider
-                    BTAdaptiveToolReadout(label: "历史", value: String(format: "%.1fmm", hist),
-                              size: .compact)
-                }
-                if !vm.limiter.isPremium {
-                    divider
-                    BTAdaptiveToolReadout(label: "剩余", value: "\(vm.limiter.remainingToday)",
-                              size: .compact)
-                }
-            }
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
-            .foregroundStyle(.btText)
-            .padding(.horizontal, Spacing.md)
-            .padding(.vertical, Spacing.sm)
-            .background(Color.btSurface, in: Capsule())
-
-            Spacer()
+        ViewThatFits(in: .horizontal) {
+            statsRow
+            ScrollView(.horizontal) { statsRow }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, Spacing.lg)
         .padding(.top, Spacing.xs)
         .padding(.bottom, Spacing.sm)
+    }
+
+    private var statsRow: some View {
+        HStack(spacing: Spacing.sm) {
+            BTAdaptiveToolReadout(label: language.text(.ghostQuestions), value: "\(vm.sessionResults.count)", size: .compact)
+            divider
+            BTAdaptiveToolReadout(label: language.text(.ghostMean),
+                      value: vm.sessionResults.isEmpty
+                          ? "—" : String(format: "%.1fmm", vm.sessionMeanAbsMM),
+                      size: .compact)
+            if let hist = vm.historicalMeanAbsMM {
+                divider
+                BTAdaptiveToolReadout(label: language.text(.historySegment), value: String(format: "%.1fmm", hist),
+                          size: .compact)
+            }
+            if !vm.limiter.isPremium {
+                divider
+                BTAdaptiveToolReadout(label: language.text(.quizLeft), value: "\(vm.limiter.remainingToday)",
+                          size: .compact)
+            }
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
+        .foregroundStyle(.btText)
+        .padding(.horizontal, Spacing.md)
+        .padding(.vertical, Spacing.sm)
+        .background(Color.btSurface, in: Capsule())
+        .fixedSize(horizontal: true, vertical: false)
     }
 
     private var divider: some View {
@@ -297,20 +303,21 @@ struct AimPointTrainingView: View {
     private var promptCard: some View {
         VStack(spacing: Spacing.md) {
             if let q = vm.question {
-                Text("切角 θ = \(Int(q.angleDegrees))° · 向\(q.cutsRight ? "右" : "左")切")
+                Text(q.cutPrompt(in: language))
+                    .multilineTextAlignment(.center)
                     .font(.system(size: 22, weight: .heavy, design: .rounded))
                     .foregroundStyle(.btText)
-                Text("向\(q.cutsRight ? "右" : "左")切 = 目标球向\(q.cutsRight ? "右" : "左")移动，母球应打目标球\(q.cutsRight ? "左" : "右")侧。拖动假想球，使红色瞄准点符合该切角，然后提交")
+                Text(q.guide(in: language))
                     .font(.btFootnote)
                     .foregroundStyle(.btText)
                     .multilineTextAlignment(.center)
 
-                Text(String(format: "当前偏移 %.1f mm", vm.userOffsetMM))
+                Text(language.ghostMillimeters(.ghostCurrentOffset, vm.userOffsetMM))
                     .font(.system(size: 14, design: .monospaced))
                     .foregroundStyle(.btText)
                     .accessibilityIdentifier("aimPointDiagram.offset")
 
-                Button("提交瞄准点") { vm.submit() }
+                Button(language.text(.ghostSubmit)) { vm.submit() }
                     .buttonStyle(BTAdaptiveToolActionStyle(isPrimary: true))
             }
         }
@@ -323,18 +330,19 @@ struct AimPointTrainingView: View {
     private var resultCard: some View {
         VStack(spacing: Spacing.md) {
             if let last = vm.lastError, let q = vm.question {
-                Text(String(format: "误差 %@%.1f mm",
-                            last.errorMM >= 0 ? "+" : "", last.errorMM))
+                Text(last.errorReadout(in: language))
+                    .multilineTextAlignment(.center)
                     .font(.system(size: 26, weight: .heavy, design: .rounded))
                     .monospacedDigit()
                     .foregroundStyle(ratingColor(abs(last.errorMM)))
 
-                Text(String(format: "正确偏移 %.1f mm · 你的偏移 %.1f mm",
-                            vm.correctOffsetMM(for: q), vm.userOffsetMM))
+                Text(language.ghostComparison(correct: vm.correctOffsetMM(for: q), user: vm.userOffsetMM))
+                    .multilineTextAlignment(.center)
                     .font(.btFootnote)
                     .foregroundStyle(.btText)
 
-                Text(last.errorMM >= 0 ? "瞄薄了一点（偏移偏大）" : "瞄厚了一点（偏移偏小）")
+                Text(last.guidance(offset: vm.userOffsetMM, in: language))
+                    .multilineTextAlignment(.center)
                     .font(.btCaption)
                     .foregroundStyle(.btText)
             }
@@ -342,7 +350,7 @@ struct AimPointTrainingView: View {
             if vm.limiter.isLimitReached {
                 BTAdaptiveToolLimitGate(compact: true) { showSubscription = true }
             } else {
-                Button("下一题") { vm.nextQuestion() }
+                Button(language.text(.sceneQuizNext)) { vm.nextQuestion() }
                     .buttonStyle(BTAdaptiveToolActionStyle(isPrimary: true))
             }
         }
@@ -468,4 +476,40 @@ private struct AimPointDragFigure: View {
             .environmentObject(SubscriptionManager.shared)
     }
     .preferredColorScheme(.dark)
+}
+
+extension AimPointTrainingViewModel.Question {
+    func cutPrompt(in language: CueLanguage) -> String {
+        language.text(cutsRight ? .ghostRightCut : .ghostLeftCut)
+            .replacingOccurrences(of: "{value}", with: String(Int(angleDegrees)))
+    }
+
+    func guide(in language: CueLanguage) -> String {
+        language.text(cutsRight ? .ghostRightGuide : .ghostLeftGuide)
+    }
+}
+
+extension AimPointTrainingViewModel.RoundResult {
+    func errorReadout(in language: CueLanguage) -> String {
+        language.ghostMillimeters(.ghostError, errorMM, signed: true)
+    }
+
+    func guidance(offset: Double, in language: CueLanguage) -> String {
+        if offset < 0 { return language.text(.historyAimWrongSide) }
+        if errorMM == 0 { return language.text(.quizExact) }
+        return language.text(errorMM > 0 ? .ghostTooThin : .ghostTooFull)
+    }
+}
+
+extension CueLanguage {
+    func ghostMillimeters(_ key: Key, _ value: Double, signed: Bool = false) -> String {
+        let prefix = signed && value >= 0 ? "+" : ""
+        return text(key).replacingOccurrences(of: "{value}", with: prefix + String(format: "%.1f", value))
+    }
+
+    func ghostComparison(correct: Double, user: Double) -> String {
+        text(.ghostCompare)
+            .replacingOccurrences(of: "{correct}", with: String(format: "%.1f", correct))
+            .replacingOccurrences(of: "{user}", with: String(format: "%.1f", user))
+    }
 }

@@ -1,4 +1,6 @@
 import XCTest
+import SwiftUI
+import UIKit
 import SwiftData
 @testable import CuePhys
 
@@ -276,4 +278,214 @@ final class TrainingReadProjectionTests: XCTestCase {
         XCTAssertEqual(history.primaryCategory(for: realMixed), .fundamentals)
     }
 
+}
+
+extension TrainingReadProjectionTests {
+    private func insightsWeek() -> TrainingStatisticsAccumulator {
+        TrainingStatisticsAccumulator(ownerKey: "a", start: calendar.startOfDay(for: date(21)),
+            previousStart: calendar.startOfDay(for: date(14)), now: date(27), range: .week,
+            calendar: calendar, categoryMapping: [:])
+    }
+
+    func testInsightsVolumeAndComparableMoves() throws {
+        var stats = insightsWeek()
+        for value in [
+            row("drill", day: 14, minutes: 15, drills: [
+                entry("up", made: 12, target: 20), entry("down", made: 15, target: 20),
+                entry("small", made: 0, target: 19), entry("changed", made: 1, target: 20)]),
+            row("drill", day: 21, minutes: 80, drills: [
+                entry("up", made: 17, target: 20), entry("down", made: 14, target: 20),
+                entry("small", made: 20, target: 20), entry("changed", made: 20, target: 20, units: ["局"])]),
+            row("cognitive", day: 21, minutes: 30), row("drill", day: 22, minutes: 15, manual: true),
+            row("tool", day: 23, minutes: 40), row("drill", day: 24, minutes: 5),
+            row("drill", day: 27, minutes: 50, owner: "b"), row("drill", day: 28, minutes: 100)
+        ] { stats.add(TrainingStatisticsRecord(value)) }
+        let report = stats.result(), info = report.insights
+        XCTAssertEqual(report.totalDurationMinutes, 130)
+        XCTAssertEqual(report.previousDurationMinutes, 15)
+        XCTAssertEqual(info.buckets.map { $0.cognitive.minutes + $0.table.minutes }, report.durationBars.map(\.minutes))
+        XCTAssertEqual(info.buckets.first?.dayCount, 1)
+        XCTAssertEqual(info.buckets.first?.sets, 8)
+        XCTAssertEqual(info.peakMinutes, 110)
+        XCTAssertEqual(info.longest, 2)
+        XCTAssertEqual(info.tools.minutes, 40)
+        XCTAssertEqual(info.manual.minutes, 15)
+        XCTAssertEqual(info.gain?.key.drill, "up")
+        XCTAssertEqual(info.gain?.change, 25)
+        XCTAssertEqual(info.loss?.change, -5)
+        XCTAssertEqual(info.categories["combined"]?.parts["局"]?.target, 20)
+        XCTAssertEqual(info.categories["combined"]?.moves.count, 4)
+    }
+
+    func testInsightsCognitiveCohortsAndPocketTrend() throws {
+        var stats = insightsWeek()
+        let group = "瞄准点 · 2D · 独立"
+        stats.add(answer(day: 15, error: 3, cohort: group))
+        for day in 21...25 { stats.add(answer(day: day, error: 2, cohort: group)) }
+        stats.add(answer(day: 26, error: nil, cohort: group))
+        stats.add(answer(day: 26, error: 20, cohort: group, first: false))
+        stats.add(answer(day: 26, error: 10, cohort: group, owner: "b"))
+        stats.add(answer(day: 27, error: 1, cohort: "瞄准点 · 2D · 辅助"))
+        stats.add(answer(day: 28, error: 30, cohort: group))
+        let report = stats.result().insights
+        let groups = try XCTUnwrap(report.quizzes["aimPoint2D"])
+        let quiz = try XCTUnwrap(groups.first)
+        XCTAssertEqual(groups.count, 2)
+        XCTAssertEqual(report.questions, 7)
+        XCTAssertTrue(quiz.independent)
+        XCTAssertEqual(quiz.total, 6)
+        XCTAssertEqual(quiz.unit, "mm")
+        XCTAssertEqual(quiz.measured, 5)
+        XCTAssertEqual(quiz.correct, 5)
+        XCTAssertEqual(quiz.average, 2)
+        XCTAssertEqual(quiz.previous, 3)
+        XCTAssertEqual(quiz.corner, [2])
+        XCTAssertTrue(quiz.side.isEmpty)
+        XCTAssertEqual(quiz.ranges.last?.sampleCount, 6)
+    }
+
+    func testLatestFiftyAnswersAreGroupedAfterTrimming() throws {
+        let values = (0..<51).map { index -> TrainingCognitiveAnswer in
+            let base = answer(day: 21, error: Double(index))
+            return .init(key: base.key, sessionID: nil, date: base.date.addingTimeInterval(Double(index)),
+                quizType: base.quizType, firstAnswer: true, measurementError: base.measurementError,
+                measurementUnit: base.measurementUnit, measurementThreshold: base.measurementThreshold,
+                cohort: base.cohort, pocketType: base.pocketType, angle: base.angle, hasMetadata: true,
+                projectTitle: nil, observedViews: [])
+        }
+        var stats = insightsWeek()
+        for value in values.reversed() { stats.add(value) }
+        let group = try XCTUnwrap(stats.result().insights.quizzes["aimPoint2D"]?.first)
+        XCTAssertEqual(group.total, 51)
+        XCTAssertEqual(group.corner.first, 3)
+        XCTAssertEqual(group.corner.last, 48)
+        XCTAssertEqual(group.corner.count, 10)
+        let all = TrainingReadProjection.cognitive(values, ownerKey: "a", start: nil, quizType: nil, cohort: nil)
+        XCTAssertEqual(all.cornerTrend.count, 11)
+    }
+
+    func testInsightsSimulationUsesScoredSamplesAndPreservesTimeWhenScoreUnavailable() throws {
+        var stats = insightsWeek()
+        func simulation(_ detail: String, _ facts: TrainingSimulationFacts?, scored: Int? = nil,
+                        kind: String = "simulatedAccuracy", state: TrainingSummaryState = .recorded) throws {
+            let r = row(kind, day: 24, minutes: 7)
+            let value = TrainingRecordSummary(key: r.key, sourceRevision: r.sourceRevision, kind: kind,
+                state: state, sourceDate: r.sourceDate, reportingDate: r.reportingDate,
+                historyDayDate: r.historyDayDate, historySortDate: r.historySortDate,
+                durationMinutes: 7, title: r.title, measurement: nil,
+                simulation: .init(detail: detail, activeMinutes: nil, facts: facts, scoredCount: scored),
+                origin: r.origin, drills: [])
+            stats.add(try JSONDecoder().decode(TrainingStatisticsRecord.self, from: JSONEncoder().encode(value)))
+        }
+        try simulation("10题 · 进球 7", .accuracy(10, made: 7))
+        try simulation("2题 · 进球 2", .accuracy(2, made: 2))
+        try simulation("旧记录", nil)
+        try simulation("10题 · 进球 4", .accuracy(10, made: 5))
+        try simulation("", nil, state: .draft)
+        try simulation("", nil, state: .unreadable)
+        try simulation("已练5题 · 防守均分 80.0", .defense(5, mean: 80), scored: 2, kind: "defensePractice")
+        try simulation("已练3题 · 防守均分 50.0", .defense(3, mean: 50), scored: 1, kind: "defensePractice")
+        let report = stats.result(), info = report.insights
+        let accuracy = try XCTUnwrap(info.simulations["simulatedAccuracy"])
+        XCTAssertEqual(report.totalDurationMinutes, 0)
+        XCTAssertEqual(info.simulated.minutes, 42)
+        XCTAssertEqual(info.unreadable, 1)
+        XCTAssertEqual(accuracy.missing, 2)
+        XCTAssertEqual(accuracy.results[.accuracy]?.mean, 0.75)
+        XCTAssertEqual(info.simulations["defensePractice"]?.results[.defense]?.mean, 70)
+    }
+}
+
+extension TrainingReadProjectionTests {
+    /// Annual high-volume fixture. Exercise the native view with no changes to the app's data store.
+    @MainActor func testAnnualInsightsLargeNumbersAndCompactWidth() async throws {
+        let now = date(27), start = calendar.date(byAdding: .year, value: -1, to: now)!
+        let prior = calendar.date(byAdding: .year, value: -1, to: start)!
+        let categories = DrillCategory.allCases
+        let mapping = Dictionary(uniqueKeysWithValues: categories.map { ($0.rawValue, $0.rawValue) })
+        var stats = TrainingStatisticsAccumulator(ownerKey: "a", start: calendar.startOfDay(for: start),
+            previousStart: calendar.startOfDay(for: prior), now: now, range: .year,
+            calendar: calendar, categoryMapping: mapping)
+        let names = ["直线停球", "长台准度", "低杆回拉", "薄球分离角", "三库走位", "定距控力", "翻袋练习", "连续清台"]
+        let types = ["scene3D", "scene2D", "table2D", "geometric", "aimPoint2D", "aimPoint3D", "aimPoint"]
+        for day in 0..<652 {
+            let current = day < 326
+            let stamp = calendar.date(byAdding: .day, value: -((day % 326) + (day % 326) / 9),
+                                     to: current ? now : calendar.date(byAdding: .day, value: -366, to: now)!)!
+            let moves = categories.enumerated().map { index, category in
+                TrainingDrillReadSummary(id: UUID(), drillID: category.rawValue, title: names[index],
+                    orderIndex: index, sets: 4, made: 140 - index * 10 + (current ? 4 - index : 0), target: 160,
+                    units: ["球"], hasPositiveTarget: true, uniformTarget: 40, firstUnit: "球")
+            }
+            for kind in ["drill", "cognitive"] {
+                let value = TrainingRecordSummary(key: .init(ownerKey: "a", id: UUID()), sourceRevision: UUID(),
+                    kind: kind, state: .recorded, sourceDate: stamp, reportingDate: .instant(stamp),
+                    historyDayDate: .instant(stamp), historySortDate: .instant(stamp),
+                    durationMinutes: kind == "drill" ? (current ? 190 : 150) + day % 15 : 16,
+                    title: "训练", measurement: nil, simulation: nil, origin: .init(),
+                    drills: kind == "drill" ? moves : [])
+                stats.add(TrainingStatisticsRecord(value))
+            }
+            guard current else { continue }
+            for index in 0..<50 {
+                let type = types[index % types.count], mm = type.hasPrefix("aimPoint")
+                stats.add(TrainingCognitiveAnswer(key: .init(ownerKey: "a", id: UUID()), sessionID: nil,
+                    date: stamp.addingTimeInterval(Double(index)), quizType: type, firstAnswer: true,
+                    measurementError: Double((day + index) % 10) / 2, measurementUnit: mm ? "mm" : "°",
+                    measurementThreshold: mm ? 2 : 3, cohort: type + " · v1 · " + (index < 35 ? "独立" : "辅助"),
+                    pocketType: PocketType.corner.rawValue, angle: Double((index + day) % 90),
+                    hasMetadata: true, projectTitle: nil, observedViews: []))
+            }
+        }
+        let report = stats.result()
+        XCTAssertEqual(report.trainingDays, 326)
+        XCTAssertEqual(report.durationBars.count, 13)
+        XCTAssertEqual(report.durationBars.map(\.minutes).reduce(0,+), report.totalDurationMinutes)
+        XCTAssertGreaterThan(report.totalDurationMinutes, 60_000)
+        XCTAssertEqual(report.categoryScores.count, 8)
+        XCTAssertEqual(report.categoryScores.first?.target, 52_160)
+        XCTAssertEqual(report.insights.questions, 16_300)
+        XCTAssertEqual(report.insights.quizzes.count, 7)
+        XCTAssertEqual(report.insights.quizzes["scene3D"]?.first?.corner.count, 10)
+        XCTAssertNotNil(report.insights.gain)
+        XCTAssertNotNil(report.insights.loss)
+        for width: CGFloat in [320, 402] {
+            let view = StatisticsDashboard(report: report, period: .constant(.year), ready: true,
+                                           ownerKey: "a", isActive: true)
+                .environment(AppRouter())
+                .frame(width: width, height: 1150)
+                .background(Color.btBG)
+                .environment(\.cueLanguage, .simplified)
+                .environment(\.colorScheme, width == 320 ? .light : .dark)
+            // ImageRenderer omits the UIKit-backed ScrollView. Mount the real
+            // hierarchy and draw it at its requested size after layout instead.
+            let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+            let window = UIWindow(windowScene: scene)
+            let root = UIViewController()
+            window.rootViewController = root
+            window.isHidden = false
+            defer { window.isHidden = true; window.rootViewController = nil }
+            let host = UIHostingController(rootView: view)
+            root.addChild(host)
+            root.view.addSubview(host.view)
+            host.didMove(toParent: root)
+            host.safeAreaRegions = []
+            host.view.frame = CGRect(x: 0, y: 0, width: width, height: 1150)
+            host.view.layoutIfNeeded()
+            try await Task.sleep(for: .milliseconds(300))
+            host.view.layoutIfNeeded()
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = 2
+            let image = UIGraphicsImageRenderer(bounds: host.view.bounds, format: format).image { _ in
+                host.view.drawHierarchy(in: host.view.bounds, afterScreenUpdates: true)
+            }
+            XCTAssertEqual(image.size.width, width)
+            let bytes = try XCTUnwrap(image.pngData())
+            XCTAssertGreaterThan(bytes.count, 30_000, "A flat background cannot be used as layout evidence")
+            let shot = XCTAttachment(data: bytes, uniformTypeIdentifier: "public.png")
+            shot.name = "statistics-annual-\(Int(width))"
+            shot.lifetime = .keepAlways
+            add(shot)
+        }
+    }
 }

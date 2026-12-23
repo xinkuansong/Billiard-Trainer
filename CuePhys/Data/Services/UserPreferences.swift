@@ -81,6 +81,20 @@ enum RenderFrameRate: Int, CaseIterable, Identifiable {
     case fps30 = 30, fps60 = 60, fps120 = 120
     var id: Int { rawValue }
     var displayName: String { "\(rawValue) 帧" }
+
+    // Keep the 120 Hz mode and its saved value for a future release.
+    var isSelectable: Bool { self != .fps120 }
+    var effective: Self { isSelectable ? self : .fps60 }
+}
+
+/// One preference across all room styles. Keep the original bright entry for upgrades.
+enum RoomMainLight: String, CaseIterable {
+    case on, off
+
+    static let preferenceKey = "roomMainLight.v1"
+    static func selected(in defaults: UserDefaults = .standard) -> Self {
+        Self(rawValue: defaults.string(forKey: preferenceKey) ?? "") ?? .on
+    }
 }
 
 enum RoomStyle: String, CaseIterable, Identifiable {
@@ -94,7 +108,7 @@ enum RoomStyle: String, CaseIterable, Identifiable {
         switch self {
         case .tournament: "灰色吸音墙 · 炭灰地毯"
         case .walnut: "温润木饰面 · 暖灰地毯"
-        case .eastern: "深木格栅 · 素灰墙面"
+        case .eastern: "深木饰面 · 素灰墙面"
         }
     }
     var previewName: String { "RoomStyle_" + rawValue + ".jpg" }
@@ -165,6 +179,9 @@ final class UserPreferences: ObservableObject {
         didSet { defaults.set(appearanceMode.rawValue, forKey: "appearanceMode") }
     }
 
+    @Published var roomMainLight: RoomMainLight {
+        didSet { defaults.set(roomMainLight.rawValue, forKey: RoomMainLight.preferenceKey) }
+    }
     @Published var roomStyle: RoomStyle {
         didSet { defaults.set(roomStyle.rawValue, forKey: RoomStyle.preferenceKey) }
     }
@@ -189,8 +206,18 @@ final class UserPreferences: ObservableObject {
         didSet { defaults.set(cueStyle.rawValue, forKey: CueStyle.preferenceKey) }
     }
 
-    @Published var renderFrameRate: RenderFrameRate {
-        didSet { defaults.set(renderFrameRate.rawValue, forKey: "renderFrameRate") }
+    @Published var breakCueStyle: BreakCueStyle {
+        didSet { defaults.set(breakCueStyle.rawValue, forKey: BreakCueStyle.preferenceKey) }
+    }
+
+    @Published private var storedRenderFrameRate: RenderFrameRate
+    var renderFrameRate: RenderFrameRate {
+        get { storedRenderFrameRate.effective }
+        set {
+            guard newValue.isSelectable else { return }
+            storedRenderFrameRate = newValue
+            defaults.set(newValue.rawValue, forKey: "renderFrameRate")
+        }
     }
 
     // Training music and shot effects are independent device preferences.
@@ -290,13 +317,15 @@ final class UserPreferences: ObservableObject {
         let modeRaw = defaults.string(forKey: "appearanceMode") ?? AppearanceMode.system.rawValue
         self.appearanceMode = AppearanceMode(rawValue: modeRaw) ?? .system
 
+        self.roomMainLight = .selected(in: defaults)
         self.roomStyle = RoomStyle(rawValue: defaults.string(forKey: RoomStyle.preferenceKey) ?? "") ?? .tournament
         self.showsTableSights = defaults.object(forKey: "showsTableSights.v1") as? Bool ?? true
         self.clothColor = ClothColor.selected(in: defaults)
         self.tableStyle = TableStyle(rawValue: defaults.string(forKey: TableStyle.preferenceKey) ?? "") ?? .defaultStyle
         self.ballStickerStyle = BallStickerStyle.selected(in: defaults)
         self.cueStyle = CueStyle.selected(in: defaults)
-        self.renderFrameRate = RenderFrameRate(rawValue: defaults.integer(forKey: "renderFrameRate")) ?? .fps60
+        self.breakCueStyle = BreakCueStyle.selected(in: defaults)
+        self.storedRenderFrameRate = RenderFrameRate(rawValue: defaults.integer(forKey: "renderFrameRate")) ?? .fps60
 
         self.backgroundMusicEnabled = (defaults.object(forKey: "backgroundMusicEnabled") as? Bool) ?? false
 

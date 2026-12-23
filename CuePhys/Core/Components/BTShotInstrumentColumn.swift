@@ -14,6 +14,7 @@ import UIKit
 /// 量程由调用方传入（场景页一律 `ShotTuning.velocityRange` 单一真源；
 /// 球形生成器开球力度用自己的 `powerRange`）。
 struct BTShotInstrumentColumn: View {
+    @Environment(\.cueLanguage) private var language
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -43,7 +44,18 @@ struct BTShotInstrumentColumn: View {
     /// Opt-in fixed travel length; the rest of the instrument keeps its intrinsic size.
     var fixedPowerBarHeight: CGFloat? = nil
     /// Visible compact ruler width; the shell keeps six points of padding on each side.
-    var powerLabel: String = "力度"
+    var powerLabel: String?
+    private var compactPowerLabel: String {
+        if powerControlName == .layoutCueSpeed { return language.text(.tableCueSpeedShort) }
+        if powerControlName == .layoutPower, powerLabel == nil { return language.text(.libraryPower) }
+        return displayedPowerLabel
+    }
+    private var displayedPowerLabel: String {
+        // Older authoring hosts still supply a literal label without the semantic control key.
+        if let powerLabel, powerControlName == .layoutPower { return powerLabel }
+        return language.text(powerControlName)
+    }
+    var powerControlName: CueLanguage.Key = .layoutPower
     var compactPowerBarWidth: CGFloat = 28
     /// Compact spin entry diameter; other hosts retain the original 44-point button.
     var compactSpinButtonDiameter: CGFloat = 44
@@ -81,16 +93,17 @@ struct BTShotInstrumentColumn: View {
                                    minHeight: compact ? compactSpinButtonDiameter : 44)
                             .background { BTHUDControlBackground(shape: Circle(), normal: compact ? HUDStyle.controlBackground : .clear) }
                             .overlay(Circle().stroke(compact ? HUDStyle.hairline : .clear, lineWidth: 1))
-                        if compact { Text("击球点").font(.btMicro).foregroundStyle(.btTextSecondary) }
+                        if compact { Text(language.text(language == .english ? .tableTipShort : .layoutTipPosition)).font(.btMicro).foregroundStyle(.btTextSecondary) }
                     }
                     .opacity(onSpinTap == nil ? HUDStyle.chipTextDisabledOpacity : 1)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(BTHUDPressStyle())
-                .accessibilityLabel("打点")
+                .accessibilityLabel(language.text(.tableTipPoint))
+                .accessibilityValue(SpinDisplay.readout(spinX: spinX, spinY: spinY, words: language.tipWords))
                 .accessibilityIdentifier("shotStage.spinEntry")
                 .disabled(onSpinTap == nil || isDisabled || !spinTapEnabled)
-                .freeControlItem("shot.spin", name: "击球点")
+                .freeControlItem("shot.spin", key: .layoutTipPosition)
             }
 
             VStack(spacing: 6) {
@@ -111,7 +124,7 @@ struct BTShotInstrumentColumn: View {
             }
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("shotStage.powerShell")
-            .freeControlItem("shot.power", name: powerLabel)
+            .freeControlItem("shot.power", key: powerControlName)
             // Measure the untouched slot, so moving this ruler never moves cameras.
             .anchorPreference(key: BTPowerShellBoundsKey.self, value: .bounds) {
                 reportsPowerShellBounds ? $0 : nil
@@ -119,13 +132,13 @@ struct BTShotInstrumentColumn: View {
         }
         .opacity(isDisabled ? 0.5 : 1)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("打点与\(powerLabel)")
+        .accessibilityLabel(language.text(.tableTipPower).replacingOccurrences(of: "{power}", with: displayedPowerLabel))
         .accessibilityIdentifier("shotStage.instrument")
     }
 
     private var powerReadout: some View {
         VStack(spacing: 0) {
-            Text(compact ? powerLabel : PowerDisplay.name(velocity))
+            Text(compact ? compactPowerLabel : PowerDisplay.name(velocity, words: language.powerWords))
                 .font(compact ? .btMicro : HUDStyle.labelFontCompact)
                 .foregroundStyle(HUDStyle.labelColor)
             Text(String(format: isReadOnly && !compact ? "%.1f" : "%.2f", velocity))
@@ -216,7 +229,7 @@ struct BTShotInstrumentColumn: View {
         }
         .onDisappear { finishPowerDrag(commit: false) }
         .accessibilityElement()
-        .accessibilityLabel(powerLabel)
+        .accessibilityLabel(displayedPowerLabel)
         .accessibilityValue(String(format: isReadOnly && !compact ? "%.1f" : "%.2f", velocity))
         .accessibilityIdentifier("shotStage.powerBar")
         .disabled(isDisabled || isReadOnly)
@@ -310,14 +323,72 @@ struct BTShotInstrumentColumn: View {
     return Host()
 }
 
+/// A touch remains owned until lift or system cancellation, including a slide outside.
+private struct PocketPreviewTouch: UIViewRepresentable {
+    var changed: (Bool) -> Void
+
+    final class Surface: UIControl {
+        var changed: ((Bool) -> Void)?
+        override func beginTracking(_ touch: UITouch, with event: UIEvent?) -> Bool {
+            changed?(true)
+            return true
+        }
+        override func endTracking(_ touch: UITouch?, with event: UIEvent?) { changed?(false) }
+        override func cancelTracking(with event: UIEvent?) { changed?(false) }
+    }
+
+    func makeUIView(context: Context) -> Surface {
+        let surface = Surface()
+        surface.isExclusiveTouch = true
+        return surface
+    }
+    func updateUIView(_ view: Surface, context: Context) { view.changed = changed }
+}
+
+/// The visible ball and its announced pocket, never a guessed or upcoming shot.
+struct PocketPreviewLine: Equatable {
+    let ball: SIMD3<Float>
+    let pocketIndex: Int
+    let nodeID: ObjectIdentifier
+
+    @MainActor init?(node: SCNNode?, pocketIndex: Int) {
+        guard let node, !node.isHidden, (0..<6).contains(pocketIndex) else { return nil }
+        let p = node.position
+        ball = .init(p.x, p.y, p.z)
+        nodeID = ObjectIdentifier(node)
+        self.pocketIndex = pocketIndex
+    }
+}
+
+@MainActor
+struct PocketPreviewControl {
+    let held: Binding<Bool>
+    let line: PocketPreviewLine?
+    let begin: (PocketPreviewLine) -> Bool
+}
+
+extension View {
+    func pocketPreviewShield(_ held: Bool) -> some View {
+        overlay {
+            if held {
+                Color.clear.contentShape(Rectangle()).ignoresSafeArea().onTapGesture { }
+                    .accessibilityHidden(true)
+            }
+        }
+    }
+}
+
 /// Shared explicit player poses; icons keep accessible names and active state.
 struct ShotPlayerCameraButtons: View {
+    @Environment(\.cueLanguage) private var language
     var controlSpacing: CGFloat = Spacing.sm
     @ObservedObject var rig: CameraRig
     var isEnabled: Bool
     var temporaryTopDownActive = false
     var onTemporaryTopDownBegan: (() -> Void)? = nil
     var onTemporaryTopDownEnded: (() -> Void)? = nil
+    var pocketPreview: PocketPreviewControl? = nil
+    @Environment(\.scenePhase) private var scenePhase
     var observationOnly = false
     var observationTargetAvailable = true
     var firstPersonAvailable = true
@@ -327,10 +398,12 @@ struct ShotPlayerCameraButtons: View {
 
     var body: some View {
         VStack(spacing: controlSpacing) {
-            Color.clear.frame(width: 44, height: 44)
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
-            cameraButton(label: "临时俯视", id: "shotCamera.temporaryTopDown",
+            if pocketPreview == nil {
+                Color.clear.frame(width: 44, height: 44)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+            cameraButton(key: .layoutOverhead, id: "shotCamera.temporaryTopDown",
                          selected: temporaryTopDownActive, action: {
                 if temporaryTopDownActive { onTemporaryTopDownEnded?() }
                 else { onTemporaryTopDownBegan?() }
@@ -339,24 +412,68 @@ struct ShotPlayerCameraButtons: View {
             }
             .disabled(!temporaryTopDownActive && (!temporaryTopDownAvailable || rig.p01RollingShot != nil))
             .onDisappear { onTemporaryTopDownEnded?() }
-            cameraButton(label: observationOnly ? "第三人称观察" : "第三人称", id: "shotCamera.thirdPerson",
+            if let pocketPreview { pocketPreviewButton(pocketPreview) }
+            cameraButton(key: observationOnly ? .layoutObserve : .layoutThirdPerson, id: "shotCamera.thirdPerson",
                          selected: !temporaryTopDownActive && !rig.overviewControlSelected && rig.playerView == .thirdPerson,
                          action: { onSelect(.thirdPerson) }) {
                 BTPlayerViewGlyph(pose: .standing).frame(width: 28, height: 28)
             }
             .disabled(temporaryTopDownActive || !thirdPersonAvailable || (observationOnly && !observationTargetAvailable))
-            cameraButton(label: "第一人称瞄准", id: "shotCamera.firstPerson",
+            cameraButton(key: .layoutFirstPerson, id: "shotCamera.firstPerson",
                          selected: !temporaryTopDownActive && rig.playerView == .firstPerson,
                          action: { onSelect(.firstPerson) }) {
                 BTPlayerViewGlyph(pose: .aiming).frame(width: 28, height: 28)
             }
-            .disabled(temporaryTopDownActive || observationOnly || !firstPersonAvailable)
-            .accessibilityHint(observationOnly || !firstPersonAvailable ? "当前没有可用的沿杆机位" : "")
+            .disabled(temporaryTopDownActive || !permitsFirstPerson)
+            .accessibilityHint(permitsFirstPerson ? "" : language.text(.tableUnavailableView))
         }
         .accessibilityElement(children: .contain)
     }
 
-    private func cameraButton<Icon: View>(label: String, id: String, selected: Bool,
+    private var permitsFirstPerson: Bool { !observationOnly && firstPersonAvailable }
+
+    private func pocketPreviewButton(_ control: PocketPreviewControl) -> some View {
+        let eligible = scenePhase == .active && !temporaryTopDownActive && rig.canPreviewPocket
+            && (rig.playerView == .thirdPerson || (rig.playerView == .firstPerson && isEnabled && permitsFirstPerson))
+        let line = eligible ? control.line : nil
+        let enabled = line != nil
+        let pocketPreviewHeld = control.held.wrappedValue
+        func finish(cancel: Bool) {
+            if control.held.wrappedValue { control.held.wrappedValue = false }
+            rig.endPocketPreview(cancel: cancel)
+        }
+        return Image(systemName: "scope")
+            .font(.btHeadline)
+            .btHUDActionContent()
+            .frame(width: 44, height: 44)
+            .background { BTHUDControlBackground(shape: Circle(), selected: pocketPreviewHeld) }
+            .overlay(Circle().stroke(HUDStyle.hairline, lineWidth: HUDStyle.hairlineWidth))
+            .foregroundStyle(.white)
+            .opacity(enabled ? 1 : 0.4)
+            .overlay {
+                PocketPreviewTouch { down in
+                    if down {
+                        guard let line, !control.held.wrappedValue else { return }
+                        control.held.wrappedValue = control.begin(line)
+                    } else if control.held.wrappedValue {
+                        finish(cancel: false)
+                    }
+                }
+                .allowsHitTesting(enabled || pocketPreviewHeld)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityDirectTouch()
+            .accessibilityLabel(language.text(.layoutPocketPreview))
+            .accessibilityValue(language.text(pocketPreviewHeld ? .tableCameraSelected : .tableCameraNotSelected))
+            .accessibilityIdentifier("shotCamera.pocketPreview")
+            .disabled(!enabled)
+            .freeControlItem("camera.pocketPreview", key: .layoutPocketPreview)
+            .onChange(of: line) { _, _ in finish(cancel: true) }
+            .onDisappear { finish(cancel: true) }
+    }
+
+    private func cameraButton<Icon: View>(key: CueLanguage.Key, id: String, selected: Bool,
                                          action: @escaping () -> Void,
                                          @ViewBuilder icon: () -> Icon) -> some View {
         Button(action: action) {
@@ -370,10 +487,10 @@ struct ShotPlayerCameraButtons: View {
         .buttonStyle(BTHUDPressStyle())
         .foregroundStyle(.white)
         .disabled(!isEnabled)
-        .accessibilityLabel(label)
-        .accessibilityValue(selected ? "已选中" : "未选中")
+        .accessibilityLabel(language.text(key))
+        .accessibilityValue(selected ? language.text(.tableCameraSelected) : language.text(.tableCameraNotSelected))
         .accessibilityIdentifier(id)
-        .freeControlItem(id.replacingOccurrences(of: "shotCamera.", with: "camera."), name: label)
+        .freeControlItem(id.replacingOccurrences(of: "shotCamera.", with: "camera."), key: key)
     }
 }
 

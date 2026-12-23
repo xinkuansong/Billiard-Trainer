@@ -1,8 +1,16 @@
 import SwiftUI
 import SceneKit
 
+extension CueLanguage {
+    func tableBallName(_ key: String) -> String {
+        if key == PositionPlayBall.cueKey { return text(.tableCueBall) }
+        guard let number = PositionPlayBall.number(for: key) else { return key }
+        return text(.tableNumberedBall).replacingOccurrences(of: "{number}", with: String(number))
+    }
+}
+
 struct BTBallPaletteHint: ViewModifier {
-    static let text = "点击球库中的球，或将球拖到桌上。"
+    static let text = CueLanguage.simplified.text(.tablePaletteHint)
 
     private enum Phase { case otherBoard, unavailable, ready }
     let onTableKeys: [String]
@@ -60,6 +68,21 @@ enum BTBallPaletteMetrics {
 
     static func slotHeight(for diameter: CGFloat) -> CGFloat {
         max(minimumHitSize, diameter + 2)
+    }
+}
+
+/// The page's inventory semantics stay fixed while input is temporarily locked.
+struct BTBallPaletteState {
+    enum Mode { case remaining, placement }
+    let isOnTable: Bool
+    let showsSelection: Bool
+    let opacity: Double
+
+    init(_ mode: Mode, onTable: Bool, selected: Bool = false, preparingBreak: Bool = false) {
+        isOnTable = onTable
+        showsSelection = onTable && selected && !preparingBreak
+        let bright = mode == .remaining ? onTable : !onTable
+        opacity = bright || showsSelection ? 1 : BTBallPaletteMetrics.dimmedOpacity
     }
 }
 
@@ -175,6 +198,7 @@ private struct BTPaletteBallModelView: UIViewRepresentable {
 /// Single palette slot with tap + drag-to-place. Used by pages whose bottom
 /// chrome is not a full-width G8 bar (e.g. Extraction confirm strip).
 struct BTBallPaletteToken: View {
+    @Environment(\.cueLanguage) private var language
     let key: String
     var ballDiameter: CGFloat = BTBallPaletteMetrics.regularDiameter
     var isOnTable: Bool
@@ -201,11 +225,11 @@ struct BTBallPaletteToken: View {
             .frame(width: slot, height: slot)
             .contentShape(Rectangle())
             .opacity(isDragging ? BTBallPaletteMetrics.dimmedOpacity
-                     : (isOnTable ? BTBallPaletteMetrics.dimmedOpacity : 1))
+                     : BTBallPaletteState(.placement, onTable: isOnTable).opacity)
             .accessibilityElement()
             .accessibilityIdentifier("paletteBall_\(key)")
-            .accessibilityLabel(key == PositionPlayBall.cueKey ? "母球" : "\(key.replacingOccurrences(of: "_", with: ""))号球")
-            .accessibilityValue(isOnTable ? "在桌上" : "未在桌上")
+            .accessibilityLabel(language.tableBallName(key))
+            .accessibilityValue(language.text(isOnTable ? .tableOn : .tableOff))
             .accessibilityAddTraits(.isButton)
             .accessibilityAction { onTap() }
             .onTapGesture(perform: onTap)
@@ -327,7 +351,7 @@ struct BTDecorativeBallPalette: View {
     var ballDiameter: CGFloat = BTBallPaletteMetrics.regularDiameter
     var libraryWidth: CGFloat
     var keys: [String] = PositionPlayBall.allKeys
-    /// Opacity per key (e.g. target ball = 1, others = 0.25).
+    /// Opacity resolved by the host for each key.
     var opacityForKey: (String) -> Double
 
     private var columnWidth: CGFloat {
@@ -364,16 +388,14 @@ struct BTDecorativeBallPalette: View {
 
 // MARK: - Reference palette (FreePlay: tap only, no drag)
 
-/// FreePlay-style remaining-ball reference: dim on-table balls, tap to pulse
+/// Remaining-ball reference: dim absent balls, tap to pulse
 /// or show a page message — no drag-to-place.
 struct BTReferenceBallPalette: View {
+    @Environment(\.cueLanguage) private var language
     var ballDiameter: CGFloat = BTBallPaletteMetrics.regularDiameter
     var libraryWidth: CGFloat
     var keys: [String] = PositionPlayBall.allKeys
     var isOnTable: (String) -> Bool
-    /// On-table opacity (FreePlay uses 0.28); off-table uses `availableOpacity`.
-    var onTableOpacity: Double = 0.28
-    var availableOpacity: Double = 0.85
     var onTap: (String, Bool /* onTable */) -> Void
 
     private var columnWidth: CGFloat {
@@ -406,9 +428,9 @@ struct BTReferenceBallPalette: View {
                                                      lineWidth: BTBallPaletteMetrics.faceStrokeWidth))
                             .frame(width: slotHeight, height: slotHeight)
                             .contentShape(Rectangle())
-                            .opacity(onTable ? onTableOpacity : availableOpacity)
+                            .opacity(BTBallPaletteState(.remaining, onTable: onTable).opacity)
                             .accessibilityElement()
-                            .accessibilityLabel(key)
+                            .accessibilityLabel(language.tableBallName(key))
                             .accessibilityIdentifier("paletteBall_\(key)")
                             .onTapGesture { onTap(key, onTable) }
                     } else {

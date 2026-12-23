@@ -643,3 +643,90 @@ extension CustomFormationUITests {
         row.tap()
     }
 }
+
+extension CustomFormationUITests {
+    func testFormationLanguagesKeepBuiltInSelectionAndEditorTools() throws {
+        for (code, title, selected, draw, distance) in [
+            ("zh-Hans", "4443球形", "已选", "直线", "量距离"),
+            ("zh-Hant", "4443 球形", "已選取", "直線", "量距離"),
+            ("en", "4443 layout", "Selected", "Straight line", "Measure distance")
+        ] {
+            let args = ["-forcePremium", "-3dDrag.probe", "-freeLayout.ephemeral", "-v50.inMemoryStore",
+                        "-customFormation.owner=ui-\(UUID())", "-app.language.v1", code, "-deeplink.customFormation"]
+            func record(_ page: String) {
+                let name = "language-formation-\(code)-\(page)"
+                let image = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+                image.name = name
+                let tree = XCTAttachment(string: app.debugDescription)
+                tree.name = name + "-tree"
+                for item in [image, tree] { item.lifetime = .keepAlways; add(item) }
+            }
+            app = .launchClean(extraArgs: args)
+            let row = app.buttons["formation.builtin.B4443000-0000-4000-8000-000000000001"]
+            ready(row)
+            XCTAssertTrue(row.label.contains(title), row.label)
+            row.tap()
+            XCTAssertEqual(row.value as? String, selected)
+            record("list")
+            app.buttons["formation.start"].tap()
+            ready(app.buttons["dailyClearance.strike"])
+            count(15)
+            XCTAssertEqual(app.descendants(matching: .any)["formation.title"].firstMatch.label, title)
+            record("practice")
+            app.terminate()
+            app = .launchClean(extraArgs: args)
+            let create = app.buttons["formation.new"]
+            ready(create)
+            if !create.isHittable { app.swipeUp() }
+            create.tap()
+            ready(app.buttons["paletteBall__1"])
+            let tools = app.descendants(matching: .any)
+            XCTAssertEqual(tools["formation.tool.line"].firstMatch.label, draw)
+            XCTAssertEqual(tools["formation.tool.distance"].firstMatch.label, distance)
+            assertLanes(["formation.edit.save"])
+            record("editor")
+            app.terminate()
+        }
+    }
+}
+
+extension CustomFormationUITests {
+    func testFormationCopyUsesMenuLanguageAndStaysNamedAfterRelaunch() throws {
+        for (code, command, duplicate, firstName, secondName) in [
+            ("zh-Hans", "复制到我的球形", "复制", "L型球形 副本", "L型球形 副本 副本"),
+            ("zh-Hant", "複製到我的球形", "複製", "L 型球形 副本", "L 型球形 副本 副本"),
+            ("en", "Copy to my layouts", "Duplicate", "L-shaped layout copy", "L-shaped layout copy copy")
+        ] {
+            let args = ["-forcePremium", "-freeLayout.ephemeral", "-v50.inMemoryStore",
+                        "-customFormation.owner=ui-\(UUID())", "-deeplink.customFormation"]
+            app = .launchClean(extraArgs: args + ["-app.language.v1", code])
+            let builtIn = app.buttons["formation.templateMenu.B1115000-0000-4000-8000-000000000002"]
+            ready(builtIn)
+            builtIn.tap()
+            let copyCommand = app.buttons[command].firstMatch
+            ready(copyCommand)
+            copyCommand.tap()
+            let entries = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "formation.template."))
+            let first = entries.firstMatch
+            ready(first)
+            XCTAssertTrue(first.label.contains(firstName), first.label)
+            let originalID = first.identifier
+            let menuID = originalID.replacingOccurrences(of: "formation.template.", with: "formation.templateMenu.")
+            app.buttons[menuID].tap()
+            let secondCommand = app.buttons[duplicate].firstMatch
+            ready(secondCommand)
+            secondCommand.tap()
+            let another = entries.matching(NSPredicate(format: "identifier != %@", originalID)).firstMatch
+            ready(another)
+            XCTAssertTrue(another.label.contains(secondName), another.label)
+            let secondID = another.identifier
+            XCTAssertEqual(entries.count, 2)
+            app.terminate()
+            app = .launchClean(extraArgs: args + ["-app.language.v1", code == "en" ? "zh-Hant" : "en"])
+            ready(app.buttons[originalID])
+            XCTAssertTrue(app.buttons[originalID].label.contains(firstName))
+            XCTAssertTrue(app.buttons[secondID].label.contains(secondName))
+            app.terminate()
+        }
+    }
+}

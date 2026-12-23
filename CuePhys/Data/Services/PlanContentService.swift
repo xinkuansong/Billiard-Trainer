@@ -149,7 +149,7 @@ struct PlanStage: Codable, Identifiable {
     }
 }
 
-struct PlanLesson: Codable, Identifiable {
+struct PlanLesson: Codable, Identifiable, Equatable {
     let id: String
     let order: Int
     let title: String
@@ -190,7 +190,7 @@ struct PlanSession: Codable, Identifiable {
     }
 }
 
-struct SessionPhase: Codable, Identifiable {
+struct SessionPhase: Codable, Identifiable, Equatable {
     var id: String { type }
     let type: String          // warmup | focused | combined | review | ritual
     let durationMinutes: Int
@@ -225,7 +225,7 @@ struct SessionPhase: Codable, Identifiable {
     }
 }
 
-struct PlanDrillRef: Codable, Identifiable {
+struct PlanDrillRef: Codable, Identifiable, Equatable {
     var id: String { drillId }
     let drillId: String
     /// 计划只存强度系数，实际球数在激活训练时由 drill `sets.perFormation` 解析（v31 R4，契约 §6.6）。

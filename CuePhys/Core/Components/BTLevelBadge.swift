@@ -15,6 +15,7 @@ enum DrillLevel: String, Codable, CaseIterable {
 }
 
 struct BTLevelBadge: View {
+    @Environment(\.cueLanguage) private var language
     let level: DrillLevel
     /// When true, use white label on black 45% fill (same family as grid-card feature capsules).
     /// Default `false` preserves list / light-card appearance.
@@ -23,7 +24,7 @@ struct BTLevelBadge: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        Text("\(level.rawValue) \(displayNameOverride ?? level.displayName)")
+        Text("\(level.rawValue) \(displayNameOverride ?? language.libraryLevel(level))")
             .font(.btCaption2)
             .padding(.horizontal, Spacing.sm)
             .padding(.vertical, Spacing.xs)

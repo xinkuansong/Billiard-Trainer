@@ -673,3 +673,33 @@ extension BankPracticeTests {
         XCTAssertEqual(vm.record?.attempts.count, 1)
     }
 }
+
+extension BankPracticeTests {
+    func testBankCopyKeepsTargetPocketAndStoredFailure() throws {
+        for count in BankConfiguration.availableRailCounts {
+            for pocket in BankPocketType.allCases {
+                XCTAssertEqual(CueLanguage.simplified.bankTask(count: count, pocket: pocket),
+                               "\(count)库翻\(pocket.title) · 目标球按指定库序进入标记袋")
+                let message = CueLanguage.english.bankTask(count: count, pocket: pocket)
+                XCTAssertTrue(message.hasPrefix("\(count)-rail bank"))
+                XCTAssertTrue(message.contains(pocket == .middle ? "side pocket" : "corner pocket"))
+                XCTAssertTrue(CueLanguage.traditional.bankTask(count: count, pocket: pocket)
+                    .contains(pocket == .middle ? "中袋" : "角袋"))
+            }
+        }
+        let failures: [BankJudgement.Failure] = [.incomplete, .scratch, .firstContact, .secondContact,
+                                                  .jaw, .railCount, .railOrder, .pocket]
+        for failure in failures {
+            let encoded = try JSONEncoder().encode(failure)
+            XCTAssertEqual(CueLanguage.simplified.bankOutcome(previous: true, failure: failure),
+                           "上杆：" + failure.rawValue + " · 失败")
+            for language in [CueLanguage.english, .traditional] {
+                let message = language.bankOutcome(previous: false, failure: failure)
+                XCTAssertTrue(message.hasPrefix(language == .english ? "This shot: Failed" : "這一桿："), message)
+                XCTAssertFalse(message.contains("{"), message)
+            }
+            XCTAssertEqual(try JSONDecoder().decode(BankJudgement.Failure.self, from: encoded), failure)
+        }
+        XCTAssertEqual(CueLanguage.simplified.bankOutcome(previous: false, failure: nil), "本杆：按指定库序进袋 · 成功")
+    }
+}

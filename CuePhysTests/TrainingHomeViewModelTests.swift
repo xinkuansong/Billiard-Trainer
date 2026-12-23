@@ -478,6 +478,55 @@ final class TrainingHomeViewModelTests: XCTestCase {
         print("[W2-EVIDENCE] official plan \(plan.id) 首条：\(session.drills[0].volumeText)")
     }
 
+    #if DEBUG
+    func test_officialSuggestion_localizesLayoutTotalsAndKeepsPilotDose() async throws {
+        let plan = try XCTUnwrap(PlanContentService.decodePlanFromBundle(id: "plan_beginner"))
+        let context = makeContext()
+        let active = try PlanProgressService.activateOfficialPlan(
+            plan, ownerKey: CurrentOwnerContext.shared.ownerKey, context: context
+        )
+        let english = CuePlanText.resolve(planID: plan.id, language: .english)
+        let traditional = CuePlanText.resolve(planID: plan.id, language: .traditional)
+        XCTAssertFalse(english.isFallback)
+        XCTAssertFalse(traditional.isFallback)
+        let source = try bundledDrill("drill_c022")
+        let layouts = try XCTUnwrap(source.sets.perFormation).count
+        XCTAssertGreaterThan(layouts, 1)
+        for suffix in ["02.lesson01", "02.lesson02", "02.lesson03", "03.lesson01"] {
+            let lesson = "plan_beginner.stage\(suffix)"
+            active.currentLessonId = lesson
+            try context.save()
+            let vm = TrainingHomeViewModel()
+            await vm.load(context: context)
+            let session = try XCTUnwrap(vm.todaySession)
+            XCTAssertEqual(session.lessonID, lesson)
+            if suffix == "03.lesson01" {
+                let unavailable = CuePlanText.load(language: .english) { _ in Data() }
+                XCTAssertTrue(unavailable.isFallback)
+                XCTAssertFalse(session.drills.isEmpty)
+                for item in session.drills {
+                    XCTAssertEqual(item.suggestionVolume(lessonID: lesson, plan: english, language: .english),
+                                   "\(item.setCount) sets · \(item.totalBalls) shots")
+                    XCTAssertEqual(item.suggestionVolume(lessonID: lesson, plan: unavailable, language: .english),
+                                   item.volumeText)
+                }
+                continue
+            }
+            let item = try XCTUnwrap(session.drills.first { $0.drillId == source.id })
+            let balls = item.plannedSets.reduce(0) { $0 + $1.targetBalls }
+            let raw = "\(layouts) 球形 · 共 \(balls) 球"
+            XCTAssertEqual(item.suggestionVolume(lessonID: lesson, plan: english, language: .english),
+                           "\(layouts) layouts · \(balls) shots")
+            XCTAssertEqual(item.suggestionVolume(lessonID: lesson, plan: traditional, language: .traditional),
+                           "\(layouts) 種球形 · \(balls) 球")
+            XCTAssertEqual(item.suggestionVolume(lessonID: lesson, plan: .resolve(planID: plan.id, language: .simplified),
+                                                 language: .simplified), raw)
+            XCTAssertEqual(item.volumeText, raw)
+            XCTAssertEqual(item.nameZh, source.nameZh)
+        }
+    }
+    #endif
+
     func test_freeTrainingToday_isMergedAsSupplementalDrill() async throws {
         let planned = try bundledDrill("drill_c013")
         let free = try bundledDrill("drill_c069")
@@ -508,6 +557,9 @@ final class TrainingHomeViewModelTests: XCTestCase {
         XCTAssertEqual(supplemental.nameZh, free.nameZh)
         XCTAssertEqual(supplemental.phaseZh, "自由训练")
         XCTAssertEqual(supplemental.volumeText, "1 × 10")
+        XCTAssertNil(supplemental.suggestedDose)
+        XCTAssertEqual(supplemental.suggestionVolume(lessonID: nil, plan: .resolve(planID: "", language: .english),
+                                                    language: .english), supplemental.volumeText)
         XCTAssertTrue(supplemental.isCompleted)
     }
 

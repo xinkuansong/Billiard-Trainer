@@ -311,6 +311,7 @@ final class SceneTrainingLifecycleTests: XCTestCase {
         var generator = SceneTrainingGenerator(seed:15)
         vm.startTest(questions:try generator.batch(.init()))
         for index in 0..<15 {
+            XCTAssertEqual(vm.questionIndex, index)
             vm.openAnswerInput(); vm.userInput = "20"; vm.submitAnswer(); vm.submitAnswer()
             try await waitForSave { vm.isSaving }
             XCTAssertEqual(vm.phase,.showingResult)
@@ -322,7 +323,11 @@ final class SceneTrainingLifecycleTests: XCTestCase {
         vm.openAnswerInput(); vm.userInput = "20"; vm.submitAnswer()
         XCTAssertEqual(vm.phase,.showingResult)
         XCTAssertEqual(vm.run.firstAnswers.count,15); XCTAssertEqual(limiter.questionsUsedToday,0)
+        let finalQuestion = try XCTUnwrap(vm.run.current?.id)
         vm.advanceToNext(); XCTAssertTrue(vm.testFinished)
+        XCTAssertEqual(vm.questionIndex, 14)
+        XCTAssertEqual(vm.run.current?.id, finalQuestion)
+        XCTAssertEqual(vm.run.firstAnswers.count, 15)
     }
 
     func testAimHintStickyAndQuotaKeepsResultWithoutMovingBalls() async throws {
@@ -436,3 +441,66 @@ final class SceneTrainingLifecycleTests: XCTestCase {
 
 
 }
+
+#if DEBUG
+extension SceneTrainingRulesTests {
+    func testSceneQuizLanguagesKeepOrderedCoverageFirstAnswersAndFailures() throws {
+        var run = SceneTrainingRun()
+        run.coveredCueBands = [.long, .short, .middle]
+        run.coveredPocketBands = [.long, .short]
+        run.reusedBankPool = true
+        run.assistance = ["graphical"]
+        run.record(error: 3, signedError: -3, angle: 28)
+        run.record(error: 0, signedError: 0, angle: 28)
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        let baseline = try encoder.encode(run)
+        XCTAssertEqual(run.coverage(in: .simplified), run.coverage)
+        XCTAssertEqual(run.coverage(in: .english),
+                       "Cue to object ball · Short/Medium/Long / Object ball to pocket · Short/Long · Matching layouts sampled again")
+        XCTAssertTrue(run.coverage(in: .traditional).hasSuffix("已重新抽取符合條件的球形"))
+        for language in CueLanguage.allCases {
+            for key in [CueLanguage.Key.sceneQuizPrepare, .sceneQuizLimit, .multiQuotaFailed] {
+                XCTAssertEqual(language.sceneQuizGenerationMessage(CueLanguage.simplified.text(key)), language.text(key))
+            }
+            XCTAssertEqual(language.sceneQuizGenerationMessage("未知情况"), "未知情况")
+            XCTAssertEqual(language.sceneQuizAssistance(!run.assistance.isEmpty), language.text(.sceneQuizAssisted))
+            let metrics = SceneTrainingMetrics(samples: run.firstAnswers, unit: "°")
+            XCTAssertEqual(metrics.rate, "100.0%")
+            XCTAssertEqual(metrics.mean, "3.0°")
+            XCTAssertEqual(run.firstAnswers.count, 1)
+            XCTAssertEqual(try encoder.encode(run), baseline)
+        }
+    }
+
+    func testSceneAimLanguagesKeepSideGradeBoundariesAndInvalidDirections() throws {
+        for (mm, straight, label, grade) in [
+            (0.049, false, "Error", "Perfect"), (0.05, false, "Thin", "Perfect"),
+            (-0.5, false, "Thick", "Perfect"), (0.5001, true, "Left", "Very good"),
+            (-1.0, true, "Right", "Very good"), (1.0001, false, "Thin", "Good"),
+            (-2.0, false, "Thick", "Good"), (2.0001, false, "Thin", "Fair"),
+            (-5.0, false, "Thick", "Fair"), (5.0001, false, "Thin", "Poor")
+        ] {
+            let score = SceneAimScore(status: .valid, millimetres: mm, straight: straight)
+            let initial = score
+            let result = try XCTUnwrap(score.displayDeviation(in: .english))
+            XCTAssertEqual(result.label, label)
+            XCTAssertEqual(result.value, abs(mm) < 0.05 ? "0.0mm" : String(format: "%.1fmm", abs(mm)))
+            XCTAssertEqual(score.displayGrade(in: .english), grade)
+            XCTAssertEqual(score.displayGrade(in: .simplified), score.grade)
+            XCTAssertTrue(score.resultMessage(in: .traditional).contains(result.value))
+            XCTAssertEqual(score, initial)
+        }
+        for (status, key) in [(SceneAimScore.Status.backwards, CueLanguage.Key.historyAimBackwards),
+                              (.wrongSide, .historyAimWrongSide), (.missesTarget, .historyAimMiss)] {
+            let score = SceneAimScore(status: status, millimetres: nil, straight: false)
+            for language in CueLanguage.allCases {
+                XCTAssertNil(score.displayDeviation(in: language))
+                XCTAssertEqual(score.displayGrade(in: language), language.text(.practicePoor))
+                XCTAssertTrue(score.resultMessage(in: language).contains(language.text(key)))
+                XCTAssertFalse(score.resultMessage(in: language).contains("mm"))
+            }
+        }
+    }
+}
+#endif

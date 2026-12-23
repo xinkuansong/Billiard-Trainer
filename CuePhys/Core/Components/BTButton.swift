@@ -4,6 +4,7 @@ import SwiftUI
 
 enum BTButtonStyle {
     case primary
+    case wrappingPrimary
     case secondary
     case text
     case destructive
@@ -19,6 +20,8 @@ extension BTButtonStyle: ButtonStyle {
         switch self {
         case .primary:
             PrimaryButtonBody(configuration: configuration)
+        case .wrappingPrimary:
+            PrimaryButtonBody(configuration: configuration, wraps: true)
         case .secondary:
             SecondaryButtonBody(configuration: configuration)
         case .text:
@@ -41,13 +44,23 @@ extension BTButtonStyle: ButtonStyle {
 
 private struct PrimaryButtonBody: View {
     let configuration: ButtonStyleConfiguration
+    var wraps = false
 
-    var body: some View {
-        configuration.label
+    @ViewBuilder
+    private var sizedLabel: some View {
+        let label = configuration.label
             .font(.btHeadline)
             .foregroundStyle(.white)
             .frame(maxWidth: .infinity)
-            .frame(height: 52)
+        if wraps {
+            label.fixedSize(horizontal: false, vertical: true).frame(minHeight: 52)
+        } else {
+            label.frame(height: 52)
+        }
+    }
+
+    var body: some View {
+        sizedLabel
             .background(configuration.isPressed ? Color.btPrimary.opacity(0.8) : Color.btPrimary)
             .clipShape(RoundedRectangle(cornerRadius: BTRadius.sm))
             .scaleEffect(configuration.isPressed ? 0.98 : 1)

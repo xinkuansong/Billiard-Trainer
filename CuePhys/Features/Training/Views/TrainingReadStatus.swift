@@ -2,6 +2,7 @@ import SwiftUI
 
 /// The rest of the page remains usable while an old local store is prepared.
 struct TrainingReadStatus: View {
+    @Environment(\.cueLanguage) private var language
     let isPending: Bool
     let failed: Bool
     var hasUsableContent: Bool = false
@@ -17,7 +18,7 @@ struct TrainingReadStatus: View {
     var body: some View {
         if surface == .inline {
             Button(action: retry) {
-                Text("训练记录暂时无法更新，轻点重试")
+                Text(language.text(.recordsRetry))
                     .font(.btCaption)
                     .foregroundStyle(.btTextSecondary)
                     .frame(maxWidth: .infinity, minHeight: 44)
@@ -27,7 +28,7 @@ struct TrainingReadStatus: View {
                 .accessibilityIdentifier("trainingRead.retry")
         } else if surface == .loading {
             ProgressView()
-                .accessibilityLabel("正在加载记录")
+                .accessibilityLabel(language.text(.recordsLoading))
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, Spacing.xs)
                 .accessibilityIdentifier("trainingRead.pending")

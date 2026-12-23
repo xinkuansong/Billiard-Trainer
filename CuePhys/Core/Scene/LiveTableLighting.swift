@@ -185,7 +185,7 @@ final class LiveTableLighting {
               m.value(forKey: "bakedRailAO") is SCNMaterialProperty,
               var mods = m.shaderModifiers, mods[.lightingModel] == nil,
               mods[.geometry].map(LiveClothProgram.hash) == geometry,
-              mods[.fragment].map(LiveClothProgram.hash) == "8449d0ddec2486902b2df5cb8be079ff03832aeec8235754b4ba834cfe0c9b4e",
+              mods[.fragment].map(LiveClothProgram.hash) == "ba5b3948531afa1fa71f81a3f2e880a68579798ed7a07d73b9eb76f3051b1822",
               let source = mods[.surface], let slots = contact.boundSlots(for: m),
               slots.elementsEqual(nodes, by: { $0 === $1 }),
               let next = LiveClothProgram.make(from: source, filtering: filtering) else { return nil }

@@ -48,12 +48,23 @@ final class CustomPlanBuilderViewModel: ObservableObject {
     @Published var name: String = ""
     @Published var drillItems: [CustomDrillItem] = []
     @Published var showDrillPicker = false
-    @Published var saveError: String?
+    enum SaveIssue: Equatable {
+        case ownerChanged
+        case incomplete
+        case storage
+        case addDrill(ProContentAccess.Failure)
+        case access(ProContentAccess.Failure)
+        case addToToday(ProContentAccess.Failure?)
+    }
+    @Published var saveError: SaveIssue?
 
     /// D-v43-3：周次不再暴露给 UI；落库冻写 1，仅供内部进位。
     private static let frozenSessionsPerWeek = 1
 
     let editingPlanId: UUID?
+    // Creation and scheduling are separate writes. If only scheduling fails,
+    // a retry in this same editor must keep the ID from the successful write.
+    private var savedForSchedulingID: UUID?
     private let ownerKey = CurrentOwnerContext.shared.ownerKey
     private let access: ProContentAccess
 
@@ -101,7 +112,7 @@ final class CustomPlanBuilderViewModel: ObservableObject {
     func addDrill(_ content: DrillContent) {
         guard !drillItems.contains(where: { $0.drillId == content.id }) else { return }
         do { try access.requireDrills([content.id]) }
-        catch { saveError = error.localizedDescription; return }
+        catch { saveError = .addDrill(error as? ProContentAccess.Failure ?? .unavailable); return }
         // 默认遍数 = 1（完整剂量，位置全覆盖）。
         drillItems.append(Self.makeItem(
             drillId: content.id,
@@ -177,20 +188,26 @@ final class CustomPlanBuilderViewModel: ObservableObject {
         )
     }
 
+    func saveForScheduling(context: ModelContext) -> UUID? {
+        guard let id = save(context: context) else { return nil }
+        savedForSchedulingID = id
+        return id
+    }
+
     /// Saves plan and returns the saved plan's UUID for activation, or nil on failure.
     func save(context: ModelContext) -> UUID? {
         let context = ModelContext(context.container); context.autosaveEnabled = false
-        guard ownerKey == CurrentOwnerContext.shared.ownerKey else { saveError = "账号已切换，请重新打开模版"; return nil }
+        guard ownerKey == CurrentOwnerContext.shared.ownerKey else { saveError = .ownerChanged; return nil }
         saveError = nil
         let trimmedName = name.trimmingCharacters(in: .whitespaces)
         guard !trimmedName.isEmpty, !drillItems.isEmpty else {
-            saveError = "请填写模版名称并至少添加一个训练项目"
+            saveError = .incomplete
             return nil
         }
 
         do {
             let ownerKey = CurrentOwnerContext.shared.ownerKey
-            if let existingId = editingPlanId {
+            if let existingId = editingPlanId ?? savedForSchedulingID {
                 let descriptor = FetchDescriptor<CustomPlan>(
                     predicate: #Predicate { $0.ownerKey == ownerKey && $0.id == existingId }
                 )
@@ -206,6 +223,9 @@ final class CustomPlanBuilderViewModel: ObservableObject {
                     try context.saveTrainingChanges()
                     return existing.id
                 }
+                // A stale edit must not recreate a template removed in another context.
+                saveError = .access(.unavailable)
+                return nil
             }
 
             try access.requireDrills(drillItems.map(\.drillId))
@@ -217,10 +237,10 @@ final class CustomPlanBuilderViewModel: ObservableObject {
             try context.saveTrainingChanges()
             return plan.id
         } catch let error as ProContentAccess.Failure {
-            saveError = error.localizedDescription
+            saveError = .access(error)
             return nil
         } catch {
-            saveError = "保存失败，请确认设备存储空间充足后重试"
+            saveError = .storage
             return nil
         }
     }
@@ -241,7 +261,7 @@ final class CustomPlanBuilderViewModel: ObservableObject {
             try context.saveTrainingChanges()
         } catch {
             if saveError == nil {
-                saveError = "保存失败，请确认设备存储空间充足后重试"
+                saveError = .storage
             }
             throw error
         }

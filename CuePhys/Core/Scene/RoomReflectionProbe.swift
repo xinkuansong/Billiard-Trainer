@@ -8,10 +8,10 @@ import UIKit
 /// (`v62World`) for every reflected ray that missed the cloth and the light
 /// panels. Once the baked training room became the visible surroundings, that
 /// grey gradient no longer matched anything on screen and read as a milky film
-/// over the balls. The probe renders the installed room into an equirectangular
+/// over the balls. The probe renders the calibrated room into an equirectangular
 /// radiance map (from the table centre at ball height) and projects its upper
 /// hemisphere to 9 SH coefficients, so glossy reflection and diffuse ambient
-/// both come from the same room the player sees. Cloth reflection and the two
+/// stay independent of the decorative light switch. Cloth reflection and the two
 /// light panels stay analytic (they are per-ball exact already).
 ///
 /// Only ball materials consume the probe; cloth, rails, cue, leather and room
@@ -382,12 +382,12 @@ final class RoomReflectionProbe {
                              completion: @escaping (RoomReflectionProbe?) -> Void) {
         precondition(Thread.isMainThread)
         if let probe = cached(for: inputs) { completion(probe); return }
-        guard let input = prepareBake(scene: scene, style: inputs.room) else { completion(nil); return }
+        guard let snapshot = captureBake(scene: scene, style: inputs.room) else { completion(nil); return }
         cacheLock.lock()
         let generation = cacheGeneration
         cacheLock.unlock()
         bakeQueue.async {
-            let probe = autoreleasepool { cached(for: inputs) ?? bake(input: input) }
+            let probe = autoreleasepool { cached(for: inputs) ?? bake(input: snapshot.assemble()) }
             if usesPrefilteredReflection { _ = probe?.prefiltered() }
             cacheLock.lock()
             let valid = generation == cacheGeneration
@@ -434,7 +434,25 @@ final class RoomReflectionProbe {
 
     /// Capture on the live scene's owning thread. The worker only sees these copies.
     static func prepareBake(scene: AngleTrainingScene, style: RoomStyle) -> BakeInput? {
+        captureBake(scene: scene, style: style)?.assemble()
+    }
+
+    /// Keep USD import and legacy image decoding on the bake queue for interactive entry.
+    /// The snapshot holds the immutable carpet pattern and ceiling image, without live materials.
+    private struct Snapshot {
+        let input: BakeInput
+        let textures: BakedTrainingRoom.ReflectionTextures
+
+        func assemble() -> BakeInput {
+            let source = BakedTrainingRoom.reflectionSource(style: input.style, textures: textures)
+            input.scene.rootNode.insertChildNode(source, at: 0)
+            return input
+        }
+    }
+
+    private static func captureBake(scene: AngleTrainingScene, style: RoomStyle) -> Snapshot? {
         guard let room = scene.rootNode.childNode(withName: "reference_room", recursively: false) else { return nil }
+        let textures = BakedTrainingRoom.ReflectionTextures(room: room)
         let centre = SCNVector3(0, scene.surfaceY + AngleSceneCalculator.ballRadius, 0)
 
         let bakeScene = SCNScene()
@@ -473,8 +491,10 @@ final class RoomReflectionProbe {
                         // The approved brightness is a display mapping, not extra
                         // emitted light. Preserve the original reflection bake.
                         if var modifiers = result.shaderModifiers, let fragment = modifiers[.fragment] {
-                            modifiers[.fragment] = fragment.replacingOccurrences(
-                                of: MobileReferenceLighting.trainingBrightnessFragment, with: "")
+                            modifiers[.fragment] = fragment
+                                .replacingOccurrences(of: MobileReferenceLighting.greenBedArgument, with: "")
+                                .replacingOccurrences(of: MobileReferenceLighting.greenBedFragment, with: "")
+                                .replacingOccurrences(of: MobileReferenceLighting.trainingBrightnessFragment, with: "")
                             result.shaderModifiers = modifiers
                         }
                         // Hiding ball geometry alone leaves their analytic shadows.
@@ -492,16 +512,14 @@ final class RoomReflectionProbe {
             }
             return copy
         }
-        let roomCopy = copyStaticNode(room)
-        roomCopy.isHidden = false
-        bakeScene.rootNode.addChildNode(roomCopy)
         let tableCopy = scene.tableNode.map(copyStaticNode)
         if let tableCopy { bakeScene.rootNode.addChildNode(tableCopy) }
         for light in scene.rootNode.childNodes where light.light != nil {
             bakeScene.rootNode.addChildNode(copyStaticNode(light))
         }
 
-        return BakeInput(scene: bakeScene, table: tableCopy, centre: centre, style: style)
+        let input = BakeInput(scene: bakeScene, table: tableCopy, centre: centre, style: style)
+        return Snapshot(input: input, textures: textures)
     }
 
     static func bake(scene: AngleTrainingScene, style: RoomStyle,

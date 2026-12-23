@@ -6,6 +6,70 @@ import SwiftUI
 
 @MainActor
 final class TableAppearanceTests: XCTestCase {
+    #if DEBUG
+    func testReplayFrameReadoutLocalizesIdleWithoutChangingDiagnostics() {
+        let readout = TableFPSReadoutState()
+        readout.publish("FPS · 静止")
+        for (language, prefix, idle) in [
+            (CueLanguage.english, "Frame rate, ", "FPS · Idle"),
+            (.traditional, "畫面更新率，", "FPS · 靜止"),
+            (.simplified, "渲染帧率，", "FPS · 静止")
+        ] {
+            let result = language.replayFrameReadout(readout.text)
+            XCTAssertEqual(result.text, idle)
+            XCTAssertEqual(result.label, prefix + idle)
+            for sample in ["— FPS", "59 FPS", "120 FPS"] {
+                let active = language.replayFrameReadout(sample)
+                XCTAssertEqual(active.text, sample)
+                XCTAssertEqual(active.label, prefix + sample)
+            }
+            XCTAssertEqual(readout.text, "FPS · 静止")
+        }
+    }
+
+    func testRoomPreviewUpdatesPosterLanguageInPlace() async throws {
+        func preview(_ language: CueLanguage) -> some View {
+            AppearanceCombinationPreview(label: "Preview", identifier: "appearance.preview", showsRoomOverview: true)
+                .environment(\.cueLanguage, language)
+        }
+        func embedded(_ view: UIView) -> SCNView? {
+            if let sceneView = view as? SCNView { return sceneView }
+            return view.subviews.lazy.compactMap { embedded($0) }.first
+        }
+        let host = UIHostingController(rootView: preview(.english))
+        let window = try XCTUnwrap(UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }.flatMap(\.windows).first(where: \.isKeyWindow))
+        host.view.frame = CGRect(x: 0, y: 0, width: 370, height: 236.8)
+        window.addSubview(host.view)
+        defer { host.view.removeFromSuperview() }
+        var first: AngleTrainingScene?
+        for language in [CueLanguage.english, .traditional, .simplified] {
+            if first != nil { host.rootView = preview(language) }
+            host.view.layoutIfNeeded()
+            for _ in 0..<60 {
+                if let scene = embedded(host.view)?.scene as? AngleTrainingScene,
+                   scene.sceneDisplayLanguage == language { break }
+                try await Task.sleep(nanoseconds: 50_000_000)
+            }
+            let view = try XCTUnwrap(embedded(host.view))
+            let scene = try XCTUnwrap(view.scene as? AngleTrainingScene)
+            XCTAssertEqual(scene.sceneDisplayLanguage, language)
+            if let first { XCTAssertTrue(first === scene) } else { first = scene }
+            XCTAssertFalse(view.rendersContinuously)
+            let gallery = try XCTUnwrap(scene.rootNode.childNode(withName: "room_posters", recursively: true))
+            XCTAssertEqual(gallery.childNodes.count, 8)
+            for poster in gallery.childNodes {
+                let glyphs = poster.childNodes.filter { $0.geometry is SCNText }
+                XCTAssertEqual(glyphs.count, 2)
+                for node in glyphs {
+                    let key = try XCTUnwrap(node.name.flatMap { CueLanguage.Key(rawValue: $0) })
+                    XCTAssertEqual((node.geometry as? SCNText)?.string as? String, language.text(key))
+                }
+            }
+        }
+    }
+    #endif
+
     func testCombinationPreviewFrustumStaysInsideRoom() async throws {
         let host = UIHostingController(rootView:
             AppearanceCombinationPreview(label: "预览", identifier: "appearance.preview"))

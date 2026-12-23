@@ -1,5 +1,25 @@
 import Foundation
 
+/// A break finish is selected independently of the playing cue and its tip size.
+enum BreakCueStyle: String, CaseIterable, Identifiable {
+    case ember, obsidian, aurora, thunder, polar
+    static let preferenceKey = "breakCueStyle.v1"
+    var id: String { rawValue }
+    var resourceName: String {
+        switch self {
+        case .ember: "Cue_break"
+        case .obsidian: "Cue_breakObsidian"
+        case .aurora: "Cue_breakAurora"
+        case .thunder: "Cue_breakThunder"
+        case .polar: "Cue_breakPolar"
+        }
+    }
+
+    static func selected(in defaults: UserDefaults = .standard) -> Self {
+        Self(rawValue: defaults.string(forKey: preferenceKey) ?? "") ?? .ember
+    }
+}
+
 enum CueKind: String, CaseIterable, Identifiable {
     case small, large
     var id: String { rawValue }

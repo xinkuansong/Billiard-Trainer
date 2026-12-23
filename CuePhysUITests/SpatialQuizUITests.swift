@@ -8,7 +8,12 @@ final class SpatialQuizUITests: XCTestCase {
     override func tearDown() { app?.terminate();XCUIDevice.shared.orientation = .portrait }
     private func element(_ id:String)->XCUIElement { app.descendants(matching:.any).matching(identifier:id).firstMatch }
     private func ready(_ e:XCUIElement) {
-        XCTAssertEqual(XCTWaiter.wait(for:[XCTNSPredicateExpectation(predicate:NSPredicate(format:"exists == true AND hittable == true AND enabled == true"),object:e)],timeout:60),.completed,e.debugDescription)
+        // Avoid repeated full AX descriptions during the shot animation on iOS 17.
+        let target = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            e.exists && e.isEnabled && !e.frame.isEmpty && e.isHittable
+        }, object: app)
+        let result = XCTWaiter.wait(for: [target], timeout: 60)
+        XCTAssertEqual(result, .completed, e.debugDescription)
     }
     private func probe(_ id:String)->[String:Any] {
         let text=element(id == "masseJump" ? id+".previewProbe" : id+".probe").value as? String ?? "{}"
@@ -53,11 +58,14 @@ final class SpatialQuizUITests: XCTestCase {
         if result != .completed { capture("camera-"+mode+"-failed") }
         XCTAssertEqual(result,.completed,observed)
     }
-    private func open(_ title:String,id:String,reference:Bool,miss:Bool=false,search:Bool=true,premium:Bool=true,benchmark:String?=nil,extra:[String]=[],beforeStart:(()->Void)?=nil) {
+    private func open(_ title:String,id:String,reference:Bool,miss:Bool=false,search:Bool=true,premium:Bool=true,benchmark:String?=nil,extra:[String]=[],language:SpatialCopy?=nil,beforeStart:(()->Void)?=nil) {
         app=XCUIApplication()
         app.launchEnvironment["SPATIAL_TEST_SESSION"]=UUID().uuidString
         app.launchArguments=["-hasCompletedOnboarding","YES","-firstRun.profileFlow.v1","completed","-v50.inMemoryStore",
-            "-freeLayout.ephemeral",premium ? "-forcePremium" : "-forceNonPremium","-spatialQuiz.probe","-v63.cameraDiagnostics","-3dDrag.probe"]
+            "-freeLayout.ephemeral",premium ? "-forcePremium" : "-forceNonPremium","-spatialQuiz.probe"]
+        // Language checks read the exercise probe. Avoid serializing unrelated camera and drag
+        // diagnostics on each accessibility query, especially on iOS 17.
+        if language == nil { app.launchArguments += ["-v63.cameraDiagnostics", "-3dDrag.probe"] }
         app.launchArguments += extra
         if let benchmark { app.launchEnvironment["SPATIAL_BENCHMARK_MODE"]=benchmark }
         if reference { app.launchArguments.append("-spatialQuiz.referenceInput") }
@@ -66,7 +74,8 @@ final class SpatialQuizUITests: XCTestCase {
         let system = XCUIApplication(bundleIdentifier:"com.apple.springboard")
         let later = system.alerts.buttons["以后"]
         if later.waitForExistence(timeout:2) { later.tap() }
-        app.switchTab(.angle)
+        if let language { spatialTab(language.text("练习", "練習", "Practice")) }
+        else { app.switchTab(.angle) }
         if search {
             let field=app.textFields["librarySearchField"];ready(field);field.tap();field.typeText(title)
         } else {
@@ -77,7 +86,11 @@ final class SpatialQuizUITests: XCTestCase {
                 app.swipeUp()
             }
         }
-        ready(app.buttons[title]);app.buttons[title].tap()
+        ready(app.buttons[title])
+        if let language {
+            XCTAssertTrue(app.buttons[title].label.contains(language.title(id)), app.buttons[title].label)
+        }
+        app.buttons[title].tap()
         if id != "masseJump" {
             ready(element(id+".start"));capture(id+"-settings-before-start")
             beforeStart?();element(id+".start").tap()
@@ -729,5 +742,199 @@ extension SpatialQuizUITests {
     func testW14D03() throws {
         open("跳球练习", id: "jumpPractice", reference: true, search: false, benchmark: "jump", extra: ["-masseJump.probe", "-v67.cameraBaseline"])
         try verifyW14Observation(app, "D03")
+    }
+}
+
+// MARK: - B5 localized presentation, using the native free table and both quiz banks.
+extension SpatialQuizUITests {
+    @MainActor
+    func testSpatialLanguageHans() throws { try exerciseSpatialLanguage("zh-Hans") }
+    @MainActor
+    func testSpatialLanguageHant() throws { try exerciseSpatialLanguage("zh-Hant") }
+    @MainActor
+    func testSpatialLanguageEnglish() throws { try exerciseSpatialLanguage("en") }
+
+    private struct SpatialCopy {
+        let code: String
+        func text(_ hans: String, _ hant: String, _ english: String) -> String {
+            code == "en" ? english : code == "zh-Hant" ? hant : hans
+        }
+        func title(_ id: String) -> String {
+            switch id {
+            case "masseJump": text("扎杆与跳球", "扎桿與跳球", "Massé and jump shots")
+            case "massePractice": text("扎杆练习", "扎桿練習", "Massé practice")
+            default: text("跳球练习", "跳球練習", "Jump shot practice")
+            }
+        }
+    }
+
+    private func spatialTab(_ label: String) {
+        let matches = app.descendants(matching: .any).matching(NSPredicate(format: "identifier == %@ OR label == %@", label, label))
+        XCTAssertTrue(matches.firstMatch.waitForExistence(timeout: 10))
+        guard let tab = matches.allElementsBoundByIndex.first(where: { $0.isHittable }) else {
+            return XCTFail("Tab unavailable: \(label)")
+        }
+        tab.tap()
+    }
+
+    private func spatialEvidence(_ copy: SpatialCopy, _ id: String, _ stage: String) {
+        let name = "language-spatial-" + id + "-" + stage + "-" + copy.code
+        let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        picture.name = name
+        picture.lifetime = .keepAlways
+        add(picture)
+        let tree = XCTAttachment(string: app.debugDescription)
+        tree.name = name + "-tree"
+        tree.lifetime = .keepAlways
+        add(tree)
+    }
+
+    private func spatialContains(_ text: String) {
+        let match = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+        XCTAssertTrue(match.waitForExistence(timeout: 5), text)
+    }
+
+    @MainActor
+    private func exerciseSpatialLanguage(_ code: String) throws {
+        let copy = SpatialCopy(code: code)
+        for (source, id) in [("扎杆与跳球", "masseJump"), ("扎杆练习", "massePractice"), ("跳球练习", "jumpPractice")] {
+            XCUIDevice.shared.orientation = .portrait
+            let free = id == "masseJump"
+            open(source, id: id, reference: !free, search: false, benchmark: free ? nil : id,
+                 extra: ["-app.language.v1", code, "-auth.deviceGuestID", UUID().uuidString, "-v54.forceLight", "-masseJump.probe"]
+                    + (free ? [] : ["-3dDrag.probe"]),
+                 language: copy) {
+                let hint = id == "massePractice"
+                    ? copy.text("让母球沿弧线绕过黑八", "讓母球走弧線繞過 8 號球", "curve the cue ball around the 8 ball")
+                    : copy.text("让母球跳起越过黑八", "讓母球跳過 8 號球", "jump the cue ball over the 8 ball")
+                self.spatialContains(hint)
+                self.spatialContains(copy.text("母球或黑八落袋、任意球飞出台面都算失败", "母球或 8 號球入袋，或任何球飛出檯面", "pocketing the 8 ball or driving any ball off the table"))
+                XCTAssertEqual(self.element(id + ".start").label, copy.text("开始训练", "開始訓練", "Start"))
+                self.spatialEvidence(copy, id, "settings")
+            }
+            XCTAssertEqual(element(id + ".template").label, copy.title(id))
+            XCTAssertEqual(element(id + ".elevation").label, copy.text("抬杆角度", "抬桿角度", "Cue elevation"))
+            XCTAssertEqual(app.buttons[id + ".retry"].label, copy.text("重打", "重打", "Retry shot"))
+            XCTAssertEqual(element(id + ".replay").label, copy.text("回放", "重播", "Replay"))
+            spatialEvidence(copy, id, "ready")
+            if free { try verifyFreeTable(copy, id) }
+            else { try verifySpatialQuiz(copy, source, id) }
+            app.terminate()
+        }
+    }
+
+    private func openSpatialDetails(_ copy: SpatialCopy, _ id: String) {
+        menu(id, id + ".lastShot")
+        let item = reveal(id + ".details")
+        XCTAssertTrue(item.label.contains(copy.text("上一杆详情", "上一桿詳情", "Previous shot details")), item.label)
+        item.tap()
+        let close = element("scoreDetails.dismissOutside")
+        ready(close)
+        XCTAssertEqual(close.label, copy.text("关闭上一杆详情", "關閉上一桿詳情", "Close previous shot details"))
+        spatialContains(copy.text("最高离台", "母球離檯最高點", "Peak height"))
+        if id == "masseJump" {
+            spatialContains(copy.text("首次落台", "母球首次落檯", "First landing"))
+            spatialContains(copy.text("进袋球", "入袋球", "Pocketed"))
+        } else {
+            spatialContains("m/s")
+            spatialContains(copy.text("打点 · 横向", "擊球點 · 水平", "Tip position · X"))
+            spatialContains(copy.text("打点 · 纵向", "擊球點 · 垂直", "Tip position · Y"))
+        }
+        spatialEvidence(copy, id, "details")
+        close.coordinate(withNormalizedOffset: .init(dx: 0.05, dy: 0.05)).tap()
+        XCTAssertTrue(close.waitForNonExistence(timeout: 5))
+    }
+
+    private func verifyFreeTable(_ copy: SpatialCopy, _ id: String) throws {
+        XCTAssertEqual(element("break.entry").label, copy.text("开球", "開球", "Break"))
+        let initial = try XCTUnwrap(probe(id)["onTable"] as? Int)
+        element(id + ".strike").tap()
+        ready(app.buttons[id + ".retry"])
+        openSpatialDetails(copy, id)
+        ready(app.buttons[id + ".retry"])
+        app.buttons[id + ".retry"].tap()
+        wait(id) { $0["onTable"] as? Int == initial && $0["phase"] as? String == "ready" }
+        ready(element(id + ".strike"))
+        menu(id, id + ".clear")
+        let prompt = app.staticTexts[copy.text("清空桌面？", "清空檯面？", "Clear the table?")].firstMatch
+        XCTAssertTrue(prompt.waitForExistence(timeout: 5))
+        let clear = app.buttons[copy.text("清空桌面", "清空球檯", "Clear table")].firstMatch
+        XCTAssertTrue(clear.isHittable)
+        spatialEvidence(copy, id, "clear")
+        let cancel = app.buttons[copy.text("取消", "取消", "Cancel")].firstMatch
+        if cancel.exists {
+            ready(cancel)
+            cancel.tap()
+        } else {
+            // The iOS 26 landscape popover omits the cancel row. Only dismiss
+            // through its system region, never by tapping the table blindly.
+            let popover = app.popovers.firstMatch
+            let outside = app.otherElements["PopoverDismissRegion"].firstMatch
+            XCTAssertTrue(popover.exists && outside.exists)
+            XCTAssertTrue(popover.frame.contains(clear.frame))
+            let point = outside.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.15))
+            XCTAssertFalse(popover.frame.contains(point.screenPoint))
+            point.tap()
+        }
+        XCTAssertTrue(prompt.waitForNonExistence(timeout: 5))
+        ready(element(id + ".strike"))
+        XCTAssertEqual(probe(id)["onTable"] as? Int, initial)
+    }
+
+    @MainActor
+    private func verifySpatialQuiz(_ copy: SpatialCopy, _ source: String, _ id: String) throws {
+        let initial = probe(id)
+        let question = try XCTUnwrap(initial["question"] as? String)
+        XCTAssertEqual(initial["attempts"] as? Int, 0)
+        XCTAssertFalse(app.buttons[id + ".retry"].isEnabled)
+        element(id + ".strike").tap()
+        wait(id) { $0["phase"] as? String == "result" && $0["activity"] as? String == "idle" }
+        XCTAssertEqual(element(id + ".result").label, copy.text("成功", "成功", "Success"))
+        let result = probe(id)
+        let latest = try XCTUnwrap(result["latest"] as? String)
+        XCTAssertEqual(result["successes"] as? Int, 1)
+        XCTAssertEqual(result["unlocked"] as? Bool, true)
+        spatialEvidence(copy, id, "result")
+        try assertNoticeClearsBalls(app, id: id + ".result", name: "language-spatial-" + id + "-" + copy.code)
+        openSpatialDetails(copy, id)
+        ready(app.buttons[id + ".retry"])
+        app.buttons[id + ".retry"].tap()
+        wait(id) { $0["phase"] as? String == "aiming" }
+        let restored = probe(id)
+        XCTAssertEqual(restored["question"] as? String, question)
+        XCTAssertEqual(restored["latest"] as? String, latest)
+        XCTAssertEqual(restored["attempts"] as? Int, 1)
+        XCTAssertEqual(restored["successes"] as? Int, 1)
+        for key in ["speed", "yaw", "spinX", "spinY", "elevation"] {
+            let original = try XCTUnwrap(initial[key] as? Double)
+            XCTAssertEqual(try XCTUnwrap(restored[key] as? Double), original, accuracy: 0.000001, key)
+        }
+        ready(element(id + ".back"))
+        element(id + ".back").tap()
+        // On iPhone SE the landscape-to-portrait transition can recycle the
+        // previous card in the lazy grid. Find it again in the active category.
+        let advanced = app.buttons["angleHomeTab_进阶"]
+        ready(advanced)
+        XCTAssertTrue(advanced.isSelected)
+        let card = app.buttons[source]
+        for _ in 0..<8 {
+            if card.exists && card.isHittable { break }
+            let upward = !card.exists || card.frame.midY > app.windows.firstMatch.frame.midY
+            let start = app.coordinate(withNormalizedOffset: .init(dx: 0.70, dy: upward ? 0.75 : 0.30))
+            start.press(forDuration: 0.08, thenDragTo: app.coordinate(withNormalizedOffset:
+                .init(dx: 0.70, dy: upward ? 0.30 : 0.75)), withVelocity: .slow, thenHoldForDuration: 0.2)
+        }
+        ready(card)
+        XCTAssertTrue(card.label.contains(copy.title(id)), card.label)
+        spatialTab(copy.text("记录", "紀錄", "History"))
+        let row = element("history." + id)
+        try revealHistoryCard(row, in: app)
+        let expected = copy.text("已练1题 · 成功1题 · 成功率 100.0%",
+                                 "已練習 1 題 · 成功 1 題 · 成功率 100.0%",
+                                 "1 question · 1 successful · Success rate 100.0%")
+        let label = row.label
+        XCTAssertTrue(label.contains(copy.title(id)), label)
+        XCTAssertTrue(label.contains(expected), label)
+        spatialEvidence(copy, id, "history")
     }
 }

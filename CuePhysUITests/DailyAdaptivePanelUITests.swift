@@ -1,5 +1,22 @@
 import XCTest
 
+extension XCTestCase {
+    /// Compare the actual four slots with the independently measured power shell.
+    func assertPocketPreviewColumn(_ app: XCUIApplication) {
+        let eye = app.buttons["shotCamera.temporaryTopDown"]
+        let line = app.buttons["shotCamera.pocketPreview"]
+        let third = app.buttons["shotCamera.thirdPerson"]
+        let first = app.buttons["shotCamera.firstPerson"]
+        let shell = app.descendants(matching: .any)["shotStage.powerShell"].firstMatch
+        for item in [eye, line, third, first, shell] { XCTAssertTrue(item.exists) }
+        let step = line.frame.midY - eye.frame.midY
+        XCTAssertGreaterThanOrEqual(step, 44)
+        XCTAssertEqual(third.frame.midY - line.frame.midY, step, accuracy: 1)
+        XCTAssertEqual(first.frame.midY - third.frame.midY, step, accuracy: 1)
+        XCTAssertEqual(first.frame.midY, shell.frame.midY + 1.5 * step, accuracy: 1)
+    }
+}
+
 /// Current-run evidence only. The caller must inject a fresh output leaf and set
 /// the simulator's real content size before selecting the maximum-type test.
 final class DailyAdaptivePanelUITests: XCTestCase {
@@ -14,7 +31,7 @@ final class DailyAdaptivePanelUITests: XCTestCase {
         "paletteBall_cueBall", "paletteBall__1", "paletteBall__15", "dailyLayout.headerProbe",
         "dailyLayout.controlsProbe", "dailyLayout.spinGeometry", "shotStage.aimWheel", "shotStage.powerBar", "shotStage.instrument",
         "dailyClearance.strike", "dailyClearance.undo", "dailyClearance.playback",
-        "shotStage.powerShell", "shotCamera.firstPerson", "shotCamera.thirdPerson", "shotCamera.temporaryTopDown", "dailyClearance.observeTable", "spinPad.card", "spinPad.disc",
+        "shotStage.powerShell", "shotCamera.firstPerson", "shotCamera.thirdPerson", "shotCamera.pocketPreview", "shotCamera.temporaryTopDown", "dailyClearance.observeTable", "spinPad.card", "spinPad.disc",
         "dailyClearance.spinTransparencyTitle", "dailyClearance.spinTransparencyPercent",
         "dailyClearance.spinTransparencyOpaqueLabel", "dailyClearance.spinTransparencyTransparentLabel",
         "dailyClearance.spinTransparencyPanel", "dailyClearance.spinTransparencyScroll",
@@ -24,8 +41,8 @@ final class DailyAdaptivePanelUITests: XCTestCase {
         continueAfterFailure = false
         let env = ProcessInfo.processInfo.environment
         var path = env["DAILY_ADAPTIVITY_DIR"] ?? env["TEST_RUNNER_DAILY_ADAPTIVITY_DIR"]
-        if path == nil && name.contains("testW14PadCloth") {
-            // The queue collects xcresult attachments. Scope auxiliary diagnostics to this case.
+        if path == nil && (name.contains("testW14PadCloth") || name.contains("testP01ClothOrbitAndThirdPersonReset")) {
+            // The queue collects xcresult attachments. Scope auxiliary diagnostics to the cloth cases.
             let temporary = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
             path = temporary.path
             addTeardownBlock { try FileManager.default.removeItem(at: temporary) }
@@ -1711,6 +1728,20 @@ extension DailyAdaptivePanelUITests {
         let rotated = try p01Scene(app)
         XCTAssertNotEqual(rotated["camera"] as? [Double], state["camera"] as? [Double])
         XCTAssertEqual((rotated["cloth"] as? [Double])?.last, gap)
+        let center = try XCTUnwrap(state["cloth"] as? [Double])
+        let fromEye = try XCTUnwrap(state["camera"] as? [Double])
+        let toEye = try XCTUnwrap(rotated["camera"] as? [Double])
+        guard center.count >= 2, fromEye.count == 12, toEye.count == 12 else {
+            return XCTFail("Expected the cloth XZ position and both camera transforms")
+        }
+        let before = hypot(fromEye[9] - center[0], fromEye[11] - center[1])
+        let after = hypot(toEye[9] - center[0], toEye[11] - center[1])
+        print("Cloth orbit radius in metres", before, after, "eye height", fromEye[10], toEye[10])
+        XCTAssertEqual(after, before, accuracy: 0.0001)
+        XCTAssertEqual(toEye[10], fromEye[10], accuracy: 0.0001)
+        XCTAssertEqual(toEye[7], fromEye[7], accuracy: 0.0001)
+        XCTAssertEqual(try XCTUnwrap(rotated["verticalFOV"] as? Double),
+                       try XCTUnwrap(state["verticalFOV"] as? Double), accuracy: 0.0001)
         try capture(app, "cloth-2-rotated")
         let direction = try clothHeading(rotated["camera"] as? [Double])
         XCTAssertGreaterThan(hypot(direction.x - initialDirection.x, direction.y - initialDirection.y), 0.02)
@@ -1815,11 +1846,7 @@ extension DailyAdaptivePanelUITests {
         let first = app.buttons["shotCamera.firstPerson"]
         let peek = app.buttons["shotCamera.temporaryTopDown"]
         XCTAssertFalse(app.buttons["dailyClearance.observeTable"].exists)
-        let shell = element(app, "shotStage.powerShell").frame
-        let step = third.frame.midY - peek.frame.midY
-        XCTAssertGreaterThan(step, 0)
-        XCTAssertEqual(first.frame.midY - third.frame.midY, step, accuracy: 1)
-        XCTAssertEqual(first.frame.midY, shell.midY + 1.5 * step, accuracy: 1)
+        assertPocketPreviewColumn(app)
         for button in [third, first, peek] {
             button.tap(); waitValue(button, "已选中")
             try capture(app, "p01-3D-" + button.identifier)
@@ -2480,7 +2507,7 @@ final class CameraV67PilotUITests: XCTestCase {
         XCTAssertEqual(third.value as? String, "已选中")
     }
 
-    func testThreeCameraButtonsAndTemporaryTopDownReturn() throws {
+    func testFourCameraButtonsAndTemporaryTopDownReturn() throws {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launchArguments = ["-hasCompletedOnboarding", "YES", "-firstRun.profileFlow.v1", "completed",
@@ -2496,12 +2523,7 @@ final class CameraV67PilotUITests: XCTestCase {
         let peek = app.buttons["shotCamera.temporaryTopDown"]
         XCTAssertFalse(app.buttons["dailyClearance.observeTable"].exists)
         XCTAssertEqual(peek.label, "临时俯视")
-        let step = third.frame.midY - peek.frame.midY
-        XCTAssertGreaterThan(step, 0)
-        XCTAssertEqual(first.frame.midY - third.frame.midY, step, accuracy: 1)
-        let shell = node(app, "shotStage.powerShell")
-        XCTAssertTrue(shell.exists)
-        XCTAssertEqual(first.frame.midY, shell.frame.midY + 1.5 * step, accuracy: 1)
+        assertPocketPreviewColumn(app)
         for button in [third, first] {
             button.tap()
             peek.tap()

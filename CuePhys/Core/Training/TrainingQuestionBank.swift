@@ -371,3 +371,59 @@ enum AccuracyShotJudgement {
         }
     }
 }
+
+extension TrainingFixedTip {
+    var displayKey: CueLanguage.Key {
+        switch self {
+        case .center: .sceneTipCenter
+        case .high: .sceneTipHigh
+        case .low: .sceneTipLow
+        case .left: .sceneTipLeft
+        case .right: .sceneTipRight
+        case .highLeft: .sceneTipHighLeft
+        case .highRight: .sceneTipHighRight
+        case .lowLeft: .sceneTipLowLeft
+        case .lowRight: .sceneTipLowRight
+        }
+    }
+
+    func displayLabel(in language: CueLanguage) -> String { language.text(displayKey) }
+}
+
+extension TrainingQuestionBank.Failure {
+    func displayMessage(in language: CueLanguage) -> String {
+        switch self {
+        case .invalid: return language.text(.sceneBankUnavailable)
+        case .strikeAccess: return language.text(.sceneNoTip)
+        case .coverage(let detail):
+            guard language != .simplified else { return errorDescription ?? language.text(.sceneCoverageNoDetail) }
+            // Preserve original diagnostics. Only render known, typed causes in another language.
+            let key: CueLanguage.Key
+            var count: Int?
+            if let band = SceneTrainingConfiguration.AngleRange.allCases.first(where: { $0.label == detail }) {
+                key = band.displayKey
+            } else if let tip = TrainingFixedTip.allCases.first(where: { $0.label == detail }) {
+                key = tip.displayKey
+            } else if detail == "未凑齐20个不同球形及指定杆法" {
+                key = .sceneDifferentLayouts
+            } else if detail == "下一组题目" {
+                key = .sceneNextQuestions
+            } else if detail.hasPrefix("不足"), detail.hasSuffix("个不同球形"),
+                      let number = Int(detail.dropFirst(2).dropLast(5)), number > 0,
+                      detail == "不足\(number)个不同球形" {
+                key = number == 1 ? .sceneFewLayoutsOne : .sceneFewLayouts
+                count = number
+            } else {
+                return language.text(.sceneCoverageNoDetail)
+            }
+            #if DEBUG
+            let display = language.presentationLanguage(requiring: [.sceneCoverage, key])
+            #else
+            let display = language
+            #endif
+            var reason = display.text(key)
+            if let count { reason = reason.replacingOccurrences(of: "{count}", with: String(count)) }
+            return display.text(.sceneCoverage).replacingOccurrences(of: "{detail}", with: reason)
+        }
+    }
+}

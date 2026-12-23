@@ -21,7 +21,7 @@ import SwiftData
     }
     private func threePrepared() throws -> ThreeBallQuestionPreparer.Prepared {
         let bank = try ThreeBallBank.load()
-        return .init(fingerprint: bank.fingerprint, question: try XCTUnwrap(bank.questions.first))
+        return .init(fingerprint: bank.fingerprint, question: try XCTUnwrap(bank.auditQuestions(limit: 1).first))
     }
     @discardableResult private func raw(_ context: ModelContext, kind: String, owner: String,
                                         id: UUID = UUID(), bytes: Data?) -> TrainingSession {

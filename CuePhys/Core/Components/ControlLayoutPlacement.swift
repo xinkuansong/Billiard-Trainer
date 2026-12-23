@@ -13,37 +13,57 @@ struct FreeControlLegacyMeasurements: Equatable {
 }
 
 enum FreeControlLegacyConverter {
+    enum PendingReason {
+        case window, rotation, groups(Set<ControlLayoutGroup>), otherWindow, controls, measurement, notReady
+
+        // Preserve the original archive detail independently of the current UI language.
+        var archiveDetail: String {
+            switch self {
+            case .window: return "尚未取得有效窗口尺寸"
+            case .rotation: return "等待窗口方向与页面测量一致"
+            case .otherWindow: return "旧配置在此窗口触发默认回退，保留原值等待可转换窗口"
+            case .controls: return "旧控件组尚无完整的单键测量"
+            case .measurement: return "控件测量无效，原数据已保留"
+            case .notReady: return "等待此页单键接入"
+            case .groups(let missing):
+                let names: [ControlLayoutGroup: String] = [.direction: "方向", .instrument: "打点与力度", .primary: "主动作",
+                    .replay: "重打与回放", .planning: "规划", .camera: "相机", .information: "信息", .keyboard: "答题键盘"]
+                return "待对应阶段测量：" + missing.compactMap { names[$0] }.sorted().joined(separator: "、")
+            }
+        }
+    }
+
     struct Conversion {
         var values: FreeControlValues
-        var pending: String?
+        var reason: PendingReason?
+        var pending: String? { reason?.archiveDetail }
     }
+
     static func convert(_ archive: ControlLayoutArchive, page: TablePreferencePage, mode: FreeControlLayoutMode,
                         domain: ControlLayoutDomain, input: ControlLayoutPlacement.Input,
                         controls: [String: FreeControlLegacyMeasurements.Control], window: FreeControlWindow) -> Conversion {
         let intent = ControlLayoutResolver.resolve(archive, page: page, domain: domain,
             mode: mode == .twoD ? .twoD : .threeD, capabilities: Set(ControlLayoutGroup.allCases))
-        guard !intent.values.isEmpty else { return .init(values: [:], pending: nil) }
+        guard !intent.values.isEmpty else { return .init(values: [:], reason: nil) }
         guard window.width > 0, window.height > 0, window.width.isFinite, window.height.isFinite else {
-            return .init(values: [:], pending: "尚未取得有效窗口尺寸")
+            return .init(values: [:], reason: .window)
         }
         let portrait = window.height > window.width
         guard (domain == .padPortrait) == portrait,
-              abs(input.page.width - window.width) < 1, abs(input.page.height - window.height) < 1 else {
-            return .init(values: [:], pending: "等待窗口方向与页面测量一致")
+              input.matchesWindow(window, for: page, domain: domain) else {
+            return .init(values: [:], reason: .rotation)
         }
         let missing = Set(intent.values.keys).subtracting(input.defaults.keys)
         guard missing.isEmpty else {
-            let names: [ControlLayoutGroup: String] = [.direction: "方向", .instrument: "打点与力度", .primary: "主动作",
-                .replay: "重打与回放", .planning: "规划", .camera: "相机", .information: "信息", .keyboard: "答题键盘"]
-            return .init(values: [:], pending: "待对应阶段测量：" + missing.compactMap { names[$0] }.sorted().joined(separator: "、"))
+            return .init(values: [:], reason: .groups(missing))
         }
         let placement = ControlLayoutPlacement.place(intent, in: input)
         guard placement.status == .customized else {
-            return .init(values: [:], pending: "旧配置在此窗口触发默认回退，保留原值等待可转换窗口")
+            return .init(values: [:], reason: .otherWindow)
         }
         let measuredGroups = Set(controls.values.compactMap(\.group))
         guard Set(intent.values.keys).isSubset(of: measuredGroups) else {
-            return .init(values: [:], pending: "旧控件组尚无完整的单键测量")
+            return .init(values: [:], reason: .controls)
         }
         var values: FreeControlValues = [:]
         for (id, control) in controls where FreeControlCatalog.ids(page: page, mode: mode).contains(id) {
@@ -53,12 +73,12 @@ enum FreeControlLegacyConverter {
             let value = FreeControlPlacement(x: (control.frame.midX + delta.width) / window.width,
                                              y: (control.frame.midY + delta.height) / window.height)
             guard value.x.isFinite, value.y.isFinite else {
-                return .init(values: [:], pending: "控件测量无效，原数据已保留")
+                return .init(values: [:], reason: .measurement)
             }
             values[id] = value
         }
-        guard !values.isEmpty else { return .init(values: [:], pending: "等待此页单键接入") }
-        return .init(values: values, pending: nil)
+        guard !values.isEmpty else { return .init(values: [:], reason: .notReady) }
+        return .init(values: values, reason: nil)
     }
 }
 
@@ -69,6 +89,15 @@ enum ControlLayoutPlacement {
         var leading: CGRect
         var trailing: CGRect
     }
+    /// One observation from the hosting UIWindow. The v1 group solver stays in
+    /// page points, while converted v2 centers are normalized to the full window.
+    struct Viewport: Equatable {
+        var bounds: CGRect
+        var host: CGRect
+        var top: CGFloat
+        var bottom: CGFloat
+    }
+
     struct Input {
         var page: CGRect
         var leading: CGRect
@@ -78,6 +107,24 @@ enum ControlLayoutPlacement {
         var defaultFits = true
         /// Floating groups keep their own native width and do not pack into the button columns.
         var groupRegions: [ControlLayoutGroup: LaneRegions] = [:]
+        var phoneViewport: Viewport? = nil
+
+        func matchesWindow(_ window: FreeControlWindow, for owner: TablePreferencePage,
+                           domain: ControlLayoutDomain) -> Bool {
+            guard window.width.isFinite, window.height.isFinite, window.width > 0, window.height > 0 else { return false }
+            if abs(page.width - window.width) < 1, abs(page.height - window.height) < 1 { return true }
+            // Daily Runout extends into the horizontal safe area, but leaves the
+            // home indicator outside the page. Never guess an inset from a gap.
+            guard owner == .dailyClearance, domain == .phoneLandscape, let v = phoneViewport,
+                  window.width > window.height,
+                  v.bounds == CGRect(x: 0, y: 0, width: window.width, height: window.height),
+                  v.top == 0, v.bottom > 0, v.bottom < window.height,
+                  page.origin == .zero, v.host.origin == .zero else { return false }
+            let height = v.bounds.height - v.bottom
+            return [page, v.host].allSatisfy {
+                abs($0.width - v.bounds.width) < 1 && abs($0.height - height) < 1
+            } && abs(page.height - v.host.height) < 1 && abs(page.width - v.host.width) < 1
+        }
     }
     enum Status: String { case original, customized, temporaryDefault, insufficientSpace }
     struct Result: Equatable {

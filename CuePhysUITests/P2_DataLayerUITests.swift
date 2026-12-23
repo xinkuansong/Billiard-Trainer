@@ -279,7 +279,7 @@ final class P2_DataLayerUITests: XCTestCase {
         screenshot.lifetime = .keepAlways
         add(screenshot)
         app.buttons["profile.login"].tap()
-        let benefits = "登录后可开启训练数据云同步，并购买或恢复会员。"
+        let benefits = "账号资料存储在中国大陆。登录后可选择同步训练数据，也可购买或恢复会员。"
         XCTAssertTrue(app.staticTexts[benefits].waitForExistence(timeout: 5))
         XCTAssertEqual(app.staticTexts.matching(NSPredicate(format: "label == %@", benefits)).count, 1)
     }

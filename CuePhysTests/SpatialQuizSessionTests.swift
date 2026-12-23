@@ -155,6 +155,68 @@ final class SpatialQuizSessionTests: XCTestCase {
             restored.invalidateOwner(); XCTAssertNil(restored.record)
         }
     }
+
+    func test_retrySave_quotaUnavailableAfterResultCommit_keepsFirstAnswerAndChargesOnce() throws {
+        for mode in SpatialQuizMode.allCases {
+            let h = try harness(mode)
+            defer { h.cleanup() }
+            guard h.defaults !== UserDefaults.standard else { return XCTFail("Expected an isolated quota ledger") }
+
+            let shot = try submit(h, success: true, failSave: true)
+            XCTAssertEqual(h.session.activity, .saveFailed)
+            XCTAssertEqual(h.session.message, CueLanguage.simplified.text(.spatialResave))
+            XCTAssertEqual(h.session.record?.pending?.id, shot.id)
+            XCTAssertTrue(h.session.record?.firstAnswers.isEmpty == true)
+            XCTAssertEqual(h.limiter.questionsUsedToday, 0)
+
+            // Preserve the real reservation. The next attempt commits the result, but the
+            // ledger cannot read its previous value to commit the consumption receipt.
+            let key = "trainingQuota.v1." + mode.rawValue
+            let reservation = try XCTUnwrap(h.defaults.data(forKey: key))
+            let unreadable = Data([0xff])
+            h.defaults.set(unreadable, forKey: key)
+            XCTAssertFalse(h.session.retrySave())
+            let committed = try h.repo.archive()
+            XCTAssertEqual(committed.count, 1)
+            let saved = try XCTUnwrap(h.repo.resumable(mode: mode))
+            XCTAssertEqual(saved.firstAnswers.map(\.id), [shot.id])
+            XCTAssertEqual(saved.latestShot?.id, shot.id)
+            XCTAssertNil(saved.pending)
+            let receipt = try XCTUnwrap(saved.firstAnswers.first?.receipt)
+            XCTAssertEqual(receipt.questionID, shot.questionID)
+            XCTAssertTrue(receipt.charged)
+            XCTAssertEqual(h.session.activity, .saveFailed)
+            XCTAssertEqual(h.session.message, CueLanguage.simplified.text(.multiQuotaFailed))
+            XCTAssertEqual(h.session.message, h.limiter.quotaError)
+            XCTAssertFalse(h.session.retrySave())
+            XCTAssertEqual(h.session.activity, .saveFailed)
+            XCTAssertEqual(h.session.message, CueLanguage.simplified.text(.multiQuotaFailed))
+            XCTAssertEqual(h.defaults.data(forKey: key), unreadable)
+            XCTAssertEqual(try h.repo.archive(), committed)
+
+            h.defaults.set(reservation, forKey: key)
+            let usage = AngleUsageLimiter(defaults: h.defaults, now: { receipt.acceptedAt },
+                                          namespace: mode.rawValue, limit: h.limiter.limit)
+            XCTAssertEqual(usage.questionsUsedToday, 0)
+            XCTAssertTrue(h.session.retrySave())
+            XCTAssertEqual(h.session.activity, .idle)
+            XCTAssertNil(h.limiter.quotaError)
+            XCTAssertEqual(usage.questionsUsedToday, 1)
+            XCTAssertFalse(h.session.retrySave())
+            XCTAssertEqual(h.session.record?.firstAnswers.map(\.id), [shot.id])
+            XCTAssertEqual(h.session.record?.latestShot?.id, shot.id)
+            XCTAssertEqual(try h.repo.archive(), committed)
+            XCTAssertEqual(usage.questionsUsedToday, 1)
+        }
+
+        #if DEBUG
+        XCTAssertEqual(CueLanguage.traditional.text(.spatialResave), "無法儲存這次成績，請再儲存一次。")
+        XCTAssertEqual(CueLanguage.english.text(.spatialResave), "Couldn’t save this result. Try saving again.")
+        XCTAssertEqual(CueLanguage.traditional.text(.multiQuotaFailed), "暫時無法更新練習次數，請再試一次。")
+        XCTAssertEqual(CueLanguage.english.text(.multiQuotaFailed), "Couldn’t update your practice count. Try again.")
+        #endif
+    }
+
     func testSavedReceiptRecoveryIsIdempotentAndPlaybackDoesNotCount() throws {
         for mode in SpatialQuizMode.allCases {
             let h = try harness(mode); defer { h.cleanup() }

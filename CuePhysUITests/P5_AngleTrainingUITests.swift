@@ -652,3 +652,208 @@ final class PracticeSixGroupsUITests: XCTestCase {
         XCTAssertFalse(app.buttons["瞄准原理"].exists)
     }
 }
+
+/// Use the localized tab and visible controls. Chinese identifiers are legacy automation IDs.
+final class PracticeHomeLanguageUITests: XCTestCase {
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+        XCUIDevice.shared.orientation = .portrait
+    }
+
+    func testWhitespaceKeepsTopicHintInAllLanguages() {
+        for (code, tab, topicHint, searchHint, clear) in [
+            ("zh-Hans", "练习", "试试其他主题或浏览分类", "试试其他关键词或浏览分类", "清除搜索"),
+            ("zh-Hant", "練習", "試試其他主題或瀏覽分類", "試試其他關鍵字或瀏覽分類", "清除搜尋"),
+            ("en", "Practice", "Try another topic or browse the categories.",
+             "Try a different search or browse the categories.", "Clear search")
+        ] {
+            let app = XCUIApplication.launchClean(extraArgs: [
+                "-v50.inMemoryStore", "-app.language.v1", code, "-forcePremium",
+                "-auth.deviceGuestID", UUID().uuidString, "-trainingQuota.testNamespace=" + UUID().uuidString
+            ])
+            defer { app.terminate() }
+            func check(_ step: String, searching: Bool) {
+                let wanted = app.staticTexts[searching ? searchHint : topicHint].firstMatch
+                XCTAssertTrue(wanted.waitForExistence(timeout: 8))
+                XCTAssertFalse(app.staticTexts[searching ? topicHint : searchHint].firstMatch.exists)
+                XCTAssertTrue(app.buttons["angleHomeTab_走位"].isSelected)
+                let name = "language-practice-home-\(code)-\(step)"
+                let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+                shot.name = name
+                shot.lifetime = .keepAlways
+                add(shot)
+                let tree = XCTAttachment(string: app.debugDescription)
+                tree.name = name + "-tree"
+                tree.lifetime = .keepAlways
+                add(tree)
+            }
+            let practice = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", tab)).firstMatch
+            XCTAssertTrue(practice.waitForExistence(timeout: 15))
+            practice.tap()
+            PracticeHomeNavigation.select("走位", in: app)
+            let menu = app.buttons["practiceTopicFilterMenu"]
+            XCTAssertTrue(menu.waitForExistence(timeout: 8))
+            menu.tap()
+            let topic = app.buttons["practiceTopicMenu_防守"]
+            XCTAssertTrue(topic.waitForExistence(timeout: 8))
+            topic.tap()
+            check("topic-only", searching: false)
+            let field = app.textFields["librarySearchField"]
+            field.tap()
+            field.typeText(" ")
+            let clearButton = app.buttons[clear].firstMatch
+            XCTAssertTrue(clearButton.waitForExistence(timeout: 8))
+            check("blank", searching: false)
+            field.typeText("zzz")
+            check("keyword", searching: true)
+            clearButton.tap()
+            check("cleared", searching: false)
+            XCTAssertFalse(clearButton.exists)
+        }
+    }
+
+    func testTopicSearchAndTwoBallInAllLanguages() throws {
+        for (code, tab, firstTitle, position, safety, empty, reset, clear, search, twoBall, mode) in [
+            ("zh-Hans", "练习", "瞄准原理", "走位", "防守", "没有找到相关练习", "浏览全部练习", "清除搜索",
+             "为第二球", "两球走位", "轨迹走位"),
+            ("zh-Hant", "練習", "瞄準原理", "走位", "防守", "找不到相關練習", "瀏覽全部練習", "清除搜尋",
+             "為第二顆球", "兩球走位", "比對路線"),
+            ("en", "Practice", "How aiming works", "Position play", "Safety play", "No matching practice",
+             "Browse all", "Clear search", "SECOND", "Two-ball position play", "Match path")
+        ] {
+            let app = XCUIApplication.launchClean(extraArgs: [
+                "-v50.inMemoryStore", "-auth.deviceGuestID", UUID().uuidString, "-app.language.v1", code,
+                "-freeLayout.ephemeral", "-forcePremium", "-trainingQuota.testNamespace=" + UUID().uuidString
+            ])
+            defer { app.terminate() }
+
+            func evidence(_ step: String) {
+                let name = "language-practice-home-\(code)-\(step)"
+                let image = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+                image.name = name
+                image.lifetime = .keepAlways
+                add(image)
+                let tree = XCTAttachment(string: app.debugDescription)
+                tree.name = name + "-tree"
+                tree.lifetime = .keepAlways
+                add(tree)
+            }
+            func ready(_ control: XCUIElement) {
+                let predicate = NSPredicate(format: "exists == true AND enabled == true AND hittable == true")
+                let expectation = XCTNSPredicateExpectation(predicate: predicate, object: control)
+                XCTAssertEqual(XCTWaiter.wait(for: [expectation], timeout: 15), .completed, control.debugDescription)
+            }
+
+            let practice = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", tab)).firstMatch
+            ready(practice)
+            practice.tap()
+            let first = app.buttons["瞄准原理"]
+            ready(first)
+            XCTAssertTrue(first.label.hasPrefix(firstTitle), first.label)
+            evidence("all")
+            if code == "en" {
+                PracticeHomeNavigation.select("基础", in: app)
+                let query = app.textFields["librarySearchField"]
+                ready(query)
+                query.tap()
+                query.typeText("SIDESPIN")
+                let lesson = app.buttons["旋转与加塞"]
+                ready(lesson)
+                XCTAssertTrue(lesson.label.hasPrefix("Cue ball spin"), lesson.label)
+                XCTAssertTrue(lesson.label.contains("sidespin"), lesson.label)
+                XCTAssertFalse(first.exists)
+                evidence("sidespin")
+                let clearSearch = app.buttons[clear].firstMatch
+                ready(clearSearch)
+                clearSearch.tap()
+                ready(first)
+            }
+            PracticeHomeNavigation.select("控球", in: app)
+            let chart = app.buttons["分离角图谱"]
+            ready(chart)
+            let unlocked = code == "en" ? "Explore, Pro content unlocked"
+                : (code == "zh-Hant" ? "互動，已解鎖 Pro 內容" : "交互，Pro 内容已解锁")
+            XCTAssertEqual(chart.value as? String, unlocked)
+            evidence("control")
+
+            PracticeHomeNavigation.select("走位", in: app)
+            let section = app.buttons["angleHomeTab_走位"]
+            XCTAssertEqual(section.label, position)
+            let composer = app.buttons["分离角与走位"]
+            ready(composer)
+            evidence("position")
+            let scope = app.buttons["practiceTopicFilterMenu"]
+            ready(scope)
+            scope.tap()
+            let topic = app.buttons["practiceTopicMenu_防守"]
+            ready(topic)
+            XCTAssertEqual(topic.label, safety)
+            evidence("topics")
+            topic.tap()
+            let noResults = app.staticTexts[empty].firstMatch
+            XCTAssertTrue(noResults.waitForExistence(timeout: 8))
+            XCTAssertTrue(scope.label.contains(safety))
+            evidence("topic-empty")
+            let resetButton = app.buttons[reset].firstMatch
+            ready(resetButton)
+            resetButton.tap()
+            ready(composer)
+            XCTAssertTrue(section.isSelected)
+            XCTAssertFalse(scope.label.contains(safety))
+
+            let field = app.textFields["librarySearchField"]
+            let card = app.buttons["两球走位"]
+            ready(field)
+            field.tap()
+            field.typeText(search)
+            ready(card)
+            XCTAssertTrue(card.label.hasPrefix(twoBall), card.label)
+            XCTAssertTrue(card.label.localizedCaseInsensitiveContains(search), card.label)
+            XCTAssertFalse(composer.exists)
+            evidence("subtitle")
+            let clearButton = app.buttons[clear].firstMatch
+            ready(clearButton)
+            XCTAssertGreaterThanOrEqual(clearButton.frame.width, 44)
+            XCTAssertGreaterThanOrEqual(clearButton.frame.height, 44)
+            clearButton.coordinate(withNormalizedOffset: .init(dx: 0.15, dy: 0.5)).tap()
+            ready(composer)
+            field.tap()
+            field.typeText("zzz")
+            XCTAssertTrue(noResults.waitForExistence(timeout: 8))
+            evidence("search-empty")
+            ready(clearButton)
+            clearButton.tap()
+            ready(composer)
+            field.tap()
+            field.typeText("两球走位")
+            ready(card)
+            XCTAssertTrue(card.label.hasPrefix(twoBall), card.label)
+            evidence("source-title")
+            card.tap()
+            ready(app.buttons["twoBall.start"])
+            let modes = app.segmentedControls["twoBall.mode"]
+            XCTAssertTrue(modes.waitForExistence(timeout: 5))
+            XCTAssertEqual(modes.buttons.element(boundBy: 0).label, mode)
+            evidence("two-ball")
+            let continuous = app.buttons["training.volume.continuous"]
+            let round = app.buttons["training.volume.round"]
+            for option in [continuous, round] {
+                ready(option)
+                let frame = option.frame
+                // AX subtracts screen-space coordinates. Allow only floating-point
+                // rounding at their magnitude, never a fraction of a screen pixel.
+                let yError = max(abs(frame.minY), abs(frame.maxY)).ulp * 2
+                let xError = max(abs(frame.minX), abs(frame.maxX)).ulp * 2
+                XCTAssertGreaterThanOrEqual(frame.height, 44 - yError, "\(option.identifier) \(frame)")
+                XCTAssertGreaterThanOrEqual(frame.width, 44 - xError, "\(option.identifier) \(frame)")
+                option.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.88)).tap()
+                XCTAssertTrue(option.isSelected)
+            }
+            app.buttons["training.settingsCancel"].tap()
+            ready(card)
+            XCTAssertTrue(section.isSelected)
+            XCTAssertEqual(field.value as? String, "两球走位")
+            evidence("return")
+        }
+    }
+}

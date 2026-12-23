@@ -15,6 +15,7 @@ import SwiftUI
 /// T-P18-43（设计稿 §1.5/§1.7 刻度语法）：**只画刻度不画数值**——打点精确到毫米级，
 /// 用户看台面效果；三级刻度随精度缩放，白 15/25/40%，当前位置金线保持居中。
 struct BTAimWheel: View {
+    @Environment(\.cueLanguage) private var language
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -73,7 +74,7 @@ struct BTAimWheel: View {
             }
               .frame(height: h)
               if showsDirectionLabel {
-                  Text("方向").font(.btMicro).foregroundStyle(HUDStyle.labelColor)
+                  Text(language.text(.layoutAim)).font(.btMicro).foregroundStyle(HUDStyle.labelColor)
                       .frame(height: 20)
               }
             }
@@ -136,9 +137,9 @@ struct BTAimWheel: View {
         }
         .onDisappear { finishDrag() }
         .accessibilityElement()
-        .accessibilityLabel("瞄准微调")
-        .accessibilityHint("上划向右微调，下划向左微调")
-        .accessibilityValue(precisionScale.isFine ? "精细刻度" : "常规刻度")
+        .accessibilityLabel(language.text(.tableFineAim))
+        .accessibilityHint(language.text(.tableFineAimHint))
+        .accessibilityValue(precisionScale.isFine ? language.text(.tableFineScale) : language.text(.tableNormalScale))
         .accessibilityAdjustableAction { direction in
             guard isEnabled else { return }
             let delta: Float

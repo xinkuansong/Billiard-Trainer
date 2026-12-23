@@ -72,6 +72,20 @@ struct TrainingSimulationSummary: Equatable, Codable, Sendable {
     let detail: String
     /// Spatial history displays activeSeconds, while monthly totals use session minutes.
     let activeMinutes: Int?
+    // Legacy or incompatible summaries can lack validated measurements.
+    var facts: TrainingSimulationFacts? = nil
+    var scoredCount: Int? = nil
+}
+
+extension TrainingSimulationSummary {
+    init(from decoder: Decoder) throws {
+        let row = try decoder.container(keyedBy: CodingKeys.self)
+        detail = try row.decode(String.self, forKey: .detail)
+        activeMinutes = try row.decodeIfPresent(Int.self, forKey: .activeMinutes)
+        // An unknown optional projection must never invalidate an otherwise readable history page.
+        facts = try? row.decode(TrainingSimulationFacts.self, forKey: .facts)
+        scoredCount = try? row.decode(Int.self, forKey: .scoredCount)
+    }
 }
 
 struct TrainingSessionOrigin: Equatable, Codable, Sendable {
@@ -112,7 +126,8 @@ struct TrainingDrillReadSummary: Equatable, Codable, Sendable {
 
 /// Per-record projection; source bytes remain in the original record, not in this cache.
 struct TrainingRecordSummary: Equatable, Codable, Sendable {
-    static let formatVersion = 1
+    // Version 2 re-derives validated simulation measurements from the saved sources.
+    static let formatVersion = 2
     let key: TrainingRecordKey
     let sourceRevision: UUID
     let kind: String
@@ -127,6 +142,8 @@ struct TrainingRecordSummary: Equatable, Codable, Sendable {
     let simulation: TrainingSimulationSummary?
     let origin: TrainingSessionOrigin
     let drills: [TrainingDrillReadSummary]
+    // Present only for a generated tool title. Older summaries cannot prove its source.
+    var usesToolTitleFallback: Bool? = nil
 
     var countsTowardGoal: Bool { TrainingReadKind(rawValue: kind)?.countsTowardGoal == true }
     var appearsInHistory: Bool { state == .recorded && TrainingReadKind(rawValue: kind) != nil }
@@ -147,9 +164,9 @@ struct TrainingStatisticsRecord: Decodable, Sendable {
     struct Origin: Decodable, Sendable {
         let sourceKind: String?
     }
-    /// Only accumulator inputs; names, IDs and detail-only fields stay in the
-    /// unchanged persisted summary and the full history/detail decoder.
+    /// Only the fields needed to group saved scores. No session notes or replay data.
     struct Drill: Decodable, Equatable, Sendable {
+        let title: String
         let drillID: String
         let sets: Int
         let made: Int
@@ -157,7 +174,7 @@ struct TrainingStatisticsRecord: Decodable, Sendable {
         let units: Set<String>
         let hasPositiveTarget: Bool
         init(_ value: TrainingDrillReadSummary) {
-            drillID = value.drillID; sets = value.sets; made = value.made
+            title = value.title; drillID = value.drillID; sets = value.sets; made = value.made
             target = value.target; units = value.units; hasPositiveTarget = value.hasPositiveTarget
         }
     }
@@ -167,12 +184,15 @@ struct TrainingStatisticsRecord: Decodable, Sendable {
     let durationMinutes: Int
     let origin: Origin
     let drills: [Drill]
+    let state: TrainingSummaryState
+    let simulation: TrainingSimulationSummary?
     var countsTowardGoal: Bool { TrainingReadKind(rawValue: kind)?.countsTowardGoal == true }
 
     init(_ summary: TrainingRecordSummary) {
         key = summary.key; kind = summary.kind; reportingDate = summary.reportingDate
         durationMinutes = summary.durationMinutes; origin = .init(sourceKind: summary.origin.sourceKind)
         drills = summary.drills.map(Drill.init)
+        state = summary.state; simulation = summary.simulation
     }
 }
 
@@ -322,6 +342,7 @@ struct TrainingStatisticsReadSummary: Equatable, Sendable {
     let durationBars: [DurationBar]
     let categoryScores: [CategoryScore]
     let categoryComparisons: [Comparison]
+    var insights = StatisticsInsights()
     var totalDurationMinutes: Int { minutesByKind.drill + minutesByKind.cognitive }
 }
 

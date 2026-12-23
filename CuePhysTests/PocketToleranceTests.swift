@@ -251,3 +251,35 @@ final class PocketToleranceTests: XCTestCase {
         XCTFail("No latest geometry result: \(vm.message)")
     }
 }
+
+#if DEBUG
+extension PocketToleranceTests {
+    func testPocketMarginLanguagesKeepPrecisionAndDistinctUnavailableStates() {
+        let cn = CueLanguage.simplified, tw = CueLanguage.traditional, en = CueLanguage.english
+        XCTAssertEqual(cn.toleranceMessage("点击袋口选择目标"), "点击袋口选择目标")
+        XCTAssertEqual(en.toleranceMessage("点击袋口选择目标"), "Tap a pocket to select it.")
+        XCTAssertEqual(tw.toleranceMessage("从球库添加目标球"), "從球庫加入目標球")
+        XCTAssertTrue(en.toleranceMessage("暂无直线管道；袋角附近暂无法评估").contains("pocket jaws"))
+        XCTAssertEqual(en.toleranceMessage("当前球位暂无法评估"), "Can’t assess this ball position.")
+        XCTAssertEqual(tw.toleranceMessage(""), "")
+        XCTAssertEqual(en.toleranceMessage("unknown · 原文"), "unknown · 原文")
+        XCTAssertEqual(PocketToleranceGeometry.displayDegrees(0), "—")
+        XCTAssertEqual(PocketToleranceGeometry.displayDegrees(0.0008), "<0.001°")
+        XCTAssertEqual(PocketToleranceGeometry.displayDegrees(0.042), "0.042°")
+        XCTAssertEqual(PocketToleranceGeometry.displayDegrees(1.25), "1.25°")
+        XCTAssertEqual(PocketDisplay.name(index: 0, orientation: .portrait, language: tw), "左下角袋")
+        XCTAssertEqual(PocketDisplay.name(index: 0, orientation: .landscape, language: en), "top left corner pocket")
+        for orientation in PocketDisplay.Orientation.allCases {
+            for i in 0..<6 {
+                let full = PocketDisplay.name(index: i, orientation: orientation, language: en)
+                let short = en.tolerancePocket(index: i, orientation: orientation)
+                XCTAssertNotNil(short)
+                XCTAssertTrue(full.hasPrefix((short ?? "?").lowercased() + " "))
+                XCTAssertNil(tw.tolerancePocket(index: i, orientation: orientation))
+            }
+        }
+        XCTAssertNil(en.tolerancePocket(index: -1, orientation: .landscape))
+        XCTAssertEqual(PocketDisplay.name(index: -1, orientation: .landscape, language: en), "—")
+    }
+}
+#endif

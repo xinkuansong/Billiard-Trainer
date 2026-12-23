@@ -1,5 +1,21 @@
 import SwiftUI
 
+extension CueLanguage {
+    var tipWords: SpinDisplay.Words {
+        self == .english
+            ? .init(center: "Center", high: "High ", low: "Low ", left: "Left ", right: "Right ")
+            : .init()
+    }
+
+    var powerWords: PowerDisplay.Words {
+        switch self {
+        case .simplified: .init()
+        case .traditional: .init(tap: "輕推", soft: "輕")
+        case .english: .init(tap: "Very soft", soft: "Soft", medium: "Medium", firm: "Firm", hard: "Hard")
+        }
+    }
+}
+
 /// 本杆击球参数 HUD 条：打点（`BTSpinMiniIcon` 同款球面，无卡片底）+ 百分比读数 +
 /// 力度水位条 + 档名/数值（ADR-P11-13）。
 ///
@@ -21,38 +37,56 @@ struct BTShotHUDBar: View {
     /// 力度条宽度；`nil` = 占满剩余宽度。
     var powerBarWidth: CGFloat? = 220
     var fixedWidth: Bool = true
+    var language: CueLanguage = .simplified
 
     var body: some View {
         if fixedWidth {
             content.fixedSize()
         } else {
-            content
+            ViewThatFits(in: .horizontal) {
+                content
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    tip
+                    power
+                }
+                .padding(.horizontal, 24 * k)
+                .padding(.vertical, Spacing.sm)
+            }
         }
     }
 
     private var content: some View {
         HStack(spacing: 28 * k) {
-            HStack(spacing: 12 * k) {
-                // 真实比例（ADR-P11-13）：教学素材上的打点可照搬到真球，
-                // 红斑位置/大小与打点盘同一几何，含打滑极限虚线圈。
-                BTSpinMiniIcon(spinX: spinX, spinY: spinY, diameter: 56 * k, trueScale: true)
-                // 打点/力度 = 方案量值 → 金（HUD 仪表玻璃语法，T-P18-45）。
-                Text(SpinDisplay.readout(spinX: spinX, spinY: spinY))
-                    .font(.system(size: 20 * k, weight: .bold, design: .rounded))
-                    .foregroundStyle(HUDStyle.valueAdjustable)
-                    .monospacedDigit()
-            }
-            HStack(spacing: 12 * k) {
-                powerBar
-                Text("\(PowerDisplay.name(velocity)) \(String(format: "%.1f", velocity)) m/s")
-                    .font(.system(size: 20 * k, weight: .bold, design: .rounded))
-                    .foregroundStyle(HUDStyle.valueAdjustable)
-                    .monospacedDigit()
-                    .fixedSize()
-            }
+            tip
+            power
         }
         .padding(.horizontal, 24 * k)
         .frame(height: 80 * k)
+    }
+
+    private var tip: some View {
+        HStack(spacing: 12 * k) {
+            // 真实比例（ADR-P11-13）：教学素材上的打点可照搬到真球，
+            // 红斑位置/大小与打点盘同一几何，含打滑极限虚线圈。
+            BTSpinMiniIcon(spinX: spinX, spinY: spinY, diameter: 56 * k, trueScale: true)
+            // 打点/力度 = 方案量值 → 金（HUD 仪表玻璃语法，T-P18-45）。
+            Text(SpinDisplay.readout(spinX: spinX, spinY: spinY, words: language.tipWords))
+                .fixedSize()
+                .font(.system(size: 20 * k, weight: .bold, design: .rounded))
+                .foregroundStyle(HUDStyle.valueAdjustable)
+                .monospacedDigit()
+        }
+    }
+
+    private var power: some View {
+        HStack(spacing: 12 * k) {
+            powerBar
+            Text("\(PowerDisplay.name(velocity, words: language.powerWords)) \(String(format: "%.1f", velocity)) m/s")
+                .font(.system(size: 20 * k, weight: .bold, design: .rounded))
+                .foregroundStyle(HUDStyle.valueAdjustable)
+                .monospacedDigit()
+                .fixedSize()
+        }
     }
 
     @ViewBuilder

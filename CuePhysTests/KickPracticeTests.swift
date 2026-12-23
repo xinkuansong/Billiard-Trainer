@@ -843,6 +843,14 @@ final class KickPracticeTests: XCTestCase {
         vm.strike()
         XCTAssertEqual(vm.phase, .aiming)
         XCTAssertEqual(vm.notice?.text, "请先碰库，再碰目标球")
+        let prompt = try XCTUnwrap(vm.notice?.text)
+        XCTAssertEqual(CueLanguage.simplified.positionMessage(prompt), prompt)
+        #if DEBUG
+        for language in [CueLanguage.traditional, .english] {
+            XCTAssertEqual(language.positionMessage(prompt), language.text(.kickAimCushionFirst))
+            XCTAssertNotEqual(language.positionMessage(prompt), prompt)
+        }
+        #endif
         XCTAssertEqual(vm.record?.attempts.count, 0)
         XCTAssertNil(vm.record?.latestShot)
         XCTAssertEqual(limiter.remainingToday, quota)
@@ -1169,5 +1177,33 @@ extension KickPracticeTests {
         XCTAssertEqual(actual, expected)
         XCTAssertEqual(actual.targets, [ShotInput.targetBallName])
         XCTAssertEqual(vm.record?.attempts.count, 1)
+    }
+}
+
+extension KickPracticeTests {
+    func testKickCopyKeepsOptionalLastRailAndFoul() throws {
+        for count in 1...4 {
+            XCTAssertEqual(CueLanguage.simplified.kickTask(count: count, lastOptional: count > 1),
+                           count == 1 ? "先碰指定库，再碰目标球" : "按顺序碰前\(count - 1)库后碰目标球，末库可选")
+            let english = CueLanguage.english.kickTask(count: count, lastOptional: count > 1)
+            XCTAssertEqual(english.contains("optional"), count > 1)
+            if count > 2 { XCTAssertTrue(english.contains("\(count - 1) cushions")) }
+            let traditional = CueLanguage.traditional.kickTask(count: count, lastOptional: count > 1)
+            XCTAssertEqual(traditional.contains("可省略"), count > 1)
+        }
+        let failures: [KickJudgement.Failure] = [.incomplete, .firstContact, .rail, .directContact, .railFacts,
+                                                  .scratch, .noRailAfterContact]
+        for failure in failures {
+            let encoded = try JSONEncoder().encode(failure)
+            XCTAssertEqual(CueLanguage.simplified.kickOutcome(previous: false, failure: failure),
+                           "本杆：" + failure.rawValue + " · 失败")
+            let message = CueLanguage.english.kickOutcome(previous: true, failure: failure)
+            XCTAssertTrue(message.hasPrefix("Last shot: Failed"), message)
+            XCTAssertFalse(message.contains("{"), message)
+            XCTAssertEqual(message.contains("Foul:"), failure == .directContact || failure == .noRailAfterContact)
+            XCTAssertTrue(CueLanguage.traditional.kickOutcome(previous: false, failure: failure).contains("失敗"))
+            XCTAssertEqual(try JSONDecoder().decode(KickJudgement.Failure.self, from: encoded), failure)
+        }
+        XCTAssertEqual(CueLanguage.simplified.kickOutcome(previous: false, failure: nil), "本杆：按指定库序解到目标球 · 成功")
     }
 }

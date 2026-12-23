@@ -136,6 +136,9 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
     /// Opt in to the current reference materials without selecting a camera policy.
     /// Configure before setup; this does not attach any page's rules controller.
     func configureReferenceTableRendering() {
+        // A staged scene already owns this exact lighting recipe. Reconfiguring
+        // it would restore the unbound cloth material before its first frame.
+        if stagedForEntry { return }
         declaredRenderRecipe = .liveReference
         renderingProfile = .reflection
         sceneExposureOffset = -0.1
@@ -439,7 +442,41 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
     private(set) var angleArcNode: SCNNode?
     private weak var angleValueLabel: SCNNode?
     private var angleValueFlatYaw: Float = 0
-    private var inlineLineLabels: [(node: SCNNode, flatYaw: Float)] = []
+    private var inlineLineLabels: [(node: SCNNode, flatYaw: Float, key: CueLanguage.Key?)] = []
+    private(set) var sceneDisplayLanguage: CueLanguage = .simplified
+    private(set) var aimLineName = CueLanguage.simplified.text(.settingsAimLine)
+    private(set) var objectLineName = CueLanguage.simplified.text(.sceneObjectLine)
+
+    func applySceneDisplayLanguage(_ language: CueLanguage) {
+        guard sceneDisplayLanguage != language else { return }
+        sceneDisplayLanguage = language
+        #if DEBUG
+        let display = language.presentationLanguage(requiring: [.settingsAimLine, .sceneObjectLine])
+        #else
+        let display = language
+        #endif
+        aimLineName = display.text(.settingsAimLine)
+        objectLineName = display.text(.sceneObjectLine)
+        if let room = rootNode.childNode(withName: "reference_room", recursively: false) {
+            BakedTrainingRoom.updatePosterText(in: room, language: language)
+        }
+        for (parent, _, key) in inlineLineLabels {
+            guard let key, let child = parent.childNodes.first else { continue }
+            updateLineGlyph(child, key: key)
+        }
+    }
+
+    private func updateLineGlyph(_ child: SCNNode, key: CueLanguage.Key) {
+        guard let text = child.geometry as? SCNText else { return }
+        let value = key == .settingsAimLine ? aimLineName : objectLineName
+        if text.string as? String != value { text.string = value }
+        let (lo, hi) = text.boundingBox
+        child.pivot = SCNMatrix4MakeTranslation((lo.x + hi.x) * 0.5, (lo.y + hi.y) * 0.5, 0)
+        // Within the original three-glyph envelope. The line itself stays unchanged.
+        let fit: Float = sceneDisplayLanguage == .simplified ? 1 : min(1, 54 / max(hi.x - lo.x, 0.001))
+        let scale: Float = 0.0033 * fit
+        child.scale = SCNVector3(scale, scale, scale)
+    }
     private(set) var perpLineNode: SCNNode?
     /// Default consumers retain 4×8; the angle page explicitly opts into finer rendering.
     private var tableGridNode: SCNNode?
@@ -483,16 +520,58 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
     }
     private var reusableTable: ReusableTable?
     private var resourceGeneration: UInt64?
+    private var stagedForEntry = false
+    private(set) var stagedModelIdentity: String?
+    private var fabricOnly = false
+
+    // This offscreen crop has no visible balls. It needs neither a live
+    // scene lease nor a room reflection probe for the ball materials.
+    func setupFeltSample(room: RoomStyle) {
+        fabricOnly = true
+        setupScene(recipe: .liveReference, roomStyle: room)
+    }
+
+    /// Build a fresh, unpresented scene. No page, renderer, game state or
+    /// resource lease exists until one interactive owner takes it.
+    static func stageEntry(room: RoomStyle, table: TableStyle, sights: Bool,
+                           cloth: ClothColor, reusing tableParts: ReusableTable? = nil) -> AngleTrainingScene? {
+        let scene = AngleTrainingScene(trajectoryWidths: .interactiveTable)
+        scene.configureReferenceTableRendering()
+        scene.configureShotAwareCamera()
+        if let tableParts {
+            guard tableParts.key == scene.reusableTableKey else { return nil }
+            scene.reusableTable = tableParts
+        }
+        scene.stagedForEntry = true
+        scene.stagedModelIdentity = ModelAssetTrial.identity("TaiQiuZhuo")
+        scene.requestedTableStyle = table
+        scene.requestedTableSights = sights
+        scene.requestedClothColor = cloth
+        scene.setupScene(mobileRendering: true, roomStyle: room)
+        guard let tableNode = scene.tableNode, scene.cameraRig != nil, scene.cueBallNode != nil,
+              scene.installedReferenceRoomStyle == room else { return nil }
+        if scene.leatherMarkers.isEmpty {
+            scene.pendingMarkers = try? scene.prepareMarkers(on: tableNode)
+        }
+        return scene
+    }
+
+    @MainActor static func interactiveEntry() -> AngleTrainingScene {
+        let scene = TableResourceCache.shared.takeEntry() ?? AngleTrainingScene(trajectoryWidths: .interactiveTable)
+        scene.preparesRoomReflectionAsynchronously = true
+        return scene
+    }
     private var reusedPreparedTable = false
     deinit {
         guard let generation = resourceGeneration else { return }
         let table = reusableTable
+        let prepareReturn = tablePreferencePage == .dailyClearance || tablePreferencePage == .composer
         let lighting = liveCloth
         // SceneKit/offline callers can release on a worker. Only detached assets
         // travel to the main actor; no closure retains the dying scene.
         DispatchQueue.main.async {
             if let lighting { lighting.restore(on: lighting.material) }
-            TableResourceCache.shared.release(table, generation: generation)
+            TableResourceCache.shared.release(table, generation: generation, prepareReturn: prepareReturn)
         }
     }
 
@@ -516,8 +595,31 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
     ///   shares one look; offline renderers pass `false` to keep bundled output stable.
     func setupScene(enhancedRendering: Bool = false, mobileRendering: Bool = MobileTableRendering.isEnabled,
                     roomStyle: RoomStyle = .selected) {
+        if stagedForEntry, tableNode != nil {
+            stagedForEntry = false
+            if mobileRendering, !enhancedRendering, installedReferenceRoomStyle == roomStyle {
+                // Daily's analytic lighting fallback is selected by the page, not the shared room.
+                // Rebind the contact program using the same path as a capacity change.
+                if StreamingClothIrradiance.isEnabled(for: tablePreferencePage,
+                    supportsFloatFiltering: MTLCreateSystemDefaultDevice()?.supports32BitFloatFiltering) {
+                    isSettingUpScene = true
+                    restoreCloth()
+                    contactOcclusion = MobileContactOcclusion(scene: self)
+                    MobileReferenceLighting.refreshClothLighting(in: self, ballCount: allBallNodes.count)
+                    liveCloth = LiveTableLighting.install(in: self)
+                    isSettingUpScene = false
+                }
+                resourceGeneration = TableResourceCache.acquireScene()
+                reusableTable = ReusableTable(scene: self, key: reusableTableKey)
+                rootNode.childNode(withName: "reference_room", recursively: false)?.isHidden =
+                    currentCameraMode != .perspective3D && !usesSceneFloorInTopDown
+                refreshRoomReflectionProbe()
+                return
+            }
+        }
         // Explicit reconfiguration of the same scene must rebuild for its new
         // pipeline rather than treating its currently attached table as idle.
+        pendingMarkers = nil
         if tableNode != nil { reusableTable = nil }
         reusedPreparedTable = false
         tableGridNeedsRebuild = true
@@ -559,7 +661,7 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
         if safeClothSupportRequested && (!self.mobileRendering || !MobileReferenceLighting.requested) {
             safeClothSupportState = safeClothSupportState.fallingBack("reference-rendering-unavailable")
         }
-        if resourceGeneration == nil { resourceGeneration = TableResourceCache.acquireScene() }
+        if !fabricOnly && !stagedForEntry && resourceGeneration == nil { resourceGeneration = TableResourceCache.acquireScene() }
         if Thread.isMainThread {
             MainActor.assumeIsolated {
                 let key = reusableTableKey
@@ -1179,6 +1281,12 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
         cameraRig = CameraRig(cameraNode: cameraNode, tableSurfaceY: surfaceY, config: rigConfig)
         cameraRig?.usesShotAwareCamera = usesDailyPerspective
         cameraRig?.avoidsRedundantPerspectiveWrites = avoidsDailyRedundantCameraWrites
+        // The plan overlay is transparent outside the table. Suppress the
+        // pendant in the underlying view as well, without moving its camera.
+        cameraRig?.onTemporaryTopDownChanged = { [weak self] active in
+            guard let self, let room = self.rootNode.childNode(withName: "reference_room", recursively: false) else { return }
+            BakedTrainingRoom.setFixtureVisible(!active && self.currentCameraMode == .perspective3D, in: room)
+        }
         cameraRig?.twoViewTableSightlinesClear = { [weak self] eye, points in
             guard let table = self?.tableNode else { return false }
             let origin = table.convertPosition(SCNVector3(eye.x, eye.y, eye.z), from: nil)
@@ -1416,9 +1524,16 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
 
     private(set) var installedReferenceRoomStyle: RoomStyle?
 
-    func installReferenceRoom(style: RoomStyle = .selected) {
+    private(set) var installedRoomMainLight: RoomMainLight?
+
+    func installReferenceRoom(style: RoomStyle = .selected, mainLight: RoomMainLight = .selected()) {
         if let existing = rootNode.childNode(withName: "reference_room", recursively: false) {
             guard installedReferenceRoomStyle != style else {
+                if installedRoomMainLight != mainLight {
+                    BakedTrainingRoom.setMainLight(mainLight, style: style, in: existing)
+                    installedRoomMainLight = mainLight
+                }
+                // Still check table/cloth changes. The main light is deliberately absent from probe inputs.
                 refreshRoomReflectionProbe()
                 return
             }
@@ -1429,10 +1544,17 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
         // Do not double-darken it with the old black-background ellipse.
         groundVisualNode?.geometry = nil
         tableContactShadowNode?.geometry = nil
-        let room = BakedTrainingRoom.make(style: style)
+        let room = BakedTrainingRoom.make(style: style, mainLight: mainLight)
+        if sceneDisplayLanguage != .simplified {
+            BakedTrainingRoom.updatePosterText(in: room, language: sceneDisplayLanguage)
+        }
         room.isHidden = currentCameraMode != .perspective3D && !usesSceneFloorInTopDown
+        if currentCameraMode == .perspective3D, cameraRig?.temporaryTopDownActive != true {
+            BakedTrainingRoom.setFixtureVisible(true, in: room)
+        }
         rootNode.addChildNode(room)
         installedReferenceRoomStyle = style
+        installedRoomMainLight = mainLight
         refreshRoomReflectionProbe()
     }
 
@@ -1445,7 +1567,7 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
     private var preparesRoomReflectionAsynchronously = false
 
     private func refreshRoomReflectionProbe() {
-        guard !isSettingUpScene, mobileRendering, MobileReferenceLighting.requested,
+        guard !fabricOnly, !stagedForEntry, !isSettingUpScene, mobileRendering, MobileReferenceLighting.requested,
               let style = installedReferenceRoomStyle else { return }
         let inputs = RoomReflectionProbe.Inputs(style: style, scene: self)
         guard inputs != installedProbeInputs else { return }
@@ -1807,7 +1929,11 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
             cameraRig?.endTemporaryTopDown()
         }
         if mobileRendering {
-            rootNode.childNode(withName: "reference_room", recursively: false)?.isHidden = mode != .perspective3D && !usesSceneFloorInTopDown
+            if let room = rootNode.childNode(withName: "reference_room", recursively: false) {
+                room.isHidden = mode != .perspective3D && !usesSceneFloorInTopDown
+                // Some top-down pages retain the actual floor. Hide the fixture independently.
+                BakedTrainingRoom.setFixtureVisible(mode == .perspective3D, in: room)
+            }
             groundVisualNode?.isHidden = mode != .perspective3D
             tableContactShadowNode?.isHidden = mode != .perspective3D
         }
@@ -2141,6 +2267,17 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
     enum TableAssistLayer: Int { case fill = 5, reference = 10, route = 20, aiming = 30 }
     private var assistSurface: TableAssistSurface?
     private var assistSurfaceFailed = false
+
+    /// Owned exclusively by the entry worker until publication. Only cache
+    /// successful reads, leaving the normal error handling to the first line.
+    func prepareEntrySurface() {
+        guard stagedForEntry, assistSurface == nil, addPocketMarkers().count == 6 else { return }
+        do { assistSurface = try TableAssistSurface.load(from: self) }
+        catch {
+            Logger(subsystem: "com.qiuji", category: "AssistSurface")
+                .debug("Deferred table surface preparation: \(String(describing: error), privacy: .public)")
+        }
+    }
 
     private func loadedAssistSurface() -> TableAssistSurface? {
         if let diagramSurfaceHost { return diagramSurfaceHost.loadedAssistSurface() }
@@ -2543,16 +2680,25 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
     // MARK: - Pocket Markers (leather cut-out overlays)
 
     /// Idempotent handles for the six original leather regions. No overlay covers a hole.
+    private typealias PreparedMarkers = (PocketLeatherMesh.Extraction, [(SCNNode, PocketLeatherMarker)])
+    private var pendingMarkers: PreparedMarkers?
+
+    private func prepareMarkers(on table: SCNNode) throws -> PreparedMarkers {
+        let extraction = try PocketLeatherMesh.cachedExtraction(from: table,
+            centers: AngleSceneCalculator.pocketPositions(surfaceY: surfaceY))
+        let prepared = try extraction.parts.sorted { $0.index < $1.index }.map {
+            ($0.parent, try PocketLeatherMarker(index: $0.index, geometry: $0.geometry, preservesTexture: mobileRendering,
+                standardMaterial: tableAppearance?.standardMaterial(named: "Leather")))
+        }
+        return (extraction, prepared)
+    }
+
     func addPocketMarkers() -> [SCNNode] {
         if !leatherMarkers.isEmpty { return leatherMarkers }
         guard let tableNode else { return [] }
         do {
-            let extraction = try PocketLeatherMesh.cachedExtraction(from: tableNode,
-                centers: AngleSceneCalculator.pocketPositions(surfaceY: surfaceY))
-            let prepared = try extraction.parts.sorted { $0.index < $1.index }.map {
-                ($0.parent, try PocketLeatherMarker(index: $0.index, geometry: $0.geometry, preservesTexture: mobileRendering,
-                    standardMaterial: tableAppearance?.standardMaterial(named: "Leather")))
-            }
+            let (extraction, prepared) = try pendingMarkers ?? prepareMarkers(on: tableNode)
+            pendingMarkers = nil
             // Commit only after all six regions and every material variant were prepared.
             for replacement in extraction.replacements { replacement.node.geometry = replacement.geometry }
             for (parent, marker) in prepared { parent.addChildNode(marker) }
@@ -2661,19 +2807,26 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
         }
     }
 
-    var pocketSelectionDescription: String {
-        let selected = leatherMarkers.filter { $0.style != .original }.map { marker in
-            let role: String
+    // Diagnostics retain the original text independent of the interface language.
+    var pocketSelectionDescription: String { pocketSelectionDescription(in: .simplified) }
+
+    func pocketSelectionDescription(in language: CueLanguage) -> String {
+        let selected = leatherMarkers.filter { $0.style != .original }.map { marker -> String in
+            let role: CueLanguage.Key
             switch marker.style {
-            case .original: role = ""
-            case .target: role = "目标"
-            case .firstRole, .practiceCurrent: role = "第1杆目标"
-            case .secondRole, .continuationTarget: role = "第2杆目标"
-            case .bothRoles, .practiceBoth: role = "第1、2杆共同目标"
+            case .original: return ""
+            case .target: role = .sceneTarget
+            case .firstRole, .practiceCurrent: role = .sceneFirst
+            case .secondRole, .continuationTarget: role = .sceneSecond
+            case .bothRoles, .practiceBoth: role = .sceneBoth
             }
-            return "\(PocketDisplay.name(index: marker.pocketIndex, orientation: pocketDisplayOrientation))：\(role)"
+            let pocket = PocketDisplay.name(index: marker.pocketIndex, orientation: pocketDisplayOrientation, language: language)
+            if language == .simplified { return pocket + "：" + language.text(role) }
+            return language.text(.scenePocketRole)
+                .replacingOccurrences(of: "{pocket}", with: pocket)
+                .replacingOccurrences(of: "{role}", with: language.text(role))
         }
-        return selected.isEmpty ? "未选择目标袋" : selected.joined(separator: "，")
+        return selected.isEmpty ? language.text(.sceneNoTarget) : selected.joined(separator: language == .english ? ", " : "，")
     }
 
     func clearPocketHighlights() {
@@ -3391,13 +3544,13 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
         // Keep labels away from the ghost/angle label cluster. Callers may
         // suppress them; visible labels face the observer in perspective.
         if showLineLabels && showStrikeLine {
-            addInlineLineLabel(text: "瞄准线", color: .white,
+            addInlineLineLabel(key: .settingsAimLine, color: .white,
                                lineStart: cueBall, lineEnd: ghost,
                                tParam: strikeLabelT, sideOffset: lineLabelOffset)
         }
         if showLineLabels && showPocketLine {
             // The label follows the same contrast policy as its line.
-            addInlineLineLabel(text: "进球线",
+            addInlineLineLabel(key: .sceneObjectLine,
                                color: visualizationPotColor,
                                lineStart: targetBall, lineEnd: pocket,
                                tParam: pocketLabelT, sideOffset: lineLabelOffset)
@@ -3410,7 +3563,7 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
     ///   • child:  -π/2 around local X so the SCNText geometry lies on table
     /// `tParam` ∈ [0,1] picks the position along the line; `sideOffset` shifts
     /// the label perpendicular to the line so the line stays unobscured.
-    private func addInlineLineLabel(text: String, color: UIColor,
+    private func addInlineLineLabel(key: CueLanguage.Key, color: UIColor,
                                     lineStart: SCNVector3, lineEnd: SCNVector3,
                                     tParam: Float, sideOffset: Float) {
         let dir = unitXZ(from: lineStart, to: lineEnd)
@@ -3430,8 +3583,10 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
         if shouldFlip { yaw += .pi }
 
         // 字号介于初版（20）与上次过小（16）之间，配合更大的 sideOffset 留白后视觉刚好。
-        let textChild = makeFlatTextChild(text: text, color: color,
+        let value = key == .settingsAimLine ? aimLineName : objectLineName
+        let textChild = makeFlatTextChild(text: value, color: color,
                                           fontSize: 18, scale: 0.0033, weight: .semibold)
+        if sceneDisplayLanguage != .simplified { updateLineGlyph(textChild, key: key) }
         let parent = SCNNode()
         parent.addChildNode(textChild)
         parent.name = "inlineLineLabel"
@@ -3441,7 +3596,7 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
         )
 
         angleArcNode?.addChildNode(parent)
-        inlineLineLabels.append((parent, yaw))
+        inlineLineLabels.append((parent, yaw, key))
         updateAngleValueFacing()
     }
 
@@ -3449,8 +3604,8 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
     /// the camera in 3D. Returning to 2D restores the existing directional layout.
     private func updateAngleValueFacing() {
         var labels = inlineLineLabels
-        if let label = angleValueLabel { labels.append((label, angleValueFlatYaw)) }
-        for (label, flatYaw) in labels {
+        if let label = angleValueLabel { labels.append((label, angleValueFlatYaw, nil)) }
+        for (label, flatYaw, _) in labels {
             label.isHidden = usesAdaptiveDiagramLabels
             guard let text = label.childNodes.first else { continue }
             if currentCameraMode == .perspective3D {

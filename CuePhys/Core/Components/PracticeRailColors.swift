@@ -4,7 +4,16 @@ import SceneKit
 /// Physical segment identity chooses where to mark; contact order chooses the color.
 /// The material mask deliberately excludes cloth, rubber, pocket leather and sights.
 enum PracticeRailColors {
-    static let names = ["蓝", "金", "紫", "珊瑚", "青", "橙"]
+    private static let nameKeys: [CueLanguage.Key] = [
+        .tableRailBlue, .tableRailGold, .tableRailPurple, .tableRailCoral, .tableRailCyan, .tableRailOrange
+    ]
+    static var names: [String] { nameKeys.map { CueLanguage.simplified.text($0) } }
+    static func railLabel(order: Int, optional: Bool, language: CueLanguage) -> String {
+        let color = language.text(nameKeys[order % nameKeys.count])
+        return language.text(optional ? .tableOptionalRail : .tableRailNumber)
+            .replacingOccurrences(of: "{index}", with: String(order + 1))
+            .replacingOccurrences(of: "{color}", with: color)
+    }
     static let colors: [UIColor] = [BallRoleStyle.current.uiColor, BallRoleStyle.next.uiColor,
         BallRoleStyle.upcoming.uiColor, UIColor(named: "btPracticeRailCoral")!,
         UIColor(named: "btPracticeRailTeal")!, UIColor(named: "btPracticeRailOrange")!]
@@ -138,12 +147,21 @@ enum PracticeRailColors {
 }
 
 struct PracticeRailSequence: View {
+    @Environment(\.cueLanguage) private var language
     let segments: [Int]
     let cueDiameter: CGFloat
     let identifier: String
     var lastRailOptional = false
     var observedBallKey = PositionPlayBall.cueKey
-    var observedBallLabel = "母球"
+    var observedBallLabel: String?
+    private var spokenSequence: String {
+        let ball = observedBallLabel ?? language.text(observedBallKey == PositionPlayBall.cueKey ? .tableCueBall : .tableObjectBall)
+        let rails = segments.indices.map { i in
+            PracticeRailColors.railLabel(order: i, optional: lastRailOptional && i == segments.count - 1, language: language)
+        }
+        return ([ball] + rails).joined(separator: language == .english ? ", " : "，")
+    }
+
     var body: some View {
         ViewThatFits(in: .horizontal) {
             sequence(gap: Spacing.xs, interRailArrows: true)
@@ -151,10 +169,7 @@ struct PracticeRailSequence: View {
             sequence(gap: Spacing.xs / 2, interRailArrows: false)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(observedBallLabel + "，" + segments.enumerated().map {
-            "第\($0.offset + 1)库，\(PracticeRailColors.names[$0.offset % PracticeRailColors.names.count])色"
-                + (lastRailOptional && $0.offset == segments.count - 1 ? "，可选" : "")
-        }.joined(separator: "，"))
+        .accessibilityLabel(spokenSequence)
         .accessibilityIdentifier(identifier)
     }
     private func sequence(gap: CGFloat, interRailArrows: Bool) -> some View {

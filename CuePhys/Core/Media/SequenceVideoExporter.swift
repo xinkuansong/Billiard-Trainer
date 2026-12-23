@@ -171,6 +171,13 @@ enum SequenceVideoExporter {
         /// 画面底部是否追加击球参数 HUD 条（打点 + 力度，ADR-P11-13）。
         /// 开启时输出高度 = `size.height` + HUD 条高；gif/card 档小尺寸下会糊，默认关。
         var showShotHUD: Bool = true
+        /// Offline recipes opt in explicitly. Never read or mutate the user's preference.
+        var language: CueLanguage = .simplified
+
+        var captionLanguage: CueLanguage {
+            CueLanguage.available.contains(language) ? language : .simplified
+        }
+
         /// A separate row identifies the current shot without covering the table or shrinking its parameters.
         var showSequenceProgress: Bool = false
 
@@ -497,8 +504,9 @@ enum SequenceVideoExporter {
             ctx.scene.hideCueStick()
             // 第1拍·读球形：只摆球，HUD 置空（不剧透打点/力度），预告线/假想球/球杆均不出现。
             currentHUD = nil
-            let progress = "第 \(index + 1)/\(sequence.steps.count) 杆"
-            currentProgress = makeProgressImage("\(progress) · 观察球形", options: options)
+            let language = options.captionLanguage
+            let progress = language.progress(.shotProgress, index: index + 1, count: sequence.steps.count)
+            currentProgress = makeProgressImage("\(progress) · \(language.text(.replayObserving))", options: options)
 
             // 求解本杆（多球；自由球走直瞄模拟）。
             let prediction = SequenceReplayResolver.solve(step: authoredStep, before: step.before, surfaceY: ctx.surfaceY)
@@ -507,7 +515,9 @@ enum SequenceVideoExporter {
                   pred.feasible,
                   let recorder = pred.recorder, pred.duration > 0.02 else {
                 // 保留不可行单杆的导出提示。
-                currentProgress = makeProgressImage("\(progress) · 本杆无可行解", options: options)
+                // Retain the original caption for existing Chinese export recipes.
+                let skipped = language.text(.videoNoRoute)
+                currentProgress = makeProgressImage("\(progress) · \(skipped)", options: options)
                 ctx.placeBoard(step.after)
                 for _ in 0..<holdFrames(options.tailHold, fps: fps) { try snapshot() }
                 continue
@@ -546,7 +556,7 @@ enum SequenceVideoExporter {
                 currentPhase = "to-aim"
                 try ctx.moveToAim(prediction: pred, shot: step.shot, snapshot: snapshot)
                 currentPhase = "aim"
-                currentProgress = makeProgressImage("\(progress) · 瞄准", options: options)
+                currentProgress = makeProgressImage("\(progress) · \(language.text(.introAim))", options: options)
                 for _ in 0..<holdFrames(options.aimingHold, fps: fps) { try snapshot() }
                 if !options.observeAfterTargetPot {
                     currentPhase = "from-aim"
@@ -554,7 +564,7 @@ enum SequenceVideoExporter {
                 }
             }
             currentPhase = "setup"
-            currentProgress = makeProgressImage(options.aimingHold > 0 ? "\(progress) · 击球走位" : progress, options: options)
+            currentProgress = makeProgressImage(options.aimingHold > 0 ? "\(progress) · \(language.text(.videoShotAndPosition))" : progress, options: options)
             for _ in 0..<holdFrames(options.setupHold, fps: fps) { try snapshot() }
 
             // 运杆/出杆动画（#10，与编排台同源）：一次试运→球前定杆→后拉停顿→出杆，渲染到触球为止。
@@ -1010,7 +1020,7 @@ enum SequenceVideoExporter {
             hudOpacity = 1
             if options.showAimingHUD {
                 aimingHUD = SequenceVideoExporter.makeAimingHUDImage(shot:shot,scale:options.size.width/1080,
-                    transparent:options.transparentAimingHUD)
+                    language: options.captionLanguage, transparent: options.transparentAimingHUD)
             }
         }
 
@@ -1034,7 +1044,7 @@ enum SequenceVideoExporter {
             camera.camera?.fieldOfView = options.aimingFieldOfView
             if options.showAimingHUD {
                 aimingHUD = SequenceVideoExporter.makeAimingHUDImage(shot: shot, scale: options.size.width/1080,
-                    transparent: options.transparentAimingHUD)
+                    language: options.captionLanguage, transparent: options.transparentAimingHUD)
             }
         }
 
@@ -1380,17 +1390,20 @@ enum SequenceVideoExporter {
 
     // MARK: - Shot HUD (ADR-P11-13)
 
-    private static func makeAimingHUDImage(shot: PlannedShot, scale: CGFloat, transparent: Bool = false) -> CGImage? {
+    static func makeAimingHUDImage(shot: PlannedShot, scale: CGFloat, language: CueLanguage,
+                                           transparent: Bool = false) -> CGImage? {
         let range = ShotTuning.velocityRange
         let fraction = min(1,max(0,(shot.velocity-range.lowerBound)/(range.upperBound-range.lowerBound)))
         let view = VStack(spacing: 12*scale) {
-            Text("打点").font(.system(size: 26*scale,weight: .medium)).foregroundStyle(.white)
+            Text(language.text(.tableTipPoint)).font(.system(size: 26*scale,weight: .medium)).foregroundStyle(.white)
             BTSpinMiniIcon(spinX: shot.spinX, spinY: shot.spinY, diameter: 136*scale,trueScale: true)
-            Text(SpinDisplay.readout(spinX: shot.spinX,spinY: shot.spinY))
+            Text(SpinDisplay.readout(spinX: shot.spinX, spinY: shot.spinY, words: language.tipWords))
                 .font(.system(size: 28*scale,weight: .bold,design: .rounded))
-                .foregroundStyle(transparent ? Color.white : HUDStyle.valueAdjustable).fixedSize()
+                .foregroundStyle(transparent ? Color.white : HUDStyle.valueAdjustable)
+                .lineLimit(1).minimumScaleFactor(0.6)
+                .fixedSize(horizontal: language != .english, vertical: true)
             HStack {
-                Text("力度").foregroundStyle(.white)
+                Text(language.text(.libraryPower)).foregroundStyle(.white)
                 Spacer()
                 Text(String(format:"%.1f m/s",shot.velocity)).foregroundStyle(transparent ? Color.white : HUDStyle.valueAdjustable)
             }.font(.system(size: 25*scale,weight: .semibold,design: .rounded))
@@ -1407,16 +1420,25 @@ enum SequenceVideoExporter {
     }
 
     /// 把本杆击球参数渲染成 HUD 条图（`ImageRenderer` 直接复用 App 组件，样式单一真源）。
-    private static func makeHUDImage(shot: PlannedShot, options: Options) -> CGImage? {
+    static func makeHUDImage(shot: PlannedShot, options: Options) -> CGImage? {
         let strip = CGFloat(options.hudStripHeight)
         guard strip > 0 else { return nil }
         let k = strip / 80
-        let renderer = ImageRenderer(content: BTShotHUDBar(
-            spinX: shot.spinX, spinY: shot.spinY, velocity: shot.velocity,
-            k: k, powerBarWidth: 220 * k, fixedWidth: true
-        ))
-        renderer.scale = 1
-        return renderer.cgImage
+        func draw(barWidth: CGFloat) -> CGImage? {
+            let renderer = ImageRenderer(content: BTShotHUDBar(
+                spinX: shot.spinX, spinY: shot.spinY, velocity: shot.velocity,
+                k: k, powerBarWidth: barWidth, fixedWidth: true, language: options.captionLanguage
+            ))
+            renderer.scale = 1
+            return renderer.cgImage
+        }
+        let width = 220 * k
+        guard let image = draw(barWidth: width) else { return nil }
+        // Keep the original font, meter fraction and strip height. Only shorten
+        // the meter when a long English readout would be cropped by the compositor.
+        let excess = CGFloat(image.width) - options.size.width
+        guard options.captionLanguage == .english, excess > 0 else { return image }
+        return draw(barWidth: max(80 * k, width - excess - 1))
     }
 
     private static func makeProgressImage(_ title: String, options: Options) -> CGImage? {

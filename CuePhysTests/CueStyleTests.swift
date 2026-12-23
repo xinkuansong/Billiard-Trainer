@@ -6,6 +6,111 @@ import simd
 
 @MainActor
 final class CueStyleTests: XCTestCase {
+    func testIndependentBreakCuePreferencesAndPreviews() throws {
+        let name = "BreakCueStyles.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        defaults.set("koi", forKey: CueStyle.preferenceKey)
+        let prefs = UserPreferences(defaults: defaults)
+        XCTAssertEqual(prefs.breakCueStyle, .ember)
+        XCTAssertEqual(prefs.cueStyle, .koi)
+        XCTAssertEqual(BreakCueStyle.allCases.count, 5)
+        for style in BreakCueStyle.allCases {
+            prefs.breakCueStyle = style
+            let restored = UserPreferences(defaults: defaults)
+            XCTAssertEqual(restored.breakCueStyle, style)
+            XCTAssertEqual(restored.cueStyle, .koi)
+            for section in CueStyleModel.BreakPreview.allCases {
+                XCTAssertNotNil(CueStyleModel.preview(style, section: section))
+            }
+        }
+        prefs.cueStyle = .original
+        XCTAssertEqual(BreakCueStyle.selected(in: defaults), .polar)
+        defaults.set("invalid", forKey: BreakCueStyle.preferenceKey)
+        XCTAssertEqual(BreakCueStyle.selected(in: defaults), .ember)
+    }
+
+    func testAllBreakCueFinishesOnRackAndRestore() throws {
+        let defaults = UserDefaults.standard
+        let old = defaults.object(forKey: BreakCueStyle.preferenceKey)
+        defer { defaults.set(old, forKey: BreakCueStyle.preferenceKey) }
+        let scene = AngleTrainingScene()
+        scene.setupScene(recipe: .liveReference)
+        let cue = try XCTUnwrap(scene.cueStick)
+        let runner = BreakFlowRunner(scene: scene, game: .nineBall, seed: 52)
+        var images = [UIImage]()
+        for style in BreakCueStyle.allCases {
+            defaults.set(style.rawValue, forKey: BreakCueStyle.preferenceKey)
+            runner.rackUp()
+            XCTAssertEqual(cue.activeBreakStyle, style)
+            let materials = geometryNodes(cue.rootNode).flatMap { $0.geometry?.materials ?? [] }
+            let image = try XCTUnwrap(materials.first { $0.name == "White_Wood" }?.diffuse.contents as? UIImage)
+            XCTAssertFalse(images.contains { $0 === image })
+            images.append(image)
+            let input = try XCTUnwrap(runner.savedInput)
+            runner.cancel()
+            XCTAssertNil(cue.activeBreakStyle)
+            runner.restoreInput(input)
+            XCTAssertEqual(cue.activeBreakStyle, style)
+            runner.cancel()
+        }
+    }
+
+    func test_breakFinish_restoresPlayingCueOnCancelAndDelivery() throws {
+        let scene = AngleTrainingScene()
+        scene.setupScene(recipe: .liveReference)
+        let cue = try XCTUnwrap(scene.cueStick)
+        let selected = CueStyle.selected()
+        let runner = BreakFlowRunner(scene: scene, game: .chineseEightBall, seed: 52)
+        func shaft() throws -> UIImage {
+            let materials = geometryNodes(cue.rootNode).flatMap { $0.geometry?.materials ?? [] }
+            return try XCTUnwrap(materials.first { $0.name == "White_Wood" }?.diffuse.contents as? UIImage)
+        }
+        XCTAssertTrue(cue.applyStyle(.inkDragon))
+        let playing = try shaft()
+        runner.rackUp()
+        let breaking = try shaft()
+        XCTAssertFalse(breaking === playing)
+        XCTAssertTrue(cue.showsBreakFinish)
+        runner.reRack()
+        XCTAssertTrue(cue.applyStyle(.inkDragon))
+        XCTAssertTrue(try shaft() === breaking)
+        runner.cancel()
+        XCTAssertFalse(cue.showsBreakFinish)
+        XCTAssertTrue(try shaft() === playing)
+        runner.rackUp()
+        runner.autoDeliverOnSettle = true
+        var restoredAtDelivery = false
+        runner.onSettled = { _ in restoredAtDelivery = !cue.showsBreakFinish }
+        runner.applySettledBoardForTesting(BoardSnapshot(onTable: [:]))
+        XCTAssertTrue(restoredAtDelivery)
+        XCTAssertTrue(try shaft() === playing)
+        XCTAssertEqual(CueStyle.selected(), selected)
+    }
+
+    func test_breakFinish_restoredInputAndRoomRefreshRespectLatestPreference() throws {
+        let scene = AngleTrainingScene()
+        scene.setupScene(recipe: .liveReference)
+        let cue = try XCTUnwrap(scene.cueStick)
+        XCTAssertTrue(cue.applyStyle(.original))
+        let runner = BreakFlowRunner(scene: scene, game: .nineBall, seed: 52)
+        runner.managesCuePresentation = false
+        runner.rackUp()
+        let saved = try XCTUnwrap(runner.savedInput)
+        runner.cancel()
+        XCTAssertFalse(cue.showsBreakFinish)
+        runner.restoreInput(saved)
+        XCTAssertTrue(cue.showsBreakFinish)
+        XCTAssertTrue(cue.applyStyle(.wave))
+        XCTAssertTrue(cue.showsBreakFinish)
+        runner.cancel()
+        XCTAssertEqual(cue.style, .wave)
+        XCTAssertFalse(cue.showsBreakFinish)
+        let materials = geometryNodes(cue.rootNode).flatMap { $0.geometry?.materials ?? [] }
+        let ferrule = try XCTUnwrap(materials.first { $0.name == "copp" })
+        XCTAssertEqual(ferrule.diffuse.contents as? UIColor, UIColor(red: 0.945, green: 0.926, blue: 0.87, alpha: 1))
+    }
+
     func testFerruleFinishSurvivesProductionLighting() throws {
         let defaults = UserDefaults.standard
         let previous = defaults.object(forKey: CueStyle.preferenceKey)
@@ -15,11 +120,15 @@ final class CueStyleTests: XCTestCase {
         scene.setupScene(mobileRendering: true)
         let cue = try XCTUnwrap(scene.cueStick)
         XCTAssertEqual(cue.style, .inkDragon)
+        let leather = try XCTUnwrap(geometryNodes(cue.rootNode).flatMap { $0.geometry!.materials }.first { $0.name == "PiTou" })
+        let chalk = try XCTUnwrap(leather.diffuse.contents as? UIImage)
         let ferrule = try XCTUnwrap(geometryNodes(cue.rootNode).flatMap { $0.geometry!.materials }.first { $0.name == "copp" })
         let roughness = try XCTUnwrap(ferrule.roughness.contents as? UIImage,
                                      "Scene setup must preserve the selected ferrule texture")
         MobileReferenceLighting.applySurfaceFinishes(to: scene)
         XCTAssertTrue((ferrule.roughness.contents as? UIImage) === roughness)
+        XCTAssertTrue((leather.diffuse.contents as? UIImage) === chalk)
+        XCTAssertEqual(ferrule.roughness.intensity, 0.65, accuracy: 0.0001)
         cue.update(cueBallPosition: SCNVector3(0, scene.surfaceY + AngleSceneCalculator.ballRadius, 0), aimDirection: SCNVector3(0, 0, -1))
         cue.show()
         // Keep production room, emitters, exposure and material processing;
@@ -37,7 +146,72 @@ final class CueStyleTests: XCTestCase {
             ferrule.roughness.contents = before ? NSNumber(value: 0.45) : roughness
             SCNTransaction.flush()
             let image = renderer.snapshot(atTime: 0, with: CGSize(width: 1200, height: 700), antialiasingMode: .multisampling4X)
+            let attachment = XCTAttachment(image: image)
+            attachment.name = before ? "ferrule-constant-roughness" : "cue-production-finish"
+            attachment.lifetime = .keepAlways
+            add(attachment)
             try XCTUnwrap(image.pngData()).write(to: output.appendingPathComponent(before ? "ferrule-room-before.png" : "ferrule-room-after.png"))
+        }
+        cue.prepareOpacityAnimation()
+        for style in [CueStyle.circuit, .inkDragon, .heritage, .wave, .porcelain] {
+            XCTAssertTrue(cue.applyStyle(style))
+            XCTAssertTrue((leather.diffuse.contents as? UIImage) === chalk, style.rawValue)
+            let fragment = try XCTUnwrap(ferrule.shaderModifiers?[.fragment])
+            XCTAssertEqual(ferrule.roughness.intensity, style.kind == .small ? 0.65 : 1, accuracy: 0.0001)
+            XCTAssertEqual(fragment.components(separatedBy: "float brassPeak").count - 1, style.kind == .small ? 1 : 0)
+            XCTAssertTrue(fragment.contains("// cueOpacityAnimation"))
+            XCTAssertTrue(fragment.contains("// v62HighlightHeadroom"))
+        }
+    }
+
+    func testBrassHighlightInTrainingRoom() throws {
+        let defaults = UserDefaults.standard
+        let previous = defaults.object(forKey: CueStyle.preferenceKey)
+        defer { defaults.set(previous, forKey: CueStyle.preferenceKey) }
+        defaults.set(CueStyle.inkDragon.rawValue, forKey: CueStyle.preferenceKey)
+        let scene = AngleTrainingScene()
+        scene.setupScene(recipe: .liveReference)
+        scene.hideAllBalls()
+        let cue = try XCTUnwrap(scene.cueStick)
+        let y = scene.surfaceY + AngleSceneCalculator.ballRadius
+        cue.update(cueBallPosition: SCNVector3(0, y, 0), aimDirection: SCNVector3(0, 0, -1))
+        cue.show()
+        let ferrule = try XCTUnwrap(geometryNodes(cue.rootNode).flatMap { $0.geometry!.materials }.first { $0.name == "copp" })
+        let selected = try XCTUnwrap(ferrule.shaderModifiers)
+        let fragment = try XCTUnwrap(selected[.fragment])
+        let original = fragment.replacingOccurrences(of: CueStyleModel.brassReflection, with: "")
+        XCTAssertNotEqual(original, fragment)
+        let camera = try XCTUnwrap(scene.cameraNode)
+        camera.camera?.usesOrthographicProjection = true
+        camera.camera?.orthographicScale = 0.0133
+        let renderer = SCNRenderer(device: try XCTUnwrap(MTLCreateSystemDefaultDevice()), options: nil)
+        renderer.scene = scene
+        renderer.pointOfView = camera
+        renderer.delegate = scene.contactOcclusion
+        // Capture the shipping material first. Change only the two ferrule
+        // properties for the control, retaining the same tip, room and exposure.
+        for label in ["D", "A"] {
+            if label == "A" {
+                var control = selected
+                control[.fragment] = original
+                ferrule.shaderModifiers = control
+                ferrule.roughness.intensity = 1
+            }
+            for (pose, position) in [
+                ("front", SCNVector3(0.12, y + 0.18, -0.08)),
+                ("side", SCNVector3(0.20, y + 0.08, -0.003)),
+                ("high", SCNVector3(0.001, y + 0.25, 0.037)),
+                ("low", SCNVector3(0.20, y + 0.015, 0.095))
+            ] {
+                camera.position = position
+                camera.look(at: SCNVector3(0, y, 0.037), up: SCNVector3(0, 0, -1), localFront: SCNVector3(0, 0, -1))
+                SCNTransaction.flush()
+                let image = renderer.snapshot(atTime: 0, with: CGSize(width: 328, height: 532), antialiasingMode: .multisampling4X)
+                let attachment = XCTAttachment(data: try XCTUnwrap(image.pngData()), uniformTypeIdentifier: "public.png")
+                attachment.name = "brass-\(label)-\(pose)"
+                attachment.lifetime = .keepAlways
+                add(attachment)
+            }
         }
     }
 
@@ -81,13 +255,17 @@ final class CueStyleTests: XCTestCase {
             let tip = try XCTUnwrap(nodes.flatMap { $0.geometry!.materials }.first { $0.name == "PiTou" })
             let tint = try XCTUnwrap(tip.multiply.contents as? UIColor)
             XCTAssertEqual(tint, UIColor.white, "Generated texture must not be tinted twice")
-            if style.kind == .small {
-                XCTAssertNotNil(tip.diffuse.contents as? UIImage)
-                XCTAssertNil(tip.normal.contents)
-            } else {
-                let sourceTip = try XCTUnwrap(originalMaterials.first { $0.name == "PiTou" })
-                XCTAssertEqual(String(describing: tip.diffuse.contents), String(describing: sourceTip.diffuse.contents))
-                XCTAssertEqual(String(describing: tip.normal.contents), String(describing: sourceTip.normal.contents))
+            XCTAssertNotNil(tip.diffuse.contents as? UIImage)
+            XCTAssertNil(tip.normal.contents)
+            XCTAssertEqual((tip.metalness.contents as? NSNumber)?.doubleValue, 0)
+            if style.kind == .large {
+                let ferrule = try XCTUnwrap(nodes.flatMap { $0.geometry!.materials }.first { $0.name == "copp" })
+                XCTAssertEqual(ferrule.diffuse.contents as? UIColor, UIColor(red: 0.945, green: 0.926, blue: 0.87, alpha: 1))
+                XCTAssertEqual((ferrule.metalness.contents as? NSNumber)?.doubleValue, 0)
+                let roughness = try XCTUnwrap(ferrule.roughness.contents as? NSNumber)
+                XCTAssertEqual(roughness.doubleValue, 0.28, accuracy: 0.0001)
+                XCTAssertEqual(ferrule.roughness.intensity, 1, accuracy: 0.0001)
+                XCTAssertFalse(ferrule.shaderModifiers?[.fragment]?.contains(CueStyleModel.brassReflection) == true)
             }
             let current=try worldVertices(nodes)
             // Original and UV-only USDZ sources differ below one micrometre.
@@ -701,7 +879,7 @@ final class CueTipGeometryTests: XCTestCase {
         camera.camera?.zNear = 0.001
         let renderer = SCNRenderer(device: try XCTUnwrap(MTLCreateSystemDefaultDevice()), options: nil)
         renderer.scene = scene; renderer.pointOfView = camera; renderer.delegate = scene.contactOcclusion
-        for style in [CueStyle.original, .inkDragon, .circuit] {
+        for style in [CueStyle.original, .inkDragon, .circuit, .wave] {
             XCTAssertTrue(cue.applyStyle(style))
             for (label, height, longitudinal) in [("side", Float(0), Float(0)), ("oblique", 0.08, -0.04)] {
                 camera.position = SCNVector3(0.20, y + height, 0.037 + longitudinal)
@@ -715,6 +893,20 @@ final class CueTipGeometryTests: XCTestCase {
                     attachment.lifetime = .keepAlways; add(attachment)
                 }
             }
+        }
+        // Keep the white ferrule visible next to the cue ball on both light and dark shafts.
+        scene.showBall(key: PositionPlayBall.cueKey, scenePosition: SCNVector3(0, y, 0))
+        camera.camera?.orthographicScale = 0.065
+        camera.position = SCNVector3(0.25, y + 0.08, 0.025)
+        camera.look(at: SCNVector3(0, y, 0.050))
+        for style in [CueStyle.wave, .circuit] {
+            XCTAssertTrue(cue.applyStyle(style))
+            SCNTransaction.flush()
+            let image = renderer.snapshot(atTime: 0, with: CGSize(width: 1100, height: 550), antialiasingMode: .multisampling4X)
+            let attachment = XCTAttachment(image: image)
+            attachment.name = "\(style.rawValue)-white-ferrule"
+            attachment.lifetime = .keepAlways
+            add(attachment)
         }
     }
 }

@@ -4,6 +4,56 @@ import SwiftData
 @testable import CuePhys
 
 final class CuePlanTextTests: XCTestCase {
+    #if DEBUG
+    @MainActor
+    func testRecordedJournalFindsBothOriginalAndTranslatedDrillWithoutTranslatingNotes() {
+        let record = TrainingSession(ownerKey: "test")
+        let drill = DrillEntry(drillId: "drill_c001", drillNameZh: "半台直线球")
+        drill.note = "1. 慢 slow"
+        record.drillEntries = [drill]
+        for (language, title) in [(CueLanguage.english, "Half-Table Straight Shots"), (.traditional, "半檯直線球")] {
+            XCTAssertEqual(TrainingJournalText.title(record, language: language), title)
+            for query in [title, "半台直线球", "慢 slow"] {
+                XCTAssertEqual(TrainingJournalText.visibleSessions([record], search: query,
+                    isPremium: true, language: language).map(\.id), [record.id])
+            }
+        }
+        XCTAssertEqual(drill.note, "1. 慢 slow")
+    }
+
+    @MainActor
+    func testRecordedNamesFollowLanguageWithoutChangingPersonalTextOrSnapshots() {
+        let session = TrainingSession(ownerKey: "test")
+        session.sourceKind = TodayScheduleSourceKind.officialLesson
+        session.lessonId = "plan_beginner.stage03.lesson01"
+        session.sourceTitleSnapshot = "定杆停点"
+        session.sourceSubtitleSnapshot = "定杆停点与五分点 · 第 1 课"
+        session.note = "慢 slow"
+        XCTAssertEqual(CueRecordText.sourceTitle(session, language: .english), "Stop Shots")
+        XCTAssertEqual(CueRecordText.sourceTitle(session, language: .traditional), "定桿停點")
+        XCTAssertEqual(CueRecordText.sourceSubtitle(session, language: .english),
+                       "Stop Shots and Diagonal Shots · Lesson 1")
+        XCTAssertEqual(session.sourceTitleSnapshot, "定杆停点")
+        XCTAssertEqual(session.sourceSubtitleSnapshot, "定杆停点与五分点 · 第 1 课")
+        XCTAssertEqual(session.note, "慢 slow")
+        session.sourceKind = TodayScheduleSourceKind.template
+        session.sourceId = "drill_c010"
+        XCTAssertEqual(CueRecordText.sourceTitle(session, language: .english), "定杆停点")
+        session.sourceTitleSnapshot = "赛前热身"
+        XCTAssertEqual(CueRecordText.sourceTitle(session, language: .traditional), "赛前热身")
+        XCTAssertEqual(CueRecordText.sourceTitle(session, language: .english), "赛前热身")
+        for id: String? in [nil, "unknown", "drill_c001"] {
+            XCTAssertEqual(CueRecordText.display("定杆停点", id: id, language: .english), "定杆停点")
+        }
+        let entry = DrillEntry(drillId: "drill_c010", drillNameZh: "定杆停点")
+        XCTAssertEqual(entry.recordedName(in: .english), "Stop Shots")
+        XCTAssertEqual(entry.recordedName(in: .traditional), "定桿停點")
+        XCTAssertEqual(entry.recordedName(in: .simplified), "定杆停点")
+        XCTAssertEqual(entry.drillNameZh, "定杆停点")
+        XCTAssertEqual(CueRecordText.display("原版定杆", id: entry.drillId, language: .english), "原版定杆")
+    }
+    #endif
+
     private let planID = "plan_beginner"
     private let title = "plan_beginner.stage03.lesson01/title"
 
@@ -52,11 +102,15 @@ final class CuePlanTextTests: XCTestCase {
     // V4 predates schedule provenance. Use the published schema and the production
     // migration plan on a fresh store. Never open the app's default database.
     @MainActor
-    private func withV4Store(seed: (ModelContext) -> Void, verify: (URL) throws -> Void) throws {
+    private func withV4Store(
+        seed: (ModelContext) -> Void,
+        verify: @MainActor (URL) async throws -> Void
+    ) async throws {
         let directory = FileManager.default.temporaryDirectory
             .appendingPathComponent("CuePlanText-V4-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: directory) }
+        // SwiftData may retain the store after verification. Leave the UUID directory
+        // in the isolated host's temporary storage until the process has closed SQLite.
         let url = directory.appendingPathComponent("legacy.store")
         do {
             let schema = Schema(versionedSchema: QiuJiSchemaV4.self)
@@ -65,16 +119,27 @@ final class CuePlanTextTests: XCTestCase {
             seed(context)
             try context.save()
         }
-        try verify(url)
+        try await verify(url)
     }
 
     @MainActor
-    func test_migrateV4_customPlan_opensOriginalTemplateAcrossLanguages() throws {
+    func test_migrateV4_customPlan_opensOriginalTemplateAcrossLanguages() async throws {
         let owner = "guest:language-legacy"
+        #if DEBUG && targetEnvironment(simulator)
+        let host = CurrentOwnerContext.shared
+        let hostKey = host.ownerKey
+        let restoreOwner = CurrentOwnerContext.isolateForTesting(defaults: .standard)
+        defer {
+            restoreOwner()
+            XCTAssertTrue(CurrentOwnerContext.shared === host)
+            XCTAssertEqual(host.ownerKey, hostKey)
+        }
+        CurrentOwnerContext.shared.setOwnerKey(owner)
+        #endif
         let templateID = UUID(), drillID = UUID(), activeID = UUID()
         let name = "定杆停点 · 我的小课 Slow ②"
         let renamed = "旧版直线 / A"
-        try withV4Store { context in
+        try await withV4Store { context in
             let template = QiuJiSchemaV4.CustomPlan(name: name, sessionsPerWeek: 4, ownerKey: owner)
             template.id = templateID
             let first = QiuJiSchemaV4.CustomPlanDrill(
@@ -137,20 +202,52 @@ final class CuePlanTextTests: XCTestCase {
                     sourceKind: block.sourceKind, title: block.sourceTitle, subtitle: block.sourceSubtitle,
                     sourceExists: true, language: language)
                 XCTAssertEqual(breadcrumb?.text, "\(language.text(.historyTemplates)) › 2 个动作 › \(name)")
+                #if DEBUG && targetEnvironment(simulator)
+                // V4 kept the old drill names but had no frozen launch rows. The
+                // scheduled session uses current Bundle names and template multipliers.
+                XCTAssertNil(payload.resolvedDrills)
+                let access = ProContentAccess(decision: { _ in .allowed }, drillRequirement: { _ in false })
+                let vm = ActiveTrainingViewModel(mode: .scheduled(block), access: access)
+                defer { vm.cleanup() }
+                await vm.loadDrills()
+                XCTAssertNil(vm.saveError)
+                XCTAssertEqual(vm.ownerKey, owner)
+                XCTAssertTrue(vm.hasCurrentOwner)
+                XCTAssertEqual(vm.trainingTitle, name)
+                XCTAssertEqual(vm.mode.scheduledBlocks.map(\.scheduleItemID), [item.id])
+                let launched = try XCTUnwrap(vm.mode.scheduledBlocks.first)
+                XCTAssertEqual(launched.sourceKind, TodayScheduleSourceKind.template)
+                XCTAssertEqual(launched.sourceID, templateID.uuidString)
+                XCTAssertEqual(launched.sourceTitle, name)
+                XCTAssertEqual(launched.payloadSnapshot, item.payloadSnapshot)
+                XCTAssertEqual(vm.drills.map(\.drillId), ["drill_c010", "drill_c001"])
+                XCTAssertEqual(vm.drills.map(\.nameZh), ["定杆停点", "半台直线球"])
+                XCTAssertEqual(vm.drills.map {
+                    display.drillName(id: $0.drillId, original: $0.nameZh, language: language)
+                }, ["定杆停点", "半台直线球"])
+                XCTAssertEqual(vm.drills.map(\.sets), [7 * 2, 5 * 3])
+                XCTAssertEqual(vm.drillSetsData.map { $0.map(\.targetBalls) }, [
+                    Array(repeating: 15, count: 14), Array(repeating: 15, count: 15)
+                ])
+                XCTAssertEqual(item.payloadSnapshot, frozen)
+                XCTAssertEqual(template.name, name)
+                XCTAssertEqual(drills.map(\.drillNameZh), ["定杆停点", renamed])
+                XCTAssertEqual(try context.fetchCount(FetchDescriptor<TrainingSession>()), 0)
+                #endif
                 XCTAssertFalse(context.hasChanges)
             }
         }
     }
 
     @MainActor
-    func test_migrateV4_history_keepsOriginalUnitsAndNotesAfterLocalizedEdit() throws {
+    func test_migrateV4_history_keepsOriginalUnitsAndNotesAfterLocalizedEdit() async throws {
         let owner = "guest:language-legacy"
         let sessionID = UUID(), entryID = UUID(), setIDs = [UUID(), UUID(), UUID()]
         let units = ["局", "球", "次"]
         let date = Date(timeIntervalSince1970: 1_788_393_600)
         let note = "  慢 slow\n保留空格  "
         let oldName = "旧定杆 · 复练"
-        try withV4Store { context in
+        try await withV4Store { context in
             let session = QiuJiSchemaV4.TrainingSession(ownerKey: owner)
             session.id = sessionID
             session.date = date
@@ -199,7 +296,8 @@ final class CuePlanTextTests: XCTestCase {
                 var invalid = try XCTUnwrap(entry.sets.first)
                 invalid.madeText = "5"
                 XCTAssertEqual(TrainingDataDraft.error(for: invalid, language: language)?.message,
-                               language.historyNumber(.historyMadeTooHigh, 4))
+                               language == .simplified ? "成功数不能大于总数（4）"
+                                 : language.historyNumber(.historyMadeTooHigh, 4))
                 XCTAssertFalse(context.hasChanges)
                 let wire = try JSONEncoder().encode(TrainingSessionDTO(from: session))
                 let dto = try JSONDecoder().decode(TrainingSessionDTO.self, from: wire)
@@ -234,6 +332,23 @@ final class CuePlanTextTests: XCTestCase {
     }
 
     #if DEBUG
+    func testTraditionalIdenticalDrillSpellingHasProvenanceAndPreservesOldCopy() throws {
+        let names = ["drill_c013": "底袋小角度", "drill_c053": "中袋角度球", "drill_c063": "底袋中大角度",
+                     "drill_c079": "四球走位", "drill_c081": "四球同袋走位", "drill_c046": "控力走位", "drill_c060": "防守"]
+        var covered = Set<String>()
+        for (id, entry) in CueDrillText.contentIndex where entry.drills != nil {
+            let plan = CuePlanText.resolve(planID: id, language: .traditional)
+            for (key, raw) in names {
+                let expected = entry.drills?.contains(key) == true ? raw : nil
+                XCTAssertEqual(plan.localizedDrillName(id: key, original: raw, language: .traditional), expected, id)
+                XCTAssertNil(plan.localizedDrillName(id: key, original: raw + " 舊", language: .traditional))
+                XCTAssertNil(plan.localizedDrillName(id: key, original: raw, language: .english))
+                if expected != nil { covered.insert(key) }
+            }
+        }
+        XCTAssertEqual(covered, Set(names.keys))
+    }
+
     func test_resolve_languageSwitch_readsIndependentBundledTables() throws {
         for (language, expected) in [(CueLanguage.english, "Stop Shots"), (.traditional, "定桿停點"),
                                      (.simplified, "定杆停点"), (.english, "Stop Shots")] {
@@ -251,6 +366,61 @@ final class CuePlanTextTests: XCTestCase {
         }
     }
 
+    func test_load_validHeaderWithExchangedLessonTitles_rejectsOnlyLivePacket() throws {
+        let raw = try source()
+        let digest = SHA256.hash(data: raw).map { String(format: "%02x", $0) }.joined()
+        for language in [CueLanguage.english, .traditional] {
+            var table = try packet(language)
+            var fields = try XCTUnwrap(table["strings"] as? [String: String])
+            let other = "plan_beginner.stage01.lesson01/title"
+            let expected = try XCTUnwrap(fields[title])
+            let exchanged = try XCTUnwrap(fields[other])
+            XCTAssertNotEqual(expected, exchanged)
+            fields[title] = exchanged
+            fields[other] = expected
+            table["strings"] = fields
+            let bytes = try JSONSerialization.data(withJSONObject: table)
+            // Offline review still needs to read future wording before it earns a trusted hash.
+            let preview = CuePlanText.load(planID: planID, language: language, revision: digest,
+                                           source: raw, packet: bytes)
+            XCTAssertFalse(preview.isFallback)
+            XCTAssertEqual(preview.text(title, fallback: "定杆停点"), exchanged)
+            XCTAssertEqual(preview.drillName(id: "drill_c010", original: "定杆停点", language: language), "定杆停点")
+            let damaged = CuePlanText.load(language: language) { path in
+                path.hasPrefix("Plans/") ? raw : bytes
+            }
+            assertOriginal(damaged, reason: language.rawValue)
+            XCTAssertEqual(damaged.drillName(id: "drill_c010", original: "定杆停点", language: language), "定杆停点")
+            let live = CuePlanText.resolve(planID: planID, language: language)
+            XCTAssertEqual(live.text(title, fallback: "定杆停点"), expected)
+        }
+    }
+
+    func test_resolve_preservesOldCopyAndUsesOnlyTheMatchingLessonAndLanguage() throws {
+        for language in [CueLanguage.english, .traditional] {
+            let plan = CuePlanText.resolve(planID: planID, language: language)
+            let other: CueLanguage = language == .english ? .traditional : .english
+            let expected = language == .english ? "Stop Shots" : "定桿停點"
+            XCTAssertEqual(plan.text(title, fallback: "定杆停点"), expected)
+            XCTAssertEqual(plan.text(title, fallback: ""), expected)
+            for path in ["nameZh", "description", "plan_beginner.stage03/title", "plan_beginner.stage03/goal",
+                         title, "plan_beginner.stage03.lesson01/summary"] {
+                let snapshot = "旧版 {count} · " + path
+                XCTAssertEqual(plan.text(path, fallback: snapshot), snapshot)
+            }
+            for (id, original) in [("drill_c001", "半台直线球"), ("drill_c010", "定杆停点")] {
+                let source = try XCTUnwrap(CueDrillText.currentSource(id: id, language: language))
+                let display = CueDrillText.resolve(drill: source, language: language)
+                XCTAssertTrue(display.isLocalized)
+                XCTAssertEqual(plan.drillName(id: id, original: original, language: language), display.name)
+                XCTAssertEqual(plan.drillName(id: id, original: original, language: other), original)
+                XCTAssertEqual(plan.drillName(id: id, original: original + " · 旧", language: language), original + " · 旧")
+            }
+            let sidespin = try XCTUnwrap(CueDrillText.currentSource(id: "drill_c076", language: language))
+            XCTAssertEqual(plan.drillName(id: sidespin.id, original: sidespin.nameZh, language: language), sidespin.nameZh)
+        }
+    }
+
     func test_load_rawDuplicatesAndInvisibleFields_rejectsWholeTable() throws {
         let url = try XCTUnwrap(Bundle.main.url(forResource: "CuePlan-en", withExtension: "json"))
         let valid = String(decoding: try Data(contentsOf: url), as: UTF8.self)
@@ -265,9 +435,11 @@ final class CuePlanTextTests: XCTestCase {
         }
         var bad = try packet(.english)
         var fields = try XCTUnwrap(bad["strings"] as? [String: String])
-        fields[title] = "\u{fe0f}"
-        bad["strings"] = fields
-        try assertRejected(bad, reason: "invisible")
+        for invalid in ["\u{fe0f}", "\u{2800}", "Set 1\u{202e}23", "Set \u{fffd}"] {
+            fields[title] = invalid
+            bad["strings"] = fields
+            try assertRejected(bad, reason: "invisible or damaged title")
+        }
     }
 
     func test_load_invalidHeader_rejectsWholeTable() throws {

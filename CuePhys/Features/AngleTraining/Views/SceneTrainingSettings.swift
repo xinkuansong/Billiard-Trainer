@@ -2,6 +2,7 @@ import SwiftUI
 
 /// Cancel discards this form's draft; a validated batch is required before starting.
 struct SceneTrainingSettings<Batch>: View {
+    @Environment(\.cueLanguage) private var language
     let route: String
     let restarting: Bool
     let prepareBatch: (SceneTrainingConfiguration) throws -> Batch
@@ -24,7 +25,7 @@ struct SceneTrainingSettings<Batch>: View {
     @State private var showSubscription = false
     @State private var draft: SceneTrainingConfiguration
     @State private var preparing = false
-    @State private var error: String?
+    @State private var error: CueLanguage.Key?
     @State private var generation: Task<Void, Never>?
     @State private var pendingFreePractice = false
     @State private var pendingStart = false
@@ -58,13 +59,11 @@ struct SceneTrainingSettings<Batch>: View {
         Form {
             PracticeRecoverySection(issue: recoveryIssue, onRetry: onRetryRecovery, onNewPractice: onNewRecovery)
             if twoBallMode != nil {
-                Section("训练模式") {
-                    Picker("训练模式", selection: modeSelection) {
-                        ForEach(TwoBallMode.allCases, id: \.self) { Text($0.title).tag($0) }
-                    }.pickerStyle(.segmented).accessibilityIdentifier("twoBall.mode")
+                Section(language.text(.practiceMode)) {
+                    modePicker.pickerStyle(.segmented)
                 }
             }
-            Section("练习说明") { explanation(practiceInstructions) }
+            Section(language.text(.practiceInstructions)) { explanation(practiceInstructions) }
             Section {
                 BTTrainingModePicker(project: TrainingProject.from(route: route) ?? .angle, isPremium: subscription.isPremium, remainingToday: limiter.remainingToday, freePractice: Binding(get: { draft.freePractice }, set: { requested in
                     if requested && !subscription.isPremium {
@@ -73,35 +72,34 @@ struct SceneTrainingSettings<Batch>: View {
                     else { draft.freePractice = requested }
                 })).accessibilityIdentifier("training.length")
             } header: {
-                Text("训练量")
+                Text(language.text(.practiceVolume))
             } footer: {
                 if route.hasPrefix("twoBallPractice") {
-                    explanation(draftMode == .trajectory
-                        ? "均分先汇总每题各轨迹的首答，再按题平均；跳过不计分，重打不覆盖首答。"
-                        : "按实际停点的球距、出杆空间和角度评0–100分，越高越好；均分统计首答，本题均分包含重打。")
+                    explanation(language.text(draftMode == .trajectory ? .practicePathScoring : .practicePositionScoring))
                 } else if route.hasPrefix("separationPractice") {
-                    explanation("均分统计各题首答；本题均分统计本题历次出杆。重打不覆盖首答。")
+                    explanation(language.text(.practiceSeparationScoring))
                 }
             }
             if showsAccuracyShotSettings {
                 Section {
-                    Toggle("自行调整高低杆", isOn: $draft.allowsManualVerticalSpin)
+                    Toggle(language.text(.practiceManualHeight), isOn: $draft.allowsManualVerticalSpin)
                         .accessibilityIdentifier("accuracy.manualVerticalSpin")
-                    Toggle("自行调整左右塞", isOn: $draft.allowsManualSideSpin)
+                    Toggle(language.text(.practiceManualSide), isOn: $draft.allowsManualSideSpin)
                         .accessibilityIdentifier("accuracy.manualSideSpin")
                 } header: {
-                    Text("击球设置")
+                    Text(language.text(.practiceShots))
                 } footer: {
-                    spinNote("注：开启后会自动关闭对应的出题设置。")
+                    spinNote(language.text(.practiceManualHint))
                         .accessibilityIdentifier("accuracy.shotSettingsNote")
                 }
             }
             if showsReferenceSpin { spinSection }
-            Section(usesFirstShotConditions ? "第一杆角度范围" : "角度范围") {
+            Section(language.text(usesFirstShotConditions ? .practiceFirstAngle : .practiceAngles)) {
                 ForEach(angleRangeDisplayOrder) { range in
                     Button { SceneTrainingConfiguration.toggle(range, random: .mixed, in: &draft.angleSelection) } label: {
                         HStack {
-                            Text(range == .mixed ? "综合 · 0–85°" : range.label).foregroundStyle(.btText)
+                            Text(range == .mixed ? language.text(.practiceAnyAngle) : range.displayLabel(in: language))
+                                .foregroundStyle(.btText).fixedSize(horizontal: false, vertical: true)
                             Spacer()
                             BTSelectionIndicator(isSelected: draft.angleSelection.contains(range))
                         }
@@ -109,28 +107,30 @@ struct SceneTrainingSettings<Batch>: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("training.range." + range.rawValue)
-                        .accessibilityValue(draft.angleSelection.contains(range) ? "已选" : "未选")
+                        .accessibilityValue(language.text(draft.angleSelection.contains(range) ? .selected : .notSelected))
                         .accessibilityAddTraits(draft.angleSelection.contains(range) ? .isSelected : [])
                 }
             }
             Section {
-                TrainingMultiSelectRow(title: "母球到目标球", identifier: "training.cueDistance",
+                TrainingMultiSelectRow(title: language.text(.practiceCueDistance), identifier: "training.cueDistance",
                     selection: $draft.cueDistanceSelection, choices: SceneTrainingConfiguration.Distance.allCases,
-                    random: .mixed, label: { $0.label(cue: true) }, summaryLabel: { $0.shortLabel })
-                TrainingMultiSelectRow(title: "目标球到袋口", identifier: "training.pocketDistance",
+                    random: .mixed, label: { $0.settingsLabel(cue: true, language: language) },
+                    summaryLabel: { $0.settingsSummary(in: language) })
+                TrainingMultiSelectRow(title: language.text(.practicePocketDistance), identifier: "training.pocketDistance",
                     selection: $draft.pocketDistanceSelection, choices: SceneTrainingConfiguration.Distance.allCases,
-                    random: .mixed, label: { $0.label(cue: false) }, summaryLabel: { $0.shortLabel })
-                TrainingMultiSelectRow(title: "目标袋类型", identifier: "training.pockets",
+                    random: .mixed, label: { $0.settingsLabel(cue: false, language: language) },
+                    summaryLabel: { $0.settingsSummary(in: language) })
+                TrainingMultiSelectRow(title: language.text(.practicePockets), identifier: "training.pockets",
                     selection: $draft.pocketSelection, choices: SceneTrainingConfiguration.Pockets.allCases,
-                    random: .mixed, label: { $0.label })
-                TrainingMultiSelectRow(title: "目标球离库", identifier: "training.railDistance",
+                    random: .mixed, label: { $0.settingsLabel(in: language) })
+                TrainingMultiSelectRow(title: language.text(.practiceRailDistance), identifier: "training.railDistance",
                     selection: $draft.railDistanceSelection, choices: SceneTrainingConfiguration.RailDistance.allCases,
-                    random: .mixed, label: { $0.label })
-                explanation("母球距离按两球中心计算；距袋按目标球到有效进袋瞄点计算。半贴库指目标球表面离库不超过10厘米，贴库单独选择。")
+                    random: .mixed, label: { $0.settingsLabel(in: language) })
+                explanation(language.text(.practiceDistanceNote))
                     .font(.btCaption).foregroundStyle(.btTextSecondary)
                     .accessibilityIdentifier("training.conditionsInfo")
             } header: {
-                Text(usesFirstShotConditions ? "第一杆球形条件" : "球形条件")
+                Text(language.text(usesFirstShotConditions ? .practiceFirstLayout : .practiceLayout))
                     .accessibilityIdentifier("training.conditions")
             }
             if TrainingProject.from(route: route) == .aimPoint { aimErrorExplanation }
@@ -138,11 +138,11 @@ struct SceneTrainingSettings<Batch>: View {
             if strokePlayback != nil { demonstrationSection }
             if let error {
                 Section {
-                    explanation(error).foregroundStyle(.btDestructive).accessibilityIdentifier("training.generationError")
-                    Button("重新生成", action: prepare)
+                    explanation(language.text(error)).foregroundStyle(.btDestructive).accessibilityIdentifier("training.generationError")
+                    Button(language.text(.practiceRegenerate), action: prepare)
                 }
             }
-            if preparing { ProgressView("正在检查球形条件…") }
+            if preparing { ProgressView(language.text(.practiceChecking)) }
             BTTrainingSettingsResetSection {
                 draft = .defaults(for: route)
                 if twoBallMode != nil {
@@ -153,27 +153,33 @@ struct SceneTrainingSettings<Batch>: View {
                 draftPlaysStroke = SceneTrainingSettingsDefaults.playsStroke
                 error = nil
                 pendingFreePractice = false; pendingStart = false
-                resetNotice.show("已恢复默认设置", tone: .success, priority: .mode)
+                resetNotice.show(language.text(.practiceDefaultsRestored), tone: .success, priority: .mode)
             }
         }
         .disabled(preparing)
         .overlay {
             if let message = resetNotice.message { BTToastBanner(message: message) }
         }
-        .navigationTitle("训练设置").navigationBarTitleDisplayMode(.inline)
+        .navigationTitle(language.text(.templateSettings)).navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden()
         .toolbar(.hidden, for: .tabBar)
         .toolbar {
             ToolbarItem(placement: .principal) {
-                Text("训练设置").font(.btHeadline).foregroundStyle(.btPrimary)
-                    .accessibilityAddTraits(.isHeader)
+                ViewThatFits(in: .horizontal) {
+                    Text(language.text(.templateSettings)).fixedSize()
+                    Text(language.text(.training))
+                }
+                .font(.btHeadline).foregroundStyle(.btPrimary)
+                .accessibilityLabel(language.text(.templateSettings))
+                .accessibilityAddTraits(.isHeader)
             }
             ToolbarItem(placement: .topBarTrailing) {
-                Button(restarting ? "重新开始" : "开始训练", action: prepare)
+                Button(language.text(restarting ? .layoutRestart : (language == .english ? .layoutStart : .startTraining)), action: prepare)
+                    .accessibilityLabel(language.text(restarting ? .layoutRestart : .startTraining))
                     .disabled(preparing || recoveryIssue?.permitsNewPractice == false).accessibilityIdentifier(route.hasPrefix("threeBallPractice") ? "threeBall.start" : route.hasPrefix("twoBallPractice") ? "twoBall.start" : (route.hasPrefix("separationPractice") || route.hasPrefix("twoBallPractice") || route.hasPrefix("threeBallPractice")) ? "separation.start" : route.hasPrefix("accuracy") ? "accuracy.start" : (route.hasPrefix("aimPoint") ? "aimPointTraining.start" : "angleTraining.start"))
             }
             ToolbarItem(placement: .topBarLeading) {
-                Button(restarting ? "取消" : "返回") { generation?.cancel(); onCancel() }
+                Button(language.text(restarting ? .layoutCancel : .back)) { generation?.cancel(); onCancel() }
                     .accessibilityIdentifier("training.settingsCancel")
             }
         }
@@ -203,61 +209,82 @@ struct SceneTrainingSettings<Batch>: View {
         }
         .onDisappear { generation?.cancel(); resetNotice.clear() }
     }
+    private var modePicker: some View {
+        Picker(language.text(.practiceMode), selection: modeSelection) {
+            ForEach(TwoBallMode.allCases, id: \.self) { mode in
+                Text(language.text(mode == .trajectory ? .practiceMatchPath : .practicePlayPosition)).tag(mode)
+            }
+        }
+        .accessibilityIdentifier("twoBall.mode")
+    }
+
     private var aimErrorExplanation: some View {
         Section {
             VStack(alignment: .leading, spacing: Spacing.md) {
-                Text("评级标准").font(.btSubheadlineSemibold)
+                Text(language.text(.practiceGrading)).font(.btSubheadlineSemibold)
                 VStack(spacing: Spacing.sm) {
-                    aimErrorGrade("完美", range: "≤ 0.5 mm")
-                    aimErrorGrade("很好", range: "> 0.5 且 ≤ 1 mm")
-                    aimErrorGrade("好", range: "> 1 且 ≤ 2 mm")
-                    aimErrorGrade("一般", range: "> 2 且 ≤ 5 mm")
-                    aimErrorGrade("差", range: "> 5 mm")
+                    aimErrorGrade(language.text(.practicePerfect), range: "≤ 0.5 mm")
+                    aimErrorGrade(language.text(.practiceVeryGood), range: language.text(.practiceVeryGoodRange))
+                    aimErrorGrade(language.text(.practiceGood), range: language.text(.practiceGoodRange))
+                    aimErrorGrade(language.text(.practiceFair), range: language.text(.practiceFairRange))
+                    aimErrorGrade(language.text(.practicePoor), range: "> 5 mm")
                 }
-                explanation("厚、薄均按误差大小评级；直球显示左或右。")
+                explanation(language.text(.practiceGradeDirection))
                     .font(.btFootnote14).foregroundStyle(.btTextSecondary)
                 Divider()
-                Text("统计规则").font(.btSubheadlineSemibold)
-                explanation("误差 ≤ 2 mm 计为答对。\n正确率和平均误差仅统计每题首次作答。")
+                Text(language.text(.practiceScoreRules)).font(.btSubheadlineSemibold)
+                explanation(language.text(.practiceGradeMethod))
                     .font(.btCallout)
-                explanation("方向反了、瞄错侧或未对准目标球时评为差，计为答错，不计入平均误差。")
+                explanation(language.text(.practiceGradeInvalid))
                     .font(.btFootnote14).foregroundStyle(.btTextSecondary)
             }
             .foregroundStyle(.btText)
             .fixedSize(horizontal: false, vertical: true)
         } header: {
-            Text("瞄准误差说明")
+            Text(language.text(.practiceAimErrors))
                 .accessibilityIdentifier("aimPointTraining.errorExplanation")
         }
     }
 
     private func aimErrorGrade(_ grade: String, range: String) -> some View {
-        HStack(alignment: .firstTextBaseline) {
-            Text(grade)
-            Spacer(minLength: Spacing.md)
-            Text(range).monospacedDigit().fixedSize()
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(grade).fixedSize()
+                Spacer(minLength: Spacing.md)
+                Text(range).monospacedDigit().fixedSize()
+            }
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                Text(grade)
+                Text(range).monospacedDigit()
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .font(.btCallout)
         .accessibilityElement(children: .combine)
     }
 
     private var practiceInstructions: String {
+        language.text(instructionKey)
+    }
+
+    private var instructionKey: CueLanguage.Key {
         switch TrainingProject.from(route: route) {
         case .angle:
-            return "观察母球、目标球和目标袋口，判断这一杆的切角并作答。提交后对照实际角度，找出自己的判断偏差。"
+            return .practiceAngleNote
         case .aimPoint:
-            return "转动方向尺，让母球瞄向你认为能进球的位置，再提交答案。对照目标瞄准点和实际瞄准线查看误差；不确定时可以先打开辅助，提交后也可以重打。"
+            return .practiceAimNote
         case .accuracy:
-            return "按题目给出的球形和打点调整瞄准方向，将目标球打进指定袋口。击球后查看进球结果，再继续下一题。"
+            return .practiceAccuracyNote
         case .separation:
-            return "观察目标路线，调整打点和杆速，让母球击中目标球后走出相近的轨迹。第一杆前可以对照中杆轨迹；击球后比较结果，也可以重打寻找更合适的杆法。"
+            return .practiceSeparationNote
         case .twoBall:
             return draftMode == .trajectory
-                ? "对照目标路线调整打点和杆速，在打进第一颗球的同时让母球走出相近的轨迹。比较击球结果后可以重打，或切换目标路线继续练习。"
-                : "观察第二颗球和它的指定袋口，再调整第一杆的打点和杆速。打进第一颗球的同时，把母球停在方便打第二颗球的位置，击球后查看走位得分。"
+                ? .practiceTwoPathNote
+                : .practiceTwoPositionNote
         case .threeBall:
-            return "用前两杆完成两次连续走位。前两颗球同属全色或花色，第三颗为黑八；第一杆前为第二颗球选袋，第二杆前为黑八选袋，再调整打点和杆速，把母球停到适合下一杆的位置。两次走位得分取平均，重打不覆盖首答。"
-        default: return "按照当前球形和目标完成击球，查看结果后继续练习。"
+            return .practiceThreeNote
+        default: return .practiceGenericNote
         }
     }
     private var currentModeDraft: TwoBallSettingsPreference {
@@ -280,16 +307,16 @@ struct SceneTrainingSettings<Batch>: View {
     }
     private var spinSection: some View {
         Section {
-            Toggle(showsAccuracyShotSettings ? "系统指定高低杆" : "包含高低杆", isOn: $draft.allowsVerticalSpin)
+            Toggle(language.text(showsAccuracyShotSettings ? .practicePresetHeight : .practiceIncludeHeight), isOn: $draft.allowsVerticalSpin)
                 .accessibilityIdentifier("training.verticalSpin")
-            Toggle(showsAccuracyShotSettings ? "系统指定左右塞" : "包含左右塞", isOn: $draft.allowsSideSpin)
+            Toggle(language.text(showsAccuracyShotSettings ? .practicePresetSide : .practiceIncludeSide), isOn: $draft.allowsSideSpin)
                 .accessibilityIdentifier("training.sideSpin")
-        } header: { Text(showsAccuracyShotSettings ? "出题设置" : "目标路线杆法") } footer: {
+        } header: { Text(language.text(showsAccuracyShotSettings ? .practiceQuestionOptions : .practiceTargetSpin)) } footer: {
             if showsAccuracyShotSettings {
-                spinNote("开启后会自动关闭对应的自行调整选项。")
+                spinNote(language.text(.practicePresetHint))
                     .accessibilityIdentifier("training.spinInfo")
             } else {
-                explanation("仅筛选目标路线的杆法。练习时仍可自由调整打点和力度。")
+                explanation(language.text(.practiceTargetHint))
                     .accessibilityIdentifier("training.spinInfo")
             }
         }
@@ -297,13 +324,13 @@ struct SceneTrainingSettings<Batch>: View {
     private var demonstrationSection: some View {
         Section {
             if strokePlayback != nil {
-                Toggle("击球过程", isOn: $draftPlaysStroke)
+                Toggle(language.text(.practicePlayStroke), isOn: $draftPlaysStroke)
                     .accessibilityIdentifier("separation.playsStroke")
             }
         } header: {
-            Text("演示").accessibilityIdentifier("separation.shotSettingsHeader")
+            Text(language.text(.practiceDemo)).accessibilityIdentifier("separation.shotSettingsHeader")
         } footer: {
-            explanation("首次提交前始终显示中杆参考。关闭播放会直接显示击球结果；已进行瞄准补偿。")
+            explanation(language.text(.practiceDemoHint))
                 .font(.btCaption).foregroundStyle(.btTextSecondary)
                 .accessibilityIdentifier("separation.aimCompensationNote")
         }
@@ -351,7 +378,7 @@ struct SceneTrainingSettings<Batch>: View {
                 onStart(configuration, questions)
             case .failure(let failure):
                 PracticeRecoveryDiagnostics.record(failure, stage: "sceneTraining.prepare")
-                error = "暂时无法准备题目，请重试或调整条件。"
+                error = .practicePrepareFailed
             }
         }
     }
@@ -371,9 +398,50 @@ extension SceneTrainingSettings where Batch == [SceneTrainingQuestion] {
     }
 }
 
+private extension SceneTrainingConfiguration.Distance {
+    func settingsLabel(cue: Bool, language: CueLanguage) -> String {
+        switch self {
+        case .mixed: language.text(.practiceAny)
+        case .short: language.text(cue ? .practiceCueShort : .practicePocketShort)
+        case .middle: language.text(.practiceMiddleRange)
+        case .long: language.text(.practiceLongRange)
+        }
+    }
+
+    func settingsSummary(in language: CueLanguage) -> String {
+        switch self {
+        case .mixed: language.text(.practiceAny)
+        case .short: language.text(.practiceShort)
+        case .middle: language.text(.practiceMiddle)
+        case .long: language.text(.practiceLong)
+        }
+    }
+}
+
+private extension SceneTrainingConfiguration.Pockets {
+    func settingsLabel(in language: CueLanguage) -> String {
+        switch self {
+        case .mixed: language.text(.practiceAny)
+        case .corner: language.text(.historyCornerPocket)
+        case .side: language.text(.historySidePocket)
+        }
+    }
+}
+
+private extension SceneTrainingConfiguration.RailDistance {
+    func settingsLabel(in language: CueLanguage) -> String {
+        switch self {
+        case .mixed: language.text(.practiceAny)
+        case .near: language.text(.practiceNearRail)
+        case .frozen: language.text(.practiceFrozenRail)
+        }
+    }
+}
+
 /// Native popover captures outside taps and keeps the draft when dismissed.
 /// Choice buttons deliberately leave it open for repeated selection.
 struct TrainingMultiSelectRow<Choice: Hashable & Identifiable>: View {
+    @Environment(\.cueLanguage) private var language
     let title: String
     let identifier: String
     @Binding var selection: Set<Choice>
@@ -383,19 +451,31 @@ struct TrainingMultiSelectRow<Choice: Hashable & Identifiable>: View {
     var summaryLabel: ((Choice) -> String)? = nil
     @State private var expanded = false
     private var summary: String {
-        choices.filter { selection.contains($0) }.map { $0 == random ? "综合" : (summaryLabel?($0) ?? label($0)) }.joined(separator: "、")
+        let present = summaryLabel ?? label
+        return choices.filter { selection.contains($0) }.map(present)
+            .joined(separator: language == .english ? ", " : "、")
     }
     var body: some View {
         Button { expanded = true } label: {
-            HStack {
-                Text(title).foregroundStyle(.btText)
-                Spacer(minLength: Spacing.md)
-                Text(summary).foregroundStyle(.btPrimary).multilineTextAlignment(.trailing)
-                Image(systemName: BTIcon.chevronRight).foregroundStyle(.btPrimary)
+            HStack(spacing: Spacing.md) {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: Spacing.md) {
+                        Text(title).foregroundStyle(.btText).fixedSize()
+                        Spacer(minLength: 0)
+                        Text(summary).foregroundStyle(.btPrimary).fixedSize()
+                    }
+                    VStack(alignment: .leading, spacing: Spacing.xs) {
+                        Text(title).foregroundStyle(.btText)
+                        Text(summary).foregroundStyle(.btPrimary)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                Image(systemName: BTIcon.chevronRight).foregroundStyle(.btPrimary).accessibilityHidden(true)
             }.contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityIdentifier(identifier).accessibilityValue(summary)
+        .accessibilityIdentifier(identifier).accessibilityLabel(title).accessibilityValue(summary)
         .popover(isPresented: $expanded) {
             BTIntrinsicMenuLayout {
             VStack(spacing: 0) {
@@ -405,12 +485,13 @@ struct TrainingMultiSelectRow<Choice: Hashable & Identifiable>: View {
                     } label: {
                         HStack(spacing: Spacing.md) {
                             BTSelectionIndicator(isSelected: selection.contains(choice))
-                            Text(choice == random ? "综合" : label(choice)).foregroundStyle(.btText)
+                            Text(label(choice)).foregroundStyle(.btText)
+                                .fixedSize(horizontal: false, vertical: true)
                             Spacer(minLength: 0)
                         }.padding(.horizontal, Spacing.lg).frame(minHeight: 44).contentShape(Rectangle())
                     }.buttonStyle(.plain)
                         .accessibilityIdentifier(identifier + "." + String(describing: choice.id))
-                        .accessibilityValue(selection.contains(choice) ? "已选" : "未选")
+                        .accessibilityValue(language.text(selection.contains(choice) ? .selected : .notSelected))
                         .accessibilityAddTraits(selection.contains(choice) ? .isSelected : [])
                 }
             }.padding(.vertical, Spacing.sm)
@@ -435,44 +516,130 @@ struct SceneTrainingMetrics {
 }
 
 struct SceneTrainingSummary: View {
+    @Environment(\.cueLanguage) private var language
     let samples: [SceneTrainingSample]
     let unit: String
     let onClose: (() -> Void)?
     var onRestart: (() -> Void)? = nil
     var body: some View {
         let metrics = SceneTrainingMetrics(samples: samples, unit: unit)
-        TrainingFinishContent(metrics: [("题数", "\(samples.count)"), ("正确率", metrics.rate), ("均差", metrics.mean)],
+        TrainingFinishContent(metrics: [(language.text(.historyQuestionsShort), "\(samples.count)"),
+                                        (language.text(.historyCorrectRate), metrics.rate),
+                                        (language.text(.historyMeanShort), metrics.mean)],
                               onRestart: onRestart, onComplete: onClose)
     }
 }
 
 /// Same centered scene-decision buttons used by the table pages.
 struct TrainingFinishContent: View {
+    @Environment(\.cueLanguage) private var language
     let metrics: [(String, String)]
     let onRestart: (() -> Void)?
     let onComplete: (() -> Void)?
     var body: some View {
         VStack(spacing: Spacing.lg) {
-            HStack(spacing: Spacing.xl) {
-                ForEach(metrics.indices, id: \.self) { index in
-                    VStack(spacing: Spacing.xs) {
-                        Text(metrics[index].0).font(.btCaption).foregroundStyle(HUDStyle.labelColor)
-                        Text(metrics[index].1).font(.btHeadline).monospacedDigit().foregroundStyle(.white)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Spacing.xl) {
+                    ForEach(metrics.indices, id: \.self) { index in
+                        VStack(spacing: Spacing.xs) {
+                            metricName(index)
+                            metricValue(index)
+                        }
+                        .fixedSize()
                     }
                 }
+                VStack(spacing: Spacing.sm) {
+                    ForEach(metrics.indices, id: \.self) { index in
+                        HStack(alignment: .firstTextBaseline) {
+                            metricName(index).fixedSize(horizontal: false, vertical: true)
+                            Spacer(minLength: Spacing.sm)
+                            metricValue(index).fixedSize()
+                        }
+                    }
+                }
+                .fixedSize(horizontal: false, vertical: true)
             }
             HStack(spacing: Spacing.md) {
                 if let onRestart {
-                    Button("重新开始", action: onRestart).buttonStyle(BTSceneDecisionActionStyle())
+                    Button(language.text(.layoutRestart), action: onRestart).buttonStyle(BTSceneDecisionActionStyle())
                         .accessibilityIdentifier("training.restart")
                 }
                 if let onComplete {
-                    Button("完成", action: onComplete).buttonStyle(BTSceneDecisionActionStyle(isPrimary: true))
+                    Button(language.text(.layoutFinish), action: onComplete).buttonStyle(BTSceneDecisionActionStyle(isPrimary: true))
                         .accessibilityIdentifier("training.complete")
                 }
             }
         }.padding(Spacing.lg).environment(\.colorScheme, .dark)
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("training.summary")
+    }
+
+    private func metricName(_ index: Int) -> some View {
+        Text(language.practiceMetricName(metrics[index].0))
+            .font(.btCaption).foregroundStyle(HUDStyle.labelColor)
+    }
+
+    private func metricValue(_ index: Int) -> some View {
+        Text(metrics[index].1).font(.btHeadline).monospacedDigit().foregroundStyle(.white)
+    }
+}
+
+// Finish panels receive fixed captions from legacy metrics. Never interpret the value or a saved title.
+private extension CueLanguage {
+    func practiceMetricName(_ label: String) -> String {
+        switch label {
+        case "已练题数": text(.practiceAnswered)
+        case "首答均分": text(.practiceFirstAnswerAverage)
+        case "路线练/总": text(.practicePathsTried)
+        case "跳过线/题": text(.practiceSkipped)
+        case "评分题数": text(.practiceScoredCount)
+        case "首杆有效率": text(.practiceValidRate)
+        case "首杆均难度": text(.practiceDifficulty)
+        case "有效样本": text(.practiceValidSamples)
+        case "首杆均分": text(.practiceFirstShotAverage)
+        case "已评分题数": text(.practiceScoredQuestions)
+        case "防守均分": text(.practiceSafetyAverage)
+        case "进球数量": text(.practicePocketed)
+        case "进球率": text(.practicePocketRate)
+        case "题数": text(.historyQuestionsShort)
+        case "成功率": text(.historySuccessRate)
+        default: label
+        }
+    }
+}
+
+// Shared by the two scene quizzes. Messages and preferences are never localized in storage.
+extension CueLanguage {
+    func sceneQuizGenerationMessage(_ source: String) -> String {
+        switch source {
+        case "暂时无法更新练习次数，请重试。": text(.multiQuotaFailed)
+        case "今日题量已用完": text(.sceneQuizLimit)
+        case "暂时无法准备题目，请重试。": text(.sceneQuizPrepare)
+        default: source
+        }
+    }
+
+    func sceneQuizAssistance(_ assisted: Bool) -> String {
+        text(assisted ? .sceneQuizAssisted : .sceneQuizIndependent)
+    }
+}
+
+extension SceneTrainingRun {
+    func coverage(in language: CueLanguage) -> String {
+        guard language != .simplified else { return coverage }
+        func names(_ bands: Set<SceneTrainingConfiguration.Distance>) -> String {
+            SceneTrainingConfiguration.Distance.allCases.filter { bands.contains($0) }.map { band in
+                switch band {
+                case .short: language.text(.practiceShort)
+                case .middle: language.text(.practiceMiddle)
+                case .long: language.text(.practiceLong)
+                case .mixed: language.text(.practiceAny)
+                }
+            }.joined(separator: "/")
+        }
+        let distances = language.text(.sceneQuizCoverage)
+            .replacingOccurrences(of: "{cue}", with: names(coveredCueBands))
+            .replacingOccurrences(of: "{pocket}", with: names(coveredPocketBands))
+        return reusedBankPool ? distances + " · " + language.text(.sceneQuizResampled) : distances
     }
 }

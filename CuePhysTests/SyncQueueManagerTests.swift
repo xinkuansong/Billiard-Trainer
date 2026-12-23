@@ -21,6 +21,18 @@ final class SyncQueueManagerTests: XCTestCase {
         super.tearDown()
     }
 
+    func testQueueFailureDiagnosticsOmitResponseAndUserInfo() {
+        let privateText = "原始错误 / private note"
+        for status in [400, 401, 408, 429, 500] {
+            let error = AppError.serverError(statusCode: status, message: privateText)
+            XCTAssertEqual(SyncQueueManager.failureDiagnostic(error), "status=\(status)")
+        }
+        let transport = URLError(.timedOut, userInfo: [NSLocalizedDescriptionKey: privateText])
+        XCTAssertEqual(SyncQueueManager.failureDiagnostic(transport), "urlError=\(URLError.timedOut.rawValue)")
+        let other = NSError(domain: privateText, code: 42, userInfo: [NSLocalizedDescriptionKey: privateText])
+        XCTAssertFalse(SyncQueueManager.failureDiagnostic(other).contains(privateText))
+    }
+
     func test_pendingCount_initiallyZero() {
         let count = SyncQueueManager.shared.pendingCount()
         XCTAssertEqual(count, 0)

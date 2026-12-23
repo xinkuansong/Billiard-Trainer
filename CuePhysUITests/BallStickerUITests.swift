@@ -65,7 +65,7 @@ final class BallStickerUITests: XCTestCase {
         app.launchArguments.append("-v54.forceLight")
         app.launch()
         XCTAssertTrue(link.waitForExistence(timeout: 15))
-        XCTAssertEqual(app.scrollViews["settings.content"].value as? String, "light")
+        XCTAssertEqual(app.scrollViews["settings.content"].value as? String, "浅色")
         link.tap()
         try capture("light-top")
         let modern = app.buttons["settings.ballSticker.modern"]

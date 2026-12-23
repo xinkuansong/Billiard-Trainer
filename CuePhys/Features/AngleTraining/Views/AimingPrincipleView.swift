@@ -8,6 +8,7 @@ import SceneKit
 /// ④ 公式推导（D-v14-5：次级卡收拢）⑤ 核心公式速查（同上）
 /// ⑥ 假想球法三步 ⑦ 厚薄球对照 ⑧ 练习导流（D-v14-6：学→练 CTA + 轻量互链）
 struct AimingPrincipleView: View {
+    @Environment(\.cueLanguage) private var language
     var body: some View {
         ScrollView {
             VStack(spacing: Spacing.xxl) {
@@ -19,8 +20,8 @@ struct AimingPrincipleView: View {
                 ghostBallSection
                 thicknessSection
                 // 学→练导流（T-P18-51）：原理学完 → 抽象估角第 1 步。大卡 ≤2（本页 1）。
-                PracticeCTA(title: "角度预测",
-                            destination: "检验你的估角直觉",
+                PracticeCTA(title: language.text(.historyCognitivePrediction),
+                            destination: language.text(.aimCheck),
                             route: .geometricQuiz)
             }
             .padding(.horizontal, Spacing.lg)
@@ -29,7 +30,7 @@ struct AimingPrincipleView: View {
         }
         .background(.btBG)
         .background { DailyTableOrientation(landscape: false, allowsTabletRotation: true) }
-        .navigationTitle("瞄准原理")
+        .navigationTitle(language.text(.practiceHomeAiming))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .tabBar)
     }
@@ -37,21 +38,21 @@ struct AimingPrincipleView: View {
     // MARK: - Section 1: 名词系统
 
     private var termsSection: some View {
-        LearnDocSectionCard(title: "先看清一杆球里的点和线") {
-            LearnDocText.body("想把目标球送向袋口，首先要确定母球从哪里碰上它。下面先看最基本的几何关系：两球大小相同，暂不计碰撞摩擦和母球途中偏转。后面的「瞄准修正」再讨论实际击球为什么会与这个参照有差别。")
+        LearnDocSectionCard(title: language.text(.aimTerms)) {
+            LearnDocText.body(language.text(.aimIntro))
 
             AimingFigure(showsGlossaryLabels: true)
                 .frame(height: 250)
                 .clipShape(RoundedRectangle(cornerRadius: BTRadius.md))
 
             VStack(alignment: .leading, spacing: Spacing.sm) {
-                termRow("母球", "你用球杆直接击打的白球。")
-                termRow("目标球", "你想送进袋口的球。")
-                termRow("假想球", "与母球等大的虚拟球（虚线圈）：碰撞瞬间母球应到达的位置，恰好与目标球相切。")
-                termRow("瞄准线", "连接母球球心与假想球球心的直线（白色实线），给出这杆球的几何瞄准方向。")
-                termRow("进球线", "目标球球心 → 袋口中心的直线（随目标球本色的虚线）。")
-                termRow("瞄准点", "瞄准线与「过目标球心、垂直于瞄准线的直线」的交点（红点）。它参考目标球定义：瞄准线穿过目标球时在球内/球面上，从旁边经过时在球外——不是假想球心。")
-                termRow("接触点", "碰撞瞬间两球球面相触的点（绿点），在目标球表面、两球心连线上。")
+                termRow(language.text(.tableCueBall), language.text(.aimCueDefinition))
+                termRow(language.text(.tableObjectBall), language.text(.aimTargetDefinition))
+                termRow(language.text(.tableGhost), language.text(.aimGhostDefinition))
+                termRow(language.text(.settingsAimLine), language.text(.aimLineDefinition))
+                termRow(language.text(.sceneObjectLine), language.text(.aimPocketDefinition))
+                termRow(language.text(.chartAim), language.text(.aimPointDefinition))
+                termRow(language.text(.aimTouchTitle), language.text(.aimTouchDefinition))
             }
 
             // P1.3：接触点 ≠ 瞄准点——误区旁注保持次级色。
@@ -59,7 +60,7 @@ struct AimingPrincipleView: View {
                 Image(systemName: "exclamationmark.triangle.fill")
                     .font(.system(size: 13))
                     .foregroundStyle(.btTeachingGuide)
-                LearnDocText.footnote("接触点是目标球背向袋口一侧、进球线穿过球面的那个点。它告诉你两球应该在哪里相碰，并不是让母球球心直接朝它走。切球时这样直瞄，通常会把球打厚；正球时，两者才在同一条瞄准方向上。")
+                LearnDocText.footnote(language.text(.aimContactGuide))
             }
             .padding(Spacing.md)
             .background(Color.btTeachingGuide.opacity(0.10))
@@ -72,7 +73,8 @@ struct AimingPrincipleView: View {
             Text(term)
                 .font(.btSubheadlineMedium)
                 .foregroundStyle(.btPrimary)
-                .frame(width: 52, alignment: .leading)
+                .frame(width: language == .english ? 82 : 52, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
             Text(desc)
                 .learnDocBodyStyle()
         }
@@ -81,15 +83,15 @@ struct AimingPrincipleView: View {
     // MARK: - Section 2: 为什么用角度瞄准
 
     private var whyAngleSection: some View {
-        LearnDocSectionCard(title: "为什么用角度瞄准") {
-            LearnDocText.body("从上方看，两球的位置和目标球的进袋方向比较容易分辨。我们用切角 θ 描述这一杆有多厚或多薄：θ 越大，需要碰到的部分越薄。")
-            LearnDocText.body("俯身以后，球位关系没有变，但你看到的是带有远近和遮挡的画面，角度不再像俯视图里那样好读。这时需要把对角度的判断，落到眼前的瞄准方向上。")
-            LearnDocText.body("角度与瞄准点偏移之间有确定的几何关系：d = 2R × sin(θ)。理解它，可以帮助你把「大约多少度」与「应该瞄多偏」联系起来。练熟一些典型球形后，就不必每杆临时计算。")
+        LearnDocSectionCard(title: language.text(.aimWhy)) {
+            LearnDocText.body(language.text(.aimTop))
+            LearnDocText.body(language.text(.aimPerspective))
+            LearnDocText.body(language.text(.aimRelationship))
 
             // D-v14-6：同「学」互链用轻量文字行，不占 PracticeCTA 大卡配额。
             LearnDocTextLink(
-                title: "瞄准方法",
-                subtitle: "管道 · 接触点 · 平行线",
+                title: language.text(.practiceHomeMethods),
+                subtitle: language.text(.adjustMethodsLink),
                 route: .aimingMethods
             )
         }
@@ -98,33 +100,33 @@ struct AimingPrincipleView: View {
     // MARK: - Section 3: 什么是切角
 
     private var cutAngleSection: some View {
-        LearnDocSectionCard(title: "什么是切角 θ") {
+        LearnDocSectionCard(title: language.text(.aimDefinition)) {
             AimingFigure(showsGlossaryLabels: false)
                 .frame(height: 250)
                 .clipShape(RoundedRectangle(cornerRadius: BTRadius.md))
 
-            LearnDocText.body("切角 θ 是母球入射方向与目标球预期进袋方向的夹角。正球是 0°，越接近 90° 越薄；90° 是擦边的几何极限，不能当作正常有撞击量的进球。图中把两条线反向延长，在假想球心后方标出相同的夹角，方便避开球体读图。")
+            LearnDocText.body(language.text(.aimDefinitionBody))
         }
     }
 
     // MARK: - Section 4: 公式推导（D-v14-5 次级收拢）
 
     private var derivationSection: some View {
-        LearnDocSectionCard(title: "公式从哪来", titleLevel: .subsection) {
-            LearnDocText.body("这里的偏移量 d，指目标球心到瞄准线的垂直距离。看清下面这个直角三角形，就能知道它与切角有什么关系。")
+        LearnDocSectionCard(title: language.text(.aimDerive), titleLevel: .subsection) {
+            LearnDocText.body(language.text(.aimDeriveBody))
 
-            LearnDocFormulaNest(title: "几何推导（速查）") {
+            LearnDocFormulaNest(title: language.text(.aimTriangle)) {
                 DerivationFigure()
                     .frame(height: 210)
                     .clipShape(RoundedRectangle(cornerRadius: BTRadius.md))
 
                 VStack(alignment: .leading, spacing: Spacing.sm) {
-                    derivationStep(1, "假想球心 G 在进球线的反向延长线上，与目标球心 T 相距恰好 2R（两球相切时球心距 = 两个半径）。")
-                    derivationStep(2, "从 T 向瞄准线作垂线，得到直角三角形：斜边 GT = 2R，G 处的夹角就是切角 θ。")
-                    derivationStep(3, "直角三角形中「对边 = 斜边 × sin(夹角)」，所以垂线段长 d = 2R × sin(θ)。这条垂线的垂足就是瞄准点：它到目标球心的距离恰好是 d。")
+                    derivationStep(1, language.text(.aimTriangleOne))
+                    derivationStep(2, language.text(.aimTriangleTwo))
+                    derivationStep(3, language.text(.aimTriangleThree))
                 }
 
-                LearnDocText.footnote("角度越大，d 越大，瞄准点越偏离目标球心。还要结合球在袋口哪一侧，判断偏向左还是右；公式给出的是距离大小。")
+                LearnDocText.footnote(language.text(.aimTriangleSide))
             }
         }
     }
@@ -144,10 +146,10 @@ struct AimingPrincipleView: View {
     // MARK: - Section 5: 核心公式速查（D-v14-5 次级收拢）
 
     private var coreFormulaSection: some View {
-        LearnDocSectionCard(title: "核心公式", titleLevel: .subsection) {
-            LearnDocText.body("需要核对数值时，可以查下面的公式。R 是球半径，2R 就是一个球的直径。")
+        LearnDocSectionCard(title: language.text(.aimFormula), titleLevel: .subsection) {
+            LearnDocText.body(language.text(.aimFormulaBody))
 
-            LearnDocFormulaNest(title: "速查表") {
+            LearnDocFormulaNest(title: language.text(.aimQuick)) {
                 HStack {
                     Spacer()
                     Text("d = 2R × sin(θ)")
@@ -161,27 +163,27 @@ struct AimingPrincipleView: View {
                 }
 
                 VStack(alignment: .leading, spacing: Spacing.xs) {
-                    formulaRow("d", "目标球心到瞄准线的垂直距离；横向均以垂直于瞄准线为准")
-                    formulaRow("R", "球半径（本页按球径 57.15 mm，即 R = 28.575 mm）")
-                    formulaRow("θ", "切角（0°–90°）")
-                    formulaRow("d/R", "= 2sin(θ)，无量纲比")
+                    formulaRow("d", language.text(.aimVariableD))
+                    formulaRow("R", language.text(.aimVariableR))
+                    formulaRow("θ", language.text(.aimVariableCut))
+                    formulaRow("d/R", language.text(.aimVariableRatio))
                 }
 
                 formulaExampleCanvas
                     .frame(height: 140)
                     .clipShape(RoundedRectangle(cornerRadius: BTRadius.md))
 
-                LearnDocText.footnote("30° 示例：sin(30°) = 0.5，因此 d = R。沿瞄准方向看，母球球心的行进线恰好对着目标球边缘，这就是半球的几何关系。")
+                LearnDocText.footnote(language.text(.aimHalfExample))
 
                 VStack(alignment: .leading, spacing: Spacing.xs) {
-                    Text("派生公式")
+                    Text(language.text(.aimDerived))
                         .font(.btCaption)
                         .fontWeight(.semibold)
                         .foregroundStyle(.btText)
-                    Text("接触点偏移 = R × sin(θ)")
+                    Text(language.text(.aimContactFormula))
                         .font(.system(size: 14, design: .monospaced))
                         .foregroundStyle(.btText)
-                    LearnDocText.footnote("同样沿垂直于瞄准线的方向量取，接触点相对目标球心的偏移只有 d 的一半。这也是切球时不能让母球球心直接瞄向接触点的原因。")
+                    LearnDocText.footnote(language.text(.aimContactHalf))
                 }
             }
         }
@@ -205,21 +207,22 @@ struct AimingPrincipleView: View {
     // MARK: - Section 6: Ghost Ball Method
 
     private var ghostBallSection: some View {
-        LearnDocSectionCard(title: "假想球法（Ghost Ball）") {
-            ghostBallStep(number: 1, title: "确定进球线",
-                         description: "连接目标球中心与袋口中心点。")
+        LearnDocSectionCard(title: language.text(.aimGhostMethod)) {
+            ghostBallStep(number: 1, title: language.text(.aimPocketStep),
+                         description: language.text(.aimPocketStepBody))
 
-            ghostBallStep(number: 2, title: "放置假想球",
-                         description: "在目标球背向袋口的一侧，想象一颗与母球等大的球，让它与目标球相切。两个球心相距 2R，连心线与进球线重合。用向量表示，就是：假想球心 = 目标球心 − 2R × 进球方向单位向量。")
+            ghostBallStep(number: 2, title: language.text(.aimGhostStep),
+                         description: language.text(.aimGhostStepBody))
 
-            ghostBallStep(number: 3, title: "沿瞄准线出杆",
-                         description: "让母球球心朝假想球心走，母球到达那里时，就会在预期位置碰上目标球。先用这条线建立几何参照，实际需要的让点，再结合力度和杆法判断。")
+            ghostBallStep(number: 3, title: language.text(.aimStrokeStep),
+                         description: language.text(.aimStrokeStepBody))
         }
     }
 
     private func ghostBallStep(number: Int, title: String, description: String) -> some View {
         HStack(alignment: .top, spacing: Spacing.md) {
-            Text("步骤 \(number)")
+            Text(language.countText(.aimStep, number))
+                .fixedSize(horizontal: true, vertical: false)
                 .font(.btCaption2)
                 .foregroundStyle(.white)
                 .padding(.horizontal, Spacing.sm)
@@ -239,8 +242,8 @@ struct AimingPrincipleView: View {
     // MARK: - Section 7: Thickness Concept
 
     private var thicknessSection: some View {
-        LearnDocSectionCard(title: "厚薄球概念") {
-            LearnDocText.body("厚薄说的是沿瞄准方向看，两球横向重叠的比例。这里用等比例投影示意：满球全部重叠，四分之三球重叠 75%，半球重叠 50%。它们适合用来记住常见球形，真实低视角下还要考虑透视。")
+        LearnDocSectionCard(title: language.text(.aimFullness)) {
+            LearnDocText.body(language.text(.aimOverlap))
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())],
                       spacing: Spacing.lg) {
                 thicknessCard(from: AngleSceneCalculator.fullBall, offset: "0%")
@@ -260,7 +263,7 @@ struct AimingPrincipleView: View {
             ? String(format: "%.0f", thickness.dOverR)
             : String(format: "%.2f", thickness.dOverR)
         return thicknessCard(
-            name: thickness.name,
+            name: thickness.displayName(in: language),
             angle: angleText,
             offset: offset,
             dOverR: dOverRText,
@@ -310,6 +313,7 @@ struct AimingPrincipleView: View {
 /// 几何走世界坐标真源：假想球 = 目标球心 − 2R×进球方向，瞄向索引 1 袋口。
 /// 「右上角袋」为 landscape 屏幕名（本图 `BTTableFigure.orientation == .landscape`，DR-063 对照列）。
 private struct AimingFigure: View {
+    @Environment(\.cueLanguage) private var language
     /// 名词系统模式：加标「瞄准点 / 接触点」详注（条 1.1 配图）。
     var showsGlossaryLabels = false
 
@@ -405,30 +409,36 @@ private struct AimingFigure: View {
                 BTFigureTag(text: "θ \(Int(cutAngleDeg))°")
                     .position(x: l.ghost.x - (l.arcR + 18) * cos((l.potAngle + l.aimAngle) / 2),
                               y: l.ghost.y - (l.arcR + 18) * sin((l.potAngle + l.aimAngle) / 2))
-                // 标签在球正下方（取景左缘余量 ≈0.10m ≈ 1.8 球径，可容纳）。
-                BTFigureTag(text: "母球").position(x: l.cue.x, y: l.cue.y + l.d / 2 + 12)
+                // 窄图中母球靠左。让胶囊按本地化宽度向右避让，放在球上方避开下方的瞄准线标签。
+                let inset: CGFloat = 4
+                BTFigureTag(text: language.text(.tableCueBall))
+                    .accessibilityIdentifier(showsGlossaryLabels ? "aim.terms.cue" : "aim.cut.cue")
+                    .frame(minWidth: max(0, 2 * (l.cue.x - inset)))
+                    .fixedSize()
+                    .frame(width: max(0, proj.size.width - 2 * inset), alignment: .leading)
+                    .position(x: proj.size.width / 2, y: l.cue.y - l.d / 2 - 12)
                 if !showsGlossaryLabels {
-                    BTFigureTag(text: "目标球").position(x: l.target.x + l.d * 0.8, y: l.target.y + l.d / 2 + 14)
-                    BTFigureTag(text: "假想球", color: FigureLine.contact)
+                    BTFigureTag(text: language.text(.tableObjectBall)).position(x: l.target.x + l.d * 0.8, y: l.target.y + l.d / 2 + 14)
+                    BTFigureTag(text: language.text(.tableGhost), color: FigureLine.contact)
                         .position(x: l.ghost.x - l.d * 0.9, y: l.ghost.y - l.d / 2 - 12)
                 }
 
                 // 线标签（条 1.2）：贴线段靠端点 30% 处外侧，避开假想球标注群。
-                BTFigureTag(text: "瞄准线")
+                BTFigureTag(text: language.text(.settingsAimLine))
                     .position(alongLabel(from: l.cue, to: l.ghost, t: 0.32, offset: 14))
                 // t=0.35：取景右缘约在 target→pocket 的 t≈0.53 处，再靠外会被裁掉。
-                BTFigureTag(text: "进球线", color: FigureLine.pot(number: targetNumber))
+                BTFigureTag(text: language.text(.theoryObjectTag), color: FigureLine.pot(number: targetNumber))
                     .position(alongLabel(from: l.target, to: l.pocket, t: 0.35, offset: -14))
 
                 if showsGlossaryLabels {
                     let dx = max(48, l.d * 1.8), dy = max(32, l.d * 1.4)
-                    pointLabel("假想球", anchor: l.ghost,
+                    pointLabel(language.text(.tableGhost), anchor: l.ghost,
                         at: CGPoint(x: l.ghost.x - dx, y: l.ghost.y - dy), color: FigureLine.contact)
-                    pointLabel("接触点", anchor: l.contact,
+                    pointLabel(language.text(.aimContactTag), anchor: l.contact,
                         at: CGPoint(x: l.target.x + dx, y: l.target.y - dy), color: FigureLine.contact)
-                    pointLabel("目标球", anchor: l.target,
+                    pointLabel(language.text(.tableObjectBall), anchor: l.target,
                         at: CGPoint(x: l.target.x + dx, y: l.target.y), color: .white)
-                    pointLabel("瞄准点", anchor: l.aimPoint,
+                    pointLabel(language.text(.chartAim), anchor: l.aimPoint,
                         at: CGPoint(x: l.aimPoint.x + dx, y: l.aimPoint.y + dy), color: FigureLine.aimPoint)
                 }
             }
@@ -511,6 +521,7 @@ private struct AimingFigure: View {
 /// 假想球心 G — 目标球心 T 连线（= 进球线反向，长 2R，斜边）；
 /// 过 G 的瞄准线（白实线）；从 T 向瞄准线作垂线（金，= 横移量 d）；θ 弧标在 G。
 private struct DerivationFigure: View {
+    @Environment(\.cueLanguage) private var language
     private let thetaDeg: CGFloat = 32
 
     var body: some View {
@@ -568,11 +579,11 @@ private struct DerivationFigure: View {
                 // G1 瞄准点 = 垂足 F（红点，在瞄准线上）。
                 BTAimPointDot(diameter: max(4, d * 0.14)).position(f)
 
-                BTFigureTag(text: "G 假想球心", color: FigureLine.contact)
+                BTFigureTag(text: language.text(.aimCenterG), color: FigureLine.contact)
                     .position(x: g.x - d * 0.3, y: g.y + d / 2 + 12)
-                BTFigureTag(text: "T 目标球心")
+                BTFigureTag(text: language.text(.aimCenterT))
                     .position(x: t.x + d * 0.4, y: t.y - d / 2 - 11)
-                BTFigureTag(text: "F 瞄准点", color: FigureLine.aimPoint)
+                BTFigureTag(text: language.text(.aimCenterF), color: FigureLine.aimPoint)
                     .position(x: f.x + d * 0.2, y: f.y + d * 0.5 + 10)
                 BTFigureTag(text: "θ", color: FigureLine.contact)
                     .position(x: g.x + d * 1.28, y: g.y - d * 0.42)

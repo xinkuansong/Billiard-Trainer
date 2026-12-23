@@ -12,7 +12,7 @@ extension TrainingReadProjection {
     }
 }
 
-/// A page is discarded after consumption; only date sets and category totals remain.
+/// Sessions are consumed page by page. First answers are released after computing the trend summaries.
 struct TrainingStatisticsAccumulator: Sendable {
     typealias Summary = TrainingStatisticsReadSummary
     let ownerKey: String
@@ -30,6 +30,7 @@ struct TrainingStatisticsAccumulator: Sendable {
     var categoryDays: [String: Set<Date>] = [:]
     var currentScores: [String: (made: Int, target: Int, sets: Int, units: Set<String>)] = [:]
     var previousScores: [String: (made: Int, target: Int)] = [:]
+    var details = StatisticsInsightsBuilder()
     var previousMinutes = 0
     var totalSets = 0
     var hasTraining = false
@@ -41,23 +42,28 @@ struct TrainingStatisticsAccumulator: Sendable {
         self.now = now; self.range = range; self.calendar = calendar; self.categoryMapping = categoryMapping
         let intervals = TrainingStatisticsBuckets.intervals(start: start, now: now, range: range, calendar: calendar)
         self.intervals = intervals
+        details.buckets = intervals.map { _ in .init() }
         self.bars = Array(repeating: 0, count: intervals.count)
     }
 
     mutating func add(_ row: TrainingStatisticsRecord) {
         guard row.key.ownerKey == ownerKey else { return }
-        hasTraining = hasTraining || row.countsTowardGoal
         let date = row.reportingDate.resolved(timeZone: calendar.timeZone)
         let current = date >= start && date < TrainingStatisticsBuckets.end(now: now, calendar: calendar)
+        if current && row.state == .unreadable { details.markUnreadable() }
+        guard row.state == .recorded else { return }
+        hasTraining = hasTraining || row.countsTowardGoal
         let previous = date >= previousStart && date < start
         if previous && row.countsTowardGoal { previousMinutes += row.durationMinutes }
         guard current || previous else { return }
+        let day = calendar.startOfDay(for: date)
+        details.add(row, day: day, current: current, mapping: categoryMapping)
         if current {
-            let day = calendar.startOfDay(for: date)
             if row.countsTowardGoal {
                 days.insert(day)
                 for index in intervals.indices where date >= intervals[index].start && date < intervals[index].end {
                     bars[index] += row.durationMinutes
+                    details.buckets[index].add(row, day: day)
                 }
             }
             if row.kind == "drill" || row.kind == "cognitive" || row.kind == "tool" {
@@ -91,6 +97,15 @@ struct TrainingStatisticsAccumulator: Sendable {
 
     }
 
+    mutating func add(_ answer: TrainingCognitiveAnswer) {
+        guard answer.key.ownerKey == ownerKey, answer.firstAnswer, answer.date >= previousStart,
+              let end = intervals.last?.end, answer.date < end else { return }
+        details.add(answer, current: answer.date >= start)
+        if let i = intervals.firstIndex(where: { $0.start <= answer.date && answer.date < $0.end }) {
+            details.buckets[i].questions += 1
+        }
+    }
+
     func result() -> Summary {
         let scores = DrillCategory.allCases.compactMap { category -> Summary.CategoryScore? in
             guard let score = currentScores[category.rawValue], score.target > 0 else { return nil }
@@ -117,7 +132,8 @@ struct TrainingStatisticsAccumulator: Sendable {
             trainingDaysBreakdown: Array(categoryDays.map { Summary.CategoryDays(category: $0.key, days: $0.value.count) }
                 .sorted { $0.days == $1.days ? DrillCategory.precedesInReportingOrder($0.category, $1.category) : $0.days > $1.days }.prefix(3)),
             durationBars: intervals.indices.map { .init(start: intervals[$0].start, end: intervals[$0].end, minutes: bars[$0]) },
-            categoryScores: scores, categoryComparisons: comparisons)
+            categoryScores: scores, categoryComparisons: comparisons,
+            insights: details.result(owner: ownerKey, calendar: calendar))
     }
 }
 

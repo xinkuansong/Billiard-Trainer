@@ -334,7 +334,7 @@ struct TutorialShotParams: Codable {
 
 // MARK: - Animation Types
 
-struct DrillAnimation: Codable {
+struct DrillAnimation: Codable, Equatable {
     let cueBall: BallAnimation
     let targetBall: BallAnimation
     let pocket: String
@@ -346,17 +346,17 @@ struct DrillAnimation: Codable {
     var generator: String? = nil
 }
 
-struct BallAnimation: Codable {
+struct BallAnimation: Codable, Equatable {
     let start: CanvasPoint
     let path: [PathPoint]
 }
 
-struct CanvasPoint: Codable {
+struct CanvasPoint: Codable, Equatable {
     let x: Double
     let y: Double
 }
 
-struct PathPoint: Codable {
+struct PathPoint: Codable, Equatable {
     let x: Double
     let y: Double
     let cp1: CanvasPoint?

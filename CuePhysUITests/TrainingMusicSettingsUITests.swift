@@ -25,7 +25,7 @@ final class TrainingMusicSettingsUITests: XCTestCase {
         app.launch()
         revealToggle()
         XCTAssertEqual(toggle.value as? String, "0")
-        XCTAssertEqual(app.scrollViews["settings.content"].value as? String, "light")
+        XCTAssertEqual(app.scrollViews["settings.content"].value as? String, "浅色")
         capture("settings-rehearsal-off-light")
         toggle.tap()
         XCTAssertEqual(toggle.value as? String, "1")
@@ -69,7 +69,7 @@ final class TrainingMusicSettingsUITests: XCTestCase {
         app.launchArguments.append("-v54.forceLight")
         app.launch()
         XCTAssertTrue(music.waitForExistence(timeout: 10))
-        XCTAssertEqual(app.scrollViews["settings.content"].value as? String, "light")
+        XCTAssertEqual(app.scrollViews["settings.content"].value as? String, "浅色")
         capture("settings-music-on-effects-off-light")
         app.buttons["跟随系统"].tap()
     }

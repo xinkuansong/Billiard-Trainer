@@ -21,7 +21,7 @@ final class AppRouterTests: XCTestCase {
         XCTAssertEqual(selection.value, 1) // Observation tracking is one-shot.
         router.trainingPath.append(TrainingRoute.notes)
         XCTAssertEqual(path.value, 1)
-        router.trainingAccessError = "测试错误"
+        router.trainingAccessError = .planDetailUnavailable
         XCTAssertEqual(error.value, 1)
     }
 
@@ -74,6 +74,31 @@ final class AppRouterTests: XCTestCase {
         XCTAssertNil(router.activeTrainingVM)
     }
 
+    func testMissingTrainingSourceKeepsReasonIndependentOfDisplayLanguage() throws {
+        let router = AppRouter()
+        router.startTraining(mode: .plan(drills: [], planId: "missing-language-fixture"))
+        let reason = try XCTUnwrap(router.trainingAccessError)
+        XCTAssertEqual(reason, .planDetailUnavailable)
+        XCTAssertNil(router.activeTrainingMode)
+        XCTAssertNil(router.activeTrainingVM)
+        XCTAssertEqual(CueLanguage.simplified.text(reason), "训练内容暂不可用，请重新选择")
+        #if DEBUG
+        XCTAssertEqual(CueLanguage.english.text(reason), "Training content unavailable. Choose again.")
+        XCTAssertEqual(CueLanguage.traditional.text(reason), "訓練內容暫時無法使用，請重新選擇")
+        XCTAssertEqual(CueLanguage.english.text(.trainingAccessTitle), "Can’t start training")
+        XCTAssertEqual(CueLanguage.traditional.text(.trainingAccessTitle), "暫時無法開始訓練")
+        #endif
+        XCTAssertEqual(router.trainingAccessError, reason)
+        let cases: [(ProContentAccess.Failure, CueLanguage.Key)] = [
+            (.unavailable, .planDetailUnavailable), (.checking, .planDetailChecking),
+            (.loginRequired, .planDetailLogin), (.proRequired, .planDetailPro)
+        ]
+        for (failure, key) in cases {
+            XCTAssertEqual(failure.messageKey, key)
+            XCTAssertEqual(CueLanguage.simplified.text(key), failure.localizedDescription)
+        }
+    }
+
     func testChangedOwnerCannotResumeAndErrorCanBeDismissed() {
         let owner = CurrentOwnerContext.shared
         let previous = owner.ownerKey
@@ -83,7 +108,7 @@ final class AppRouterTests: XCTestCase {
         router.minimizeTraining(vm)
         owner.useAccount(userID: "v76-other-owner")
         router.resumeMinimizedTraining()
-        XCTAssertNotNil(router.trainingAccessError)
+        XCTAssertEqual(router.trainingAccessError, .trainingOwnerRestart)
         XCTAssertNil(router.activeTrainingMode)
         XCTAssertTrue(router.minimizedTrainingVM === vm)
         let error = observe { _ = router.trainingAccessError }

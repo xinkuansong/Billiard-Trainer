@@ -375,7 +375,7 @@ final class PlanThreeViewModel: TeachingTableHost, BoardMemoryHosting {
 
     // MARK: - Scene
 
-    let scene = AngleTrainingScene(trajectoryWidths: .interactiveTable)
+    let scene = AngleTrainingScene.interactiveEntry()
     private var pocketMarkers: [SCNNode] = []
     private var trajectoryNodes: [SCNNode] = []
     private var constraintNodes: [SCNNode] = []
@@ -462,6 +462,17 @@ final class PlanThreeViewModel: TeachingTableHost, BoardMemoryHosting {
     }
 
     private var adjustmentDraft: PositionPlaySolution?
+
+    var permitsPocketPreview: Bool {
+        !isBreakMode && !isPlaying && !isComputing && !isAimTableDragging && !activitySuspended
+            && currentSolution?.isBankFallback != true && currentSolution?.prediction.hasCombinationRoute != true
+    }
+    var previewPocketAim: SCNVector3? {
+        guard let solution = currentSolution, solution.shot.targetKey == selectedTargetKey,
+              ShotIntent.pocketIndex(for: solution.shot.pocket) == selectedPocketIndex else { return nil }
+        let aim = solution.prediction.pocketAimPoint
+        return aim.x == 0 && aim.z == 0 ? nil : aim
+    }
 
     var currentSolution: PositionPlaySolution? {
         guard solutions.indices.contains(currentIndex) else { return nil }
@@ -861,10 +872,21 @@ extension PlanThreeViewModel {
     }
 
     func paletteRoleDescription(_ key: String, orientation: PocketDisplay.Orientation = .landscape) -> String? {
-        guard let role = roleForBall(key), let label = paletteRoles[key]?.label else { return nil }
-        let pocket = role == .ball1 ? pocket1Index : role == .ball2 ? pocket2Index : -1
-        let detail = role == .ball3 ? "" : "，" + (pocket < 0 ? "袋口未选择" : PocketDisplay.name(index: pocket, orientation: orientation))
-        return label + detail + (role == .ball1 && currentRoleLocked ? "，已锁定，重打后可调整" : "")
+        paletteRoleDescription(key, orientation: orientation, language: .simplified)
+    }
+
+    func paletteRoleDescription(_ key: String, orientation: PocketDisplay.Orientation, language: CueLanguage) -> String? {
+        guard let role = roleForBall(key), let badge = paletteRoles[key] else { return nil }
+        let label = badge.label(in: language)
+        guard role != .ball3 else { return label }
+        let pocket = role == .ball1 ? pocket1Index : pocket2Index
+        let name = pocket < 0 ? language.text(.planningPocketMissing)
+            : PocketDisplay.name(index: pocket, orientation: orientation, language: language)
+        let description = language.text(.planningRolePocket)
+            .replacingOccurrences(of: "{role}", with: label)
+            .replacingOccurrences(of: "{pocket}", with: name)
+        guard role == .ball1 && currentRoleLocked else { return description }
+        return language.text(.planningLockedValue).replacingOccurrences(of: "{role}", with: description)
     }
 
     func selectBall(node: SCNNode) {
@@ -957,8 +979,9 @@ extension PlanThreeViewModel {
         return nil
     }
 
-    var primaryActionTitle: String {
-        isComputing ? "计算中" : "击球"
+    var primaryActionTitle: String { primaryKind.legacyTitle }
+    var primaryKind: TeachingPrimaryAction {
+        isComputing ? .calculating : .shoot
     }
 
     func requestPrimaryAction() {
@@ -1523,6 +1546,7 @@ extension PlanThreeViewModel {
         scene.hideAllVisualization()
         scene.hideCueStick()
         let runner = BreakFlowRunner(scene: scene, game: game, seed: seed)
+        runner.onInventoryChanged = { [weak self] in self?.refreshOnTableKeys() }
         runner.onBeforeShot = { [weak self] in self?.boardMemory.save() }
         runner.showsAimAssist = showsShotAssists
         // 两页统一开球：实际回放停稳后直接交付散局，恢复规划控件。
@@ -1536,7 +1560,6 @@ extension PlanThreeViewModel {
         }
         breakRunner = runner
         runner.rackUp()
-        refreshOnTableKeys()
         if cameraMode == .perspective3D { requestPlayerView(.thirdPerson) }
     }
 
@@ -1548,7 +1571,6 @@ extension PlanThreeViewModel {
         } else {
             startBreakFlow(game: game)
         }
-        refreshOnTableKeys()
     }
 
     /// 取消开球模式并恢复进场前桌面。

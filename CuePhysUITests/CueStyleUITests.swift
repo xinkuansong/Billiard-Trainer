@@ -1,6 +1,56 @@
 import XCTest
 
 final class CueStyleUITests: XCTestCase {
+    func testBreakCuePersistsWithoutReplacingPlayingCue() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication.launchClean(extraArgs: [
+            "-v50.inMemoryStore", "-v53.authenticatedProfileFixture", "-deeplink.settings"
+        ])
+        defer { app.terminate() }
+        let playing = app.buttons["settings.cueStyle.open"]
+        let breaking = app.buttons["settings.breakCueStyle.open"]
+        func openBreakCues() {
+            XCTAssertTrue(playing.waitForExistence(timeout: 15))
+            reveal(breaking, in: app)
+            XCTAssertTrue(breaking.isHittable)
+            breaking.tap()
+            XCTAssertTrue(app.buttons["settings.breakCue.ember"].waitForExistence(timeout: 8))
+        }
+        XCTAssertTrue(playing.waitForExistence(timeout: 15))
+        let original = playing.label
+        let styles = ["ember", "obsidian", "aurora", "thunder", "polar"]
+        openBreakCues()
+        func option(_ id: String) -> XCUIElement { app.buttons["settings.breakCue." + id] }
+        var previous: String?
+        for id in styles {
+            let card = option(id)
+            reveal(card, in: app)
+            if card.isSelected { previous = id }
+        }
+        let restore = try XCTUnwrap(previous)
+        for id in styles.reversed() {
+            let card = option(id)
+            reveal(card, in: app)
+            card.tap()
+            XCTAssertTrue(card.isSelected)
+        }
+        try capture("break-ember")
+        let saved = restore == "aurora" ? "obsidian" : "aurora"
+        reveal(option(saved), in: app)
+        option(saved).tap()
+        app.terminate()
+        app.launch()
+        openBreakCues()
+        reveal(option(saved), in: app)
+        XCTAssertTrue(option(saved).isSelected)
+        try capture("break-persisted")
+        reveal(option(restore), in: app)
+        option(restore).tap()
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(playing.waitForExistence(timeout: 10))
+        XCTAssertEqual(playing.label, original)
+    }
+
     func testSelectedCueInFreePlay() throws {
         continueAfterFailure = false
         let app = XCUIApplication.launchClean(extraArgs: ["-v50.inMemoryStore", "-v53.authenticatedProfileFixture", "-deeplink.settings", "-forcePremium"])
@@ -68,7 +118,7 @@ final class CueStyleUITests: XCTestCase {
         app.launchArguments.append("-v54.forceLight")
         app.launch()
         XCTAssertTrue(link.waitForExistence(timeout: 15))
-        XCTAssertEqual(app.scrollViews["settings.content"].value as? String, "light")
+        XCTAssertEqual(app.scrollViews["settings.content"].value as? String, "浅色")
         link.tap()
         try capture("light-top")
         let inkDragon = app.buttons["settings.cue.inkDragon"]

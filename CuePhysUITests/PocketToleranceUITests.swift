@@ -36,13 +36,14 @@ final class PocketToleranceUITests: XCTestCase {
     private func capture(_ name: String) {
         let a = XCTAttachment(screenshot:XCUIScreen.main.screenshot()); a.name = name; a.lifetime = .keepAlways; add(a)
     }
-    private func open(formal: Bool = false) {
+    private func open(formal: Bool = false, language: String? = nil) {
         XCUIDevice.shared.orientation = .landscapeLeft
         // The page already has a production deep-link used by menu tests. Use it
         // here so a transient tab-bar AX snapshot cannot hide the SceneKit page
         // that this test is meant to inspect.
         var args = ["-v50.inMemoryStore","-3dDrag.probe","-pocketTolerance.probe","-v63.cameraDiagnostics","-freeLayout.ephemeral"]
         if !formal { args.append("-dailyInteraction.sharedPage=pocketTolerance") }
+        if let language { args += ["-app.language.v1", language] }
         app = XCUIApplication.launchClean(extraArgs: args)
         if formal {
             app.switchTab(.angle)
@@ -199,5 +200,44 @@ final class PocketToleranceUITests: XCTestCase {
         app.buttons["pocketTolerance.more"].tap();let grid = app.buttons["menu.tableGrid"];ready(grid)
         let before = grid.value as? String;grid.tap();XCTAssertNotEqual(grid.value as? String,before)
         capture("pocket-grid-menu");app.buttons["pocketTolerance.dismissMenu"].tap();capture("pocket-grid-visible")
+    }
+}
+
+extension PocketToleranceUITests {
+    func testPocketMarginLanguagesKeepMeasuredDegreesAndPocket() throws {
+        var fixedAngle: String?
+        for (code, title, target, pocket, prompt) in [
+            ("zh-Hans", "进球容错角", "3号", "上中袋", "点击袋口选择目标"),
+            ("zh-Hant", "進球容許角度", "3 號", "上中袋", "點選目標袋口"),
+            ("en", "Pocketing margin", "3 ball", "top side pocket", "Tap a pocket to select it.")
+        ] {
+            open(language: code)
+            defer { app.terminate() }
+            view("2D")
+            func evidence(_ stage: String) {
+                let name = "language-tolerance-" + code + "-" + stage
+                capture(name)
+                let tree = XCTAttachment(string: app.debugDescription)
+                tree.name = name + "-tree"
+                tree.lifetime = .keepAlways
+                add(tree)
+            }
+            waitProbe("target=_3 pocket=-1 count=1 edges=0")
+            let page = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", title)).firstMatch
+            XCTAssertTrue(page.waitForExistence(timeout: 8))
+            XCTAssertEqual(element("pocketTolerance.ball").value as? String, target)
+            XCTAssertEqual(element("pocketTolerance.angle").value as? String, "—")
+            XCTAssertEqual(element("pocketTolerance.status").label, prompt)
+            evidence("empty")
+            try tapPocket(4)
+            waitProbe("edges=2")
+            XCTAssertEqual(element("pocketTolerance.pocket").value as? String, pocket)
+            let angle = try XCTUnwrap(element("pocketTolerance.angle").value as? String)
+            XCTAssertTrue(angle.hasSuffix("°"))
+            let name = code == "en" ? "Margin" : (code == "zh-Hant" ? "容許角度" : "容错角")
+            XCTAssertEqual(element("pocketTolerance.angle").label, name)
+            if let fixedAngle { XCTAssertEqual(angle, fixedAngle) } else { fixedAngle = angle }
+            evidence("measured")
+        }
     }
 }

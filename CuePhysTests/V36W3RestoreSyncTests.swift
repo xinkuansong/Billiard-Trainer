@@ -45,6 +45,7 @@ final class V36W3RestoreSyncTests: XCTestCase {
     var defaults: UserDefaults!
     var suiteName: String!
     let userId = "u-w3"
+    private var restoreOwner: (@MainActor () -> Void)?
 
     override func setUp() {
         super.setUp()
@@ -52,6 +53,9 @@ final class V36W3RestoreSyncTests: XCTestCase {
         context = container.mainContext
         suiteName = "V36W3RestoreSyncTests-\(UUID().uuidString)"
         defaults = UserDefaults(suiteName: suiteName)
+        #if DEBUG && targetEnvironment(simulator)
+        restoreOwner = CurrentOwnerContext.isolateForTesting(defaults: defaults)
+        #endif
         // v53 起本地实体按 owner 隔离。本组用例验证的是账号 u-w3 的恢复语义，
         // 因此夹具必须在创建本地实体/删除队列之前就进入该账号域。
         CurrentOwnerContext.shared.useAccount(userID: userId)
@@ -66,6 +70,8 @@ final class V36W3RestoreSyncTests: XCTestCase {
         SyncRestoreService.shared.defaults = .standard
         SyncQueueManager.shared.backend = LiveSyncBackend()
         CurrentOwnerContext.shared.useGuest()
+        restoreOwner?()
+        restoreOwner = nil
         UserDefaults.standard.removeSuite(named: suiteName)
         defaults = nil
         suiteName = nil
@@ -267,14 +273,19 @@ final class V36W3RestoreSyncTests: XCTestCase {
     /// P0 / M1：用正式日程与录入保存产生源记录，空库按真实 DTO 恢复。
     /// 只向历史展示层传入语言，既不改系统偏好，也不把当前译文写回快照。
     func test_firstLesson_historyLanguagesPreserveRawSyncRoundTripAndIdempotency() async throws {
-        try await checkLessonRoundTrip(editing: false)
+        try await checkLessonRoundTrip(editing: false, elapsedSeconds: 26, expectedMinutes: 0)
     }
 
     func test_firstLesson_historyEditRollbackRetryAndRestoreTwice() async throws {
-        try await checkLessonRoundTrip(editing: true)
+        try await checkLessonRoundTrip(editing: true, elapsedSeconds: 179, expectedMinutes: 2)
     }
 
-    private func checkLessonRoundTrip(editing: Bool) async throws {
+    func test_firstLesson_scoreEditPreservesTimedAndUntimedSetsThroughRestore() async throws {
+        try await checkLessonRoundTrip(editing: true, elapsedSeconds: 179, expectedMinutes: 2, timedSets: true)
+    }
+
+    private func checkLessonRoundTrip(editing: Bool, elapsedSeconds: Int, expectedMinutes: Int,
+                                      timedSets: Bool = false) async throws {
         SyncQueueManager.shared.backend = MockSuccessSyncBackend()
         let restore = SyncRestoreService.shared
         restore.backend = MockRestoreBackend()
@@ -299,30 +310,51 @@ final class V36W3RestoreSyncTests: XCTestCase {
         vm.currentDrillIndex = 1
         vm.drillSetsData[1][0].madeBalls = 2
         vm.drillNotes[1] = "慢 slow · 先瞄準"
+        let expectedSeconds: [Int?] = timedSets ? [60, 0, 59, nil, nil, nil, nil] : Array(repeating: nil, count: 7)
+        if timedSets {
+            // A measured zero must not turn into an untimed set when only the score is edited.
+            for (index, duration) in [59.50, 0.4, 59.49].enumerated() {
+                vm.drillSetsData[1][index].duration = duration
+                vm.drillSetsData[1][index].isCompleted = true
+            }
+        }
+        // Seed the paused session clock. Completion must derive the stored
+        // whole minutes, including the partial minute before a score edit.
+        vm.startTimer()
+        XCTAssertTrue(vm.isTimerRunning)
+        vm.pauseTimer()
+        XCTAssertFalse(vm.isTimerRunning)
+        vm.elapsedSeconds = elapsedSeconds
         vm.endTraining()
+        XCTAssertEqual(vm.elapsedSeconds, elapsedSeconds)
         vm.trainingNote = "整课 session ①"
         await vm.saveTraining(context: source.mainContext)
         XCTAssertTrue(vm.didSaveSuccessfully, vm.saveError ?? "")
 
         let sourceReader = ModelContext(source)
         let original = try XCTUnwrap(sourceReader.fetch(FetchDescriptor<TrainingSession>()).first)
-        try checkFirstLessonHistory(original, in: sourceReader, block: block)
+        try checkFirstLessonHistory(original, in: sourceReader, block: block, minutes: expectedMinutes,
+                                    seconds: expectedSeconds)
         let expected = editing ? 4 : 2
         if editing {
-            try await editFirstLesson(original, in: sourceReader, block: block)
+            try await editFirstLesson(original, in: sourceReader, block: block, minutes: expectedMinutes,
+                                      seconds: expectedSeconds)
         }
         // Serialize the committed values via a fresh reader, never the editor's in-memory draft.
         let committedReader = ModelContext(source)
         let committed = try XCTUnwrap(committedReader.fetch(FetchDescriptor<TrainingSession>()).first)
         XCTAssertEqual(committed.id, original.id)
-        try checkFirstLessonHistory(committed, in: committedReader, block: block, made: expected)
+        try checkFirstLessonHistory(committed, in: committedReader, block: block, minutes: expectedMinutes,
+                                    seconds: expectedSeconds, made: expected)
         let records = try serverRecords([TrainingSessionDTO(from: committed)], updatedAt: [Date()])
         let dto = try XCTUnwrap(records.first?.payload)
         let focus = try XCTUnwrap(dto.drillEntries.first { $0.drillId == "drill_c010" })
+        XCTAssertEqual(dto.totalDurationMinutes, expectedMinutes)
         XCTAssertEqual(dto.sourcePayloadSnapshot, block.payloadSnapshot)
         XCTAssertEqual(focus.drillNameZh, "定杆停点")
         XCTAssertEqual(focus.note, "慢 slow · 先瞄準")
         XCTAssertEqual(focus.sets.first { $0.setNumber == 1 }?.madeBalls, expected)
+        XCTAssertEqual(focus.sets.sorted { $0.setNumber < $1.setNumber }.map(\.durationSeconds), expectedSeconds)
         XCTAssertTrue(focus.sets.allSatisfy { $0.unitLabel == "球" })
 
         let sourceID = committed.id
@@ -356,12 +388,57 @@ final class V36W3RestoreSyncTests: XCTestCase {
             XCTAssertEqual(try reader.fetchCount(FetchDescriptor<DrillEntry>()), 2)
             XCTAssertEqual(try reader.fetchCount(FetchDescriptor<DrillSet>()), 12)
             XCTAssertEqual(try reader.fetchCount(FetchDescriptor<SyncPendingItem>()), 0)
-            try checkFirstLessonHistory(XCTUnwrap(sessions.first), in: reader, block: block, made: expected)
+            try checkFirstLessonHistory(XCTUnwrap(sessions.first), in: reader, block: block,
+                                        minutes: expectedMinutes, seconds: expectedSeconds, made: expected)
+        }
+        let indexReader = ModelContext(source)
+        let restored = try XCTUnwrap(indexReader.fetch(FetchDescriptor<TrainingSession>()).first)
+        try await checkLessonIndex(id: sourceID, date: restored.date, made: expected,
+                                   lesson: block.lessonID, minutes: expectedMinutes)
+    }
+
+    // Exercise the history screen's indexed read after replay, including a change
+    // of account and a return to the original owner. Never use the host's store.
+    private func checkLessonIndex(id: UUID, date: Date, made: Int, lesson: String?, minutes: Int) async throws {
+        let owner = CurrentOwnerContext(defaults: defaults)
+        owner.useAccount(userID: userId)
+        let service = TrainingReadService(container: container, owner: owner, defaults: defaults)
+        service.setActive(true)
+        defer { service.setActive(false) }
+        let calendar = Calendar.current
+        let range = try XCTUnwrap(calendar.dateInterval(of: .day, for: date))
+        for user in [userId, userId + "-other", userId] {
+            if owner.ownerKey != OwnerKey.account(user) { owner.useAccount(userID: user) }
+            for _ in 0..<2000 {
+                if !service.isPreparing && service.generation == TrainingReadCommit.generation(in: container) { break }
+                try await Task.sleep(for: .milliseconds(5))
+            }
+            XCTAssertFalse(service.isPreparing)
+            XCTAssertFalse(service.preparationFailed)
+            XCTAssertEqual(service.generation, TrainingReadCommit.generation(in: container))
+            let scope = TrainingReadScope(ownerKey: OwnerKey.account(user), now: date,
+                                          calendar: calendar, contentVersion: "first-lesson")
+            let page = try await service.historyDay(scope: scope, range: range, cursor: nil, revision: service.generation)
+            XCTAssertNil(page.nextCursor)
+            if user != userId {
+                XCTAssertTrue(page.rows.isEmpty)
+                continue
+            }
+            XCTAssertEqual(page.rows.map(\.key), [TrainingRecordKey(ownerKey: scope.ownerKey, id: id)])
+            let row = try XCTUnwrap(page.rows.first)
+            XCTAssertEqual(row.state, .recorded)
+            XCTAssertEqual(row.origin.lessonID, lesson)
+            XCTAssertEqual(row.durationMinutes, minutes)
+            XCTAssertEqual(row.drills.count, 2)
+            let focus = try XCTUnwrap(row.drills.first { $0.drillID == "drill_c010" })
+            XCTAssertEqual(focus.made, made)
+            XCTAssertEqual(focus.target, 105)
+            XCTAssertEqual(focus.units, ["球"])
         }
     }
 
     private func editFirstLesson(_ session: TrainingSession, in reader: ModelContext,
-                                 block: ScheduledTrainingBlock) async throws {
+                                 block: ScheduledTrainingBlock, minutes: Int, seconds: [Int?]) async throws {
         var draft = TrainingDataDraft(session: session)
         let index = try XCTUnwrap(draft.entries.firstIndex { $0.drillId == "drill_c010" })
         let first = try XCTUnwrap(draft.entries[index].sets.firstIndex { $0.setNumber == 1 })
@@ -385,7 +462,8 @@ final class V36W3RestoreSyncTests: XCTestCase {
         XCTAssertEqual(try operations(reopened), initial)
         let rows = try reopened.fetch(FetchDescriptor<TrainingSession>())
         XCTAssertEqual(rows.map(\.id), [session.id])
-        try checkFirstLessonHistory(XCTUnwrap(rows.first), in: reopened, block: block)
+        try checkFirstLessonHistory(XCTUnwrap(rows.first), in: reopened, block: block, minutes: minutes,
+                                    seconds: seconds)
         XCTAssertEqual(draft.entries[index].sets[first].madeText, "4")
         try await TrainingUtilityStore.saveScores(context: reader, session: session, draft: draft, isPremium: true)
         let committed = ModelContext(reader.container)
@@ -394,7 +472,8 @@ final class V36W3RestoreSyncTests: XCTestCase {
     }
 
     private func checkFirstLessonHistory(_ session: TrainingSession, in reader: ModelContext,
-                                         block: ScheduledTrainingBlock, made: Int = 2) throws {
+                                         block: ScheduledTrainingBlock, minutes: Int, seconds: [Int?], made: Int = 2) throws {
+        XCTAssertEqual(session.totalDurationMinutes, minutes)
         XCTAssertEqual(session.ownerKey, OwnerKey.account(userId))
         XCTAssertEqual(session.lessonId, block.lessonID)
         XCTAssertEqual(session.sourceId, block.sourceID)
@@ -405,6 +484,7 @@ final class V36W3RestoreSyncTests: XCTestCase {
         XCTAssertEqual(session.sourcePayloadSnapshot, block.payloadSnapshot)
         XCTAssertEqual(session.note, "整课 session ①")
         let summary = TrainingSummarySource(session: session, revision: UUID())
+        XCTAssertEqual(summary.durationMinutes, minutes)
         let rows = summary.drills.sorted { $0.orderIndex < $1.orderIndex }
         XCTAssertEqual(rows.map(\.drillID), ["drill_c001", "drill_c010"])
         XCTAssertEqual(rows.map(\.target), [50, 105])
@@ -412,6 +492,7 @@ final class V36W3RestoreSyncTests: XCTestCase {
         XCTAssertTrue(rows.allSatisfy { $0.units == ["球"] })
         let entry = try XCTUnwrap(session.historyEntriesInTrainingOrder.last)
         XCTAssertEqual(entry.note, "慢 slow · 先瞄準")
+        XCTAssertEqual(entry.sets.sorted { $0.setNumber < $1.setNumber }.map(\.durationSeconds), seconds)
         XCTAssertEqual(entry.criteriaText, block.drills.last?.standardCriteria)
         #if DEBUG
         let labels: [(CueLanguage, String)] = [(.english, "Official plan"), (.traditional, "官方計畫"),
@@ -428,6 +509,7 @@ final class V36W3RestoreSyncTests: XCTestCase {
             let draft = TrainingDataDraft(session: session)
             let focus = try XCTUnwrap(draft.entries.last)
             XCTAssertEqual(focus.drillNameZh, "定杆停点")
+            XCTAssertEqual(focus.sets.map(\.durationText), seconds.map { $0.map { String($0) } ?? "" })
             let first = try XCTUnwrap(focus.sets.first)
             XCTAssertEqual([first.madeText, first.targetText, first.unitLabel], [String(made), "15", "球"])
             XCTAssertNil(TrainingDataDraft.error(for: first, language: language))
@@ -721,3 +803,314 @@ private struct MockSuccessSyncBackend: SyncBackend {
     func uploadAngleTest(_ dto: AngleTestDTO, accountID: String) async throws {}
     func deleteSession(clientId: String, accountID: String) async throws {}
 }
+
+#if DEBUG && targetEnvironment(simulator)
+@MainActor
+final class TrainingOwnerIsolationTests: XCTestCase {
+    func test_fixtureChangesStayOutOfHostAndRestoreItsIdentityOnExit() throws {
+        let host = CurrentOwnerContext.shared
+        let original = host.ownerKey
+        let suite = "TrainingOwnerIsolation-" + UUID().uuidString
+        let preferences = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { preferences.removePersistentDomain(forName: suite) }
+        do {
+            let restore = CurrentOwnerContext.isolateForTesting(defaults: preferences)
+            defer { restore() }
+            let fixture = CurrentOwnerContext.shared
+            XCTAssertFalse(fixture === host)
+            fixture.useAccount(userID: "restore-fixture")
+            XCTAssertEqual(CurrentOwnerContext.shared.ownerKey, OwnerKey.account("restore-fixture"))
+            XCTAssertEqual(host.ownerKey, original)
+            fixture.useGuest()
+            XCTAssertEqual(CurrentOwnerContext.shared.ownerKey, fixture.guestOwnerKey)
+            XCTAssertEqual(host.ownerKey, original)
+        }
+        XCTAssertTrue(CurrentOwnerContext.shared === host)
+        XCTAssertEqual(CurrentOwnerContext.shared.ownerKey, original)
+    }
+}
+#endif
+
+#if DEBUG && targetEnvironment(simulator)
+private actor LessonUploadRecorder: SyncBackend {
+    private(set) var sent: [(String, TrainingSessionDTO)] = []
+    func uploadSession(_ dto: TrainingSessionDTO, accountID: String) async throws {
+        sent.append((accountID, dto))
+    }
+    func uploadAngleTest(_ dto: AngleTestDTO, accountID: String) async throws { throw URLError(.unsupportedURL) }
+    func deleteSession(clientId: String, accountID: String) async throws { throw URLError(.unsupportedURL) }
+}
+
+private struct OfflineLessonIdentity: AuthCredentialStore, AuthSessionBackend, InitialProfileImportBackend {
+    let hasRefreshToken = false
+    func clearAll() {}
+    func fetchProfile() async throws -> UserDTO { throw URLError(.unsupportedURL) }
+    func logout() async {}
+    func importInitialProfile(_ proposal: InitialProfileImport) async throws -> UserDTO { throw URLError(.unsupportedURL) }
+}
+
+extension V36W3RestoreSyncTests {
+    func test_restore_legacyMissingAndNullFields_preservesOriginalsAndRejectsMalformedUnit() async throws {
+        guard restoreOwner != nil, let defaults = self.defaults, let suiteName = self.suiteName,
+              defaults !== UserDefaults.standard else {
+            return XCTFail("Expected the isolated simulator owner and preferences")
+        }
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let owner = CurrentOwnerContext.shared
+        XCTAssertEqual(owner.ownerKey, OwnerKey.account(userId))
+        let uploads = LessonUploadRecorder()
+        SyncQueueManager.shared.backend = uploads
+
+        // Start with the legacy wire format. Encoding today's DTO first would add defaults.
+        let missing = UUID(), nulls = UUID()
+        let raw = #"""
+        [
+          {"clientId":"\#(missing.uuidString)","date":"2026-08-06T12:00:00Z",
+           "planId":"plan_beginner","lessonId":"plan_beginner.stage03.lesson01","sourceKind":"officialLesson",
+           "sourceTitleSnapshot":"旧版首课 · {count}","note":"  慢 slow\n保留空格  ",
+           "drillEntries":[{"drillId":"drill_c010","drillNameZh":"旧定杆 · 复练","note":"先瞄準 · 2/15",
+             "sets":[{"setNumber":1,"madeBalls":2,"targetBalls":15}]}]},
+          {"clientId":"\#(nulls.uuidString)","date":"2026-08-07T12:00:00.000Z","kind":null,
+           "sourceTitleSnapshot":null,"sourcePayloadSnapshot":null,"note":null,
+           "drillEntries":[{"drillId":"drill_c001","drillNameZh":"原热身","orderIndex":null,
+             "note":null,"criteriaText":null,"sets":[{"setNumber":1,"madeBalls":7,"targetBalls":10,
+             "unitLabel":null,"durationSeconds":null,"passMade":null,"passTotal":null}]}]}
+        ]
+        """#
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = APIDateCoding.decodingStrategy
+        let records = try decoder.decode([SyncedRecord<TrainingSessionDTO>].self, from: Data(raw.utf8))
+        let malformed = raw.replacingOccurrences(of: #""unitLabel":null"#, with: #""unitLabel":42"#)
+        XCTAssertThrowsError(try decoder.decode([SyncedRecord<TrainingSessionDTO>].self,
+                                                from: Data(malformed.utf8))) { error in
+            guard case DecodingError.typeMismatch(_, let detail) = error else {
+                return XCTFail("Expected a type mismatch for the malformed unit")
+            }
+            XCTAssertEqual(detail.codingPath.last?.stringValue, "unitLabel")
+        }
+
+        let backend = MockRestoreBackend(sessions: records)
+        let restore = SyncRestoreService.shared
+        restore.backend = backend
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        for pass in 0...1 {
+            let result = await restore.restore(userId: userId, mode: .full, expectedOwnerContext: owner)
+            XCTAssertFalse(result.hasFailures)
+            XCTAssertEqual(result.insertedSessions, pass == 0 ? 2 : 0)
+            XCTAssertEqual(result.skippedSessions, pass == 0 ? 0 : 2)
+            let reader = ModelContext(container)
+            let rows = try reader.fetch(FetchDescriptor<TrainingSession>())
+            XCTAssertEqual(rows.count, 2)
+            XCTAssertEqual(Set(rows.map(\.id)), Set([missing, nulls]))
+            XCTAssertEqual(try reader.fetchCount(FetchDescriptor<DrillEntry>()), 2)
+            XCTAssertEqual(try reader.fetchCount(FetchDescriptor<DrillSet>()), 2)
+            XCTAssertEqual(try reader.fetchCount(FetchDescriptor<SyncPendingItem>()), 0)
+            for row in rows {
+                let first = row.id == missing
+                XCTAssertEqual(row.ownerKey, OwnerKey.account(userId))
+                XCTAssertEqual(row.kind, TrainingSessionKind.drill)
+                let title: String? = first ? "旧版首课 · {count}" : nil
+                let sessionNote = first ? "  慢 slow\n保留空格  " : ""
+                let drillNote = first ? "先瞄準 · 2/15" : ""
+                XCTAssertEqual(row.sourceTitleSnapshot?.data(using: .utf8), title?.data(using: .utf8))
+                XCTAssertEqual(Data(row.note.utf8), Data(sessionNote.utf8))
+                XCTAssertNil(row.sourcePayloadSnapshot)
+                XCTAssertEqual(row.drillEntries.count, 1)
+                let entry = try XCTUnwrap(row.drillEntries.first)
+                XCTAssertEqual(Data(entry.note.utf8), Data(drillNote.utf8))
+                XCTAssertEqual(entry.sets.count, 1)
+                let group = try XCTUnwrap(entry.sets.first)
+                XCTAssertEqual(group.unitLabel, "球")
+                XCTAssertEqual([group.madeBalls, group.targetBalls], first ? [2, 15] : [7, 10])
+
+                let wire = try encoder.encode(TrainingSessionDTO(from: row))
+                let dto = try decoder.decode(TrainingSessionDTO.self, from: wire)
+                XCTAssertEqual(dto.clientId, row.id.uuidString)
+                XCTAssertEqual(dto.kind, TrainingSessionKind.drill)
+                XCTAssertEqual(dto.sourceKind, first ? TodayScheduleSourceKind.officialLesson : nil)
+                XCTAssertEqual(dto.sourceTitleSnapshot?.data(using: .utf8), title?.data(using: .utf8))
+                XCTAssertNil(dto.sourcePayloadSnapshot)
+                XCTAssertEqual(dto.lessonId, first ? "plan_beginner.stage03.lesson01" : nil)
+                XCTAssertEqual(Data(dto.note.utf8), Data(sessionNote.utf8))
+                let drill = try XCTUnwrap(dto.drillEntries.first)
+                XCTAssertEqual(drill.drillId, first ? "drill_c010" : "drill_c001")
+                XCTAssertEqual(drill.drillNameZh, first ? "旧定杆 · 复练" : "原热身")
+                XCTAssertEqual(Data(drill.note.utf8), Data(drillNote.utf8))
+                XCTAssertEqual(drill.orderIndex, 0)
+                XCTAssertEqual(drill.criteriaText, "")
+                let score = try XCTUnwrap(drill.sets.first)
+                XCTAssertEqual([score.setNumber, score.madeBalls, score.targetBalls], [1, group.madeBalls, group.targetBalls])
+                XCTAssertEqual(score.unitLabel, "球")
+                XCTAssertEqual([score.passMade, score.passTotal], [0, 0])
+                XCTAssertNil(score.durationSeconds)
+                XCTAssertNil(score.formationName)
+                XCTAssertNil(score.formationToken)
+            }
+            XCTAssertFalse(reader.hasChanges)
+        }
+        let reads = await backend.sessionAfterArgs
+        XCTAssertEqual(reads, [nil, nil])
+        let sent = await uploads.sent
+        XCTAssertTrue(sent.isEmpty)
+    }
+
+    // Compare all wire fields, ignoring only SwiftData relationship order and
+    // the one intentional score edit. Match the API's whole-second date format.
+    private func frozenLessonFields(_ dto: TrainingSessionDTO, made: Int) throws -> Data {
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        let raw = try JSONSerialization.jsonObject(with: encoder.encode(dto))
+        var object = try XCTUnwrap(raw as? [String: Any])
+        var rows = try XCTUnwrap(object["drillEntries"] as? [[String: Any]])
+        rows.sort { ($0["orderIndex"] as? Int ?? -1) < ($1["orderIndex"] as? Int ?? -1) }
+        XCTAssertEqual(rows.compactMap { $0["drillId"] as? String }, ["drill_c001", "drill_c010"])
+        XCTAssertEqual(rows.compactMap { $0["drillNameZh"] as? String }, ["半台直线球", "定杆停点"])
+        XCTAssertEqual(rows.compactMap { $0["note"] as? String }, ["先瞄准", "再出桿 · {count}"])
+        for index in rows.indices {
+            var sets = try XCTUnwrap(rows[index]["sets"] as? [[String: Any]])
+            sets.sort { ($0["setNumber"] as? Int ?? -1) < ($1["setNumber"] as? Int ?? -1) }
+            let focus = rows[index]["drillId"] as? String == "drill_c010"
+            XCTAssertEqual(sets.compactMap { $0["setNumber"] as? Int }, Array(1...(focus ? 7 : 5)))
+            for slot in sets.indices {
+                XCTAssertEqual(sets[slot]["unitLabel"] as? String, "球")
+                XCTAssertEqual(sets[slot]["targetBalls"] as? Int, focus ? 15 : 10)
+                XCTAssertEqual(sets[slot]["madeBalls"] as? Int, focus && slot == 0 ? made : 0)
+            }
+            if focus, !sets.isEmpty { sets[0]["madeBalls"] = 2 }
+            rows[index]["sets"] = sets
+        }
+        object["drillEntries"] = rows
+        return try JSONSerialization.data(withJSONObject: object, options: .sortedKeys)
+    }
+
+    func test_firstLesson_legacySnapshotAndMixedNotesThroughCreateAndUpdateQueue() async throws {
+        let identity = OfflineLessonIdentity()
+        let recorder = LessonUploadRecorder()
+        let queue = SyncQueueManager.shared, restore = SyncRestoreService.shared
+        queue.backend = recorder
+        restore.backend = MockRestoreBackend()
+        let account = "local-lesson-" + UUID().uuidString
+        let owner = OwnerKey.account(account)
+        let auth = AuthState(backend: identity, credentials: identity, defaults: defaults, profileImportBackend: identity)
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        auth.login(user: AppUser(id: account, provider: .apple))
+        auth.setCloudSyncEnabled(true)
+        let access = ProContentAccess(decision: { _ in .allowed }, drillRequirement: { _ in false })
+        let plan = try XCTUnwrap(PlanContentService.decodePlanFromBundle(id: "plan_beginner"))
+        let lesson = try XCTUnwrap(plan.lessons.first { $0.id == "plan_beginner.stage03.lesson01" })
+        let active = UserActivePlan(planId: plan.id, ownerKey: owner)
+        active.currentLessonId = lesson.id
+        context.insert(active)
+        let rows = try TodayTrainingScheduleService(context: context, access: access)
+            .addOfficialLessons(plan: plan, lessonIDs: [lesson.id], activePlan: active)
+        guard case .added(let item) = try XCTUnwrap(rows.first) else { return XCTFail("Missing lesson") }
+
+        // Use a real schedule but freeze a prior title under the same lesson ID.
+        let old = "旧版首课 · {count}"
+        var payload = try XCTUnwrap(JSONSerialization.jsonObject(with: item.payloadSnapshot) as? [String: Any])
+        var prior = try XCTUnwrap(payload["lesson"] as? [String: Any])
+        prior["title"] = old
+        payload["lesson"] = prior
+        item.sourceTitleSnapshot = old
+        item.payloadSnapshot = try JSONSerialization.data(withJSONObject: payload)
+        try context.saveTrainingChanges()
+        let block = try ScheduledTrainingBlock(item: item)
+        let vm = ActiveTrainingViewModel(mode: .scheduled(block), access: access)
+        await vm.loadDrills()
+        guard vm.drills.map(\.drillId) == ["drill_c001", "drill_c010"],
+              vm.drillSetsData.map(\.count) == [5, 7], vm.drillNotes.count == 2 else {
+            return XCTFail("Incorrect first lesson")
+        }
+        let stages: [(CueLanguage, String)] = [(.simplified, "第 1/5 杆"), (.traditional, "第 1/7 桿"), (.english, "Shot 1 of 7")]
+        for (language, progress) in stages {
+            if language == .traditional { vm.currentDrillIndex = 1 }
+            XCTAssertEqual(vm.currentSetProgressText(language: language), progress)
+            let title = vm.currentPlanText(language: language).text(lesson.id + "/title", fallback: block.sourceTitle)
+            XCTAssertEqual(title, old)
+            switch language {
+            case .simplified: vm.drillNotes[0] = "先瞄准"
+            case .traditional:
+                vm.drillSetsData[1][0].madeBalls = 2
+                vm.drillNotes[1] = "再出桿 · {count}"
+            case .english:
+                vm.elapsedSeconds = 125
+                vm.endTraining()
+                vm.saveTrainingNote("Stop Shots · 2/15")
+            }
+        }
+        await vm.saveTraining(context: context)
+        XCTAssertTrue(vm.didSaveSuccessfully, vm.saveError ?? "")
+        let reader = ModelContext(container)
+        let saved = try XCTUnwrap(reader.fetch(FetchDescriptor<TrainingSession>()).first)
+        let id = saved.id
+        XCTAssertEqual(saved.ownerKey, owner)
+        XCTAssertEqual(saved.planId, plan.id)
+        XCTAssertEqual(saved.lessonId, lesson.id)
+        XCTAssertEqual(saved.scheduleItemId, item.id)
+        XCTAssertEqual(saved.sourceKind, TodayScheduleSourceKind.officialLesson)
+        XCTAssertEqual(saved.sourceTitleSnapshot, old)
+        XCTAssertEqual(saved.sourcePayloadSnapshot, block.payloadSnapshot)
+        XCTAssertEqual(saved.sourceSubtitleSnapshot, block.sourceSubtitle)
+        XCTAssertEqual(saved.note, "Stop Shots · 2/15")
+        XCTAssertEqual(saved.totalDurationMinutes, 2)
+        let frozen = try frozenLessonFields(TrainingSessionDTO(from: saved), made: 2)
+        func flush(_ operation: String, sent: Int, made: Int) async throws -> TrainingSessionDTO {
+            let queueReader = ModelContext(container)
+            let pending = try queueReader.fetch(FetchDescriptor<SyncPendingItem>())
+            XCTAssertEqual(pending.map(\.entityId), [id])
+            XCTAssertEqual(pending.map(\.ownerKey), [owner])
+            XCTAssertEqual(pending.map(\.operation), [operation])
+            let result = await queue.processQueue(authState: auth)
+            XCTAssertEqual(result.failedItems, 0)
+            let uploads = await recorder.sent
+            XCTAssertEqual(uploads.count, sent)
+            let (destination, dto) = try XCTUnwrap(uploads.last)
+            XCTAssertEqual(destination, account)
+            XCTAssertEqual(dto.clientId, id.uuidString)
+            XCTAssertEqual(try frozenLessonFields(dto, made: made), frozen)
+            XCTAssertEqual(try ModelContext(container).fetchCount(FetchDescriptor<SyncPendingItem>()), 0)
+            return dto
+        }
+        _ = try await flush(SyncOperation.create, sent: 1, made: 2)
+        var draft = TrainingDataDraft(session: saved)
+        let row = try XCTUnwrap(draft.entries.firstIndex { $0.drillId == "drill_c010" })
+        let first = try XCTUnwrap(draft.entries[row].sets.firstIndex { $0.setNumber == 1 })
+        draft.entries[row].sets[first].madeText = "4"
+        try await TrainingUtilityStore.saveScores(context: reader, session: saved, draft: draft, isPremium: true)
+        let updated = try await flush(SyncOperation.update, sent: 2, made: 4)
+
+        // FL-033: clear only this fixture's training graph in the same memory store.
+        let writer = ModelContext(container)
+        let stored = try writer.fetch(FetchDescriptor<TrainingSession>())
+        guard stored.map(\.id) == [id], let record = stored.first else { return XCTFail("Unexpected sessions") }
+        for entry in record.drillEntries {
+            for group in entry.sets { writer.delete(group) }
+            writer.delete(entry)
+        }
+        writer.delete(record)
+        try writer.saveTrainingChanges()
+        XCTAssertEqual(try ModelContext(container).fetchCount(FetchDescriptor<TrainingSession>()), 0)
+        restore.backend = MockRestoreBackend(sessions: try serverRecords([updated], updatedAt: [Date()]))
+        let result = await restore.restore(userId: account, mode: .full)
+        XCTAssertFalse(result.hasFailures)
+        XCTAssertEqual(result.insertedSessions, 1)
+        let reopened = ModelContext(container)
+        let restored = try reopened.fetch(FetchDescriptor<TrainingSession>())
+        XCTAssertEqual(restored.map(\.id), [id])
+        let final = try XCTUnwrap(restored.first)
+        XCTAssertEqual(final.ownerKey, owner)
+        XCTAssertEqual(try frozenLessonFields(TrainingSessionDTO(from: final), made: 4), frozen)
+        let labels: [(CueLanguage, String)] = [(.english, "Official plan"), (.traditional, "官方計畫"), (.simplified, "官方计划")]
+        for (language, prefix) in labels {
+            let link = try XCTUnwrap(TrainingSourceBreadcrumbModel.make(
+                sourceKind: final.sourceKind, title: final.sourceTitleSnapshot,
+                subtitle: final.sourceSubtitleSnapshot, sourceExists: false, language: language))
+            XCTAssertEqual(link.text, prefix + " › 定杆停点与五分点 · 第 1 课 › " + old)
+            XCTAssertFalse(link.isNavigable)
+        }
+        XCTAssertFalse(reopened.hasChanges)
+        XCTAssertEqual(try reopened.fetchCount(FetchDescriptor<SyncPendingItem>()), 0)
+    }
+}
+#endif

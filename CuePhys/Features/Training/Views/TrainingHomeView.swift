@@ -1,6 +1,17 @@
 import SwiftUI
 import SwiftData
 
+extension TodayDrillItem {
+    func suggestionVolume(lessonID: String?, plan: CuePlanText, language: CueLanguage) -> String {
+        if language != .simplified, !plan.isFallback, lessonID == "plan_beginner.stage03.lesson01",
+           !plannedSets.isEmpty, plannedSets.allSatisfy({ $0.mode == .repetition }) {
+            return language.sets(setCount) + " · " + language.shots(totalBalls)
+        }
+        guard let dose = suggestedDose else { return volumeText }
+        return dose.resolved.volumeText(unitLabel: dose.unit, language: language)
+    }
+}
+
 struct TrainingHomeView: View {
     @Environment(\.cueLanguage) private var language
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -26,6 +37,9 @@ struct TrainingHomeView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.startupReport) private var startupReport
     @State private var readDay = Date()
+    #if DEBUG && targetEnvironment(simulator)
+    @State private var overnightDidEnterBackground = false
+    #endif
     @State private var storedOverview: TrainingOverviewRead?
     @State private var overviewScope: TrainingReadScope?
     @State private var overviewLocal: UInt64 = 0
@@ -37,7 +51,10 @@ struct TrainingHomeView: View {
     }
     @State private var overviewFailed = false
     @State private var todayProjection = TrainingTodaySnapshot.empty
+    @State private var todayProjectionScope: TrainingReadScope?
     @State private var freeTrainingOrdinals: [UUID: Int] = [:]
+    @State private var sessionLinksKnown = false
+    @State private var currentNames: [UUID: CueScheduledDrillNames] = [:]
     @State private var scheduleTitles: [UUID: SourceTitle] = [:]
     @State private var scheduleSessions: [UUID: [TrainingTodaySnapshot.Selection]] = [:]
     @State private var savedSources: [UUID: TrainingHomeSource] = [:]
@@ -45,18 +62,20 @@ struct TrainingHomeView: View {
     // Cache facts, not translated labels. A language change must not reload or rewrite history.
     private enum SourceTitle {
         case freeSession(Int)
-        case official(String?, Int?)
-        case named(String?, template: Bool)
+        case official(planID: String?, title: String?, order: Int?)
+        case named(String?, template: Bool, drillID: String? = nil)
 
         func display(_ language: CueLanguage) -> String {
             switch self {
             case .freeSession(let ordinal):
                 return language.countText(.homeFreeSession, ordinal)
-            case .official(let title, let lesson):
-                let name = title ?? language.text(.homePlanTraining)
+            case .official(let id, let title, let lesson):
+                let name = title.map { CueRecordText.display($0, id: id, language: language) }
+                    ?? language.text(.homePlanTraining)
                 return lesson.map { name + " · " + language.countText(.homeLesson, $0) } ?? name
-            case .named(let title, let template):
-                let name = title ?? language.text(template ? .homeTemplateTraining : .homeFree)
+            case .named(let title, let template, let id):
+                let name = title.map { CueRecordText.display($0, id: template ? nil : id, language: language) }
+                    ?? language.text(template ? .homeTemplateTraining : .homeFree)
                 return name + " · " + language.text(template ? .homeTemplate : .homeFreeShort)
             }
         }
@@ -80,15 +99,16 @@ struct TrainingHomeView: View {
     @State private var dailyClearanceGame = UserPreferences.shared.dailyClearanceGame
     @State private var didInstallDailyClearanceHomeFixture = false
     @State private var didInstallV54ScheduleFixture = false
+    #if DEBUG && targetEnvironment(simulator)
+    @State private var didFailScheduleRemoval = false
+    #endif
     @State private var expandedScheduleItemIDs: Set<UUID> = []
     @State private var primaryTop: CGFloat?
     @State private var viewportBottom: CGFloat = 0
 
-    // The primary action can select multiple lessons. An expanded row starts only that
-    // lesson. Reserve space for both without treating scroll content as a fixed toolbar.
-    private var expandedClearance: CGFloat {
-        guard typeSize.isAccessibilitySize || suggestionExpanded || !expandedScheduleItemIDs.isEmpty,
-              !router.isTrainingMinimized,
+    // Measure the overlap so the last card can scroll clear of the floating action.
+    private var primaryClearance: CGFloat {
+        guard !router.isTrainingMinimized,
               !viewModel.isLoading, let primaryTop else { return 0 }
         return max(0, viewportBottom - primaryTop + BTTrainingPillMetrics.edgeGap)
     }
@@ -133,20 +153,13 @@ struct TrainingHomeView: View {
     }
 
     private var runoutGameName: String {
-        switch dailyClearanceGame {
-        case .chineseEightBall: language.text(.homeRunoutEight)
-        case .nineBall: language.text(.homeRunoutNine)
-        case .sixBall: language.countText(.homeRunoutDrill, 6)
-        case .fiveBall: language.countText(.homeRunoutDrill, 5)
-        case .fourBall: language.countText(.homeRunoutDrill, 4)
-        }
+        dailyClearanceGame.displayName(in: language)
     }
 
     private enum HeaderLogoMetrics {
         static let size: CGFloat = 50
-        /// `BrandLogoMark.svg` 的有色路径底边约在 viewBox 高度的 73.6%。
-        /// 裁掉下方透明画布后，文字底边才能与 Logo 的真实视觉底边对齐。
-        static let visibleHeight = size * (1_507.0 / 2_048.0)
+        /// F5 的 P 下端在 viewBox 的 y = 1623。按墨迹底边对齐标题，保留透明画布。
+        static let visibleHeight = size * (1_623.0 / 2_048.0)
     }
 
     private static let maximumVisibleTodayRows = 3
@@ -192,8 +205,8 @@ struct TrainingHomeView: View {
                                     .transition(.opacity)
                             }
                         }
-                        // Clearance for the native floating Tab Bar.
-                        .padding(.bottom, 88)
+                        // Keep the viewport full height. Both clearances start at its bottom edge.
+                        .padding(.bottom, max(88, primaryClearance))
                         .frame(minHeight: retainedContentHeight, alignment: .top)
                         .background(TrainingHomeScrollResolver(reference: scrollReference))
                         .animation(BTMotion.easeFast, value: viewModel.isLoading)
@@ -202,7 +215,6 @@ struct TrainingHomeView: View {
                     // Keep the header's top gap outside the scrolling content. At
                     // accessibility sizes the header scrolls past the status bar.
                     .padding(.top, typeSize.isAccessibilitySize ? Spacing.xs : 0)
-                    .padding(.bottom, expandedClearance)
                     .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: {
                         viewportBottom = $0
                     }
@@ -244,6 +256,14 @@ struct TrainingHomeView: View {
             installV54ScheduleFixtureIfNeeded()
             _ = try? await TrainingWriteAdmission.perform(in: modelContext.container) {
                 guard CurrentOwnerContext.shared.ownerKey == ownerKey else { throw CancellationError() }
+                #if DEBUG && targetEnvironment(simulator)
+                if usesOvernightFixture {
+                    // The fixture starts one day earlier. On returning from the
+                    // background the regular scenePhase handler reads the actual date.
+                    return try TodayTrainingScheduleService(context: modelContext, now: { readDay })
+                        .today(ownerKey: ownerKey, createIfNeeded: false)
+                }
+                #endif
                 return try TodayTrainingScheduleService(context: modelContext)
                     .today(ownerKey: ownerKey, createIfNeeded: false)
             }
@@ -284,7 +304,16 @@ struct TrainingHomeView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in readDay = Date() }
         .onReceive(NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange)) { _ in readDay = Date() }
-        .onChange(of: scenePhase) { _, phase in if phase == .active { readDay = Date() } }
+        .onChange(of: scenePhase) { _, phase in
+            #if DEBUG && targetEnvironment(simulator)
+            // Cold launch can also deliver an active event after the seed has been installed.
+            if usesOvernightFixture {
+                if phase == .background { overnightDidEnterBackground = true }
+                guard overnightDidEnterBackground else { return }
+            }
+            #endif
+            if phase == .active { readDay = Date() }
+        }
         .onChange(of: authState.currentUser) { _, user in
             profile.load(from: user)
         }
@@ -316,7 +345,7 @@ struct TrainingHomeView: View {
             if !ids.isEmpty { startScheduledItems(ids) }
         }) {
             TodayCourseSelectionView(options: unfinishedScheduleItems.map {
-                TodayCourseSelectionView.Option(id: $0.id, title: scheduleTitle($0),
+                TodayCourseSelectionView.Option(id: $0.id, title: scheduleTitle($0, libraryName: currentLibraryName($0)),
                     drillCount: scheduledDrills(for: $0)?.count ?? 0)
             }) { ids in
                 selectedCourseIDs = ids
@@ -391,6 +420,19 @@ struct TrainingHomeView: View {
             rebuildTodayProjection(sessions: trainingSessions)
             return true
         } catch {
+            // Preserve previously displayed history links, but their absence
+            // no longer proves a scheduled block has never been saved.
+            sessionLinksKnown = false
+            currentNames.removeAll()
+            if todayProjectionScope != readScope {
+                // The old day's suggestion and record links are no longer actionable.
+                todayProjection = .empty
+                freeTrainingOrdinals.removeAll()
+                savedSources.removeAll()
+                scheduleTitles.removeAll()
+                scheduleSessions.removeAll()
+                todayProjectionScope = nil
+            }
             BTToast.flash(language.text(.homeRecordsUnavailable), tone: .error, to: $toast)
             return false
         }
@@ -407,11 +449,20 @@ struct TrainingHomeView: View {
             let saved = trainingSessions.filter { $0.scheduleItemId == item.id || $0.id == item.trainingSessionId }
             links[item.id] = saved.map { .init(id: $0.id) }
             titles[item.id] = saved.last.flatMap { freeTrainingOrdinals[$0.id] }.map(SourceTitle.freeSession)
-                ?? trainingSourceTitle(kind: item.sourceKind, title: item.sourceTitleSnapshot,
+                ?? trainingSourceTitle(kind: item.sourceKind, sourceID: item.sourceId, title: item.sourceTitleSnapshot,
                                        payload: item.payloadSnapshot, lessonID: item.lessonId)
         }
+        #if DEBUG
+        let nameSources = BundleContentReadContext()
+        var names: [UUID: CueScheduledDrillNames] = [:]
+        for row in projection.queued where links[row.id]?.isEmpty == true {
+            names[row.id] = CueScheduledDrillNames(item: row.item, projected: row.drills, content: nameSources)
+        }
+        currentNames = names
+        #endif
         scheduleTitles = titles
         scheduleSessions = links
+        sessionLinksKnown = true
         savedSources = Dictionary(uniqueKeysWithValues: projection.history.map { history in
             let source = savedTrainingSource(history.session)
             var doses: [UUID: SavedDose] = [:]
@@ -424,6 +475,7 @@ struct TrainingHomeView: View {
             return (history.id, TrainingHomeSource(title: source.title, icon: source.icon, kind: source.kind,
                                                    doses: doses))
         })
+        todayProjectionScope = readScope
         todayProjection = TrainingTodaySnapshot(projection)
     }
 
@@ -464,6 +516,15 @@ struct TrainingHomeView: View {
         PlanProgressService.currentOfficialPlan(in: activePlans)
     }
 
+    #if DEBUG && targetEnvironment(simulator)
+    private var usesOvernightFixture: Bool {
+        let args = ProcessInfo.processInfo.arguments
+        return args.contains("-languagePilot.overnight") && args.contains("-v54.todayState=yesterday")
+            && args.contains("-v50.inMemoryStore")
+            && modelContext.container.configurations.allSatisfy { $0.isStoredInMemoryOnly }
+    }
+    #endif
+
     /// Launch-argument-only fixture used by the v54 UI matrix. Production launches never enter it.
     private func installV54ScheduleFixtureIfNeeded() {
         guard !didInstallV54ScheduleFixture else { return }
@@ -474,6 +535,28 @@ struct TrainingHomeView: View {
         guard state != "empty" else { return }
         do {
             #if DEBUG && targetEnvironment(simulator)
+            if (state == "languageUnreadable" || state == "languageMixedTools"),
+               args.contains("-v50.inMemoryStore"),
+               modelContext.container.configurations.allSatisfy({ $0.isStoredInMemoryOnly }) {
+                let broken = TrainingSession(kind: "twoBallPractice", ownerKey: ownerKey)
+                broken.sourcePayloadSnapshot = Data("invalid payload".utf8)
+                broken.sourcePayloadVersion = 1
+                modelContext.insert(broken)
+                if state == "languageMixedTools" {
+                    // A note can be identical to the generated Chinese title.
+                    // Distinguish the records by duration and keep them on the same civil day.
+                    let midnight = Calendar.current.startOfDay(for: broken.date)
+                    for (minutes, note) in [(8, ""), (11, "工具使用")] {
+                        let session = TrainingSession(kind: "tool", ownerKey: ownerKey)
+                        session.date = midnight.addingTimeInterval(TimeInterval(minutes * 60))
+                        session.totalDurationMinutes = minutes
+                        session.note = note
+                        modelContext.insert(session)
+                    }
+                }
+                try modelContext.saveTrainingChanges()
+                return
+            }
             if state == "languageHistory", args.contains("-v50.inMemoryStore"),
                modelContext.container.configurations.allSatisfy({ $0.isStoredInMemoryOnly }) {
                 let session = TrainingSession(ownerKey: ownerKey)
@@ -484,7 +567,8 @@ struct TrainingHomeView: View {
                     let entry = DrillEntry(drillId: id, drillNameZh: ["旧动作 A", "旧动作 B"][index], orderIndex: index)
                     modelContext.insert(entry)
                     let set = DrillSet(setNumber: 1, targetBalls: 10, madeBalls: 3, formationToken: "manual01",
-                                       formationName: ["旧球形 A", "舊球形 B"][index])
+                                       formationName: ["旧球形 A", "舊球形 B"][index],
+                                       unitLabel: args.contains("-languagePilot.mixedUnits") && index == 1 ? "次" : "球")
                     modelContext.insert(set)
                     entry.sets = [set]
                     session.drillEntries.append(entry)
@@ -555,10 +639,17 @@ struct TrainingHomeView: View {
                 try modelContext.saveTrainingChanges()
                 return
             }
-            let languagePilot = args.contains("-languagePilot.lesson")
+            var pilotID: String? = args.contains("-languagePilot.lesson") ? "plan_beginner.stage03.lesson01" : nil
+            #if DEBUG && targetEnvironment(simulator)
+            if state == "suggestion", args.contains("-languagePilot.multiLayout"),
+               args.contains("-v50.inMemoryStore"),
+               modelContext.container.configurations.allSatisfy({ $0.isStoredInMemoryOnly }) {
+                pilotID = "plan_beginner.stage02.lesson01"
+            }
+            #endif
             guard let plan = PlanContentService.decodePlanFromBundle(id: "plan_beginner"),
                   let lesson = plan.lessons.first(where: {
-                      !languagePilot || $0.id == "plan_beginner.stage03.lesson01"
+                      pilotID == nil || $0.id == pilotID
                   }) else { return }
             let active = UserActivePlan(planId: plan.id, ownerKey: ownerKey)
             active.currentLessonId = lesson.id
@@ -583,6 +674,9 @@ struct TrainingHomeView: View {
             let fixtureDate = state == "yesterday"
                 ? Calendar.current.date(byAdding: .day, value: -1, to: .now) ?? .now
                 : .now
+            #if DEBUG && targetEnvironment(simulator)
+            if usesOvernightFixture { readDay = fixtureDate }
+            #endif
             let service = TodayTrainingScheduleService(
                 context: modelContext, now: { fixtureDate }, timeZone: .current
             )
@@ -593,7 +687,9 @@ struct TrainingHomeView: View {
                 )
             }
             if state != "single" {
-                let template = CustomPlan(name: "赛前热身", sessionsPerWeek: 1, ownerKey: ownerKey)
+                let personalName = ProcessInfo.processInfo.arguments.contains("-languagePilot.personalTemplate")
+                    ? "Cue Lab ②" : "赛前热身"
+                let template = CustomPlan(name: personalName, sessionsPerWeek: 1, ownerKey: ownerKey)
                 modelContext.insert(template)
                 let templateDrill = CustomPlanDrill(
                     drillId: "drill_c001", drillNameZh: "直线球", roundsPerFormation: 1, order: 0
@@ -777,7 +873,7 @@ struct TrainingHomeView: View {
             if !todayProjection.queued.isEmpty || todayProjection.suggestion != nil || !todayProjection.history.isEmpty {
                 scheduledBlocksSection
             } else {
-                if latestArchivedUnfinished != nil { unfinishedCarryBanner }
+                if latestPriorUnfinished != nil { unfinishedCarryBanner }
                 quickStartBanner
             }
             if let message = progressMessage {
@@ -808,9 +904,9 @@ struct TrainingHomeView: View {
             }
             .padding(Spacing.md)
 
-            if let archived = latestArchivedUnfinished {
+            if let archived = latestPriorUnfinished {
                 Button {
-                    carryForward(archived)
+                    carryForward(from: archived.id)
                 } label: {
                     let count = carryForwardCandidates(archived).count
                     carryLabel(archived, count: count)
@@ -890,8 +986,8 @@ struct TrainingHomeView: View {
 
     private var unfinishedCarryBanner: some View {
         Group {
-            if let archived = latestArchivedUnfinished {
-                Button { carryForward(archived) } label: {
+            if let archived = latestPriorUnfinished {
+                Button { carryForward(from: archived.id) } label: {
                     carryLabel(archived, count: nil)
                     .font(.btSubheadline)
                     .foregroundStyle(.btPrimary)
@@ -977,10 +1073,7 @@ struct TrainingHomeView: View {
             if expanded {
                 ForEach(session.drills) { drill in
                     let name = plan.drillName(id: drill.drillId, original: drill.nameZh, language: language)
-                    let translated = language != .simplified && !plan.isFallback
-                        && session.lessonID == "plan_beginner.stage03.lesson01"
-                        && !drill.plannedSets.isEmpty && drill.plannedSets.allSatisfy { $0.mode == .repetition }
-                    let dose = translated ? language.sets(drill.setCount) + " · " + language.shots(drill.totalBalls) : drill.volumeText
+                    let dose = drill.suggestionVolume(lessonID: session.lessonID, plan: plan, language: language)
                     trainingDrillRow(
                         type: officialPhase(drill.phaseType, title: drill.phaseZh), name: name, dose: dose,
                         completed: drill.isCompleted, drillID: drill.drillId
@@ -1021,7 +1114,8 @@ struct TrainingHomeView: View {
                     Divider()
                     ForEach(history.entries) { entry in
                         trainingDrillRow(
-                            type: trainingDetailType(kind: source?.kind ?? ""), name: entry.drillNameZh,
+                            type: trainingDetailType(kind: source?.kind ?? ""),
+                            name: CueRecordText.display(entry.drillNameZh, id: entry.drillId, language: language),
                             dose: savedDose(source?.doses[entry.id], original: entry.dose),
                             completed: true, drillID: entry.drillId
                         )
@@ -1042,6 +1136,8 @@ struct TrainingHomeView: View {
 
     private func scheduleItemRow(_ item: TodayScheduleItem, index: Int) -> some View {
         let isExpanded = expandedScheduleItemIDs.contains(item.id)
+        let libraryName = currentLibraryName(item)
+        let title = scheduleTitle(item, libraryName: libraryName)
 
         // Put the menu beside the icon row, leaving the full line for a large course title.
         let header = typeSize.isAccessibilitySize
@@ -1054,17 +1150,17 @@ struct TrainingHomeView: View {
                         toggleScheduleItem(item.id)
                     }
                 } label: {
-                    trainingDisclosureHeader(title: scheduleTitle(item), icon: scheduleIcon(item),
+                    trainingDisclosureHeader(title: title, icon: scheduleIcon(item),
                                              state: item.state, isExpanded: isExpanded)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel([scheduleTitle(item), scheduleStateTitle(item)].joined(separator: language == .english ? ", " : "，"))
+                .accessibilityLabel([title, scheduleStateTitle(item)].joined(separator: listSeparator))
                 .accessibilityValue(language.text(isExpanded ? .scheduleExpanded : .scheduleCollapsed))
                 .accessibilityHint(language.text(isExpanded ? .scheduleCollapseHint : .scheduleExpandHint))
                 .accessibilityIdentifier("trainingHome.scheduleItem.\(item.sourceId)")
 
                 if item.state == TodayScheduleItemState.pending {
-                    scheduleItemMenu(item, index: index)
+                    scheduleItemMenu(item, index: index, title: title)
                 }
             }
             if isExpanded {
@@ -1242,17 +1338,26 @@ struct TrainingHomeView: View {
         }
     }
 
-    private func scheduleTitle(_ item: TodayScheduleItem) -> String {
+    private func verifiedNames(_ item: TodayScheduleItem) -> CueScheduledDrillNames? {
+        guard sessionLinksKnown,
+              CueScheduledDrillNames.allowsCurrentNames(item, hasLinkedSession: scheduleSessions[item.id]?.isEmpty != true)
+        else { return nil }
+        return currentNames[item.id]
+    }
+
+    private func currentLibraryName(_ item: TodayScheduleItem) -> String? {
+        guard item.sourceKind == TodayScheduleSourceKind.libraryDrill else { return nil }
+        return verifiedNames(item)?.name(at: 0, language: language)
+    }
+
+    private func scheduleTitle(_ item: TodayScheduleItem, libraryName: String?) -> String {
+        if let libraryName { return SourceTitle.named(libraryName, template: false).display(language) }
         let original = scheduleTitles[item.id]?.display(language) ?? item.sourceTitleSnapshot
-        guard language != .simplified, item.state == TodayScheduleItemState.pending ||
-                item.state == TodayScheduleItemState.inProgress,
-              item.sourceKind == TodayScheduleSourceKind.officialLesson,
-              let id = item.planId, let lesson = item.lessonId, item.sourceId == lesson,
-              let payload = try? JSONDecoder().decode(ScheduledLessonPayload.self, from: item.payloadSnapshot),
-              payload.planID == id, payload.lesson.id == lesson, payload.lesson.title == item.sourceTitleSnapshot
-        else { return original }
-        let text = CuePlanText.resolve(planID: id, language: language)
-        let name = text.text("nameZh", fallback: payload.planTitle)
+        guard language != .simplified, let names = verifiedNames(item),
+              names.planID != nil, let lesson = item.lessonId else { return original }
+        let text = names.planText(language: language)
+        let name = text.text("nameZh", fallback: "")
+        guard !name.isEmpty else { return original }
         let title = text.text(lesson + "/title", fallback: "")
         return title.isEmpty ? original : name + " · " + title
     }
@@ -1262,7 +1367,7 @@ struct TrainingHomeView: View {
         let kind = session.sourceKind ?? (template != nil ? TodayScheduleSourceKind.template
             : (session.planId != nil ? TodayScheduleSourceKind.officialLesson : TodayScheduleSourceKind.libraryDrill))
         let title = freeTrainingOrdinals[session.id].map(SourceTitle.freeSession)
-            ?? trainingSourceTitle(kind: kind, title: session.sourceTitleSnapshot,
+            ?? trainingSourceTitle(kind: kind, sourceID: session.sourceId, title: session.sourceTitleSnapshot,
                                         payload: session.sourcePayloadSnapshot,
                                         lessonID: session.lessonId)
         let icon = kind == TodayScheduleSourceKind.officialLesson ? "book.closed"
@@ -1271,22 +1376,23 @@ struct TrainingHomeView: View {
     }
 
     private func trainingSourceTitle(
-        kind: String, title: String?, payload: Data?, lessonID: String?
+        kind: String, sourceID: String?, title: String?, payload: Data?, lessonID: String?
     ) -> SourceTitle {
         if kind == TodayScheduleSourceKind.officialLesson {
             if let payload {
                 do {
                     let lesson = try JSONDecoder().decode(ScheduledLessonPayload.self, from: payload)
-                    return .official(lesson.planTitle, lesson.lesson.order)
+                    return .official(planID: lesson.planID, title: lesson.planTitle, order: lesson.lesson.order)
                 } catch {
                     print("[TrainingHome] Cannot decode lesson title (\(lessonID ?? "unknown")): \(error)")
                 }
             }
             // With no usable snapshot, a live plan could supply a different name or order.
-            return .official(title, nil)
+            return .official(planID: lessonID ?? sourceID, title: title, order: nil)
         }
         let name = title.flatMap { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : $0 }
-        return .named(name, template: kind == TodayScheduleSourceKind.template)
+        return .named(name, template: kind == TodayScheduleSourceKind.template,
+                      drillID: kind == TodayScheduleSourceKind.libraryDrill ? sourceID : nil)
     }
 
     private func savedDose(_ dose: SavedDose?, original: String) -> String {
@@ -1306,7 +1412,7 @@ struct TrainingHomeView: View {
         }
     }
 
-    private func scheduleItemMenu(_ item: TodayScheduleItem, index: Int) -> some View {
+    private func scheduleItemMenu(_ item: TodayScheduleItem, index: Int, title: String) -> some View {
         BTCompactMenu {
             BTCompactMenuAction(language.text(.homeMoveUp), systemImage: "arrow.up") { moveScheduleItem(item, offset: -1) }
                 .disabled(index == 0)
@@ -1320,7 +1426,7 @@ struct TrainingHomeView: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(language.text(.homeManage).replacingOccurrences(of: "{title}", with: scheduleTitle(item)))
+        .accessibilityLabel(language.text(.homeManage).replacingOccurrences(of: "{title}", with: title))
         .accessibilityIdentifier("trainingHome.scheduleItem.\(item.sourceId).manage")
     }
 
@@ -1329,12 +1435,8 @@ struct TrainingHomeView: View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             Divider()
 
-            let display = CuePlanText.resolve(
-                planID: item.sourceKind == TodayScheduleSourceKind.officialLesson &&
-                    [TodayScheduleItemState.pending, TodayScheduleItemState.inProgress].contains(item.state)
-                    ? (item.planId ?? "") : "", language: language
-            )
-            if display.isFallback {
+            let names = verifiedNames(item)
+            if names?.planText(language: language).isFallback == true {
                 Text(language.text(.planFallback)).font(.btFootnote)
             }
             if let projected = todayProjection.queued.first(where: { $0.id == item.id }),
@@ -1343,7 +1445,8 @@ struct TrainingHomeView: View {
                     ForEach(Array(projected.drills.enumerated()), id: \.offset) { index, drill in
                         trainingDrillRow(
                             type: schedulePhase(for: drill, kind: item.sourceKind),
-                            name: display.drillName(id: drill.drillID, original: drill.name, language: language),
+                            name: names?.name(at: index, language: language)
+                                ?? CueRecordText.display(drill.name, id: drill.drillID, language: language),
                             dose: scheduleDose(for: drill),
                             completed: projected.completedDrills[index], drillID: drill.drillID
                         )
@@ -1384,7 +1487,6 @@ struct TrainingHomeView: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(BTButtonStyle.text)
-                    .accessibilityElement(children: .ignore)
                     .accessibilityLabel(actionTitle)
                     .accessibilityIdentifier("trainingHome.scheduleItem.\(item.sourceId).start")
                 }
@@ -1403,7 +1505,7 @@ struct TrainingHomeView: View {
         switch (type, title) {
         case ("warmup", "热身"): return language.text(.warmup)
         case ("focused", "专项训练"): return language.text(.focused)
-        default: return title
+        default: return language.openingPhaseLabel(type, title: title) ?? title
         }
     }
 
@@ -1444,14 +1546,11 @@ struct TrainingHomeView: View {
         }
     }
 
-    private var latestArchivedUnfinished: TodayTrainingSchedule? {
-        let latest = schedules.filter { schedule in
-            schedule.ownerKey == ownerKey && schedule.archivedAt != nil
-                && schedule.items.contains {
-                    $0.state == TodayScheduleItemState.pending || $0.state == TodayScheduleItemState.inProgress
-                }
-        }.max { $0.localDayKey < $1.localDayKey }
-        guard let latest, !carryForwardCandidates(latest).isEmpty else { return nil }
+    private var latestPriorUnfinished: TodayTrainingSchedule? {
+        let dayKey = TodayTrainingScheduleService.localDayKey(for: readDay, timeZone: calendar.timeZone)
+        guard let latest = TodayTrainingScheduleService.latestPriorUnfinished(
+            in: schedules, ownerKey: ownerKey, before: dayKey
+        ), !carryForwardCandidates(latest).isEmpty else { return nil }
         return latest
     }
 
@@ -1487,7 +1586,9 @@ struct TrainingHomeView: View {
             guard !items.isEmpty, items.count == ids.count, Set(ids).count == ids.count else {
                 throw ScheduledTrainingBlock.DecodeError.invalidPayload
             }
-            let blocks = try items.map { try ScheduledTrainingBlock(item: $0) }
+            let blocks = try items.map {
+                try ScheduledTrainingBlock(item: $0, hasLinkedSession: !sessionLinksKnown || scheduleSessions[$0.id]?.isEmpty != true)
+            }
             guard blocks.allSatisfy({ !$0.drills.isEmpty }) else {
                 throw ScheduledTrainingBlock.DecodeError.invalidPayload
             }
@@ -1503,7 +1604,7 @@ struct TrainingHomeView: View {
             try modelContext.saveTrainingChanges()
             router.startTraining(mode: blocks.count == 1 ? .scheduled(blocks[0]) : .scheduledSequence(blocks))
         } catch let error as ProContentAccess.Failure {
-            BTToast.present(error.localizedDescription, tone: .warning) { toast = $0 }
+            BTToast.present(language.text(error.messageKey), tone: .warning) { toast = $0 }
         } catch {
             undo.forEach { $0() }
             BTToast.present(language.text(.homeStartFailed), tone: .error) { toast = $0 }
@@ -1536,25 +1637,41 @@ struct TrainingHomeView: View {
             trainingWriteAction.submit(context: modelContext, ownerKey: ownerKey) { removeScheduleItem(item) }
             return
         }
-        do { try TodayTrainingScheduleService(context: modelContext).removePending(item) }
-        catch TodayTrainingScheduleService.Error.itemNotEditable {
+        do {
+            let service = TodayTrainingScheduleService(context: modelContext)
+            #if DEBUG && targetEnvironment(simulator)
+            let args = ProcessInfo.processInfo.arguments
+            if !didFailScheduleRemoval, args.contains("-languagePilot.failScheduleRemovalOnce"),
+               args.contains("-v50.inMemoryStore"), args.contains("-v54.todayState=single"),
+               args.contains("-languagePilot.lesson"),
+               modelContext.container.configurations.allSatisfy({ $0.isStoredInMemoryOnly }) {
+                try service.removePending(item) { _ in
+                    didFailScheduleRemoval = true
+                    throw CocoaError(.fileWriteOutOfSpace)
+                }
+                return
+            }
+            #endif
+            try service.removePending(item)
+        } catch TodayTrainingScheduleService.Error.itemNotEditable {
             BTToast.present(language.text(.homeRemoveActive), tone: .warning) { toast = $0 }
         } catch {
             BTToast.present(language.text(.homeRemoveFailed), tone: .error) { toast = $0 }
         }
     }
 
-    private func carryForward(_ archived: TodayTrainingSchedule) {
+    private func carryForward(from sourceID: UUID) {
         guard TrainingWriteAdmission.ownsAdmission(in: modelContext.container) else {
-            trainingWriteAction.submit(context: modelContext, ownerKey: ownerKey) { carryForward(archived) }
+            trainingWriteAction.submit(context: modelContext, ownerKey: ownerKey) { carryForward(from: sourceID) }
             return
         }
         let active = PlanProgressService.currentOfficialPlan(in: activePlans)
         let official = active.flatMap { PlanContentService.decodePlanFromBundle(id: $0.planId) }
         do {
-            _ = try TodayTrainingScheduleService(context: modelContext).carryForwardLatestUnfinished(
-                ownerKey: ownerKey, activePlan: active, officialPlan: official
+            let results = try TodayTrainingScheduleService(context: modelContext).carryForwardLatestUnfinished(
+                ownerKey: ownerKey, activePlan: active, officialPlan: official, expectedSourceID: sourceID
             )
+            guard !results.isEmpty else { throw TodayTrainingScheduleService.Error.sourceUnavailable }
             BTToast.present(language.text(.homeAdded)) { toast = $0 }
         } catch {
             BTToast.present(language.text(.homeCarryFailed), tone: .error) { toast = $0 }
@@ -1663,7 +1780,7 @@ struct TrainingHomeView: View {
             trainingWriteAction.submit(context: modelContext, ownerKey: ownerKey) { arrangeCurrentLesson() }
             return
         }
-        guard todayProjection.suggestion != nil else { return }
+        guard todayProjection.suggestion != nil, todayProjectionScope == readScope else { return }
         guard let active = activeOfficialPlan,
               let lessonID = active.currentLessonId,
               let plan = PlanContentService.decodePlanFromBundle(id: active.planId) else {
@@ -1681,6 +1798,10 @@ struct TrainingHomeView: View {
             }
             guard item != nil else { throw TodayTrainingScheduleService.Error.lessonNotFound }
             BTToast.present(language.text(.homeAddedLesson)) { toast = $0 }
+        } catch let error as ProContentAccess.Failure {
+            let key = error == .checking && subscriptionManager.needsLifetimeRecovery
+                ? CueLanguage.Key.gateRestore : error.messageKey
+            BTToast.present(language.text(key), tone: .warning) { toast = $0 }
         } catch {
             BTToast.present(language.text(.homeLessonFailed), tone: .error) { toast = $0 }
         }
@@ -1700,7 +1821,7 @@ struct TrainingHomeView: View {
                     .accessibilityIdentifier("trainingHome.weeklyTitle")
 
                 Button {
-                    router.trainingPath.append(TrainingRoute.dailyClearance)
+                    router.openDailyClearance()
                 } label: {
                     TrainingDailyClearanceLabel(title: language.text(dailyClearanceState.title))
                         .foregroundStyle(TrainingPhotoStyle.ink)
@@ -1758,12 +1879,10 @@ struct TrainingHomeView: View {
         let display = language.weeklyLanguage(goal: target, streak: days)
         let goal = display.homeGoal(trained: overview == nil ? nil : daysTrainedThisWeek, goal: target)
         let streak = display.homeDays(days)
-        let row = stacked
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.sm))
-            : AnyLayout(HStackLayout(spacing: Spacing.sm))
-        return row {
+        // Even a zero-day streak touches the bright ball at compact widths.
+        // Keep both readings together on the shaded side as the counter changes.
+        return VStack(alignment: .leading, spacing: Spacing.sm) {
             weeklyMetric(display.text(.homeWeek), value: goal)
-            if !stacked { Spacer() }
             weeklyMetric(display.text(.homeStreak), value: streak, flame: currentTrainingStreak > 0)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -2191,7 +2310,8 @@ struct TrainingHomeView: View {
             filterChips
 
             LazyVGrid(
-                columns: Array(repeating: GridItem(.flexible(), spacing: Spacing.md),
+                columns: Array(repeating: GridItem(.flexible(), spacing: Spacing.md,
+                                                   alignment: language == .english ? .top : nil),
                                count: typeSize.isAccessibilitySize ? 1 : 2),
                 spacing: Spacing.md
             ) {
@@ -2220,7 +2340,8 @@ struct TrainingHomeView: View {
         let lessons = language.countText(plan.lessonCount == 1 ? .homeOneLesson : .homeManyLessons, plan.lessonCount)
         return BTContentGridCard(
             title: title.isEmpty ? plan.nameZh : title,
-            coverAspectRatio: 4.0 / 3.0
+            coverAspectRatio: 4.0 / 3.0,
+            titleLineLimit: language == .english ? nil : 2
         ) {
             ZStack(alignment: .topTrailing) {
                 BTPlanCover(
@@ -2300,7 +2421,9 @@ struct TrainingHomeView: View {
 
         return BTTemplateCard(
             planID: plan.id, issueNumber: issueNumber, title: plan.name,
-            actionNames: plan.drills.sorted { $0.order < $1.order }.map(\.drillNameZh),
+            actionNames: plan.drills.sorted { $0.order < $1.order }.map {
+                CueDrillText.currentName(id: $0.drillId, original: $0.drillNameZh, language: language)
+            },
             isScheduled: isActive, practiceCount: practiceCount,
             editIdentifier: "trainingHome.template.edit.\(plan.id)",
             onEdit: {
@@ -2326,11 +2449,7 @@ struct TrainingHomeView: View {
                     Label(language.text(.historyDelete), systemImage: "trash")
                 }
             } label: {
-                Image(systemName: BTIcon.menuCircle)
-                    .font(.btCallout)
-                    .foregroundStyle(.btTextTertiary)
-                    .frame(width: 44, height: 24)
-                    .contentShape(Rectangle())
+                BTTemplateMenuIcon()
             }
             .buttonStyle(.plain)
             .accessibilityLabel(language.text(.homeManageTemplate).replacingOccurrences(of: "{title}", with: plan.name))
@@ -2453,7 +2572,7 @@ struct TrainingHomeView: View {
     private var emptyStateContent: some View {
         VStack(spacing: Spacing.xl) {
             weeklyTrainingSection
-            if latestArchivedUnfinished != nil { unfinishedCarryBanner }
+            if latestPriorUnfinished != nil { unfinishedCarryBanner }
             if !viewModel.todaySupplementalDrills.isEmpty {
                 todayTrainingSection(nil)
             }
@@ -2506,7 +2625,9 @@ struct TrainingHomeView: View {
 
     /// The single primary action for today's whole session. Individual rows stay informational.
     private var startTrainingCircle: some View {
-        Button {
+        // The floating action can sit above green artwork. Use the opaque primary style in English.
+        let useSolidSurface = language == .english
+        return Button {
             if router.isTrainingMinimized { router.resumeMinimizedTraining() }
             else if unfinishedScheduleItems.count > 1 { showCourseSelection = true }
             else if let item = unfinishedScheduleItems.first { startScheduledItem(item) }
@@ -2519,7 +2640,8 @@ struct TrainingHomeView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .buttonStyle(BTAdaptiveToolActionStyle(isSelected: true, size: .regular))
+        .buttonStyle(BTAdaptiveToolActionStyle(isPrimary: useSolidSurface,
+                                                isSelected: !useSolidSurface, size: .regular))
         .accessibilityIdentifier(isFreeTrainingPrimary ? "trainingHome.freeTraining" : "trainingHome.startTraining")
         .accessibilityLabel(
             isFreeTrainingPrimary ? language.text(.homeFree) : (unfinishedScheduleItems.count == 1 && nextScheduleItem?.state == TodayScheduleItemState.inProgress ? language.text(.continueShort) : language.text(.startTraining))

@@ -531,6 +531,9 @@ final class DrillSequenceCameraTests: XCTestCase {
         c.togglePlayback()
         try await pump(c, renderer: r) { c.playbackState == .idle }
         XCTAssertNotNil(c.playbackMessage)
+        XCTAssertEqual(c.playbackMessage(in: .english), CueLanguage.english.countText(.replayStoppedObject, 2))
+        XCTAssertEqual(c.playbackMessage(in: .traditional), CueLanguage.traditional.countText(.replayStoppedObject, 2))
+        XCTAssertEqual(c.playbackMessage, "第 2 杆已停止：目标球已离台。可重新回放或切换球形。")
         XCTAssertTrue(target.isHidden)
         for (key, p) in positions { XCTAssertEqual(c.scene.allBallNodes[key]?.simdPosition, p) }
         for (key, p) in poses { XCTAssertEqual(c.scene.allBallNodes[key]?.simdOrientation.vector, p.vector) }

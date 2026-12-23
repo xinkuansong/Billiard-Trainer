@@ -1,4 +1,5 @@
 import SwiftUI
+import OSLog
 
 struct LoginView: View {
     /// The presenter commits the identity after this sheet has finished dismissing.
@@ -7,6 +8,8 @@ struct LoginView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.cueLanguage) private var language
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @EnvironmentObject private var authState: AuthState
     @State private var wechat: WeChatLoginAvailability = .unconfigured
     @State private var activeMethod: MobileLoginMethod?
@@ -15,22 +18,34 @@ struct LoginView: View {
     @State private var age14Confirmed = false
     @State private var newIdentity: MobileLoginMethod?
     @State private var operation: Task<Void, Never>?
-    @State private var errorMessage: String?
+    @State private var errorMessage: MobileAccountNotice?
 
 
     var body: some View {
-        ZStack {
-            Color.btBG.ignoresSafeArea()
-
-            GeometryReader { geometry in
-                ScrollView {
-                    loginContent
-                        .frame(minHeight: geometry.size.height)
+        let dimLogin = confirmingAge && colorScheme == .dark
+        Group {
+            if authState.localTrainingOnly && !authState.hasExitedGuestMode {
+                RestrictedGuestSheet(close: finishGuestEntry)
+            } else {
+                ZStack {
+                    Color.btBG.ignoresSafeArea()
+                    GeometryReader { geometry in
+                        ScrollView {
+                            loginContent.frame(minHeight: geometry.size.height)
+                        }
+                        .scrollBounceBehavior(.basedOnSize)
+                    }
+                    // The system popover samples the Apple button and any scrolled content behind it.
+                    if dimLogin {
+                        Color.btBG.opacity(0.76)
+                            .ignoresSafeArea()
+                            .allowsHitTesting(false)
+                            .accessibilityHidden(true)
+                    }
                 }
-                .scrollBounceBehavior(.basedOnSize)
             }
         }
-        .onDisappear { operation?.cancel() }
+        .interactiveDismissDisabled(activeMethod != nil)
         .confirmationDialog(language.text(.loginAgeQuestion), isPresented: $confirmingAge, titleVisibility: .visible) {
             Button(language.text(.loginAgeEligible)) {
                 age14Confirmed = true
@@ -38,12 +53,13 @@ struct LoginView: View {
             }
             Button(language.text(.loginAgeUnder)) {
                 authState.chooseLocalTrainingForAge()
-                continueAsGuest()
+                finishGuestEntry()
             }
             Button(language.text(.loginAgeSkip), role: .cancel) {
                 continueAsGuest()
             }
         }
+        .tint(dimLogin ? Color.btText : Color.btPrimary)
         .alert(item: $newIdentity) { method in
             let canSwitch = method == .wechat || wechat == .available
             return Alert(title: Text(language.text(.loginUnlinked)),
@@ -54,24 +70,29 @@ struct LoginView: View {
     }
 
     private var loginContent: some View {
-        VStack(spacing: 0) {
+        let exited = authState.hasExitedGuestMode
+        let restricted = !authState.canStartLogin
+        let compact = exited && dynamicTypeSize.isAccessibilitySize
+        return VStack(spacing: 0) {
             Spacer(minLength: Spacing.xl)
 
-            loginPhotoHero
-                .frame(height: 208)
-                .padding(.horizontal, Spacing.xxl)
-                .padding(.bottom, Spacing.xl)
+            if !compact {
+                loginPhotoHero
+                    .frame(height: 208)
+                    .padding(.horizontal, Spacing.xxl)
+                    .padding(.bottom, Spacing.xl)
+            }
 
             Text(language.text(.loginHeadline))
-                .font(.btChapterNumber)
+                .font(compact ? .title2.bold() : .btChapterNumber)
                 .foregroundStyle(.btText)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, Spacing.xxl)
                 .padding(.bottom, Spacing.sm)
 
-            Text(language.text(.loginBenefits))
-                .font(.btCallout)
+            Text(language.text(restricted ? .loginAgeLocal : .loginBenefits))
+                .font(exited ? .callout : .btCallout)
                 .foregroundStyle(.btTextSecondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -79,7 +100,7 @@ struct LoginView: View {
                 .padding(.bottom, Spacing.xxxl)
 
             if let msg = errorMessage {
-                Text(msg)
+                Text(msg.text(in: language))
                     .font(.btFootnote)
                     .foregroundStyle(.btDestructive)
                     .multilineTextAlignment(.center)
@@ -87,20 +108,14 @@ struct LoginView: View {
                     .padding(.bottom, Spacing.md)
             }
 
-            if authState.localTrainingOnly {
-                Text(language.text(.loginAgeLocal))
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, Spacing.xxl)
-            } else {
-                loginButtons
-            }
+            loginButtons
+                .disabled(restricted)
+                .opacity(restricted ? 0.5 : 1)
 
-            Button {
-                continueAsGuest()
-            } label: {
+            Button(action: continueAsGuest) {
                 Text(language.text(.loginGuest))
                     .font(.btLoginSecondary)
-                    .foregroundStyle(LoginPalette.secondaryText)
+                    .foregroundStyle(restricted ? Color.btPrimary : LoginPalette.secondaryText)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, Spacing.lg)
@@ -165,12 +180,14 @@ struct LoginView: View {
                 }
                 .font(.btLoginLegal)
                 .foregroundStyle(.btPrimary)
-                Text(language.text(.loginLegalNotice))
-                    .font(.btLoginLegal)
-                    .foregroundStyle(LoginPalette.secondaryText)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("login.legalNotice")
+                if authState.canStartLogin {
+                    Text(language.text(.loginLegalNotice))
+                        .font(.btLoginLegal)
+                        .foregroundStyle(LoginPalette.secondaryText)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("login.legalNotice")
+                }
             }
         } else {
             Text(language.text(.loginLegalPending))
@@ -200,11 +217,11 @@ struct LoginView: View {
             // Keep the cancel action reachable if the client disappears mid-authorization.
             if wechat == .available || activeMethod == .wechat {
                 loginButton(.wechat)
-                if activeMethod == .wechat {
-                    Button(language.text(.loginCancelAuthorization)) { operation?.cancel() }
-                        .buttonStyle(.plain)
-                        .foregroundStyle(.tint)
-                }
+            }
+            if activeMethod != nil {
+                Button(language.text(.loginCancelAuthorization)) { operation?.cancel() }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(.tint)
             }
         }
         .padding(.horizontal, Spacing.xxl)
@@ -216,6 +233,7 @@ struct LoginView: View {
     private func loginButton(_ method: MobileLoginMethod) -> some View {
         let foreground = method == .apple ? LoginPalette.appleForeground : LoginPalette.wechatForeground
         return Button {
+            if authState.hasExitedGuestMode { age14Confirmed = false }
             signIn(method)
         } label: {
             HStack(spacing: Spacing.sm) {
@@ -262,17 +280,24 @@ struct LoginView: View {
         static let secondaryText = Color("loginSecondaryText")
     }
 
-    // MARK: - Sign in with Apple
-
     private func continueAsGuest() {
+        if authState.hasExitedGuestMode {
+            authState.reenterGuestMode()
+            return
+        }
         authState.loginAnonymously()
+        finishGuestEntry()
+    }
+
+    private func finishGuestEntry() {
         if let onContinueAsGuest { onContinueAsGuest() }
         else { dismiss() }
     }
 
     private func signIn(_ method: MobileLoginMethod, create: Bool = false) {
-        guard activeMethod == nil, !authState.localTrainingOnly else { return }
-        let confirmed = age14Confirmed || authState.hasEligibleGuestAgeAnswer
+        guard activeMethod == nil, authState.canStartLogin else { return }
+        let afterExit = authState.hasExitedGuestMode
+        let confirmed = age14Confirmed || (!afterExit && authState.hasEligibleGuestAgeAnswer)
         guard confirmed else {
             requestedMethod = method
             confirmingAge = true
@@ -285,16 +310,97 @@ struct LoginView: View {
             do {
                 let user = try await AuthService.shared.signIn(method, create: create, age14Confirmed: confirmed, state: authState)
                 if let onAuthenticated { onAuthenticated(user) }
-                else { authState.login(user: user) }
+                else { authState.login(user: user, ageReconfirmedAfterExit: afterExit && confirmed) }
                 dismiss()
             } catch is CancellationError {
+                AccountDiagnostics.record("login-cancelled")
                 return
             } catch AccountIdentityError.unregistered {
                 newIdentity = method
             } catch {
-                errorMessage = error.localizedDescription
+                AccountDiagnostics.record("login-failed")
+                Logger(subsystem: "com.youbilliards.cuephys", category: "Auth").error("Login failed")
+                errorMessage = MobileAccountNotice(error, operation: .signIn)
             }
         }
+    }
+}
+
+private struct RestrictedGuestSheet: View {
+    let close: () -> Void
+    @Environment(\.cueLanguage) private var language
+    @State private var showingHelp = false
+    @State private var contentHeight: CGFloat?
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: Spacing.xl) {
+                heading(.profileLocalDetails, detail: .loginAgeLocal)
+                if showingHelp {
+                    Text(language.text(.ageCorrectionHelp))
+                        .font(.subheadline)
+                        .foregroundStyle(.btTextAnnotation)
+                    if let url = URL(string: "mailto:" + AppMetadata.supportAddress) {
+                        Link(AppMetadata.supportAddress, destination: url)
+                            .font(.headline).foregroundStyle(.btPrimary)
+                            .frame(minHeight: 44)
+                            .textSelection(.enabled)
+                            .accessibilityIdentifier("login.age.contact")
+                    }
+                } else {
+                    choice(.ageCorrection) { showingHelp = true }
+                }
+                cancel(.guestContinue, id: "login.anonymous")
+            }
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, Spacing.xxl)
+            .padding(.top, Spacing.xxxl)
+            .padding(.bottom, Spacing.md)
+            .frame(maxWidth: 540)
+            .frame(maxWidth: .infinity)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .presentationDetents([contentHeight.map { .height($0) } ?? .medium])
+        .presentationBackground(Color.btSurface)
+        .presentationDragIndicator(.visible)
+        .presentationBackgroundInteraction(.disabled)
+    }
+
+    private func heading(_ title: CueLanguage.Key, detail: CueLanguage.Key) -> some View {
+        VStack(spacing: Spacing.md) {
+            Text(language.text(title))
+                .font(.title2.bold()).foregroundStyle(.btText)
+                .accessibilityAddTraits(.isHeader)
+            Text(language.text(detail))
+                .font(.subheadline).foregroundStyle(.btTextAnnotation)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func choice(_ title: CueLanguage.Key, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(language.text(title))
+                .font(.headline).foregroundStyle(.btText)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(Spacing.md)
+                .frame(maxWidth: .infinity, minHeight: 54)
+                .background(Color.btBG, in: RoundedRectangle(cornerRadius: BTRadius.lg))
+                .overlay(RoundedRectangle(cornerRadius: BTRadius.lg).strokeBorder(Color.btText.opacity(0.24)))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(BTPressableStyle.row)
+    }
+
+    private func cancel(_ title: CueLanguage.Key, id: String) -> some View {
+        Button(role: .cancel, action: close) {
+            Text(language.text(title))
+                .font(.body.weight(.medium)).foregroundStyle(.btPrimary)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(BTPressableStyle.row)
+        .accessibilityIdentifier(id)
     }
 }
 
@@ -457,29 +563,43 @@ struct ProfileBrandTrainingHero: View {
 struct AccountConsentAlerts: ViewModifier {
     var isActive = true
     @EnvironmentObject private var authState: AuthState
+    @Environment(\.cueLanguage) private var language
 
     func body(content: Content) -> some View {
+        let notice = authState.accountNotice
+        #if DEBUG
+        // Never mix languages within a decision or its consequences.
+        let consent = language.presentationLanguage(requiring: [
+            .syncConsentTitle, .syncConsentEnable, .syncConsentDecline, .syncConsentBody
+        ])
+        let merge = language.presentationLanguage(requiring: [
+            .syncMergeTitle, .syncMergeAccept, .syncMergeDecline, .syncMergeBody
+        ])
+        let result = language.presentationLanguage(requiring: notice?.requiredKeys ?? [])
+        #else
+        let consent = language, merge = language, result = language
+        #endif
         content
-        .alert("开启训练数据云同步？", isPresented: activeBinding(\.showCloudSyncPrompt)) {
-            Button("开启云同步") { authState.setCloudSyncEnabled(true) }
-            Button("仅保存在本机", role: .cancel) { authState.setCloudSyncEnabled(false) }
-        } message: {
-            Text("开启后会上传本机的账号训练记录、成绩和自定义球形，并下载云端数据。你可以随时在“我的 → 数据管理”中关闭，不影响登录和 Pro 权益。")
-        }
-        .alert("合并本机游客记录？", isPresented: activeBinding(\.showMigrationPrompt)) {
-            Button("合并并同步") { authState.confirmMigration() }
-            Button("不合并", role: .cancel) { authState.dismissMigration() }
-        } message: {
-            Text("合并后，游客期间的数据将归入当前账号，训练记录、角度与瞄准成绩和自定义球形会上传。收藏、计划和训练安排目前仅保存在本机。不合并则保留在游客模式下，账号云同步仍保持开启。")
-        }
-        .alert("同步失败", isPresented: Binding(
-            get: { isActive && authState.errorMessage != nil },
-            set: { if isActive && !$0 { authState.errorMessage = nil } }
-        )) {
-            Button("确定", role: .cancel) { authState.errorMessage = nil }
-        } message: {
-            Text(authState.errorMessage ?? "数据同步失败，稍后会自动重试")
-        }
+            .alert(consent.text(.syncConsentTitle), isPresented: activeBinding(\.showCloudSyncPrompt)) {
+                Button(consent.text(.syncConsentEnable)) { authState.setCloudSyncEnabled(true) }
+                Button(consent.text(.syncConsentDecline), role: .cancel) { authState.setCloudSyncEnabled(false) }
+            } message: {
+                Text(consent.text(.syncConsentBody))
+            }
+            .alert(merge.text(.syncMergeTitle), isPresented: activeBinding(\.showMigrationPrompt)) {
+                Button(merge.text(.syncMergeAccept)) { authState.confirmMigration() }
+                Button(merge.text(.syncMergeDecline), role: .cancel) { authState.dismissMigration() }
+            } message: {
+                Text(merge.text(.syncMergeBody))
+            }
+            .alert(notice.map { result.text($0.title) } ?? "", isPresented: Binding(
+                get: { isActive && authState.accountNotice != nil },
+                set: { if isActive && !$0 { authState.accountNotice = nil } }
+            ), presenting: notice) { _ in
+                Button(result.text(.syncNoticeOK), role: .cancel) { authState.accountNotice = nil }
+            } message: { notice in
+                Text(notice.message(in: result))
+            }
     }
 
     private func activeBinding(_ key: ReferenceWritableKeyPath<AuthState, Bool>) -> Binding<Bool> {

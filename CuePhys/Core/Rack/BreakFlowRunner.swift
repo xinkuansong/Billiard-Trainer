@@ -127,6 +127,7 @@ final class BreakFlowRunner: ObservableObject {
                      velocity: velocity, spinX: spinX, spinY: spinY)
     }
     func restoreInput(_ input: SavedInput) {
+        scene.cueStick?.setBreakFinish(true)
         if let cue = scene.cueBallNode {
             let position = AngleSceneCalculator.normalizedToScene(point: CGPoint(x: input.cue.x, y: input.cue.y), surfaceY: scene.surfaceY)
             dragMoved(node: cue, worldPosition: position)
@@ -140,6 +141,8 @@ final class BreakFlowRunner: ObservableObject {
     /// 底部条主按钮是否显示为「完成」（仅手动交付宿主、且已停稳时）。
     var showsConfirm: Bool { phase == .settled && !autoDeliverOnSettle }
 
+    /// Publish only committed inventories, never intermediate playback visibility.
+    var onInventoryChanged: (() -> Void)?
     /// 停稳交付：散开球形（刮杆已补回开球区）。宿主负责 loadBoard + 销毁 runner。
     var onSettled: ((BoardSnapshot) -> Void)?
     /// 带开球事实的增量回调；不替代 `onSettled`，两者可独立使用。
@@ -150,7 +153,9 @@ final class BreakFlowRunner: ObservableObject {
     /// 默认 `false`；仅测试或特殊宿主显式改回 `true`。
     var autoDeliverOnSettle = false
     /// `.settled` 阶段暂存的散局（等待「完成」交付）。
-    private var settledBoard: BoardSnapshot?
+    private var settledBoard: BoardSnapshot? {
+        didSet { if settledBoard != nil { onInventoryChanged?() } }
+    }
     private var settledOutcome: BreakOutcome?
 
     var isBusy: Bool { phase == .computing || phase == .breaking }
@@ -199,6 +204,7 @@ final class BreakFlowRunner: ObservableObject {
     func rackUp() {
         simulationFailure = nil
         cancelPlayback()
+        scene.cueStick?.setBreakFinish(true)
         scene.railInventory.clear()
         settledBoard = nil
         settledOutcome = nil
@@ -206,6 +212,7 @@ final class BreakFlowRunner: ObservableObject {
         scene.hideAllBalls()
         for b in rack.balls { scene.showBall(key: b.key, scenePosition: b.position) }
         scene.showBall(key: PositionPlayBall.cueKey, scenePosition: rack.cue, cuePose: .reseat)
+        onInventoryChanged?()
         phase = .racked
         statusText = "拖屏调方向 · 拖母球定开球点 · 点「开球」散局"
         // G18：每次摆架回到「自动锁顶球」默认瞄准（用户随后可拖屏/刻度轮微调）。
@@ -575,6 +582,7 @@ final class BreakFlowRunner: ObservableObject {
             settled: result.settled,
             facts: result.facts
         )
+        scene.cueStick?.setBreakFinish(false)
         if autoDeliverOnSettle {
             statusText = settledHint(result)
             deliver(outcome)
@@ -630,6 +638,7 @@ final class BreakFlowRunner: ObservableObject {
                 cuePocketed: cueScratched, railOrPocketAfterContact: true,
                 tableKeysBefore: Set(rack.balls.map(\.key)), railContactKeys: ["_1", "_2", "_3", "_9"])
         )
+        scene.cueStick?.setBreakFinish(false)
         if autoDeliverOnSettle {
             statusText = "已停稳"
             deliver(outcome)
@@ -651,6 +660,7 @@ final class BreakFlowRunner: ObservableObject {
         cancelPlayback()
         scene.clearResultNodes(nodes: &aimNodes)
         scene.hideCueStick()
+        scene.cueStick?.setBreakFinish(false)
     }
 
     private var isWaitingForBreakCamera: Bool {
@@ -692,6 +702,7 @@ final class BreakFlowRunner: ObservableObject {
 // 「重开」与「完成」位置：完成在最右主位、重开在其左。
 
 struct BreakControlBar: View {
+    @Environment(\.cueLanguage) private var language
     @ObservedObject var runner: BreakFlowRunner
     var showsCancel = true
     var onRerack: (() -> Void)? = nil
@@ -700,7 +711,7 @@ struct BreakControlBar: View {
     var body: some View {
         HStack(spacing: Spacing.md) {
             if showsCancel {
-                Button("取消") { onCancel() }
+                Button(language.text(.layoutCancel)) { onCancel() }
                 .font(.system(size: 13, weight: .semibold, design: .rounded))
                 .foregroundStyle(.white.opacity(0.8))
                 .padding(.horizontal, Spacing.lg)
@@ -716,7 +727,7 @@ struct BreakControlBar: View {
             Button {
                 if let onRerack { onRerack() } else { runner.reRack() }
             } label: {
-                Label("重开", systemImage: "arrow.2.squarepath")
+                Label(language.text(.spatialRackShort), systemImage: "arrow.2.squarepath")
                     .font(.system(size: 13, weight: .semibold, design: .rounded))
                     .foregroundStyle(.white)
                     .padding(.horizontal, Spacing.lg)
@@ -732,7 +743,7 @@ struct BreakControlBar: View {
                 Button {
                     runner.confirmSettled()
                 } label: {
-                    Text("完成")
+                    Text(language.text(.layoutFinish))
                         .font(.system(size: 13, weight: .bold, design: .rounded))
                         .foregroundStyle(.white)
                         .frame(width: 92, height: 42)
@@ -746,7 +757,7 @@ struct BreakControlBar: View {
                 } label: {
                     HStack(spacing: 5) {
                         CueStickShape().frame(width: 15, height: 15).foregroundStyle(.white)
-                        Text(runner.isBusy ? "开球中" : "开球")
+                        Text(language.text(runner.isBusy ? .layoutBreaking : .layoutBreak))
                             .font(.system(size: 13, weight: .bold, design: .rounded))
                             .foregroundStyle(.white)
                     }
@@ -841,12 +852,13 @@ struct BreakInstrumentsOverlay: View {
 
 /// 内置开球的玩法选择浮出层：选中即开始摆架。
 struct BreakGamePickerSheet: View {
+    @Environment(\.cueLanguage) private var language
     let onSelect: (RackGame) -> Void
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.lg) {
-            Text("开球玩法")
+            Text(language.text(.tableBreakGame))
                 .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(.btPrimary)
 
@@ -856,7 +868,7 @@ struct BreakGamePickerSheet: View {
                     onSelect(option.game)
                 } label: {
                     HStack {
-                        Text(option.title)
+                        Text(option.game.hudTitle(in: language))
                             .font(.system(size: 15, weight: .semibold, design: .rounded))
                             .foregroundStyle(.white)
                         Spacer()
@@ -872,7 +884,7 @@ struct BreakGamePickerSheet: View {
                 .accessibilityIdentifier("break.game.\(option.game.ballCount)")
             }
 
-            Text("摆架后可在开球区拖动母球，点「开球」真实物理散局。")
+            Text(language.text(.dailyRuleBreakHelp)).fixedSize(horizontal: false, vertical: true)
                 .font(.system(size: 12))
                 .foregroundStyle(.white.opacity(0.45))
         }

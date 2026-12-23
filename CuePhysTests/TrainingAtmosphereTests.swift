@@ -119,6 +119,23 @@ final class TrainingAtmosphereTests: XCTestCase {
     }
 
     @MainActor
+    func testSceneAllowanceUsesProjectLimitInAllLanguages() throws {
+        XCTAssertEqual(AngleUsageLimiter.shared.limit, 20)
+        for limiter in [AngleUsageLimiter.angleTraining, .aimPointTraining] {
+            XCTAssertEqual(limiter.limit, 5)
+            let gate = BTDailyLimitGate(dailyLimit: limiter.limit, onUnlock: {})
+            XCTAssertEqual(gate.allowanceText(in: .simplified), "每日可免费练习 5 题，升级 Pro 后不限次数。")
+            XCTAssertEqual(gate.allowanceText(in: .traditional), "每天可免費練習 5 題。升級 Pro 即可不限次數練習。")
+            XCTAssertEqual(gate.allowanceText(in: .english), "You get 5 free questions a day. Upgrade to Pro for unlimited practice.")
+        }
+        for (limit, noun) in [(1, "question"), (20, "questions")] {
+            let gate = BTDailyLimitGate(dailyLimit: limit, onUnlock: {})
+            XCTAssertEqual(gate.allowanceText(in: .english),
+                           "You get \(limit) free \(noun) a day. Upgrade to Pro for unlimited practice.")
+        }
+    }
+
+    @MainActor
     func testProUnlockNativeSurfaceGallery() throws {
         func capture<V: View>(_ view: V, name: String, scheme: ColorScheme) throws {
             let renderer = ImageRenderer(content: view.frame(width: 360).padding(16)
@@ -142,8 +159,8 @@ final class TrainingAtmosphereTests: XCTestCase {
                 }.buttonStyle(ProBrandButtonStyle())
             }, name: "document-" + name, scheme: scheme)
             try capture(VStack(spacing: 16) {
-                BTDailyLimitGate(onUnlock: {})
-                BTDailyLimitGate(onUnlock: {}, compact: true)
+                BTDailyLimitGate(dailyLimit: AngleUsageLimiter.angleTraining.limit, onUnlock: {})
+                BTDailyLimitGate(dailyLimit: AngleUsageLimiter.aimPointTraining.limit, onUnlock: {}, compact: true)
             }.padding(12).background(Color.black), name: "scene-" + name, scheme: scheme)
         }
     }

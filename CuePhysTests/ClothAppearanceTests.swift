@@ -398,6 +398,35 @@ final class ClothAppearanceTests: XCTestCase {
         XCTAssertThrowsError(try MobileRailAppearance.texture(emitter: "different lamps", device: device))
     }
 
+    func testGreenFinishIsLimitedToLiveClothAndExcludedFromReflections() throws {
+        let scene = AngleTrainingScene()
+        scene.setupScene(recipe: .liveReference, roomStyle: .tournament)
+        let table = try XCTUnwrap(scene.tableNode)
+        var cloth = Set<SCNMaterial>()
+        table.enumerateHierarchy { node, _ in
+            for material in node.geometry?.materials ?? [] where material.name == "TaiNi" {
+                cloth.insert(material)
+            }
+        }
+        XCTAssertFalse(cloth.isEmpty)
+        for color in ClothColor.allCases + [.green] {
+            XCTAssertTrue(scene.applyClothColor(color))
+            for material in cloth {
+                let fragment = try XCTUnwrap(material.shaderModifiers?[.fragment])
+                XCTAssertTrue(fragment.hasSuffix(MobileReferenceLighting.greenBedFragment))
+                XCTAssertEqual((material.value(forKey: "classicGreenBed") as? NSNumber)?.floatValue,
+                               color == .green ? 1 : 0)
+            }
+        }
+        let probe = try XCTUnwrap(RoomReflectionProbe.prepareBake(scene: scene, style: .tournament))
+        let reflectedTable = try XCTUnwrap(probe.table)
+        reflectedTable.enumerateHierarchy { node, _ in
+            for material in node.geometry?.materials ?? [] {
+                XCTAssertFalse(material.shaderModifiers?[.fragment]?.contains("classicGreenBed") == true)
+            }
+        }
+    }
+
     func testApprovedBrightnessSurvivesAppearanceAndSceneRebuilds() throws {
         let scene = AngleTrainingScene()
         scene.setupScene(recipe: .liveReference, roomStyle: .tournament)

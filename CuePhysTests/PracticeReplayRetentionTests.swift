@@ -136,7 +136,18 @@ final class PracticeReplayRetentionTests: XCTestCase {
         for fixture in try fixtures() {
             var tree = try XCTUnwrap(JSONSerialization.jsonObject(with: variant(fixture, status: "ended")) as? [String: Any])
             tree["ownerKey"] = owner.ownerKey
-            let input = try JSONSerialization.data(withJSONObject: tree)
+            let legacyInput = try JSONSerialization.data(withJSONObject: tree)
+            let input: Data
+            if fixture.kind == "simulatedAccuracy" {
+                // A fresh store has no existing row to supply the pre-timer record's duration.
+                // Use the new-record default for the write only, never elapsed wall time.
+                XCTAssertNil(tree["activeSeconds"])
+                XCTAssertNil(tree["legacyDurationMinutes"])
+                tree["activeSeconds"] = 0
+                input = try JSONSerialization.data(withJSONObject: tree)
+            } else {
+                input = legacyInput
+            }
             let d = JSONDecoder()
             try await TrainingWriteAdmission.perform(in: container) {
                 switch fixture.kind {
@@ -155,9 +166,28 @@ final class PracticeReplayRetentionTests: XCTestCase {
             let kind = fixture.kind
             let row = try XCTUnwrap(fresh.fetch(FetchDescriptor<TrainingSession>(predicate: #Predicate { $0.kind == kind })).first)
             let payload = try XCTUnwrap(row.sourcePayloadSnapshot)
+            if kind == "simulatedAccuracy" {
+                XCTAssertEqual(try d.decode(AccuracyPracticeRecord.self, from: payload).activeSeconds, 0)
+                XCTAssertEqual(row.totalDurationMinutes, 0)
+            }
             let revision = UUID()
             let after = TrainingSummaryBuilder.build(.init(session: row, revision: revision))
-            let legacy = fixture.kind == "simulatedAccuracy" ? input : fixture.payload.prefix(4) + (try (input as NSData).compressed(using: .lzfse) as Data)
+            #if DEBUG
+            let stored = try XCTUnwrap(fresh.fetch(FetchDescriptor<TrainingReadRecord>()).first {
+                $0.sourceEntity == "TrainingSession" && $0.sourceID == row.id && $0.ownerKey == row.ownerKey
+            })
+            let storedBytes = try XCTUnwrap(stored.summary, kind)
+            let cached = try JSONDecoder().decode(TrainingRecordSummary.self, from: storedBytes)
+            let detail = try XCTUnwrap(cached.simulation, kind)
+            XCTAssertNotNil(detail.facts, kind)
+            XCTAssertEqual(cached.simulation, after.simulation, kind)
+            XCTAssertEqual(detail.displayedDetail(kind: kind, language: .simplified), detail.detail)
+            for locale in [CueLanguage.traditional, .english] {
+                XCTAssertNotEqual(detail.displayedDetail(kind: kind, language: locale), detail.detail, kind)
+            }
+            XCTAssertEqual(stored.summary, storedBytes)
+            #endif
+            let legacy = fixture.kind == "simulatedAccuracy" ? legacyInput : fixture.payload.prefix(4) + (try (legacyInput as NSData).compressed(using: .lzfse) as Data)
             row.sourcePayloadSnapshot = legacy // Detached oracle context, never saved.
             let before = TrainingSummaryBuilder.build(.init(session: row, revision: revision))
             XCTAssertEqual(before.state, .recorded, kind)

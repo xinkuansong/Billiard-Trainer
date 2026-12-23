@@ -8,9 +8,9 @@ publish_tutorial_figures.py — 精讲配图发布：PNG 母版 → HEIC 打包�
   发布  CuePhys/Resources/TutorialFigures/  仅被精讲引用者，HEIC，**进 git、folder ref 打包**
         ← 本脚本产物；Bundle 子目录名 = TutorialFigures（`DrillTutorialImageStore`）
 
-清单 content/tutorial-figures-manifest.json 记录每张产物的源 md5，用途有二：
-  ① 增量发布（源没变就不重压）；
-  ② 门禁 --check 的新鲜度判据——母版改了但没重发布会被拦下。
+清单 content/tutorial-figures-manifest.json 记录母版指纹、输出布局、像素及产物指纹，用途有二：
+  ① 增量发布（源、产物与当前输出要求均一致时复用）；
+  ② 门禁 --check 的新鲜度判据——母版变化、错杆和错误底条版本都会被拦下。
     ⛔ 转 HEIC 后源与产物不可能字节相等，`verify_tutorial_sync.py` 的 C2 字节比对
     对发布目录天然失效，本清单是它在发布链路上的等价物，不是降级放行。
 
@@ -29,6 +29,7 @@ import argparse
 import hashlib
 import json
 import re
+import struct
 import subprocess
 import sys
 from pathlib import Path
@@ -57,6 +58,29 @@ def md5(path: Path) -> str:
         for chunk in iter(lambda: f.read(1 << 20), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def output_contract(master: Path, quality: int) -> dict:
+    """This publisher preserves the entire PNG. Cropped candidates use a separate pipeline."""
+    if master.suffix == CLIP_SUFFIX:
+        return {"quality": None}
+    with master.open("rb") as stream:
+        header = stream.read(24)
+    if len(header) != 24 or not header.startswith(b"\x89PNG\r\n\x1a\n") or header[12:16] != b"IHDR":
+        raise ValueError(f"无效的 PNG 母版 {master.name}")
+    pixels = list(struct.unpack(">II", header[16:24]))
+    layout = {(1440, 2720): "shot-with-footer-v1", (1440, 2560): "scene-only-v1"}
+    return {"quality": quality, "pixels": pixels,
+            "outputLayout": layout.get(tuple(pixels), "original-size-v1")}
+
+
+def reusable(dst: Path, prior: dict | None, expected: dict) -> bool:
+    if not isinstance(prior, dict) or dst.is_symlink() or not dst.is_file():
+        return False
+    if any(key not in prior or prior[key] != value for key, value in expected.items()):
+        return False
+    return (prior.get("bytes") == dst.stat().st_size
+            and prior.get("sha256") == hashlib.sha256(dst.read_bytes()).hexdigest())
 
 
 def collect_clip_refs(drills_dir: Path | None = None) -> set[str]:
@@ -101,7 +125,7 @@ def load_manifest() -> dict[str, dict]:
 def write_manifest(entries: dict[str, dict], quality: int) -> None:
     MANIFEST_PATH.parent.mkdir(parents=True, exist_ok=True)
     payload = {
-        "_note": "publish_tutorial_figures.py 产物清单；src_md5 = 母版 PNG 的 md5，供增量与门禁新鲜度判据",
+        "_note": "publish_tutorial_figures.py 产物清单。src_md5 对应母版，sha256 对应产物。",
         "quality": quality,
         "count": len(entries),
         "total_bytes": sum(e.get("bytes", 0) for e in entries.values()),
@@ -200,7 +224,8 @@ def existing_products() -> set[str]:
     return {p.name for p in PUBLISH_DIR.iterdir() if p.is_file() and not p.name.startswith(".")}
 
 
-def run_check(images: dict[str, Path], clips: dict[str, Path], missing: list[str]) -> int:
+def run_check(images: dict[str, Path], clips: dict[str, Path], missing: list[str],
+              quality: int = DEFAULT_QUALITY) -> int:
     manifest = load_manifest()
     expected = {**images, **clips}
     on_disk = existing_products()
@@ -217,7 +242,8 @@ def run_check(images: dict[str, Path], clips: dict[str, Path], missing: list[str
         if entry is None:
             unrecorded.append(name)
             continue
-        if entry.get("src_md5") != md5(master):
+        contract = {"src": master.name, "src_md5": md5(master), **output_contract(master, quality)}
+        if not reusable(PUBLISH_DIR / name, entry, contract):
             stale.append(name)
 
     packaging = check_packaging_config()
@@ -229,7 +255,7 @@ def run_check(images: dict[str, Path], clips: dict[str, Path], missing: list[str
           f"未登记清单 {len(unrecorded)}  多余产物 {len(extra)}  打包配置 {len(packaging)}")
     for item in packaging:
         print(f"    · 打包配置: {item}")
-    for label, items in (("缺母版", missing), ("未发布", absent), ("过期(母版已变)", stale),
+    for label, items in (("缺母版", missing), ("未发布", absent), ("过期(母版、布局或产物不符)", stale),
                          ("未登记清单", unrecorded), ("多余产物(孤儿入包)", extra)):
         for item in items[:20]:
             print(f"    · {label}: {item}")
@@ -259,34 +285,26 @@ def run_publish(images: dict[str, Path], clips: dict[str, Path], missing: list[s
         src_md5 = md5(master)
         dst = PUBLISH_DIR / name
         prior = manifest.get(name)
-        fresh = (
-            not force
-            and dst.is_file()
-            and prior is not None
-            and prior.get("src_md5") == src_md5
-            and prior.get("quality") == (quality if name.endswith(PUBLISHED_IMAGE_SUFFIX) else None)
-        )
-        if fresh:
+        contract = {"src": master.name, "src_md5": src_md5, **output_contract(master, quality)}
+        if dst.is_symlink():
+            raise ValueError(f"拒绝写入符号链接 {dst}")
+        if not force and reusable(dst, prior, contract):
             skipped += 1
-            new_manifest[name] = {**prior, "bytes": dst.stat().st_size}
+            new_manifest[name] = prior
             continue
         if dry_run:
             print(f"  PUBLISH {master.name} → {name}")
-            new_manifest[name] = {"src": master.name, "src_md5": src_md5,
-                                  "quality": quality if name.endswith(PUBLISHED_IMAGE_SUFFIX) else None,
-                                  "bytes": prior.get("bytes", 0) if prior else 0}
+            new_manifest[name] = {**contract, "bytes": dst.stat().st_size if dst.is_file() else 0}
             continue
         if name.endswith(PUBLISHED_IMAGE_SUFFIX):
             encode_heic(master, dst, quality)
             converted += 1
-            entry_quality = quality
         else:
             dst.parent.mkdir(parents=True, exist_ok=True)
             dst.write_bytes(master.read_bytes())
             copied += 1
-            entry_quality = None
-        new_manifest[name] = {"src": master.name, "src_md5": src_md5,
-                              "quality": entry_quality, "bytes": dst.stat().st_size}
+        new_manifest[name] = {**contract, "bytes": dst.stat().st_size,
+                              "sha256": hashlib.sha256(dst.read_bytes()).hexdigest()}
 
     # 清掉不再被引用的旧产物（D-v25-10：发布目录只许存在被引用者）
     pruned = 0
@@ -320,7 +338,7 @@ def main() -> int:
 
     images, clips, missing = build_plan()
     if args.check:
-        return run_check(images, clips, missing)
+        return run_check(images, clips, missing, args.quality)
     return run_publish(images, clips, missing, args.quality, args.force, args.dry_run)
 
 

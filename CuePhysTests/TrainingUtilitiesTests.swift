@@ -9,6 +9,24 @@ import UserNotifications
 class TrainingUtilitiesTests: XCTestCase {
     func makeTestContainer() throws -> ModelContainer { ModelContainerFactory.makeInMemoryContainer() }
 
+    func testManualPickerIncludesLocalNoonAllDayButNeverTomorrow() throws {
+        for (zone, month, day) in [("Asia/Shanghai", 12, 16), ("America/Los_Angeles", 3, 8),
+                                   ("America/Los_Angeles", 11, 1)] {
+            var calendar = Calendar(identifier: .gregorian)
+            calendar.timeZone = try XCTUnwrap(TimeZone(identifier: zone))
+            let noon = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: month, day: day, hour: 12)))
+            let start = calendar.startOfDay(for: noon)
+            let tomorrow = try XCTUnwrap(calendar.date(byAdding: .day, value: 1, to: start))
+            for hour in [0, 8, 12, 19, 23] {
+                let now = try XCTUnwrap(calendar.date(bySettingHour: hour, minute: 0, second: 0, of: noon))
+                let limit = ManualTrainingView.dayLimit(now: now, calendar: calendar)
+                XCTAssertGreaterThanOrEqual(limit, noon)
+                XCTAssertEqual(limit.addingTimeInterval(1), tomorrow)
+                XCTAssertTrue(calendar.isDate(limit, inSameDayAs: noon))
+            }
+        }
+    }
+
     func testLocalJournalSnapshotsMatchOriginalFiltersAndPreserveDirtyFields() throws {
         let container = try makeTestContainer()
         let context = ModelContext(container); context.autosaveEnabled = false
@@ -226,6 +244,51 @@ class TrainingUtilitiesTests: XCTestCase {
                                    _ action: () async throws -> Void) async {
         do { try await action(); XCTFail("Expected save to fail", file: file, line: line) }
         catch { }
+    }
+
+    func testStaleScoreDraftCannotOverwriteAnotherSetWithTheSameIDs() async throws {
+        let container = try makeTestContainer()
+        let context = ModelContext(container)
+        context.autosaveEnabled = false
+        let session = TrainingSession(ownerKey: CurrentOwnerContext.shared.ownerKey)
+        context.insert(session)
+        let entry = DrillEntry(drillId: "frozen", drillNameZh: "原动作", criteriaText: "原标准")
+        context.insert(entry)
+        entry.session = session
+        for number in 1...2 {
+            let set = DrillSet(setNumber: number, targetBalls: 15, madeBalls: 2,
+                               formationToken: "a", formationName: "旧球形")
+            context.insert(set)
+            set.entry = entry
+        }
+        try context.saveTrainingChanges()
+        var first = TrainingDataDraft(session: session, formationProvider: { _ in [] })
+        var stale = first
+        stale.entries[0].sets[1].madeText = "8"
+        first.entries[0].sets[0].madeText = "4"
+        first.entries[0].sets[0].durationText = "31"
+        first.entries[0].sets[0].formationToken = "b"
+        first.entries[0].sets[0].formationName = "新球形"
+        try await TrainingUtilityStore.saveScores(context: context, session: session, draft: first, isPremium: true)
+        let revision = TrainingReadCommit.generation(in: container)
+        do {
+            try await TrainingUtilityStore.saveScores(context: context, session: session, draft: stale, isPremium: true)
+            XCTFail("The second draft must not undo changes to the first set")
+        } catch is TrainingUtilityStore.ScoresChanged {}
+        XCTAssertEqual(stale.entries[0].sets[1].madeText, "8")
+        XCTAssertEqual(TrainingReadCommit.generation(in: container), revision)
+        let reader = ModelContext(container)
+        XCTAssertEqual(try reader.fetchCount(FetchDescriptor<SyncPendingItem>()), 1)
+        let stored = try XCTUnwrap(reader.fetch(FetchDescriptor<TrainingSession>()).first)
+        let sets = try XCTUnwrap(stored.drillEntries.first).sets.sorted { $0.setNumber < $1.setNumber }
+        XCTAssertEqual(sets.map(\.madeBalls), [4, 2])
+        XCTAssertEqual(sets.first?.durationSeconds, 31)
+        XCTAssertEqual(sets.first?.formationToken, "b")
+        XCTAssertEqual(sets.first?.formationName, "新球形")
+        var reopened = TrainingDataDraft(session: stored, formationProvider: { _ in [] })
+        reopened.entries[0].sets[1].madeText = "8"
+        try await TrainingUtilityStore.saveScores(context: reader, session: stored, draft: reopened, isPremium: true)
+        XCTAssertEqual(sets.map(\.madeBalls), [4, 8])
     }
 
     func testScoreFailureAndDeleteFailurePreserveUnrelatedDraftAndFrozenMetadata() async throws {
@@ -548,7 +611,8 @@ class TrainingUtilitiesTests: XCTestCase {
         XCTAssertEqual(center.schedules, 0)
         XCTAssertEqual(center.prompts, 0)
         let invalid = await scheduler.enable(at: .now, weekdays: [])
-        XCTAssertEqual(invalid, .failed(CueLanguage.english.text(.reminderDayRequired)))
+        XCTAssertEqual(invalid, .failed(.reminderDayRequired))
+        XCTAssertEqual(invalid.message(in: CueLanguage.english), CueLanguage.english.text(.reminderDayRequired))
     }
 
     func testWeeklyReminderLanguageChangeDuringSaveAndCancellation() async throws {
@@ -590,16 +654,19 @@ class TrainingUtilitiesTests: XCTestCase {
             center.status = .allowed
             center.duringSchedule = {
                 let busy = await scheduler.enable(at: .now)
-                XCTAssertEqual(busy, .failed(language.text(.reminderBusy)))
+                XCTAssertEqual(busy, .failed(.reminderBusy))
+                XCTAssertEqual(busy.message(in: language), language.text(.reminderBusy))
             }
             center.failure = CocoaError(.fileWriteUnknown)
             let failed = await scheduler.enable(at: .now)
             center.duringSchedule = nil
-            XCTAssertEqual(failed, .failed(language.text(.reminderSaveFailed)))
+            XCTAssertEqual(failed, .failed(.reminderSaveFailed))
+            XCTAssertEqual(failed.message(in: language), language.text(.reminderSaveFailed))
             XCTAssertTrue(prefs.reminderEnabled)
             center.failure = SystemTrainingReminderCenter.Failure.restorationFailed
             let lost = await scheduler.enable(at: .now)
-            XCTAssertEqual(lost, .failed(language.text(.reminderRestoreFailed)))
+            XCTAssertEqual(lost, .failed(.reminderRestoreFailed))
+            XCTAssertEqual(lost.message(in: language), language.text(.reminderRestoreFailed))
             XCTAssertFalse(prefs.reminderEnabled)
         }
         center.status = .notDetermined
@@ -611,11 +678,37 @@ class TrainingUtilitiesTests: XCTestCase {
         XCTAssertEqual(center.prompts, 0)
     }
 
+    func testWeeklyReminderPendingAlertsFollowLanguageWithoutAnotherRequest() async throws {
+        let suite = "weekly-\(UUID())"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let prefs = UserPreferences(defaults: defaults)
+        prefs.persistReminder(enabled: false)
+        let center = UtilityReminderMock()
+        let scheduler = TrainingReminderScheduler(center: center, preferences: prefs, language: { .simplified })
+        center.status = .denied
+        let denied = await scheduler.enable(at: .now)
+        center.status = .allowed
+        center.failure = CocoaError(.fileWriteUnknown)
+        let failed = await scheduler.enable(at: .now)
+        for language in [CueLanguage.simplified, .english, .traditional, .simplified] {
+            XCTAssertEqual(denied.message(in: language), language.text(.goalReminderAllow)
+                .replacingOccurrences(of: "{app}", with: AppMetadata.displayName))
+            XCTAssertEqual(failed.message(in: language), language.text(.reminderSaveFailed))
+        }
+        XCTAssertNil(TrainingReminderScheduler.EnableResult.scheduled.message(in: .english))
+        XCTAssertEqual(center.prompts, 0)
+        XCTAssertEqual(center.schedules, 1)
+        XCTAssertTrue(center.refreshed.isEmpty)
+        XCTAssertFalse(prefs.reminderEnabled)
+    }
+
     func testReminderWeekdaysAndPermissionHandling() async {
         let center = UtilityReminderMock()
         let scheduler = TrainingReminderScheduler(center: center, language: { .simplified })
         let empty = await scheduler.enable(at: Date(), weekdays: [])
-        XCTAssertEqual(empty, .failed("请至少选择一天"))
+        XCTAssertEqual(empty, .failed(.reminderDayRequired))
+        XCTAssertEqual(empty.message(in: .simplified), "请至少选择一天")
         XCTAssertEqual(center.schedules, 0)
         let result = await scheduler.enable(at: Date(), weekdays: [2, 4, 6])
         XCTAssertEqual(result, .scheduled)
@@ -655,4 +748,39 @@ private final class UtilityReminderMock: TrainingReminderContentUpdating {
         if let failure { throw failure }
     }
     func cancel() { cancelled = true }
+}
+
+extension TrainingUtilitiesTests {
+    func testJournalLanguageOnlyChangesGeneratedSeparators() throws {
+        // iOS 17 needs registered relationships. Read through a second context
+        // so the test exercises the same materialization path as the journal.
+        let container = try makeTestContainer()
+        let writer = ModelContext(container)
+        let original = TrainingSession(ownerKey: "guest:journal-language")
+        let one = DrillEntry(drillId: "first", drillNameZh: "Alpha、1")
+        let two = DrillEntry(drillId: "second", drillNameZh: "Beta")
+        one.orderIndex = 0
+        two.orderIndex = 1
+        writer.insert(original)
+        writer.insert(one)
+        writer.insert(two)
+        original.drillEntries = [two, one]
+        try writer.save()
+        let reader = ModelContext(container)
+        defer { withExtendedLifetime((container, writer, reader)) {} }
+        let record = try XCTUnwrap(reader.fetch(FetchDescriptor<TrainingSession>()).first)
+        XCTAssertEqual(record.id, original.id)
+        XCTAssertEqual(Set(record.drillEntries.map(\.id)), Set([one.id, two.id]))
+        XCTAssertEqual(TrainingJournalText.title(record, language: .english), "Alpha、1, Beta")
+        XCTAssertEqual(TrainingJournalText.title(record, language: .traditional), "Alpha、1、Beta")
+        record.note = "Stable"
+        for query in ["Alpha、1, Beta", "Alpha、1、Beta"] {
+            XCTAssertEqual(TrainingJournalText.visibleSessions([record], search: query, isPremium: true,
+                                                               language: .english).count, 1)
+        }
+        record.sourceTitleSnapshot = "Alpha、Beta"
+        XCTAssertEqual(TrainingJournalText.title(record, language: .english), "Alpha、Beta")
+        XCTAssertEqual(one.drillNameZh, "Alpha、1")
+        XCTAssertEqual(TrainingJournalText.entries(record).first?.drillNameZh, "Alpha、1")
+    }
 }

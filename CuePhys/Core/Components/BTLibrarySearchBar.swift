@@ -7,6 +7,7 @@ struct BTLibrarySearchBar<Trailing: View>: View {
     /// 字段固定高（= 筛选按钮边长）：无论有无 trailing，各页搜索框高度一致。
     static var fieldHeight: CGFloat { 44 }
 
+    @Environment(\.cueLanguage) private var language
     let placeholder: String
     @Binding var text: String
     @ViewBuilder var trailing: () -> Trailing
@@ -15,6 +16,7 @@ struct BTLibrarySearchBar<Trailing: View>: View {
         HStack(spacing: Spacing.sm) {
             HStack(spacing: Spacing.sm) {
                 Image(systemName: "magnifyingglass")
+                    .font(.btBody)
                     .foregroundStyle(.btTextTertiary)
                 TextField(placeholder, text: $text)
                     .font(.btCallout)
@@ -26,13 +28,17 @@ struct BTLibrarySearchBar<Trailing: View>: View {
                         text = ""
                     } label: {
                         Image(systemName: "xmark.circle.fill")
-                            .foregroundStyle(.btTextTertiary)
+                            .font(.btBody)
+                            .foregroundStyle(.btTextSecondary)
+                            .frame(width: Self.fieldHeight, height: Self.fieldHeight)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("清除搜索")
+                    .accessibilityLabel(language.text(.libraryClear))
                 }
             }
-            .padding(.horizontal, Spacing.md)
+            .padding(.leading, Spacing.md)
+            .padding(.trailing, text.isEmpty ? Spacing.md : 0)
             .frame(height: Self.fieldHeight)
             .background(Color.btBGTertiary)
             .clipShape(RoundedRectangle(cornerRadius: BTRadius.sm))

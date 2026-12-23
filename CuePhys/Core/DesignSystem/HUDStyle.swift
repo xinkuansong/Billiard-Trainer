@@ -209,15 +209,16 @@ struct BTHUDCompactAction: View {
 
 /// Shares the measuring tool's saved position when a reference shot is available.
 struct BTPracticeDemonstrationButton: View {
+    @Environment(\.cueLanguage) private var language
     let enabled: Bool
     let size: CGFloat
     let identifier: String
     let action: () -> Void
 
     var body: some View {
-        BTHUDCompactAction(title: "示范", symbol: "play.rectangle", size: size, action: action)
+        BTHUDCompactAction(title: language.text(.layoutDemo), symbol: "play.rectangle", size: size, action: action)
             .disabled(!enabled)
             .accessibilityIdentifier(identifier)
-            .freeControlItem("shot.replay", name: "示范")
+            .freeControlItem("shot.replay", key: .layoutDemo)
     }
 }

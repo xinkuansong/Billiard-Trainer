@@ -82,6 +82,8 @@ protocol TeachingCameraHost: ObservableObject {
     var usesTeachingObjectObservation: Bool { get }
     var permitsTemporaryTopDown: Bool { get }
     var targetNode: SCNNode? { get }
+    var permitsPocketPreview: Bool { get }
+    var previewPocketAim: SCNVector3? { get }
     var selectedPocketIndex: Int { get }
     var teachingCameraDecision: TeachingCameraDecisionState? { get }
     var teachingCameraDecisionInput: TeachingCameraDecisionInput? { get }
@@ -97,11 +99,44 @@ protocol TeachingCameraHost: ObservableObject {
     func trainingObservedTopDown()
 }
 
+/// Transient button state. The layout editor and legacy HUD consume the same decision.
+enum TeachingPrimaryAction: Equatable {
+    case breakShot, calculating, shoot, shooting, retrySave, retryCalculation, skip, viewSummary
+    case newRoute, stop, submit, nextQuestion, retry, nextShot, returnCueBall, rails
+
+    func displayed(whileAiming: Bool) -> Self {
+        whileAiming && self == .calculating ? .shoot : self
+    }
+
+    /// Keep HUD strings and existing diagnostic snapshots independent of the editor language.
+    var legacyTitle: String {
+        switch self {
+        case .breakShot: "开球"
+        case .calculating: "计算中"
+        case .shoot: "击球"
+        case .shooting: "击球中"
+        case .retrySave: "重试保存"
+        case .retryCalculation: "重试计算"
+        case .skip: "跳过"
+        case .viewSummary: "查看总结"
+        case .newRoute: "新轨迹"
+        case .stop: "停止"
+        case .submit: "提交"
+        case .nextQuestion: "下一题"
+        case .retry: "重试"
+        case .nextShot: "下一杆"
+        case .returnCueBall: "放回母球"
+        case .rails: "库数"
+        }
+    }
+}
+
 /// Editing is separate from the shared camera contract so read-only quizzes reuse it.
 @MainActor
 protocol TeachingTableHost: TeachingCameraHost {
     var selectedTargetKey: String? { get }
     var onTableKeys: [String] { get }
+    var isBreakMode: Bool { get }
     var draggableBalls: [SCNNode] { get }
     var selectableBalls: [SCNNode] { get }
     var isDragging: Bool { get }
@@ -120,6 +155,16 @@ protocol TeachingTableHost: TeachingCameraHost {
 }
 
 extension TeachingTableHost {
+    var isBreakMode: Bool { false }
+
+    /// Match numbered slots to physical shot names only while the final board is displayed.
+    func practiceTableKeys(_ objects: [(String?, String)], pocketed: [String]) -> [String] {
+        var keys = pocketed.contains(ShotInput.cueBallName) ? [] : [PositionPlayBall.cueKey]
+        for (key, name) in objects where !pocketed.contains(name) {
+            if let key { keys.append(key) }
+        }
+        return keys
+    }
     func applyGhostBallStyle(_ style: GhostBallStyle) { scene.ghostBallStyle = style }
     func beginTableBallDrag(_ node: SCNNode) {
         if node === scene.cueBallNode, cameraMode == .perspective3D {
@@ -163,6 +208,36 @@ extension TeachingTableHost {
 }
 
 extension TeachingCameraHost {
+    var permitsPocketPreview: Bool { true }
+    var previewPocketAim: SCNVector3? { nil }
+
+    /// Question pages can only use the two positions already on the board.
+    /// No solution, answer direction or next-ball pocket is read in that mode.
+    func pocketPreviewControl(held: Binding<Bool>, enabled: Bool, publicPocketOnly: Bool,
+                              didBegin: (() -> Void)? = nil) -> PocketPreviewControl {
+        let available = enabled && cameraMode == .perspective3D && !temporaryTopDownActive
+            && permitsPocketPreview && permitsTeachingPlayerView && !cameraTransitionBusy
+        let line = available ? PocketPreviewLine(node: targetNode, pocketIndex: selectedPocketIndex) : nil
+        return .init(held: held, line: line) { [weak self] selection in
+            guard let self, self.permitsPocketPreview, !self.temporaryTopDownActive,
+                  self.cameraMode == .perspective3D, let rig = self.scene.cameraRig,
+                  rig.playerView != .firstPerson || self.permitsFirstPersonAddress,
+                  selection == PocketPreviewLine(node: self.targetNode, pocketIndex: self.selectedPocketIndex)
+            else { return false }
+            let target = SCNVector3(selection.ball)
+            let pocket: SCNVector3
+            if publicPocketOnly {
+                pocket = AngleSceneCalculator.pocketPositions(surfaceY: self.scene.surfaceY)[selection.pocketIndex]
+            } else {
+                pocket = self.previewPocketAim ?? AngleSceneCalculator.effectivePocketAimPoint(
+                    targetBall: target, pocketIndex: selection.pocketIndex, surfaceY: self.scene.surfaceY)
+            }
+            guard rig.beginPocketPreview(target: target, pocket: pocket) else { return false }
+            didBegin?()
+            return true
+        }
+    }
+
     func teachingCameraProjectionDidChange() {}
     var teachingQuestionCameraEntry: TeachingQuestionCameraEntry? { nil }
     var teachingQuestionCameraID: UUID? { nil }

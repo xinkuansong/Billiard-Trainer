@@ -5,6 +5,8 @@ import SwiftUI
 /// 左右塞与吃库反弹（定性示意）；投掷/挤偏/弧线一句话 + 真跳转「瞄准修正」。
 /// 几何真源 `SpinAndEnglishGeometry` + 数值草稿 `build/z4-evidence/`。
 struct SpinAndEnglishView: View {
+    @Environment(\.cueLanguage) private var language
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var selectedSpin: SpinAndEnglishGeometry.SpinState = .stun
     /// 共享切角 θ（5°–75°）；默认 30° = 半球。只驱动球形，示意角为教学折线。
     @State private var cutAngleDeg: Double = AngleSceneCalculator.halfBall.cutAngleDegrees
@@ -17,7 +19,7 @@ struct SpinAndEnglishView: View {
                 introSection
                 LearnControlStrip.Theta(
                     cutAngleDeg: $cutAngleDeg,
-                    caption: "拖动切角改变球形，再选择旋转状态比较方向。三条线是示意，不随切角计算精确分离角；默认球形为 30° 半球。",
+                    caption: language.text(.learnSpinControl),
                     accessibilityIdentifier: "spinAndEnglish.thetaSlider"
                 )
                 linkageSection
@@ -34,16 +36,16 @@ struct SpinAndEnglishView: View {
         }
         .background(.btBG)
         .background { DailyTableOrientation(landscape: false, allowsTabletRotation: true) }
-        .learnReadingNavigation(title: "旋转与加塞")
+        .learnReadingNavigation(title: language.text(.practiceHomeSpin))
     }
 
     // MARK: - Intro
 
     private var introSection: some View {
-        LearnDocSectionCard(title: "看打点，也要看碰球时的旋转") {
-            LearnDocText.body("打了低杆，母球碰后却没有拉回来，并不一定是打点选错了。后旋可能在到达目标球之前已经消失。判断碰后走向，要把打点、力度和球距联系起来，看看母球碰球时还带着怎样的旋转。")
+        LearnDocSectionCard(title: language.text(.learnSpinHeading)) {
+            LearnDocText.body(language.text(.learnSpinLead))
 
-            LearnDocText.footnote("先比较前后旋怎样影响碰后路线，再看左右塞怎样影响吃库。加塞带来的瞄准变化，另见「瞄准修正」。")
+            LearnDocText.footnote(language.text(.learnSpinIntroNote).replacingOccurrences(of: "{page}", with: language.text(.practiceHomeCorrection)))
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("spinAndEnglish.intro")
@@ -54,28 +56,34 @@ struct SpinAndEnglishView: View {
     private var linkageSection: some View {
         let scene = SpinAndEnglishGeometry.scene(cutAngleDeg: CGFloat(cutAngleDeg))
         let sep = SpinAndEnglishGeometry.separationDegrees(scene: scene, state: selectedSpin)
-        return LearnDocSectionCard(title: "从切线看前旋与后旋") {
-            LearnDocText.body("先把目标球离开方向当作参照，与它垂直的方向就是切线。忽略球间摩擦时，切球后的母球最初沿切线出发，随后前旋或后旋通过台呢摩擦改变路线。图中用三条直线概括最终偏向哪边；点选状态可以高亮对应线。")
+        return LearnDocSectionCard(title: language.text(.learnSpinTangent)) {
+            LearnDocText.body(language.text(.learnSpinTangentLead))
 
-            Picker("旋转状态", selection: $selectedSpin) {
+            Picker(language.text(.learnSpinState), selection: $selectedSpin) {
                 ForEach(SpinAndEnglishGeometry.SpinState.allCases) { state in
-                    Text(state.pickerTitle).tag(state)
+                    Text(state.displayName(language)).tag(state)
                 }
             }
             .pickerStyle(.segmented)
             .accessibilityIdentifier("spinAndEnglish.spinPicker")
 
-            SeparationPathsFigure(selected: selectedSpin, cutAngleDeg: CGFloat(cutAngleDeg))
-                .frame(height: 250)
-                .clipShape(RoundedRectangle(cornerRadius: BTRadius.md))
-                .accessibilityIdentifier("spinAndEnglish.figure")
+            TheoryCutFigureLayout {
+                SeparationPathsFigure(selected: selectedSpin, cutAngleDeg: CGFloat(cutAngleDeg))
+            }
+            .clipShape(RoundedRectangle(cornerRadius: BTRadius.md))
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("spinAndEnglish.figure")
 
-            HStack(spacing: Spacing.sm) {
-                Text(selectedSpin.pathLabel)
+            let readout = typeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xs))
+                : AnyLayout(HStackLayout(spacing: Spacing.sm))
+            readout {
+                Text(selectedSpin.pathName(language))
+                    .accessibilityLabel(selectedSpin.pathDescription(language))
                     .font(.btSubheadlineMedium)
                     .foregroundStyle(.btPrimary)
-                Spacer()
-                Text(String(format: "示意角 ≈ %.0f°", sep))
+                if !typeSize.isAccessibilitySize { Spacer() }
+                Text(language.text(.learnSpinReference).replacingOccurrences(of: "{angle}", with: String(format: "%.0f", sep)))
                     .font(.system(size: 13, weight: .medium, design: .monospaced))
                     .foregroundStyle(.btText)
             }
@@ -85,12 +93,12 @@ struct SpinAndEnglishView: View {
             .accessibilityIdentifier("spinAndEnglish.sepReadout")
 
             VStack(alignment: .leading, spacing: Spacing.md) {
-                LearnDocText.body("斯登（Stun）：碰球时几乎没有前旋和后旋。切球后母球大致沿切线走，与目标球离开方向约成 90°，这就是切线法则。正球打成这种状态时，母球才会留在碰撞附近，也就是定杆。")
-                LearnDocText.body("前旋：碰球后，母球路线逐渐向前偏离切线。自然滚动是前旋的一种特定状态；切角约在 14°–49° 时，最终路线相对原入射方向大约偏转 30°。这是方便估计的 30° 法则，不能套在所有高杆球上。")
-                LearnDocText.body("后旋：碰球时若还保留后旋，母球路线会逐渐向切线后方偏。在这类理想切球中，最终路线与目标球方向的夹角大于 90°；具体能拉回多少，取决于剩余后旋、速度和切角。")
+                LearnDocText.body(language.text(.learnSpinStun))
+                LearnDocText.body(language.text(.learnSpinFollow))
+                LearnDocText.body(language.text(.learnSpinDraw))
             }
 
-            LearnDocText.footnote("图中相对进球线固定画出 90°、60°、120°，只帮助辨认切线、前偏和后偏，不表示真实轨迹会沿直线立即转向。上面的 30° 法则则以原入射方向为基准，两种角度不要混用。要比较不同打点的模拟轨迹，可打开「分离角图谱」。")
+            LearnDocText.footnote(language.text(.learnSpinGuideNote).replacingOccurrences(of: "{page}", with: language.text(.practiceHomeSeparationChart)))
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("spinAndEnglish.linkage")
@@ -99,28 +107,32 @@ struct SpinAndEnglishView: View {
     // MARK: - Spin states glossary
 
     private var statesSection: some View {
-        LearnDocSectionCard(title: "母球旋转状态") {
+        LearnDocSectionCard(title: language.text(.learnSpinTerms)) {
             VStack(alignment: .leading, spacing: Spacing.sm) {
-                stateRow("斯登", "母球仍在前进，但几乎没有前后旋。这是滑动的一种特殊状态，不能把所有滑动都叫斯登。")
-                stateRow("自然滚动", "前进速度与向前滚动的转速匹配：v = Rω。球与台呢的接触处没有相对滑动。")
-                stateRow("前旋", "球向前转，但转速未必与行进速度匹配；有前旋，不一定已经自然滚动。")
-                stateRow("后旋", "球向前走，却向后转。台呢摩擦会逐渐消耗后旋，碰球时是否还剩下后旋很关键。")
+                stateRow(language.text(.theoryT03Stun), language.text(.learnSpinStunTerm))
+                stateRow(language.text(.theoryT03Roll), language.text(.learnSpinRollTerm))
+                stateRow(language.text(.learnTopspin), language.text(.learnSpinTopTerm))
+                stateRow(language.text(.theoryT03Backspin), language.text(.learnSpinBackTerm))
             }
 
-            LearnDocText.body("以低杆为例，母球可能先带后旋向前滑行，随后后旋减到接近零，再逐渐获得前旋，最后进入自然滚动。碰球可能发生在这段过程中的任何时刻。同样的打点，换了球距或力度，碰球时的状态就可能不同；高杆也可以很快进入自然滚动，不必先经历无旋阶段。")
+            LearnDocText.body(language.text(.learnSpinTransition))
 
-            LearnDocText.footnote("切角、假想球与瞄准点本身见「瞄准原理」；本页不重复瞄准几何。")
+            LearnDocText.footnote(language.text(.learnSpinAimNote).replacingOccurrences(of: "{page}", with: language.text(.practiceHomeAiming)))
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("spinAndEnglish.states")
     }
 
     private func stateRow(_ term: String, _ desc: String) -> some View {
-        HStack(alignment: .top, spacing: Spacing.sm) {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xs))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: Spacing.sm))
+        return layout {
             Text(term)
                 .font(.btSubheadlineMedium)
                 .foregroundStyle(.btPrimary)
-                .frame(width: 72, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(width: typeSize.isAccessibilitySize ? nil : 84, alignment: .leading)
             Text(desc)
                 .font(.btCaption)
                 .foregroundStyle(.btText)
@@ -130,20 +142,20 @@ struct SpinAndEnglishView: View {
     // MARK: - Tip contact → spin
 
     private var tipContactSection: some View {
-        LearnDocSectionCard(title: "打点如何产生旋转") {
-            LearnDocText.body("从出杆方向看，皮头打在球心上方或下方，会产生不同的前后旋；打在左侧或右侧，则会加入侧旋，也就是左右塞。上下与左右打点可以组合，但偏离球心越多，越需要控制好出杆。")
+        LearnDocSectionCard(title: language.text(.learnSpinTip)) {
+            LearnDocText.body(language.text(.learnSpinTipLead))
 
             TipContactFigure(limitFraction: CGFloat(miscueLimit))
-                .frame(height: 200)
+                .accessibilityElement(children: .contain)
                 .clipShape(RoundedRectangle(cornerRadius: BTRadius.md))
                 .accessibilityIdentifier("spinAndEnglish.tipFigure")
 
             VStack(alignment: .leading, spacing: Spacing.md) {
-                LearnDocText.body("高杆和低杆先改变的是母球出发时的旋转。能有多少旋转保留到碰球，要结合力度和路程判断，再据此预计碰后路线。")
-                LearnDocText.body("左右塞常用来调整吃库后的路线，但它的影响从出杆时就开始了。即使母球还没碰到库，也可能需要考虑挤偏、弧线和球间投掷。")
+                LearnDocText.body(language.text(.learnSpinTipVertical))
+                LearnDocText.body(language.text(.learnSpinTipSide))
             }
 
-            LearnDocText.footnote("图中虚线圈半径约为球半径的 \(String(format: "%.0f", miscueLimit * 100))%，与 App 可选打点范围一致。它是练习时的范围参照，圈内也仍需良好的皮头、巧粉和出杆。")
+            LearnDocText.footnote(language.text(.learnSpinTipNote).replacingOccurrences(of: "{percent}", with: String(format: "%.0f%%", miscueLimit * 100)))
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("spinAndEnglish.tipContact")
@@ -153,21 +165,20 @@ struct SpinAndEnglishView: View {
 
     private var minimumEnglishSection: some View {
         let pct = Int((miscueLimit * 100).rounded())
-        return LearnDocSectionCard(title: "最小加塞与打滑极限") {
+        return LearnDocSectionCard(title: language.text(.learnSpinLimit)) {
             MiscueLimitFigure(limitFraction: CGFloat(miscueLimit))
-                .frame(height: 180)
+                .accessibilityElement(children: .contain)
                 .clipShape(RoundedRectangle(cornerRadius: BTRadius.md))
                 .accessibilityIdentifier("spinAndEnglish.miscueFigure")
 
             VStack(alignment: .leading, spacing: Spacing.md) {
-                LearnDocText.body("先用厚薄、力度和高低杆安排路线；如果已经能到合适的位置，就不必额外加左右塞。确实需要改变吃库路线时，再用能完成目的的塞量。这样更容易分清失误来自瞄准、力度，还是加塞后的补偿。")
-                LearnDocText.body(String(
-                    format: "打点越靠近球边，越容易滑杆。App 将可选打点限制在球半径的 %.0f%%，即约 %.1fR 范围内。这个距离按上下和左右的合成偏移计算：已经打得很高或很低时，就不能再横向加同样多的塞。",
-                    Float(pct), miscueLimit
-                ))
+                LearnDocText.body(language.text(.learnSpinMinimum))
+                LearnDocText.body(language.text(.learnSpinOffset)
+                    .replacingOccurrences(of: "{percent}", with: "\(pct)%")
+                    .replacingOccurrences(of: "{radius}", with: String(format: "%.1f", miscueLimit)))
             }
 
-            LearnDocText.footnote("真实的滑杆边界还受皮头、巧粉和击球条件影响。练习从较小偏移开始，不要把图中的边界当作每杆都要打到的位置。")
+            LearnDocText.footnote(language.text(.learnSpinLimitNote))
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("spinAndEnglish.minimumEnglish")
@@ -176,24 +187,25 @@ struct SpinAndEnglishView: View {
     // MARK: - Cushion × sidespin (qualitative)
 
     private var cushionEnglishSection: some View {
-        LearnDocSectionCard(title: "左右塞与吃库反弹") {
-            LearnDocText.body("碰库时，母球的侧旋会通过与库边的摩擦改变反弹方向。「入射角约等于反射角」可以作为最初的镜面参照，但真实库边并不是镜子；即使没有左右塞，速度、前后旋和库边条件也会让结果偏离这个参照。")
+        LearnDocSectionCard(title: language.text(.learnSpinRail)) {
+            LearnDocText.body(language.text(.learnSpinRailLead))
 
             CushionEnglishFigure()
                 .frame(height: 220)
                 .clipShape(RoundedRectangle(cornerRadius: BTRadius.md))
+                .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("spinAndEnglish.cushionFigure")
 
             VStack(alignment: .leading, spacing: Spacing.md) {
-                LearnDocText.body("顺塞（Running）：在当前这次吃库中，侧旋有助于母球继续沿库边的行进方向走。与相近条件下的无塞球比较，反弹通常更开，也就是更偏离库边法线。")
-                LearnDocText.body("逆塞（Reverse）：侧旋与这次沿库行进的方向相反，反弹通常更收，靠近库边法线；塞量足够大时，还可能改变沿库方向。")
-                LearnDocText.body("左塞不固定等于顺塞，右塞也不固定等于逆塞，要看母球碰哪条库、从哪边来。先比较同一入射路线下的变化，再把它用到需要改变吃库方向的走位中。")
+                LearnDocText.body(language.text(.learnSpinRunning))
+                LearnDocText.body(language.text(.learnSpinReverse))
+                LearnDocText.body(language.text(.learnSpinSideSense))
             }
 
-            LearnDocText.footnote("这幅图只比较反弹变开、变收的方向，不给出实测角度。想进一步比较不同塞量，可以打开「加塞吃库图谱」查看对应模拟轨迹。")
+            LearnDocText.footnote(language.text(.learnSpinRailNote).replacingOccurrences(of: "{page}", with: language.text(.practiceHomeRailChart)))
 
-            LearnDocTextLink(title: "打开加塞吃库图谱",
-                             subtitle: "中杆 · 8 档左右塞 · 吃库后出射",
+            LearnDocTextLink(title: language.text(.learnSpinAtlasOpen).replacingOccurrences(of: "{page}", with: language.text(.practiceHomeRailChart)),
+                             subtitle: language.text(.learnSpinAtlasDetail),
                              route: .cushionEnglishAtlas)
                 .accessibilityIdentifier("spinAndEnglish.cushionEnglishAtlasLink")
         }
@@ -204,11 +216,11 @@ struct SpinAndEnglishView: View {
     // MARK: - Aiming correction CTA (true NavigationLink)
 
     private var aimingCorrectionCTA: some View {
-        LearnDocSectionCard(title: "加塞还会改变瞄准") {
-            LearnDocText.body("加塞后，母球可能不沿杆指向直走，目标球也可能因碰撞摩擦偏离理想离开方向。因此先确定要用什么打法，再核对瞄准，比先瞄好、临出杆才决定加塞更容易保持一致。")
+        LearnDocSectionCard(title: language.text(.learnSpinAdjust)) {
+            LearnDocText.body(language.text(.learnSpinAdjustDetail))
 
-            PracticeCTA(title: "打开瞄准修正",
-                        destination: "投掷 · 挤偏 · 弧线：几何之外的偏差",
+            PracticeCTA(title: language.text(.learnSpinAtlasOpen).replacingOccurrences(of: "{page}", with: language.text(.practiceHomeCorrection)),
+                        destination: language.text(.learnSpinCorrectionDetail),
                         route: .aimingCorrection)
                 .accessibilityIdentifier("spinAndEnglish.aimingCorrectionCTA")
         }
@@ -220,29 +232,55 @@ struct SpinAndEnglishView: View {
 
     private var crossRefsSection: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
-            Text("相关页面")
+            Text(language.text(.theoryRelatedPages))
                 .font(.btTitle)
                 .foregroundStyle(.btText)
 
-            PracticeCTA(title: "练挤偏认知",
-                        destination: "直球近台 · 比较带塞后的瞄准变化",
+            PracticeCTA(title: language.text(.learnSpinSquirt),
+                        destination: language.text(.learnSpinSquirtDetail),
                         route: .drillDetail("drill_c073"))
                 .accessibilityIdentifier("spinAndEnglish.squirtDrillCTA")
 
-            LearnDocTextLink(title: "打开分离角图谱",
-                             subtitle: "8 档高低杆 · 碰后轨迹对比",
+            LearnDocTextLink(title: language.text(.learnSpinAtlasOpen).replacingOccurrences(of: "{page}", with: language.text(.practiceHomeSeparationChart)),
+                             subtitle: language.text(.learnSpinChartDetail),
                              route: .separationAngleAtlas)
 
-            LearnDocTextLink(title: "瞄准原理",
-                             subtitle: "切角 · 假想球 · 接触点",
+            LearnDocTextLink(title: language.text(.practiceHomeAiming),
+                             subtitle: language.text(.learnSpinAimDetail),
                              route: .aimingPrinciple)
 
-            LearnDocTextLink(title: "瞄准方法",
-                             subtitle: "管道 · 接触点 · 平行线",
+            LearnDocTextLink(title: language.text(.practiceHomeMethods),
+                             subtitle: language.text(.adjustMethodsLink),
                              route: .aimingMethods)
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("spinAndEnglish.crossRefs")
+    }
+}
+
+private extension SpinAndEnglishGeometry.SpinState {
+    func displayName(_ language: CueLanguage) -> String {
+        switch self {
+        case .stun: language.text(.theoryT03Stun)
+        case .follow: language.text(.learnTopspin)
+        case .draw: language.text(.theoryT03Backspin)
+        }
+    }
+
+    func pathName(_ language: CueLanguage) -> String {
+        switch self {
+        case .stun: language.text(.learnSpinStunTag)
+        case .follow: language.text(.learnSpinFollowTag)
+        case .draw: language.text(.learnSpinDrawTag)
+        }
+    }
+
+    func pathDescription(_ language: CueLanguage) -> String {
+        switch self {
+        case .stun: language.text(.learnSpinStunPath)
+        case .follow: language.text(.learnSpinFollowPath)
+        case .draw: language.text(.learnSpinDrawPath)
+        }
     }
 }
 
@@ -254,6 +292,7 @@ struct SpinAndEnglishView: View {
 ///（⛔ 不另造 Theory 专用三路径图）。`emphasizeAll = true` 时三条同时实描并各带标签，
 /// 用于没有状态选择器的静态讲解场景；默认 false，本页行为不变。
 struct SeparationPathsFigure: View {
+    @Environment(\.cueLanguage) private var language
     let selected: SpinAndEnglishGeometry.SpinState
     let cutAngleDeg: CGFloat
     var emphasizeAll: Bool = false
@@ -290,8 +329,16 @@ struct SeparationPathsFigure: View {
                                     dash: state == .stun ? [4, 3] : []
                                 ))
                     if active {
-                        BTFigureTag(text: state.pathLabel, color: color)
-                            .position(spinAlongLabel(from: ghost, to: end, t: 0.72, offset: 16))
+                        let anchor: CGPoint = switch state {
+                        case .stun: CGPoint(x: end.x + 11, y: end.y)
+                        case .follow: CGPoint(x: end.x + 10, y: end.y - 15)
+                        case .draw: CGPoint(x: end.x - 6, y: end.y + 12)
+                        }
+                        TheoryCueLabelLayout(target: anchor) {
+                            BTFigureTag(text: state.pathName(language), color: color)
+                                .accessibilityLabel(state.pathDescription(language))
+                        }
+                        .frame(width: proj.size.width, height: proj.size.height)
                     }
                 }
 
@@ -300,11 +347,16 @@ struct SeparationPathsFigure: View {
                 BTFigureBall(diameter: d).position(cue)
                 BTContactDot(diameter: max(4, d * 0.2)).position(q)
 
-                BTFigureTag(text: "进球线", color: FigureLine.pot(number: 1))
-                    .position(spinAlongLabel(from: target, to: potFar, t: 0.45, offset: -14))
-                BTFigureTag(text: "母球").position(x: cue.x, y: cue.y + d / 2 + 12)
-                BTFigureTag(text: "假想球", color: FigureLine.ghost)
-                    .position(x: ghost.x - d * 0.9, y: ghost.y + d / 2 + 12)
+                BTFigureTag(text: language.text(.theoryObjectTag), color: FigureLine.pot(number: 1))
+                    .accessibilityLabel(language.text(.sceneObjectLine))
+                    .position(spinAlongLabel(from: target, to: potFar, t: 0.55, offset: -22))
+                let clearance = min(12, max(0, (ghost.y - cue.y) * 0.4))
+                TheoryCueLabelLayout(target: CGPoint(x: cue.x, y: cue.y + d / 2 + 12 + clearance)) {
+                    BTFigureTag(text: language.text(.tableCueBall))
+                }
+                .frame(width: proj.size.width, height: proj.size.height)
+                BTFigureTag(text: language.text(.tableGhost), color: FigureLine.ghost)
+                    .position(x: ghost.x - d * 1.85, y: ghost.y + d / 2 + 32)
             }
         }
     }
@@ -321,6 +373,8 @@ struct SeparationPathsFigure: View {
 // MARK: - Tip contact face-on (tokenized)
 
 private struct TipContactFigure: View {
+    @Environment(\.cueLanguage) private var language
+    @Environment(\.dynamicTypeSize) private var typeSize
     let limitFraction: CGFloat
 
     private struct TipMark: Identifiable {
@@ -332,27 +386,23 @@ private struct TipContactFigure: View {
     }
 
     var body: some View {
-        GeometryReader { geo in
-            let side = min(geo.size.width * 0.40, geo.size.height * 0.82)
-            let cx = geo.size.width * 0.34
-            let cy = geo.size.height * 0.48
-            let r = side / 2
-            let limitR = r * limitFraction
-            let marks: [TipMark] = [
-                .init(id: "high", dx: 0, dy: -limitR * 0.72, label: "高杆 → 前旋", color: .btPhysicsAdjustable),
-                .init(id: "low", dx: 0, dy: limitR * 0.72, label: "低杆 → 后旋", color: .btWarning),
-                .init(id: "left", dx: -limitR * 0.72, dy: 0, label: "左塞 → 侧旋", color: .btPrimary),
-                .init(id: "right", dx: limitR * 0.72, dy: 0, label: "右塞 → 侧旋", color: .btPrimary),
-            ]
+        let side: CGFloat = 116
+        let cx = side / 2
+        let cy = side / 2
+        let r = side / 2
+        let limitR = r * limitFraction
+        let marks: [TipMark] = [
+            .init(id: "high", dx: 0, dy: -limitR * 0.72, label: language.text(.learnSpinHigh), color: .btPhysicsAdjustable),
+            .init(id: "low", dx: 0, dy: limitR * 0.72, label: language.text(.learnSpinLow), color: .btWarning),
+            .init(id: "left", dx: -limitR * 0.72, dy: 0, label: language.text(.learnSpinLeft), color: .btPrimary),
+            .init(id: "right", dx: limitR * 0.72, dy: 0, label: language.text(.learnSpinRight), color: .btPrimary),
+        ]
 
+        let layout = typeSize >= .xxLarge
+            ? AnyLayout(VStackLayout(alignment: .center, spacing: Spacing.md))
+            : AnyLayout(HStackLayout(alignment: .center, spacing: Spacing.md))
+        layout {
             ZStack {
-                RoundedRectangle(cornerRadius: BTRadius.md)
-                    .fill(Color.btTableFelt.opacity(0.35))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: BTRadius.md)
-                            .stroke(Color.btSeparator, lineWidth: 1)
-                    )
-
                 // Cue-ball disk (tokens; not hardcoded RGB sphere).
                 Circle()
                     .fill(Color.btBGTertiary)
@@ -386,48 +436,51 @@ private struct TipContactFigure: View {
                         .frame(width: 9, height: 9)
                         .position(x: cx + m.dx, y: cy + m.dy)
                 }
-
-                VStack(alignment: .leading, spacing: Spacing.sm) {
-                    ForEach(marks) { m in
-                        HStack(spacing: 6) {
-                            Circle().fill(m.color).frame(width: 8, height: 8)
-                            Text(m.label)
-                                .font(.btCaption)
-                                .foregroundStyle(.btText)
-                        }
-                    }
-                    Text("虚线内：建议打点范围")
-                        .font(.btCaption)
-                        .foregroundStyle(.btText)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .position(x: geo.size.width * 0.72, y: cy)
             }
+            .frame(width: side, height: side)
+            .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: Spacing.sm) {
+                ForEach(marks) { m in
+                    HStack(spacing: 6) {
+                        Circle().fill(m.color).frame(width: 8, height: 8)
+                        Text(m.label)
+                            .font(.btCaption)
+                            .foregroundStyle(.btText)
+                    }
+                }
+                Text(language.text(.learnSpinCircle))
+                    .font(.btCaption)
+                    .foregroundStyle(.btText)
+            }
+            .fixedSize(horizontal: false, vertical: true)
         }
+        .padding(Spacing.md)
+        .frame(maxWidth: .infinity, minHeight: 200)
+        .background(Color.btTableFelt.opacity(0.35), in: RoundedRectangle(cornerRadius: BTRadius.md))
+        .overlay(RoundedRectangle(cornerRadius: BTRadius.md).stroke(Color.btSeparator, lineWidth: 1))
     }
 }
 
 // MARK: - Miscue limit tip diagram (tokenized)
 
 private struct MiscueLimitFigure: View {
+    @Environment(\.cueLanguage) private var language
+    @Environment(\.dynamicTypeSize) private var typeSize
     let limitFraction: CGFloat
 
     var body: some View {
-        GeometryReader { geo in
-            let side = min(geo.size.width * 0.42, geo.size.height * 0.85)
-            let cx = geo.size.width * 0.36
-            let cy = geo.size.height * 0.48
-            let r = side / 2
-            let limitR = r * limitFraction
+        let side: CGFloat = 116
+        let cx = side / 2
+        let cy = side / 2
+        let r = side / 2
+        let limitR = r * limitFraction
 
+        let layout = typeSize >= .xxLarge
+            ? AnyLayout(VStackLayout(alignment: .center, spacing: Spacing.md))
+            : AnyLayout(HStackLayout(alignment: .center, spacing: Spacing.md))
+        layout {
             ZStack {
-                RoundedRectangle(cornerRadius: BTRadius.md)
-                    .fill(Color.btTableFelt.opacity(0.35))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: BTRadius.md)
-                            .stroke(Color.btSeparator, lineWidth: 1)
-                    )
-
                 Circle()
                     .fill(Color.btBGTertiary)
                     .overlay(Circle().stroke(Color.btSeparator, lineWidth: 1.5))
@@ -456,15 +509,21 @@ private struct MiscueLimitFigure: View {
                     .fill(Color.btDestructive.opacity(0.85))
                     .frame(width: 8, height: 8)
                     .position(x: cx + r * 0.78, y: cy - r * 0.2)
-
-                VStack(alignment: .leading, spacing: Spacing.sm) {
-                    legendDot(Color.btPrimary, "打点范围 ≤ \(String(format: "%.1f", Double(limitFraction)))R")
-                    legendDot(Color.btSuccess, "区内：塞可传递")
-                    legendDot(Color.btDestructive, "区外：易滑杆")
-                }
-                .position(x: geo.size.width * 0.78, y: cy)
             }
+            .frame(width: side, height: side)
+            .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: Spacing.sm) {
+                legendDot(Color.btPrimary, language.text(.learnSpinRadius).replacingOccurrences(of: "{radius}", with: String(format: "%.1f", Double(limitFraction))))
+                legendDot(Color.btSuccess, language.text(.learnSpinInside))
+                legendDot(Color.btDestructive, language.text(.learnSpinOutside))
+            }
+            .fixedSize(horizontal: false, vertical: true)
         }
+        .padding(Spacing.md)
+        .frame(maxWidth: .infinity, minHeight: 180)
+        .background(Color.btTableFelt.opacity(0.35), in: RoundedRectangle(cornerRadius: BTRadius.md))
+        .overlay(RoundedRectangle(cornerRadius: BTRadius.md).stroke(Color.btSeparator, lineWidth: 1))
     }
 
     private func legendDot(_ color: Color, _ text: String) -> some View {
@@ -480,13 +539,14 @@ private struct MiscueLimitFigure: View {
 // MARK: - Cushion english qualitative figure
 
 private struct CushionEnglishFigure: View {
+    @Environment(\.cueLanguage) private var language
     var body: some View {
         // Static teaching scene in table meters (X–Z); not engine-sampled.
         let cue = CGPoint(x: -0.35, y: 0.05)
         let impact = CGPoint(x: -0.02, y: 0.42)
         let noSpin = CGPoint(x: 0.38, y: 0.18)
-        let running = CGPoint(x: 0.48, y: 0.02)
-        let reverse = CGPoint(x: 0.22, y: 0.32)
+        let running = CGPoint(x: 0.22, y: 0.32)
+        let reverse = CGPoint(x: 0.48, y: 0.02)
 
         BTTableFigure(orientation: .landscape,
                       closeup: (center: CGPoint(x: 0.08, y: 0.22), halfHeight: 0.42)) { proj in
@@ -498,9 +558,9 @@ private struct CushionEnglishFigure: View {
             let d = proj.ballDiameter
 
             ZStack {
-                // Top cushion hint (screen-up = −Z → smaller screen-y near top of closeup).
+                // Cushion guide through the rebound vertex in this schematic.
                 Path { p in
-                    let y = proj.point(x: 0, z: 0.55).y
+                    let y = hit.y
                     p.move(to: CGPoint(x: 8, y: y))
                     p.addLine(to: CGPoint(x: proj.size.width - 8, y: y))
                 }
@@ -520,14 +580,26 @@ private struct CushionEnglishFigure: View {
                 BTFigureBall(diameter: d).position(c)
                 BTContactDot(diameter: max(4, d * 0.22)).position(hit)
 
-                BTFigureTag(text: "入射", color: FigureLine.aim)
-                    .position(spinAlongLabel(from: c, to: hit, t: 0.45, offset: -14))
-                BTFigureTag(text: "无塞", color: FigureLine.separation)
-                    .position(spinAlongLabel(from: hit, to: a0, t: 0.7, offset: 14))
-                BTFigureTag(text: "顺塞更开", color: FigureLine.guide)
-                    .position(spinAlongLabel(from: hit, to: aRun, t: 0.75, offset: -14))
-                BTFigureTag(text: "逆塞更闭", color: FigureLine.effect)
-                    .position(spinAlongLabel(from: hit, to: aRev, t: 0.7, offset: 14))
+                BTFigureTag(text: language.text(.learnSpinIncoming), color: FigureLine.aim)
+                    .accessibilityLabel(language.text(.learnSpinRailEntry))
+                    .position(spinAlongLabel(from: c, to: hit, t: 0.45, offset: -23))
+                // The two shallower paths have a steeper path above them.
+                // Keep their tags below and beyond each tip, inside the cushion.
+                TheoryCueLabelLayout(target: CGPoint(x: a0.x + 19, y: a0.y + 21)) {
+                    BTFigureTag(text: language.text(.learnSpinPlain), color: FigureLine.separation)
+                        .accessibilityLabel(language.text(.learnSpinRailNoSide))
+                }
+                .frame(width: proj.size.width, height: proj.size.height)
+                TheoryCueLabelLayout(target: CGPoint(x: aRun.x + 30, y: aRun.y + 12)) {
+                    BTFigureTag(text: language.text(.learnSpinOpens), color: FigureLine.guide)
+                        .accessibilityLabel(language.text(.learnSpinWider))
+                }
+                .frame(width: proj.size.width, height: proj.size.height)
+                TheoryCueLabelLayout(target: CGPoint(x: aRev.x, y: aRev.y - 14)) {
+                    BTFigureTag(text: language.text(.learnSpinCloses), color: FigureLine.effect)
+                        .accessibilityLabel(language.text(.learnSpinNarrower))
+                }
+                .frame(width: proj.size.width, height: proj.size.height)
             }
         }
     }

@@ -13,6 +13,11 @@ struct TrainingSessionSummary {
     let drills: [DrillResult]
     /// 训练心得（`TrainingSession.note`）。为空时分享图不渲染心得段。
     var note: String = ""
+    var includesNonBallScores = false
+
+    func madeLabel(in language: CueLanguage) -> String {
+        CueScoreText(language: language, includesNonBallScores: includesNonBallScores).metric
+    }
 
     struct DrillResult: Identifiable {
         let id = UUID()
@@ -29,6 +34,7 @@ struct TrainingSessionSummary {
             let id: Int
             let madeBalls: Int
             let targetBalls: Int
+            var unitLabel: String = ""
 
             /// `nil` 表示这一组没有可判定的目标球数（例如走位类未登记 target），
             /// 与「成功率 0%」是两回事，调用方不得混为一谈。
@@ -183,6 +189,7 @@ struct BTShareCard: View {
     let theme: ShareCardTheme
     var fontChoice: ShareCardFont = .system
     var hideSuccessRate: Bool = false
+    var language: CueLanguage = .simplified
     // F-TS-04 / W2-2: hideBallTable dead API removed — no ball-table region to toggle.
 
     /// 逐组网格的总预算：总组数超过此值时，每个 drill 只画前 `foldedSetsPerDrill` 组，
@@ -195,8 +202,14 @@ struct BTShareCard: View {
     /// 心得最多显示的行数：分享图是「摘要」不是「存档」，长心得不应把图撑到无界。
     static let noteLineLimit = 8
 
+    // 逐组带单位时每行只能放 3–4 格。长图在 iOS 17 上可能整张变黑，
+    // 仅收紧多项折叠卡的纵向间距，保留字号、组数、折叠提示和页尾。
+    private var compactDetails: Bool {
+        session.includesNonBallScores && session.drills.count >= 6 && setsLimitPerDrill != nil
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.xxl) {
+        VStack(alignment: .leading, spacing: compactDetails ? Spacing.lg : Spacing.xxl) {
             brandHeader
             heroSection
             if showsOverview {
@@ -233,7 +246,7 @@ struct BTShareCard: View {
     }
 
     private var headerMeta: String {
-        let date = Self.dateLabel(session.date)
+        let date = Self.dateLabel(session.date, language: language)
         let range = Self.timeRangeLabel(start: session.date, durationMinutes: session.durationMinutes)
         return "\(date) · \(range)"
     }
@@ -259,7 +272,7 @@ struct BTShareCard: View {
 
     /// 只说「练了什么」，数量交给下面的四大数字，避免同一组数字出现两次。
     private var heroSubtitle: String {
-        "共 \(session.completedDrills) 项训练"
+        language == .simplified ? "共 \(session.completedDrills) 项训练" : language.drillCount(session.completedDrills)
     }
 
     private struct Metric: Identifiable {
@@ -272,15 +285,15 @@ struct BTShareCard: View {
     private var metrics: [Metric] {
         var items: [Metric] = [
             // F-TS-11: 不足一分钟的训练不得读成「0 分钟」。
-            Metric(value: session.durationMinutes < 1 ? "<1" : "\(session.durationMinutes)", label: "分钟"),
-            Metric(value: "\(session.totalSets)", label: "组数"),
-            Metric(value: "\(session.totalBallsMade)", label: "进球"),
+            Metric(value: session.durationMinutes < 1 ? "<1" : "\(session.durationMinutes)", label: language.text(.historyMinuteUnit)),
+            Metric(value: "\(session.totalSets)", label: language == .simplified ? "组数" : language.text(.summarySets)),
+            Metric(value: "\(session.totalBallsMade)", label: session.madeLabel(in: language)),
         ]
         if !hideSuccessRate {
             items.append(
                 Metric(
-                    value: session.hasScoredBalls ? Self.percentLabel(session.overallSuccessRate) : "—",
-                    label: "成功率",
+                    value: Self.percentLabel(made: session.totalBallsMade, target: session.totalBallsTarget),
+                    label: language.text(.historySuccessRate),
                     color: session.hasScoredBalls ? rateColor(session.overallSuccessRate) : theme.tertiaryText
                 )
             )
@@ -326,7 +339,7 @@ struct BTShareCard: View {
 
     private var overviewSection: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
-            sectionTitle("成绩概览")
+            sectionTitle(language.text(.shareOverview))
 
             if session.drills.count >= 2 && session.hasScoredBalls {
                 VStack(spacing: Spacing.sm) {
@@ -351,7 +364,8 @@ struct BTShareCard: View {
             Text(drill.name)
                 .font(.system(size: ShareType.barLabel, weight: .regular, design: fontDesign))
                 .foregroundStyle(theme.secondaryText)
-                .lineLimit(1)
+                .lineLimit(3)
+                .fixedSize(horizontal: false, vertical: true)
                 .frame(width: 96, alignment: .leading)
 
             GeometryReader { geo in
@@ -365,7 +379,7 @@ struct BTShareCard: View {
             }
             .frame(height: 6)
 
-            Text(drill.targetBalls > 0 ? Self.percentLabel(drill.successRate) : "—")
+            Text(Self.percentLabel(made: drill.madeBalls, target: drill.targetBalls))
                 .font(.system(size: ShareType.barLabel, weight: .semibold, design: fontDesign))
                 .foregroundStyle(theme.primaryText.opacity(0.85))
                 .frame(width: 40, alignment: .trailing)
@@ -378,13 +392,21 @@ struct BTShareCard: View {
         let label: String
     }
 
+    private var scores: CueScoreText {
+        CueScoreText(language: language, includesNonBallScores: session.includesNonBallScores)
+    }
+
+    private func setScore(_ set: TrainingSessionSummary.DrillResult.SetResult) -> String {
+        scores.recordedScore(made: set.madeBalls, target: set.targetBalls, units: [set.unitLabel])
+    }
+
     private var derivedChips: [Chip] {
         var chips: [Chip] = []
         if let best = session.bestSet {
-            chips.append(Chip(value: "\(best.madeBalls)/\(best.targetBalls)", label: "最佳一组"))
+            chips.append(Chip(value: setScore(best), label: language.text(.shareBestSet)))
         }
         if let spread = session.setRateStdDev {
-            chips.append(Chip(value: "±\(Int((spread * 100).rounded()))%", label: "组间波动"))
+            chips.append(Chip(value: "±\(Int((spread * 100).rounded()))%", label: language.text(.shareSpread)))
         }
         return chips
     }
@@ -422,17 +444,17 @@ struct BTShareCard: View {
     }
 
     private var drillSection: some View {
-        VStack(alignment: .leading, spacing: Spacing.md) {
-            sectionTitle("训练明细")
+        VStack(alignment: .leading, spacing: compactDetails ? Spacing.sm : Spacing.md) {
+            sectionTitle(language.text(.summaryDetails))
 
-            VStack(spacing: Spacing.md) {
+            VStack(spacing: compactDetails ? Spacing.sm : Spacing.md) {
                 ForEach(visibleDrills) { drill in
                     drillCard(drill)
                 }
             }
 
             if hiddenDrillCount > 0 {
-                Text("还有 \(hiddenDrillCount) 项未展示")
+                Text(language.countText(hiddenDrillCount == 1 ? .shareHiddenOne : .shareHiddenMany, hiddenDrillCount))
                     .font(.system(size: ShareType.chipLabel, weight: .regular, design: fontDesign))
                     .foregroundStyle(theme.mutedText)
             }
@@ -440,7 +462,7 @@ struct BTShareCard: View {
     }
 
     private func drillCard(_ drill: TrainingSessionSummary.DrillResult) -> some View {
-        VStack(alignment: .leading, spacing: Spacing.md) {
+        VStack(alignment: .leading, spacing: compactDetails ? Spacing.sm : Spacing.md) {
             HStack(spacing: Spacing.md) {
                 if !drill.drillId.isEmpty {
                     BTBakedDrillTable(drillId: drill.drillId, contentMode: .fill)
@@ -453,8 +475,9 @@ struct BTShareCard: View {
                     Text(drill.name)
                         .font(.system(size: ShareType.drillName, weight: .semibold, design: fontDesign))
                         .foregroundStyle(theme.primaryText)
-                        .lineLimit(1)
-                    Text("\(drill.setsCount) 组")
+                        .lineLimit(3)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(language.sets(drill.setsCount))
                         .font(.system(size: ShareType.chipLabel, weight: .regular, design: fontDesign))
                         .foregroundStyle(theme.tertiaryText)
                 }
@@ -462,11 +485,14 @@ struct BTShareCard: View {
                 Spacer(minLength: Spacing.sm)
 
                 VStack(alignment: .trailing, spacing: 2) {
-                    Text("\(drill.madeBalls)/\(drill.targetBalls)")
+                    Text(scores.recordedScore(made: drill.madeBalls, target: drill.targetBalls,
+                                              units: drill.sets.map(\.unitLabel)))
+                        .multilineTextAlignment(.trailing)
+                        .fixedSize(horizontal: false, vertical: true)
                         .font(.system(size: ShareType.drillScore, weight: .semibold, design: fontDesign))
                         .foregroundStyle(theme.primaryText)
                     if !hideSuccessRate {
-                        Text(drill.targetBalls > 0 ? Self.percentLabel(drill.successRate) : "—")
+                        Text(Self.percentLabel(made: drill.madeBalls, target: drill.targetBalls))
                             .font(.system(size: ShareType.drillScore, weight: .bold, design: fontDesign))
                             .foregroundStyle(
                                 drill.targetBalls > 0 ? rateColor(drill.successRate) : theme.tertiaryText
@@ -479,50 +505,53 @@ struct BTShareCard: View {
                 setGrid(drill.sets)
             }
         }
-        .padding(Spacing.md + 2)
+        .padding(.horizontal, Spacing.md + 2)
+        .padding(.vertical, compactDetails ? Spacing.sm : Spacing.md + 2)
         .background(theme.surfaceFill)
         .clipShape(RoundedRectangle(cornerRadius: BTRadius.md))
     }
 
     private func setGrid(_ sets: [TrainingSessionSummary.DrillResult.SetResult]) -> some View {
         let limit = setsLimitPerDrill
+        let cellHeight: CGFloat = compactDetails ? 20 : 26
         let shown = limit.map { Array(sets.prefix($0)) } ?? sets
         let hidden = sets.count - shown.count
-        let rows = stride(from: 0, to: shown.count, by: Self.setsPerGridRow).map { start in
-            Array(shown[start..<min(start + Self.setsPerGridRow, shown.count)])
+        let columns = session.includesNonBallScores ? (language == .english ? 3 : 4) : Self.setsPerGridRow
+        let rows = stride(from: 0, to: shown.count, by: columns).map { start in
+            Array(shown[start..<min(start + columns, shown.count)])
         }
 
-        return VStack(alignment: .leading, spacing: Spacing.xs + 2) {
+        return VStack(alignment: .leading, spacing: compactDetails ? Spacing.xs : Spacing.xs + 2) {
             ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                 HStack(spacing: Spacing.xs + 2) {
                     ForEach(row) { item in
-                        setCell(item)
+                        setCell(item, height: cellHeight)
                     }
                     // 末行补空位，保证各行格子等宽对齐。
-                    if row.count < Self.setsPerGridRow {
-                        ForEach(0..<(Self.setsPerGridRow - row.count), id: \.self) { _ in
-                            Color.clear.frame(height: 26).frame(maxWidth: .infinity)
+                    if row.count < columns {
+                        ForEach(0..<(columns - row.count), id: \.self) { _ in
+                            Color.clear.frame(height: cellHeight).frame(maxWidth: .infinity)
                         }
                     }
                 }
             }
 
             if hidden > 0 {
-                Text("+\(hidden) 组")
+                Text(language.countText(hidden == 1 ? .shareFoldedOne : .shareFoldedMany, hidden))
                     .font(.system(size: ShareType.setCell, weight: .regular, design: fontDesign))
                     .foregroundStyle(theme.mutedText)
             }
         }
     }
 
-    private func setCell(_ item: TrainingSessionSummary.DrillResult.SetResult) -> some View {
-        Text("\(item.madeBalls)/\(item.targetBalls)")
+    private func setCell(_ item: TrainingSessionSummary.DrillResult.SetResult, height: CGFloat) -> some View {
+        Text(setScore(item))
             .font(.system(size: ShareType.setCell, weight: .semibold, design: fontDesign))
             .foregroundStyle(theme.primaryText.opacity(item.rate == nil ? 0.45 : 0.95))
             .lineLimit(1)
             .minimumScaleFactor(0.7)
             .frame(maxWidth: .infinity)
-            .frame(height: 26)
+            .frame(height: height)
             .background(setCellFill(item))
             .clipShape(RoundedRectangle(cornerRadius: BTRadius.xs))
     }
@@ -538,7 +567,7 @@ struct BTShareCard: View {
 
     private var noteSection: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            sectionTitle("训练心得")
+            sectionTitle(language.text(.trainingNotes))
 
             HStack(alignment: .top, spacing: Spacing.md) {
                 Capsule()
@@ -567,7 +596,7 @@ struct BTShareCard: View {
                 Text(AppMetadata.displayName)
                     .font(.system(size: ShareType.footerTitle, weight: .bold, design: fontDesign))
                     .foregroundStyle(theme.primaryText)
-                Text("台球训练记录 App")
+                Text(language.text(.shareTagline))
                     .font(.system(size: ShareType.footerMeta, weight: .regular, design: fontDesign))
                     .foregroundStyle(theme.tertiaryText)
             }
@@ -577,7 +606,7 @@ struct BTShareCard: View {
                     .interpolation(.none)
                     .resizable()
                     .frame(width: 72, height: 72)
-                    .accessibilityLabel("扫码了解 CuePhys")
+                    .accessibilityLabel(language.text(.shareScan))
             }
         }
         .padding(Spacing.lg)
@@ -612,8 +641,9 @@ struct BTShareCard: View {
         fontChoice.fontDesign
     }
 
-    static func percentLabel(_ rate: Double) -> String {
-        "\(Int((rate * 100).rounded()))%"
+    static func percentLabel(made: Int, target: Int) -> String {
+        guard let percent = TrainingSuccessRate.percent(made: made, target: target) else { return "—" }
+        return "\(percent)%"
     }
 
     /// F-TS-11: sub-minute sessions must not read as「0 分钟」.
@@ -622,10 +652,16 @@ struct BTShareCard: View {
         return "\(minutes) 分钟"
     }
 
-    static func dateLabel(_ date: Date) -> String {
+    static func dateLabel(_ date: Date, language: CueLanguage = .simplified) -> String {
         let fmt = DateFormatter()
-        fmt.locale = Locale(identifier: "zh_CN")
-        fmt.dateFormat = "yyyy年M月d日"
+        switch language {
+        case .simplified, .traditional:
+            fmt.locale = language == .simplified ? Locale(identifier: "zh_CN") : language.historyLocale
+            fmt.dateFormat = "yyyy年M月d日"
+        case .english:
+            fmt.locale = language.historyLocale
+            fmt.setLocalizedDateFormatFromTemplate("yMMMd")
+        }
         return fmt.string(from: date)
     }
 
@@ -667,7 +703,7 @@ private let sampleSession = TrainingSessionSummary(
     durationMinutes: 48,
     completedDrills: 3,
     totalSets: 12,
-    overallSuccessRate: 0.72,
+    overallSuccessRate: 87.0 / 120,
     drills: [
         .init(
             name: "定点红球进袋", setsCount: 4, madeBalls: 31, targetBalls: 40,

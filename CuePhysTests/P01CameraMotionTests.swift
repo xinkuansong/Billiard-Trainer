@@ -13,6 +13,404 @@ final class P01CameraMotionTests: XCTestCase {
         let aim=SIMD3<Float>(cos(yaw),0,sin(yaw)),cue=SIMD3<Float>(x,0.828575,z)
         return .init(cue:cue,strike:cue+SIMD3(-aim.z,0,aim.x)*side,aim:aim,elevation:0.05)
     }
+    func testPocketPreviewFromOrbitAndCloth() throws {
+        let target = SIMD3<Float>(0.2, 0.828575, -0.12)
+        for cloth in [false, true] {
+            var c = try XCTUnwrap(P01CameraMotion(shot: shot(), layout: layout, anchoredTransitions: true))
+            let anchor = cloth ? SIMD3<Float>(0.12, target.y, 0.1) : c.shot.cue
+            if cloth { XCTAssertTrue(c.observeCloth(.init(anchor.x, layout.surfaceY, anchor.z), animated: false)) }
+            c.pan(.init(150, 0))
+            c.pan(.init(0, 40))
+            c.pinch(1.25, preservingPitch: true)
+            let home = c.snapshot()
+            for pocket in [SIMD3<Float>(0, 0.8, -0.676), .init(1.30, 0.8, 0.66), .init(-1.30, 0.8, -0.66)] {
+                var view = try XCTUnwrap(P01CameraMotion.PocketPreview(from: c, target: target, pocket: pocket, animated: true))
+                XCTAssertEqual(view.pose, home.pose)
+                for _ in 0..<240 {
+                    view.advance(1 / 120)
+                    XCTAssertTrue(layout.legalEye(view.pose.eye))
+                    XCTAssertEqual(view.pose.eye.y, home.pose.eye.y)
+                }
+                XCTAssertFalse(view.moving)
+                let pose = view.pose
+                let back = pose.eye - target
+                let forward = simd_normalize(SIMD2(pocket.x - target.x, pocket.z - target.z))
+                XCTAssertEqual(simd_dot(forward, simd_normalize(SIMD2(back.x, back.z))), -1, accuracy: 0.00001)
+                XCTAssertEqual(back.y, home.pose.eye.y - target.y, accuracy: 0.00001)
+                XCTAssertEqual(pose.verticalFOV, home.pose.verticalFOV)
+                let outside = simd_max(simd_abs(SIMD2(pose.eye.x, pose.eye.z)) - layout.tableHalfExtents, .zero)
+                XCTAssertEqual(simd_length(outside), 0.8, accuracy: 0.00002)
+                let screen = try XCTUnwrap(pose.project(target, layout: layout))
+                XCTAssertEqual(screen.x, 0.5, accuracy: 0.00001)
+                XCTAssertEqual(screen.y, 0.67, accuracy: 0.00001)
+                view.advance(3)
+                XCTAssertEqual(view.pose, pose)
+                view.setHeld(false, animated: true)
+                view.advance(3)
+                XCTAssertTrue(view.finished)
+                XCTAssertEqual(view.pose, home.pose)
+                XCTAssertEqual(c.state, home.state)
+                XCTAssertEqual(c.shot, home.shot)
+            }
+        }
+    }
+
+    func testPocketPreviewEarlyReleaseAndRepress() throws {
+        let c = try XCTUnwrap(P01CameraMotion(shot: shot(), layout: layout, anchoredTransitions: true))
+        let target = SIMD3<Float>(0.6, 0.828575, 0.1)
+        var view = try XCTUnwrap(P01CameraMotion.PocketPreview(from: c, target: target,
+            pocket: .init(-1.3, 0.8, 0.66), animated: true))
+        view.advance(0.24)
+        let partial = view.pose
+        XCTAssertNotEqual(partial, c.pose)
+        view.setHeld(false, animated: true)
+        XCTAssertEqual(view.pose, partial)
+        view.advance(0.10)
+        let returning = view.pose
+        XCTAssertLessThan(simd_distance(returning.eye, c.pose.eye), simd_distance(partial.eye, c.pose.eye))
+        view.setHeld(true, animated: true)
+        XCTAssertEqual(view.pose, returning)
+        view.advance(3)
+        view.setHeld(false, animated: false)
+        XCTAssertEqual(view.pose, c.pose)
+        XCTAssertTrue(view.finished)
+    }
+
+    func testPocketPreviewEligibilityAndEyeHeight() throws {
+        var c = try XCTUnwrap(P01CameraMotion(shot: shot(), layout: layout, anchoredTransitions: true,
+                                             followsCueElevation: true))
+        let target = SIMD3<Float>(0.6, 0.828575, 0.1)
+        let pocket = SIMD3<Float>(0, 0.8, 0.676)
+        let view = try XCTUnwrap(P01CameraMotion.PocketPreview(from: c, target: target, pocket: pocket, animated: false))
+        XCTAssertGreaterThan(c.pose.eye.y, layout.surfaceY + c.state.height)
+        XCTAssertEqual(view.pose.eye.y, c.pose.eye.y)
+        XCTAssertNil(P01CameraMotion.PocketPreview(from: c, target: target, pocket: target, animated: true))
+        XCTAssertTrue(c.select(.overview, animated: false))
+        XCTAssertNil(P01CameraMotion.PocketPreview(from: c, target: target, pocket: pocket, animated: true))
+    }
+
+    func testPocketPreviewFirstPersonReturnsToTurnedAndDolliedEye() throws {
+        let target = SIMD3<Float>(1.239, 0.828575, 0.60)
+        let pocket = SIMD3<Float>(1.312, 0.8, 0.677)
+        for yaw: Float in [0.45, .pi] {
+            var c = try XCTUnwrap(P01CameraMotion(shot: shot(yaw: yaw, side: 0.012), layout: layout,
+                                                 anchoredTransitions: true))
+            XCTAssertTrue(c.select(.firstPerson, animated: false))
+            c.pinch(1.4)
+            c.pan(.init(60, 0))
+            let home = c.snapshot()
+            XCTAssertGreaterThan(try XCTUnwrap(home.state.firstPersonDolly), 0)
+            XCTAssertNotEqual(home.state.headYaw, 0)
+            var view = try XCTUnwrap(P01CameraMotion.PocketPreview(from: c, target: target, pocket: pocket, animated: true))
+            XCTAssertEqual(view.pose, home.pose)
+            func advance(_ frames: Int) {
+                for _ in 0..<frames {
+                    view.advance(1 / 120)
+                    XCTAssertEqual(view.pose.eye.y, home.pose.eye.y)
+                    XCTAssertEqual(view.pose.verticalFOV, home.pose.verticalFOV)
+                    XCTAssertTrue(layout.legalEye(view.pose.eye))
+                }
+            }
+            advance(12)
+            let partial = view.pose
+            view.setHeld(false, animated: true)
+            XCTAssertEqual(view.pose, partial)
+            advance(4)
+            view.setHeld(true, animated: true)
+            advance(360)
+            XCTAssertFalse(view.moving)
+            XCTAssertEqual(try XCTUnwrap(view.pose.project(target, layout: layout)).x, 0.5, accuracy: 0.00001)
+            XCTAssertEqual(try XCTUnwrap(view.pose.project(pocket, layout: layout)).x, 0.5, accuracy: 0.00001)
+            let outside = simd_max(simd_abs(SIMD2(view.pose.eye.x, view.pose.eye.z)) - layout.tableHalfExtents, .zero)
+            XCTAssertEqual(simd_length(outside), 0.8, accuracy: 0.00002)
+            view.setHeld(false, animated: true)
+            advance(360)
+            XCTAssertTrue(view.finished)
+            XCTAssertEqual(view.pose, home.pose)
+            XCTAssertEqual(c.state, home.state)
+            XCTAssertEqual(c.shot, home.shot)
+            XCTAssertEqual(c.snapshot().headBase, home.headBase)
+        }
+    }
+
+    func testPocketPreviewLongPotFromHighNearView() throws {
+        var c = try XCTUnwrap(P01CameraMotion(shot: shot(), layout: layout, anchoredTransitions: true))
+        c.pan(.init(0, 800))
+        let target = SIMD3<Float>(-1.1, 0.828575, -0.4)
+        let pocket = SIMD3<Float>(1.3, 0.8, 0.66)
+        let home = c.pose
+        var view = try XCTUnwrap(P01CameraMotion.PocketPreview(from: c, target: target, pocket: pocket, animated: false))
+        let near = try XCTUnwrap(view.pose.project(target, layout: layout))
+        let far = try XCTUnwrap(view.pose.project(pocket, layout: layout))
+        XCTAssertGreaterThan(far.y * layout.viewport.y, layout.insets.y)
+        XCTAssertLessThan(near.y * layout.viewport.y, layout.viewport.y - layout.insets.w)
+        XCTAssertGreaterThan(near.y, far.y)
+        XCTAssertEqual(view.pose.eye.y, home.eye.y)
+        XCTAssertEqual(view.pose.verticalFOV, home.verticalFOV)
+        view.setHeld(false, animated: true)
+        view.advance(3)
+        XCTAssertEqual(view.pose, home)
+    }
+
+    func testPocketPreviewRailStations() throws {
+        let target = SIMD3<Float>(0, 0.828575, 0)
+        let c = try XCTUnwrap(P01CameraMotion(shot: shot(x: -0.35), layout: layout, anchoredTransitions: true))
+        let half = layout.tableHalfExtents
+        // The ray through a corner must meet the quarter-circle, not an expanded rectangle.
+        for sign: Float in [-1, 1] {
+            for slope: Float in [-1, 1] {
+                let corner = SIMD2(sign * half.x, slope * half.y)
+                let direction = simd_normalize(corner)
+                let cases: [(SIMD2<Float>, SIMD2<Float>)] = [
+                    (.init(sign, 0), .init(sign * (half.x + 0.8), 0)),
+                    (.init(0, slope), .init(0, slope * (half.y + 0.8))),
+                    (direction, corner + direction * 0.8)
+                ]
+                for (ray, expected) in cases {
+                    let pocket = SIMD3<Float>(-ray.x, 0.8, -ray.y)
+                    let view = try XCTUnwrap(P01CameraMotion.PocketPreview(from: c, target: target, pocket: pocket, animated: false))
+                    XCTAssertEqual(view.pose.eye.x, expected.x, accuracy: 0.00002)
+                    XCTAssertEqual(view.pose.eye.z, expected.y, accuracy: 0.00002)
+                    XCTAssertEqual(view.pose.eye.y, c.pose.eye.y)
+                }
+            }
+        }
+        // Zoom changes the original camera, not where the observer stands.
+        var zoomed = c
+        zoomed.pinch(1.6, preservingPitch: true)
+        let pocket = SIMD3<Float>(1.31, 0.8, 0.676)
+        let a = try XCTUnwrap(P01CameraMotion.PocketPreview(from: c, target: target, pocket: pocket, animated: false))
+        let b = try XCTUnwrap(P01CameraMotion.PocketPreview(from: zoomed, target: target, pocket: pocket, animated: false))
+        XCTAssertNotEqual(c.pose.eye, zoomed.pose.eye)
+        XCTAssertEqual(a.pose.eye.x, b.pose.eye.x, accuracy: 0.00002)
+        XCTAssertEqual(a.pose.eye.z, b.pose.eye.z, accuracy: 0.00002)
+    }
+
+    func testPocketPreviewObjectOrbitAndReturn() throws {
+        let c = try XCTUnwrap(P01CameraMotion(shot: shot(x: -0.45), layout: layout, anchoredTransitions: true))
+        let target = SIMD3<Float>(0.55, 0.828575, 0.08)
+        let pocket = SIMD3<Float>(0, 0.8, 0.676)
+        var view = try XCTUnwrap(P01CameraMotion.PocketPreview(from: c, target: target, pocket: pocket, animated: true))
+        let start = c.pose.eye - target
+        let projected = try XCTUnwrap(c.pose.project(target, layout: layout))
+        let bearing = atan2(start.z, start.x)
+        let angle = P01CameraMotion.angleDelta(bearing, atan2(target.z - pocket.z, target.x - pocket.x))
+        var last: Float = 0
+        for _ in 0..<240 {
+            view.advance(1 / 120)
+            let now = view.pose.eye - target
+            let fraction = P01CameraMotion.angleDelta(bearing, atan2(now.z, now.x)) / angle
+            XCTAssertGreaterThanOrEqual(fraction, last - 0.00001)
+            last = fraction
+            let screen = try XCTUnwrap(view.pose.project(target, layout: layout))
+            XCTAssertEqual(screen.x, projected.x + (0.5 - projected.x) * fraction, accuracy: 0.00002)
+        }
+        XCTAssertEqual(last, 1, accuracy: 0.00001)
+        view.setHeld(false, animated: true)
+        view.advance(2)
+        XCTAssertEqual(view.pose, c.pose)
+    }
+
+    func testPocketPreviewNearRailAndPocket() throws {
+        let c = try XCTUnwrap(P01CameraMotion(shot: shot(), layout: layout, anchoredTransitions: true))
+        for x: Float in [-1.239, 1.239] {
+            let target = SIMD3<Float>(x, 0.828575, x.sign == .minus ? -0.60 : 0.60)
+            let pocket = SIMD3<Float>(1.312, 0.8, 0.677)
+            let view = try XCTUnwrap(P01CameraMotion.PocketPreview(from: c, target: target, pocket: pocket, animated: false))
+            let ball = try XCTUnwrap(view.pose.project(target, layout: layout))
+            let mouth = try XCTUnwrap(view.pose.project(pocket, layout: layout))
+            XCTAssertEqual(ball.x, 0.5, accuracy: 0.00001)
+            XCTAssertEqual(mouth.x, 0.5, accuracy: 0.00001)
+            XCTAssertLessThan(max(ball.y, mouth.y) * layout.viewport.y, layout.viewport.y - layout.insets.w)
+            XCTAssertGreaterThan(min(ball.y, mouth.y) * layout.viewport.y, layout.insets.y)
+            let eye = view.pose.eye
+            XCTAssertEqual(eye.y, c.pose.eye.y)
+            XCTAssertEqual(view.pose.verticalFOV, c.pose.verticalFOV)
+            let distance = hypot(eye.x - target.x, eye.z - target.z)
+            let center = atan2(target.y - eye.y, distance)
+            let halfBall = asin(layout.ballRadius / simd_distance(eye, target))
+            let entry = atan2(pocket.y - eye.y, hypot(eye.x - pocket.x, eye.z - pocket.z))
+            if x > 0 {
+                // From the opposite rail the entry point is behind the ball.
+                XCTAssertLessThan(abs(entry - center), halfBall)
+            } else {
+                XCTAssertGreaterThan(entry, center + halfBall)
+            }
+            XCTAssertTrue(layout.legalEye(view.pose.eye))
+            let outside = simd_max(simd_abs(SIMD2(view.pose.eye.x, view.pose.eye.z)) - layout.tableHalfExtents, .zero)
+            XCTAssertEqual(simd_length(outside), 0.8, accuracy: 0.00002)
+        }
+    }
+
+    func testPocketPreviewHangerKeepsHeightThroughoutTurnAndReturn() throws {
+        let target = SIMD3<Float>(1.239, 0.828575, 0.60)
+        let pocket = SIMD3<Float>(1.312, 0.8, 0.677)
+        for dy: Float in [-800, 0, 800] {
+            var c = try XCTUnwrap(P01CameraMotion(shot: shot(), layout: layout, anchoredTransitions: true))
+            c.pan(.init(0, dy))
+            let home = c.pose
+            var view = try XCTUnwrap(P01CameraMotion.PocketPreview(from: c, target: target, pocket: pocket, animated: true))
+            func advance(_ frames: Int) {
+                for _ in 0..<frames {
+                    view.advance(1 / 120)
+                    XCTAssertEqual(view.pose.eye.y, home.eye.y)
+                    XCTAssertEqual(view.pose.verticalFOV, home.verticalFOV)
+                }
+            }
+            advance(12)
+            view.setHeld(false, animated: true)
+            advance(4)
+            view.setHeld(true, animated: true)
+            advance(360)
+            XCTAssertFalse(view.moving)
+            XCTAssertNotEqual(view.pose.pitch, home.pitch)
+            view.setHeld(false, animated: true)
+            advance(360)
+            XCTAssertTrue(view.finished)
+            XCTAssertEqual(view.pose, home)
+        }
+    }
+
+    func testLookClockAndEndpoints() throws {
+        let c = try XCTUnwrap(P01CameraMotion(shot: shot(), layout: layout, anchoredTransitions: true))
+        let target = c.shot.cue
+        let pocket = SIMD3<Float>(0.35, 0.8, 0.35 * sqrt(3))
+        var instant = try XCTUnwrap(P01CameraMotion.PocketPreview(from: c, target: target, pocket: pocket, animated: false))
+        var trial = try XCTUnwrap(P01CameraMotion.PocketPreview(from: c, target: target, pocket: pocket,
+                                                               animated: true))
+        for entering in [true, false] {
+            trial.setHeld(entering, animated: true)
+            XCTAssertEqual(trial.pose, entering ? c.pose : instant.pose)
+            instant.setHeld(entering, animated: false)
+            var frames = 0
+            let start = trial.pose.yaw
+            var previous = start
+            let seconds = entering ? 1.025 : 0.95
+            while trial.moving && frames < 2400 {
+                trial.advance(0.001); frames += 1
+                XCTAssertEqual(trial.pose.eye.y, c.pose.eye.y)
+                XCTAssertEqual(trial.pose.verticalFOV, c.pose.verticalFOV)
+                let yaw = trial.pose.yaw
+                XCTAssertLessThan(abs(yaw - previous), 0.00211)
+                previous = yaw
+                if frames == Int(seconds * 500) {
+                    XCTAssertEqual(abs(yaw - start) / (.pi / 3), entering ? 0.54 : 0.47, accuracy: 0.003)
+                }
+            }
+            XCTAssertEqual(Double(frames) / 1000, seconds, accuracy: 0.002)
+            XCTAssertEqual(trial.pose, instant.pose)
+        }
+        XCTAssertEqual(trial.pose, c.pose)
+    }
+
+    func testLookReversalVelocityAndCancellation() throws {
+        for first in [true, false] {
+            var c = try XCTUnwrap(P01CameraMotion(shot: shot(), layout: layout, anchoredTransitions: true))
+            if first { XCTAssertTrue(c.select(.firstPerson, animated: false)) }
+            for target in [SIMD3<Float>(0.4, 0.828575, 0.05), .init(-1.18, 0.828575, 0.54)] {
+                let pocket = SIMD3<Float>(0, 0.8, -0.676)
+                var v = try XCTUnwrap(P01CameraMotion.PocketPreview(from: c, target: target, pocket: pocket,
+                                                                    animated: true))
+                v.advance(0.42)
+                let before = v.pose.eye
+                v.advance(0.001)
+                let current = v.pose
+                v.setHeld(false, animated: true)
+                XCTAssertEqual(current, v.pose)
+                v.advance(0.001)
+                XCTAssertLessThan(simd_distance(v.pose.eye - current.eye, current.eye - before), 0.00006)
+                for i in 0..<12 {
+                    v.advance(0.021)
+                    let prior = v.pose
+                    v.setHeld(i.isMultiple(of: 2), animated: true)
+                    XCTAssertEqual(prior, v.pose)
+                }
+                v.advance(3)
+                XCTAssertTrue(v.finished)
+                XCTAssertEqual(v.pose, c.pose)
+                v.setHeld(true, animated: true)
+                v.advance(0.14)
+                v.setHeld(false, animated: false)
+                XCTAssertEqual(v.pose, c.pose)
+                XCTAssertTrue(v.finished)
+            }
+        }
+    }
+
+    @MainActor func testPocketPreviewSubjectRequiresVisibleCurrentBall() throws {
+        let node = SCNNode()
+        XCTAssertNil(PocketPreviewLine(node: nil, pocketIndex: 0))
+        for index in [-1, 6] { XCTAssertNil(PocketPreviewLine(node: node, pocketIndex: index)) }
+        let original = try XCTUnwrap(PocketPreviewLine(node: node, pocketIndex: 0))
+        XCTAssertNotEqual(original, PocketPreviewLine(node: SCNNode(), pocketIndex: 0))
+        XCTAssertNotEqual(original, PocketPreviewLine(node: node, pocketIndex: 5))
+        node.position.x = 0.5
+        XCTAssertNotEqual(original, PocketPreviewLine(node: node, pocketIndex: 0))
+        node.isHidden = true
+        XCTAssertNil(PocketPreviewLine(node: node, pocketIndex: 0))
+    }
+
+    func testPocketPreviewPageSlotsAndLegacyLayout() throws {
+        let id = "camera.pocketPreview"
+        let supported: Set<TablePreferencePage> = [
+            .dailyClearance, .freePlay, .shotSimulation, .snakePractice, .multiBallPractice3D,
+            .composer, .drillTryout, .customFormationPractice, .silu, .planThree,
+            .pocketTolerance, .angleDynamic, .separationAngleAtlas, .cushionEnglishAtlas,
+            .sceneAiming3D, .aimPointScene3D, .accuracy3D, .separationPractice3D,
+            .kBallPractice3D, .twoBallPractice3D, .threeBallPractice3D
+        ]
+        let questions: Set<TablePreferencePage> = [
+            .sceneAiming3D, .aimPointScene3D, .accuracy3D, .separationPractice3D,
+            .kBallPractice3D, .twoBallPractice3D, .threeBallPractice3D
+        ]
+        for page in TablePreferencePage.allCases {
+            XCTAssertEqual(page.pocketPreviewPolicy == .question, questions.contains(page), page.rawValue)
+            XCTAssertEqual(page.supportsPocketPreview, supported.contains(page), page.rawValue)
+            XCTAssertEqual(FreeControlCatalog.ids(page: page, mode: .threeD).contains(id),
+                           supported.contains(page) && page != .pocketTolerance, page.rawValue)
+            XCTAssertFalse(FreeControlCatalog.ids(page: page, mode: .twoD).contains(id), page.rawValue)
+        }
+        let keys = ["camera.temporaryTopDown", id, "camera.thirdPerson", "camera.firstPerson"]
+        let frames = Dictionary(uniqueKeysWithValues: keys.enumerated().map { i, key in
+            (key, CGRect(x: 500, y: 50 + i * 48, width: 44, height: 44))
+        })
+        let old = [keys[0]: FreeControlPlacement(x: 0.7, y: 120.0 / 375)]
+        let result = FreeCameraColumnLayout.ordered(old, frames: frames, window: .init(width: 667, height: 375))
+        for (i, key) in keys.enumerated() {
+            XCTAssertEqual(try XCTUnwrap(result[key]).y * 375, Double(72 + 48 * i), accuracy: 0.001)
+        }
+    }
+
+    func testClothHorizontalTurnMatchesThirdPersonAroundVirtualCue() throws {
+        for point: SIMD2<Float> in [.zero, .init(1.2, 0.57), .init(-1.2, 0), .init(0, -0.57)] {
+            var c = try XCTUnwrap(P01CameraMotion(shot: shot(yaw: 0.7), layout: layout, anchoredTransitions: true))
+            XCTAssertTrue(c.observeCloth(.init(point.x, layout.surfaceY, point.y), animated: false))
+            for scale: Float in [1, 1.6, 0.5] {
+                if scale != 1 { c.pinch(scale, preservingPitch: true); c.pan(.init(0, 45)) }
+                let start = c.pose
+                let radius = hypot(start.eye.x - point.x, start.eye.z - point.y)
+                let cue = SIMD3(point.x, layout.surfaceY + layout.ballRadius, point.y)
+                let anchor = try XCTUnwrap(start.project(cue, layout: layout))
+                var real = try XCTUnwrap(P01CameraMotion(shot: shot(x: point.x, z: point.y, yaw: 0.7),
+                                                         layout: layout, anchoredTransitions: true))
+                for i in 1...720 {
+                    let dx = (i <= 360 ? Float.pi : -Float.pi) / 180 / P01CameraMotion.panRadiansPerPoint
+                    c.pan(.init(dx, 0))
+                    real.pan(.init(dx, 0))
+                    XCTAssertTrue(layout.legalEye(c.pose.eye))
+                    XCTAssertEqual(P01CameraMotion.angleDelta(real.pose.yaw, c.pose.yaw), 0, accuracy: 0.0001)
+                    XCTAssertEqual(hypot(c.pose.eye.x - point.x, c.pose.eye.z - point.y), radius, accuracy: 0.00001)
+                    XCTAssertEqual(c.pose.eye.y, start.eye.y)
+                    XCTAssertEqual(c.pose.pitch, start.pitch, accuracy: 0.00001)
+                    XCTAssertEqual(c.pose.verticalFOV, start.verticalFOV)
+                    let projected = try XCTUnwrap(c.pose.project(cue, layout: layout))
+                    XCTAssertLessThan(simd_distance(anchor, projected), 0.00001)
+                }
+                XCTAssertLessThan(simd_distance(c.pose.eye, start.eye), 0.0001)
+            }
+        }
+    }
+
     func testClothTrackFullCircleAndProjection() throws {
         for gap: Float in [0.24, 0.8, 1.7] {
             let track = P01CameraMotion.RailTrack(half: layout.tableHalfExtents, gap: gap)
@@ -84,10 +482,15 @@ final class P01CameraMotionTests: XCTestCase {
     }
 
     func testClothWalkCentreAndRetarget() throws {
+        try verifyClothRetarget(fixedOrbit: true)
+        try verifyClothRetarget(fixedOrbit: false)
+    }
+
+    private func verifyClothRetarget(fixedOrbit: Bool) throws {
         var c = try XCTUnwrap(P01CameraMotion(shot: shot(), layout: layout))
         let initial = c.pose
         for x: Float in [0, -0.01, 0.01] {
-            XCTAssertTrue(c.observeCloth(.init(x, layout.surfaceY, 0), animated: false))
+            XCTAssertTrue(c.observeCloth(.init(x, layout.surfaceY, 0), animated: false, fixedOrbit: fixedOrbit))
             XCTAssertGreaterThan(simd_dot(initial.forward, c.pose.forward), 0.995)
         }
         c.pinch(1.6)
@@ -96,7 +499,7 @@ final class P01CameraMotionTests: XCTestCase {
         XCTAssertGreaterThan(abs(P01CameraMotion.angleDelta(initial.yaw, rotated.yaw)), 0.6)
         var crossedCorner = false
         for xz: SIMD2<Float> in [.init(1.1, 0), .init(0, -0.5), .init(0, 0.5), .init(-1, 0.5)] {
-            XCTAssertTrue(c.observeCloth(.init(xz.x, layout.surfaceY, xz.y), animated: true))
+            XCTAssertTrue(c.observeCloth(.init(xz.x, layout.surfaceY, xz.y), animated: true, fixedOrbit: fixedOrbit))
             let start = c.time
             for i in 1...450 {
                 let old = c.pose.eye
@@ -108,10 +511,20 @@ final class P01CameraMotionTests: XCTestCase {
                 XCTAssertEqual(eye.y, rotated.eye.y, accuracy: 0.00001)
                 XCTAssertEqual(c.pose.verticalFOV, rotated.verticalFOV)
                 XCTAssertLessThan(simd_distance(old, eye), 0.027)
-                XCTAssertEqual(hypot(max(0, abs(eye.x) - layout.tableHalfExtents.x),
-                                     max(0, abs(eye.z) - layout.tableHalfExtents.y)), 0.5, accuracy: 0.00001)
+                if !fixedOrbit {
+                    XCTAssertEqual(hypot(max(0, abs(eye.x) - layout.tableHalfExtents.x),
+                                         max(0, abs(eye.z) - layout.tableHalfExtents.y)), 0.5, accuracy: 0.00001)
+                }
             }
             XCTAssertFalse(c.hasPendingMotion)
+            let end = SIMD2(c.pose.eye.x, c.pose.eye.z)
+            let gap = simd_length(simd_max(simd_abs(end) - layout.tableHalfExtents, .zero))
+            let limit = min(layout.roomHalfExtents.x - abs(xz.x), layout.roomHalfExtents.y - abs(xz.y)) - 0.001
+            if fixedOrbit && gap < 0.5 - 0.00001 {
+                XCTAssertEqual(simd_distance(end, xz), limit, accuracy: 0.00001)
+            } else {
+                XCTAssertEqual(gap, 0.5, accuracy: 0.00001)
+            }
             let cue = SIMD3(xz.x, layout.surfaceY + layout.ballRadius, xz.y)
             let projected = try XCTUnwrap(c.pose.project(cue, layout: layout))
             XCTAssertEqual(projected.x, 0.5, accuracy: 0.00001)
@@ -122,7 +535,10 @@ final class P01CameraMotionTests: XCTestCase {
 
     func testClothFirstTapAndDepthOnlyRetargetKeepHeading() throws {
         for yaw: Float in [0, .pi / 2, .pi, -.pi + 0.001] {
-            var c = try XCTUnwrap(P01CameraMotion(shot: shot(yaw: yaw), layout: layout))
+            // Isolate depth-only targeting from the whole-circle wall limit.
+            var spacious = layout
+            spacious.roomHalfExtents = .init(4, 4)
+            var c = try XCTUnwrap(P01CameraMotion(shot: shot(yaw: yaw), layout: spacious))
             let initial = c.pose
             let a = SIMD3<Float>(0.35, layout.surfaceY, -0.23)
             XCTAssertTrue(c.observeCloth(a, animated: false))
@@ -138,6 +554,58 @@ final class P01CameraMotionTests: XCTestCase {
             }
             XCTAssertFalse(c.hasPendingMotion)
             XCTAssertNotEqual(first.pitch, c.pose.pitch, accuracy: 0.0001)
+        }
+    }
+
+    func testClothWallLimitedRetargetAndLegacyRecording() throws {
+        var c = try XCTUnwrap(P01CameraMotion(shot: shot(), layout: layout))
+        let p = SIMD3<Float>(0.35, layout.surfaceY, -0.23)
+        let heading = c.pose.yaw
+        XCTAssertTrue(c.observeCloth(p, animated: true))
+        c.advance(to: 5)
+        let radius = layout.roomHalfExtents.y - abs(p.z) - 0.001
+        XCTAssertEqual(hypot(c.pose.eye.x - p.x, c.pose.eye.z - p.z), radius, accuracy: 0.00001)
+        XCTAssertEqual(P01CameraMotion.angleDelta(heading, c.pose.yaw), 0, accuracy: 0.00001)
+        c.pinch(0.5)
+        XCTAssertEqual(hypot(c.pose.eye.x - p.x, c.pose.eye.z - p.z), radius, accuracy: 0.00001)
+        c.pinch(1.01)
+        XCTAssertLessThan(hypot(c.pose.eye.x - p.x, c.pose.eye.z - p.z), radius)
+        let saved = try JSONDecoder().decode(P01CameraMotion.Snapshot.self, from: JSONEncoder().encode(c.snapshot()))
+        let before = c.pose
+        c.pan(.init(130, 0))
+        XCTAssertTrue(c.restore(saved))
+        XCTAssertEqual(c.pose, before)
+        c.pan(.init(750, 0))
+        XCTAssertEqual(simd_distance(before.eye, p), simd_distance(c.pose.eye, p), accuracy: 0.00001)
+
+        var legacy = try XCTUnwrap(P01CameraMotion(shot: shot(), layout: layout))
+        let tap = P01CameraMotion.Input(time: 0, kind: .observeCloth, animated: false, point: p, fixedClothOrbit: nil)
+        legacy.apply(try JSONDecoder().decode(P01CameraMotion.Input.self, from: JSONEncoder().encode(tap)))
+        XCTAssertNil(try XCTUnwrap(legacy.state.cloth).orbitRadius)
+        for _ in 0..<36 {
+            legacy.pan(.init(110, 0))
+            let eye = SIMD2(legacy.pose.eye.x, legacy.pose.eye.z)
+            XCTAssertEqual(simd_length(simd_max(simd_abs(eye) - layout.tableHalfExtents, .zero)), 0.8, accuracy: 0.00001)
+        }
+    }
+
+    func testClothRetargetAfterOrbitAboveTableAndNearCornerKeepsWalkingSpeed() throws {
+        for steps in [1, 32] {
+            var c = try XCTUnwrap(P01CameraMotion(shot: shot(yaw: .pi), layout: layout, anchoredTransitions: true))
+            XCTAssertTrue(c.observeCloth(.init(-1.25, layout.surfaceY, -0.62), animated: false))
+            c.pinch(0.25, preservingPitch: true)
+            for _ in 0..<steps { c.pan(.init(Float.pi / 36 / P01CameraMotion.panRadiansPerPoint, 0)) }
+            let to = steps == 1 ? SIMD3<Float>(-1.25, layout.surfaceY, 0.62) : .init(1.25, layout.surfaceY, 0)
+            XCTAssertTrue(c.observeCloth(to, animated: true))
+            let move = try XCTUnwrap(c.snapshot().motion)
+            let frames = Int(ceil(move.duration * 120))
+            for i in 1...frames {
+                let before = c.pose.eye
+                c.advance(to: move.duration * Double(i) / Double(frames))
+                XCTAssertLessThan(simd_distance(c.pose.eye, before), 0.027)
+                XCTAssertTrue(layout.legalEye(c.pose.eye))
+            }
+            XCTAssertLessThan(simd_distance(c.pose.eye, try XCTUnwrap(move.fixedTarget).eye), 0.00001)
         }
     }
 
@@ -790,7 +1258,7 @@ final class P01CameraMotionTests: XCTestCase {
                 XCTAssertNil(pace)
                 XCTAssertTrue(manual.select(.thirdPerson, shot: target, resetThirdPerson: true))
                 let input = P01CameraMotion.Input(time: 0, kind: .view, view: .thirdPerson,
-                    shot: target, resetThirdPerson: true, turnPace: pace)
+                    shot: target, resetThirdPerson: true, turnPace: pace, naturalStance: true)
                 automatic.apply(input)
                 let duration = try XCTUnwrap(manual.snapshot().motion).duration
                 XCTAssertEqual(automatic.snapshot().motion?.duration, duration)
@@ -1174,6 +1642,162 @@ final class P01CameraIdleTransitionTests: XCTestCase {
         let condition: String
     }
 }
+final class P01StanceTests: XCTestCase {
+    typealias Camera = P01CameraMotion
+
+    func camera(_ size: SIMD2<Float> = .init(874,402), elevation: Float = 0.05,
+                x: Float = 0, z: Float = 0, side: Float = 0) throws -> Camera {
+        let layout = Camera.Layout(viewport: size, insets: .zero, surfaceY: 0.8,
+            tableHalfExtents: .init(1.405481,0.7775), roomHalfExtents: .init(3.65,2.65),
+            ceilingY: 3.6, ballRadius: 0.028575, aimLensAspect: Camera.dailyAimLensAspect)
+        let cue = SIMD3<Float>(x,0.828575,z)
+        return try XCTUnwrap(Camera(shot: .init(cue: cue, strike: cue + SIMD3(0,0,side),
+            aim: .init(1,0,0), elevation: elevation), layout: layout, anchoredTransitions: true,
+            firstPersonSetback: 1.482575, generalTiming: .selectionMatchedV1, followsCueElevation: true))
+    }
+
+    func testBothDirections() throws {
+        var c = try camera()
+        for view in [Camera.View.firstPerson, .thirdPerson] {
+            let start = c.pose
+            var original = c
+            XCTAssertTrue(original.select(view, resetThirdPerson: true, naturalStance: false))
+            let old = try XCTUnwrap(original.snapshot().motion)
+            original.advance(to: old.start + old.duration + 0.01)
+            let end = original.pose
+            XCTAssertTrue(c.select(view, resetThirdPerson: true))
+            XCTAssertEqual(c.pose, start)
+            let m = try XCTUnwrap(c.snapshot().motion)
+            let down = view == .firstPerson
+            XCTAssertEqual(m.duration, down ? 1.025 : 0.95, accuracy: 0.001)
+            let sign: Float = down ? -1 : 1
+            var prior = c.pose
+            var maxSpeed: Float = 0
+            for frame in 0...240 {
+                c.advance(to: m.start + m.duration * Double(frame)/240)
+                XCTAssertTrue(c.layout.legalEye(c.pose.eye))
+                let dy = (c.pose.eye.y - prior.eye.y) * sign
+                XCTAssertGreaterThanOrEqual(dy, -0.000001)
+                maxSpeed = max(maxSpeed, dy * 240 / Float(m.duration))
+                if frame == 120 {
+                    let progress = (c.pose.eye.y-start.eye.y)/(end.eye.y-start.eye.y)
+                    let forward = (c.pose.eye.x-start.eye.x)/(end.eye.x-start.eye.x)
+                    XCTAssertEqual(progress, down ? 0.54 : 0.47, accuracy: 0.002)
+                    XCTAssertEqual(forward, down ? 0.627 : 0.384, accuracy: 0.004)
+                }
+                prior = c.pose
+            }
+            XCTAssertLessThanOrEqual(maxSpeed, 1.81)
+            XCTAssertEqual(c.pose, end)
+            XCTAssertFalse(c.hasPendingMotion)
+            print("Stance", view, old.duration, m.duration, "peak", maxSpeed)
+        }
+    }
+
+    func testReversalAndManualControl() throws {
+        for t in [0.08, 0.26, 0.34, 0.55, 0.62] {
+            var c = try camera()
+            let home = c.pose
+            XCTAssertTrue(c.select(.firstPerson))
+            c.advance(to: t-0.001)
+            let y = c.pose.eye.y
+            c.advance(to: t)
+            let start = c.pose
+            XCTAssertTrue(c.select(.thirdPerson, resetThirdPerson: true))
+            XCTAssertEqual(c.pose, start)
+            c.advance(to: t+0.001)
+            XCTAssertEqual((c.pose.eye.y-start.eye.y)*1000, (start.eye.y-y)*1000, accuracy: 0.03)
+            var manual = c
+            let visible = manual.pose
+            manual.beginObservation()
+            XCTAssertEqual(visible, manual.pose)
+            manual.pan(.init(30,0))
+            let taken = manual.pose
+            XCTAssertNotEqual(taken, visible)
+            manual.advance(to: 3)
+            XCTAssertEqual(taken, manual.pose)
+            var repeated = c
+            for i in 1...8 {
+                repeated.advance(to: t+Double(i)*0.015)
+                let from = repeated.pose
+                XCTAssertTrue(repeated.select(i%2 == 1 ? .firstPerson : .thirdPerson,
+                                               resetThirdPerson: true))
+                XCTAssertEqual(repeated.pose, from)
+            }
+            repeated.advance(to: 3)
+            XCTAssertEqual(repeated.pose, home)
+            c.advance(to: 3)
+            XCTAssertEqual(home, c.pose)
+        }
+    }
+
+    func testLayoutOrbitAndClearance() throws {
+        var count = 0
+        for size in [SIMD2<Float>(874,402), .init(667,375), .init(1024,768), .init(768,1024)] {
+            for elevation: Float in [0.05,0.25,0.4] {
+                for offset: Float in [0, 500, -1400] {
+                    var c = try camera(size, elevation: elevation, x: -1.1, z: 0.57, side: 0.01)
+                    if offset != 0 { c.pan(.init(offset, 40)); c.pinch(1.15, preservingPitch: true) }
+                    for view in [Camera.View.firstPerson,.thirdPerson] {
+                        let start = c.pose
+                        var baseline = c
+                        let threshold = Float(0.98)
+                        let clear: (SIMD3<Float>, [SIMD3<Float>]) -> Bool = { eye,_ in eye.y > threshold }
+                        XCTAssertTrue(baseline.select(view, animated: false, resetThirdPerson: true, clear: clear))
+                        XCTAssertTrue(c.select(view, resetThirdPerson: true, clear: clear))
+                        XCTAssertEqual(start,c.pose)
+                        let m = try XCTUnwrap(c.snapshot().motion)
+                        XCTAssertNotNil(m.stance)
+                        if elevation >= 0.25 { XCTAssertEqual(m.stance?.bend, 0) }
+                        for i in 1...120 {
+                            c.advance(to: m.start + m.duration * Double(i)/120, clear: clear)
+                            XCTAssertTrue(c.layout.legalEye(c.pose.eye))
+                            XCTAssertNotNil(c.pose.project(c.shot.cue, layout: c.layout))
+                        }
+                        XCTAssertEqual(baseline.pose, c.pose)
+                        XCTAssertEqual(c.shot,baseline.shot)
+                        count += 1
+                    }
+                }
+            }
+        }
+        XCTAssertEqual(count,72)
+    }
+
+    func testReplayAndScope() throws {
+        var c = try camera()
+        let input = Camera.Input(time: 0, kind: .view, view: .firstPerson, naturalStance: true)
+        let record = Camera.Recording(geometryID: "stance", initial: c.snapshot(), layout: c.layout, inputs: [input])
+        let decoded = try JSONDecoder().decode(Camera.Recording.self, from: JSONEncoder().encode(record))
+        var replay = try XCTUnwrap(Camera(recording: decoded))
+        replay.apply(try XCTUnwrap(decoded.inputs.first))
+        XCTAssertTrue(c.select(.firstPerson))
+        c.advance(to: 0.31)
+        let m = try XCTUnwrap(c.snapshot().motion)
+        XCTAssertTrue(c.select(.firstPerson))
+        XCTAssertEqual(c.snapshot().motion?.start,m.start)
+        for i in 32...120 {
+            replay.advance(to: Double(i)/100)
+            c.advance(to: Double(i)/100)
+            XCTAssertEqual(c.pose, replay.pose)
+        }
+        var old = try camera()
+        let oldInput = Camera.Input(time: 0, kind: .view, view: .firstPerson)
+        let encoded = try JSONEncoder().encode(oldInput)
+        XCTAssertFalse(String(decoding: encoded, as: UTF8.self).contains("naturalStance"))
+        old.apply(try JSONDecoder().decode(Camera.Input.self, from: encoded))
+        XCTAssertNil(old.snapshot().motion?.stance)
+        XCTAssertEqual(try XCTUnwrap(old.snapshot().motion).duration, 0.477458, accuracy: 0.001)
+        XCTAssertTrue(c.select(.thirdPerson, animated: false))
+        XCTAssertFalse(c.hasPendingMotion)
+        c.pan(.init(400,0))
+        XCTAssertTrue(c.select(.thirdPerson))
+        XCTAssertNil(c.snapshot().motion?.stance)
+        c.watchBreak(animated: true, duration: 1.5)
+        XCTAssertNil(c.snapshot().motion?.stance)
+    }
+}
+
 final class P01CameraTimingV74Tests: XCTestCase {
     private let layout = P01CameraMotion.Layout(viewport: .init(874,402), insets: .init(128,42,128,18),
         surfaceY: 0.8, tableHalfExtents: .init(1.405481,0.7775), roomHalfExtents: .init(3.65,2.65),
@@ -1430,7 +2054,8 @@ final class P01PreparedFramingEquivalenceTests: XCTestCase {
         let targetCue = SIMD3<Float>(x[variant], cue.y, z[variant])
         let target = P01CameraMotion.Shot(cue: targetCue, strike: targetCue,
             aim: .init(cos(yaw), 0, sin(yaw)), elevation: elevations[variant], addressButtOffset: 1.482575)
-        XCTAssertTrue(camera.select(.thirdPerson, shot: target, resetThirdPerson: true))
+        // This reference evaluates the recorded pre-stance clock and unbent path.
+        XCTAssertTrue(camera.select(.thirdPerson, shot: target, resetThirdPerson: true, naturalStance: false))
         return camera
     }
 
@@ -1632,9 +2257,17 @@ final class P01HighFrequencyEquivalenceTests: XCTestCase {
         if let x = value as? UUID { return "uuid:\(x.uuidString)" }
         let mirror = Mirror(reflecting: value)
         if mirror.children.isEmpty { return String(describing: value) }
-        return String(describing: mirror.displayStyle) + "[" + mirror.children.map {
+        var fields = mirror.children.map {
             ($0.label ?? "") + ":" + canonical($0.value)
-        }.joined(separator: ",") + "]"
+        }
+        // The frozen controller predates cloth observation. Require the new
+        // fields to be nil on every non-cloth path, including nested destinations.
+        if mirror.subjectType == Old.State.self { fields.append("cloth:nil") }
+        if mirror.subjectType == Old.Transition.self, let index = fields.firstIndex(where: { $0.hasPrefix("rampSeconds:") }) {
+            fields.insert("walk:nil", at: index)
+            fields.append("stance:nil")
+        }
+        return String(describing: mirror.displayStyle) + "[" + fields.joined(separator: ",") + "]"
     }
 
     private func assertSame(_ current: P01CameraMotion, _ old: Old, _ label: String,
@@ -1667,7 +2300,8 @@ final class P01HighFrequencyEquivalenceTests: XCTestCase {
             current.pan(.init(40, 0))
         case 5: current.watchBreak(animated: false, duration: nil)
         case 6:
-            XCTAssertTrue(current.select(.firstPerson))
+            // The frozen implementation predates the new view input.
+            XCTAssertTrue(current.select(.firstPerson, naturalStance: false))
             current.advance(to: 0.12)
         case 7: current.pinch(40, preservingPitch: true)
         case 10: XCTAssertTrue(current.select(.firstPerson, animated: false))

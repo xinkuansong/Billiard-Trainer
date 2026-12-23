@@ -13,7 +13,7 @@ import XCTest
 /// 方法名带序号以固定执行顺序：自由训练需要「无激活计划」，故必须排在计划激活之前。
 final class V31W5WalkthroughUITests: XCTestCase {
 
-    private let outDir = URL(fileURLWithPath: #filePath)
+    private var outDir = URL(fileURLWithPath: #filePath)
         .deletingLastPathComponent()   // CuePhysUITests/
         .deletingLastPathComponent()   // <repo root>
         .appendingPathComponent("build/v31-w5-screenshots", isDirectory: true)
@@ -22,7 +22,15 @@ final class V31W5WalkthroughUITests: XCTestCase {
 
     override func setUpWithError() throws {
         continueAfterFailure = true
-        try FileManager.default.createDirectory(at: outDir, withIntermediateDirectories: true)
+        do {
+            try FileManager.default.createDirectory(at: outDir, withIntermediateDirectories: true)
+        } catch let error as CocoaError where error.code == .fileWriteNoPermission {
+            // On a sandboxed runner the source directory belongs to the build host.
+            // Keep the usual XCTest attachments and store auxiliary dumps locally.
+            outDir = FileManager.default.temporaryDirectory
+                .appendingPathComponent("v31-w5-" + UUID().uuidString, isDirectory: true)
+            try FileManager.default.createDirectory(at: outDir, withIntermediateDirectories: true)
+        }
         app = XCUIApplication.launchClean()
     }
 
@@ -104,61 +112,152 @@ final class V31W5WalkthroughUITests: XCTestCase {
     // MARK: - 5. 自定义计划构建器
 
     func test05_customPlanBuilderRoundsStepper() throws {
+        continueAfterFailure = false
+        app.terminate()
+        app = XCUIApplication.launchClean(extraArgs: [
+            "-v50.inMemoryStore", "-app.language.v1", "zh-Hans",
+            "-v54.todayState=templateCard", "-v54.templateCount=1",
+        ])
         app.switchTab(.training)
-        sleep(3)
-
-        // 入口在训练首页右上角「More」菜单 / 空态 CTA / 非空区行（现网都是「新建模版」）。
-        var entered = tapLabel("新建模版", timeout: 4)
-        if !entered {
-            let more = app.buttons["More"].firstMatch
-            if more.waitForExistence(timeout: 6) {
-                more.tap()
-                sleep(2)
-                snap("08x-more-menu")
-            }
-            entered = tapLabel("新建模版", timeout: 6)
-        }
-        guard entered else {
-            snap("08x-no-builder-entry")
-            dumpHierarchy("08x-no-builder-entry")
-            XCTFail("训练首页应有「新建模版」入口")
-            return
-        }
-        sleep(3)
+        let start = app.descendants(matching: .any)["trainingHome.startTraining"].firstMatch
+        XCTAssertTrue(start.waitForExistence(timeout: 15))
+        openTemplateControl("trainingHome.templates", above: start)
+        openTemplateControl("trainingHome.createTemplate", above: start)
+        XCTAssertTrue(app.navigationBars["新建模版"].waitForExistence(timeout: 8))
         snap("08a-custom-plan-builder-empty")
 
-        guard tapLabel("添加训练项目", timeout: 8) else {
-            dumpHierarchy("08x-no-add-item")
-            XCTFail("构建器应有「添加训练项目」")
-            return
-        }
-        sleep(3)
-        try pickDrill(named: "初级蛇彩", tag: "08b")
-        closePicker()
-        sleep(2)
+        let addDrill = app.buttons["customPlan.addDrill"].firstMatch
+        XCTAssertTrue(addDrill.waitForExistence(timeout: 6))
+        if !addDrill.isHittable { app.swipeUp() }
+        XCTAssertTrue(addDrill.label.contains("添加训练项目"), addDrill.label)
+        addDrill.tap()
+        chooseSnakeDrill()
+        let settings = app.buttons["customPlan.settings.drill_c042"].firstMatch
+        XCTAssertTrue(settings.waitForExistence(timeout: 8))
+        XCTAssertEqual(settings.label, "初级蛇彩的训练设置")
         snap("08-custom-plan-builder-drill-row")
         dumpHierarchy("08-custom-plan-builder")
 
-        // 打开该条目的设置弹窗：轮数 stepper 可调，每轮球数由内容派生只读。
-        let settings = app.buttons.matching(
-            NSPredicate(format: "label CONTAINS[c] 'ellipsis' OR identifier CONTAINS[c] 'ellipsis'")
-        ).firstMatch
-        if settings.waitForExistence(timeout: 6) {
-            settings.tap()
-            sleep(2)
-            snap("09-custom-plan-rounds-stepper")
-            dumpHierarchy("09-custom-plan-rounds-stepper")
-            XCTAssertTrue(app.staticTexts["每球形轮数"].waitForExistence(timeout: 5),
-                          "设置弹窗应有「每球形轮数」stepper")
-            XCTAssertTrue(
-                app.staticTexts["每轮球数（逐球形）"].waitForExistence(timeout: 3)
-                    || app.staticTexts["每轮球数"].waitForExistence(timeout: 2),
-                "设置弹窗应展示内容派生的只读每轮球数"
-            )
+        settings.tap()
+        let rounds = app.descendants(matching: .any)["customPlan.rounds"].firstMatch
+        assertSnakeDose(rounds, passes: 1, total: 160)
+        snap("09-custom-plan-rounds-stepper")
+        dumpHierarchy("09-custom-plan-rounds-stepper")
+        attachSettingsTree("09-custom-plan-rounds-stepper")
+
+        // c042 has eight 15-ball positions and eight 5-ball sequences per pass.
+        // Only the pass multiplier changes. Both per-layout amounts stay read-only.
+        let plus = rounds.buttons.element(boundBy: 1)
+        if plus.exists && plus.isHittable {
+            plus.tap()
         } else {
-            dumpHierarchy("09x-no-settings-button")
-            XCTFail("条目行应有设置入口（ellipsis.circle）")
+            // Some runtimes expose only the composite stepper. Its plus is at the trailing edge.
+            let point = rounds.coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 0.5))
+            point.withOffset(CGVector(dx: -min(24, rounds.frame.width / 4), dy: 0)).tap()
         }
+        assertSnakeDose(rounds, passes: 2, total: 320)
+        snap("09b-custom-plan-two-passes")
+        attachSettingsTree("09b-custom-plan-two-passes")
+
+        let done = app.buttons["customPlan.done"].firstMatch
+        XCTAssertTrue(done.waitForExistence(timeout: 5))
+        done.tap()
+        XCTAssertTrue(app.staticTexts["2 球形 · 共 320 球"].waitForExistence(timeout: 6))
+        settings.tap()
+        assertSnakeDose(rounds, passes: 2, total: 320)
+        done.tap()
+        XCTAssertTrue(rounds.waitForNonExistence(timeout: 5))
+        // The isolated editor is left unsaved. No training session or template is committed.
+    }
+
+    private func openTemplateControl(_ identifier: String, above start: XCUIElement) {
+        let button = app.buttons[identifier].firstMatch
+        let bounds = app.windows.firstMatch.frame
+        for _ in 0..<12 {
+            let area = button.exists ? button.frame : .zero
+            let lower = start.frame.minY
+            let upper = bounds.minY + 80
+            if !area.isEmpty, area.minY >= upper, area.maxY <= lower, button.isHittable {
+                button.tap()
+                return
+            }
+            // A partially covered shelf can still report a hit under the floating start button.
+            let up = area.isEmpty || area.maxY > lower
+            let from = app.coordinate(withNormalizedOffset: .zero)
+                .withOffset(CGVector(dx: bounds.width * 0.38, dy: (up ? lower - 36 : upper + 36) - bounds.minY))
+            let delta = min(170, (lower - upper) * 0.4)
+            from.press(forDuration: 0.1, thenDragTo: from.withOffset(CGVector(dx: 0, dy: up ? -delta : delta)),
+                       withVelocity: .slow, thenHoldForDuration: 0.25)
+        }
+        snap("08x-no-builder-entry")
+        dumpHierarchy("08x-no-builder-entry")
+        XCTFail("训练首页应可通过我的模版进入新建模版，未找到可点击的 \(identifier)")
+    }
+
+    private func chooseSnakeDrill() {
+        let search = app.searchFields.firstMatch
+        if !search.waitForExistence(timeout: 3) { app.swipeDown() }
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        search.typeText("初级蛇彩\n")
+        let row = app.buttons["drillPicker.row.drill_c042"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 8))
+        XCTAssertEqual(row.label, "添加初级蛇彩")
+        row.tap()
+        let selected = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label == %@", "取消选择初级蛇彩"), object: row
+        )
+        XCTAssertEqual(XCTWaiter.wait(for: [selected], timeout: 5), .completed)
+        XCTAssertTrue(row.isSelected)
+        let done = app.buttons["drillPicker.done"].firstMatch
+        if !done.exists || !done.isHittable {
+            // Native searchable can hide the toolbar until search editing ends.
+            dumpHierarchy("08-custom-plan-search-selected")
+            let cancelSearch = app.buttons.matching(
+                NSPredicate(format: "label IN %@", ["取消", "取消搜索", "取消搜尋", "关闭搜索", "Cancel", "Cancel Search"])
+            ).firstMatch
+            if cancelSearch.waitForExistence(timeout: 2), cancelSearch.isHittable {
+                cancelSearch.tap()
+            } else {
+                // iOS 26 can put the system close button beside the bottom search field.
+                // Don't tap a clear-text affordance inside the field or dismiss the picker.
+                let field = search.frame
+                let adjacent = app.buttons.allElementsBoundByIndex.filter {
+                    $0.frame.midX > field.maxX && abs($0.frame.midY - field.midY) < field.height / 2 && $0.isHittable
+                }
+                guard adjacent.count == 1, let close = adjacent.first else {
+                    return XCTFail("无法唯一识别搜索框右侧的退出按钮")
+                }
+                close.tap()
+            }
+        }
+        XCTAssertTrue(done.waitForExistence(timeout: 5))
+        XCTAssertEqual(done.label, "完成(1)")
+        done.tap()
+        XCTAssertTrue(done.waitForNonExistence(timeout: 6))
+    }
+
+    private func assertSnakeDose(_ rounds: XCUIElement, passes: Int, total: Int) {
+        XCTAssertTrue(app.navigationBars["训练设置"].waitForExistence(timeout: 6))
+        XCTAssertTrue(rounds.waitForExistence(timeout: 5))
+        XCTAssertEqual(rounds.label, "遍数")
+        XCTAssertEqual(rounds.value as? String, String(passes))
+        for (title, amount) in [("每轮球数（逐球形）", "15 / 5"), ("总球数", String(total))] {
+            // doseRow combines the title and its read-only value into one AX element.
+            let row = app.descendants(matching: .any)
+                .matching(NSPredicate(format: "label BEGINSWITH %@ AND (label ENDSWITH %@ OR value == %@)",
+                                      title, amount, amount)).firstMatch
+            XCTAssertTrue(row.waitForExistence(timeout: 5), "\(title) 应为 \(amount)")
+            XCTAssertNotEqual(row.elementType, .stepper)
+            XCTAssertNotEqual(row.elementType, .textField)
+        }
+    }
+
+    private func attachSettingsTree(_ name: String) {
+        let tree = XCTAttachment(string: app.debugDescription)
+        tree.name = name + "-tree"
+        tree.lifetime = .keepAlways
+        add(tree)
     }
 
     // MARK: - Steps

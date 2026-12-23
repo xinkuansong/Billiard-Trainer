@@ -2,6 +2,7 @@ import SwiftUI
 import SwiftData
 
 struct SpatialQuizView: View {
+    @Environment(\.cueLanguage) private var language
     @StateObject private var vm: SpatialQuizViewModel
     @ObservedObject private var owner=CurrentOwnerContext.shared
     @ObservedObject private var preferences=TablePreferencesStore.shared
@@ -13,7 +14,7 @@ struct SpatialQuizView: View {
     init(mode:SpatialQuizMode) { _vm=StateObject(wrappedValue:SpatialQuizViewModel(mode:mode)) }
     var body: some View {
         Group {
-            if vm.loading { ProgressView("正在读取练习…") }
+            if vm.loading { ProgressView(language.text(.positionLoading)) }
             else if vm.showsSettings {
                 SpatialQuizSettings(vm:vm) { if !vm.cancelSettings() { dismiss() } }.id(owner.ownerKey)
             } else {
@@ -21,8 +22,8 @@ struct SpatialQuizView: View {
                     vm.record?.currentFirst == nil && vm.record?.pending == nil) {
                     table.overlay {
                         if vm.record?.phase == .summary,let record=vm.record {
-                            Button(action:vm.reviewLast) { Color.black.opacity(0.45).ignoresSafeArea() }.buttonStyle(.plain).accessibilityLabel("返回最后一题")
-                            TrainingFinishContent(metrics:[("已练题数","\(record.totalCount)"),("成功率",record.successRate)],
+                            Button(action:vm.reviewLast) { Color.black.opacity(0.45).ignoresSafeArea() }.buttonStyle(.plain).accessibilityLabel(language.text(.positionReviewLast))
+                            TrainingFinishContent(metrics:[(language.text(.practiceAnswered),"\(record.totalCount)"),(language.text(.historySuccessRate),record.successRate)],
                                 onRestart:{vm.openSettings()},onComplete:{dismiss()})
                                 .accessibilityIdentifier(vm.identifier+".summary")
                         }
@@ -45,32 +46,38 @@ struct SpatialQuizView: View {
         .onChange(of:vm.record?.latestShot?.id) { _,_ in showResult() }
         .onChange(of:vm.session?.activity) { _,_ in if !vm.busy { showResult() } }
         .sheet(isPresented:$vm.needsSubscription) { SubscriptionView() }
-        .alert("练习提示",isPresented:Binding(get:{vm.message != nil},set:{if !$0 {vm.message=nil}})) {
-            Button("知道了") {vm.message=nil}
-        } message: { Text(vm.message ?? "") }
+        .alert(language.text(.positionPracticeAlert),isPresented:Binding(get:{vm.message != nil},set:{if !$0 {vm.message=nil}})) {
+            Button(language.text(.summaryDismiss)) {vm.message=nil}
+        } message: { Text(language.spatialQuizMessage(vm.message ?? "")) }
         .onDisappear { notices.clear() }
     }
     private func showResult() {
         guard !vm.busy,let shot=vm.record?.latestShot else { return }
-        notices.show(shot.outcome.text,tone:.info,priority:.ruling)
+        notices.show(shot.outcome.text, tone: .info, priority: .ruling,
+                     localize: language.spatialQuizMessage)
     }
     private var historyMenu:[DailyHUDMenuItem] {
         [
-            .init(id:vm.identifier+".route",title:"上一杆路线",selected:vm.showsLastRoute,action:vm.toggleLastRoute),
-            .init(id:vm.identifier+".details",title:"上一杆详情",action:{ detail=shotDetails }),
-            .init(id:vm.identifier+".normal",title:"正常速度",selected:vm.playbackSpeed==1,action:{vm.playbackSpeed=1}),
-            .init(id:vm.identifier+".slow",title:"1/4 慢放",selected:vm.playbackSpeed==0.25,action:{vm.playbackSpeed=0.25}),
-            .init(id:vm.identifier+".playerReplay",title:"回放我的击球",disabled:!vm.canReplay,action:vm.replay)
+            .init(id:vm.identifier+".route",title:language.text(.spatialRoute),selected:vm.showsLastRoute,action:vm.toggleLastRoute),
+            .init(id:vm.identifier+".details",title:language.text(.spatialDetails),action:{ detail=shotDetails }),
+            .init(id:vm.identifier+".normal",title:language.text(.spatialNormal),selected:vm.playbackSpeed==1,action:{vm.playbackSpeed=1}),
+            .init(id:vm.identifier+".slow",title:language.text(.spatialSlow),selected:vm.playbackSpeed==0.25,action:{vm.playbackSpeed=0.25}),
+            .init(id:vm.identifier+".playerReplay",title:language.text(.spatialPlayerReplay),disabled:!vm.canReplay,action:vm.replay)
         ]
     }
     private var shotDetails:String {
-        guard let shot=vm.record?.latestShot else { return "暂无上一杆" }
+        guard let shot=vm.record?.latestShot else { return language.text(.spatialNoShot) }
         let input=shot.physical.input
-        return [shot.outcome.text,
-            String(format:"杆速　%.2f m/s",input.speed),
-            String(format:"抬杆　%.2f°",input.elevation),
-            String(format:"打点　横向 %.2f / 纵向 %.2f",input.spinX,input.spinY),
-            String(format:"最高离台　%.1f cm",shot.physical.maximumHeight*100)].joined(separator:"\n")
+        return [
+            language.spatialQuizMessage(shot.outcome.text),
+            language.text(.spatialSpeed).replacingOccurrences(of: "{value}", with: String(format:"%.2f",input.speed)),
+            language.text(.spatialElevation).replacingOccurrences(of: "{value}", with: String(format:"%.2f",input.elevation)),
+            language.text(.spatialTipX)
+                .replacingOccurrences(of: "{x}", with: String(format:"%.2f",input.spinX)),
+            language.text(.spatialTipY)
+                .replacingOccurrences(of: "{y}", with: String(format:"%.2f",input.spinY)),
+            language.text(.spatialHeight).replacingOccurrences(of: "{value}", with: String(format:"%.1f",shot.physical.maximumHeight*100))
+        ].joined(separator:"\n")
     }
     private var controls:BTTablePlanningControls {
         var value = BTTablePlanningControls(
@@ -78,7 +85,7 @@ struct SpatialQuizView: View {
             spinY:Binding(get:{vm.displayedInput.spinY},set:{vm.setSpin(vm.input.spinX,$0)}),
             transparency:Binding(get:{preferences.snapshot(for:vm.preferencePage)[.transparency]},set:{preferences.apply(.transparency,value:$0,to:vm.preferencePage)}),
             instrumentsEnabled:vm.canAdjust,isAnimating:vm.busy,paletteEnabled:false,
-            primaryTitle:vm.primaryTitle,primaryEnabled:vm.primaryEnabled,
+            primaryKind: vm.primaryKind,primaryEnabled:vm.primaryEnabled,
             onPrimary:{vm.primary()},onPaletteTap:{_ in},menuItems:[],refreshTrajectory:{vm.refreshAim()})
         value.velocityRange=0.1...8
         value.showsReadOnlyDemonstration=vm.session?.activity == .demonstrating
@@ -88,33 +95,47 @@ struct SpatialQuizView: View {
         value.allowsObservationWhileAnimating=vm.isTeachingShotRolling
         value.showsPlacementHint=false;value.allowsPocketSelection=false
         value.menuItems=[
-            .init(id:vm.identifier+".settings",group:.practice,title:"训练设置",disclosure:true,disabled:vm.busy,action:{vm.openSettings()}),
-            .init(id:vm.identifier+".finish",group:.practice,title:"结束练习",disabled:vm.busy,action:{vm.finish()})]
+            .init(id:vm.identifier+".settings",group:.practice,title:language.text(.templateSettings),disclosure:true,disabled:vm.busy,action:{vm.openSettings()}),
+            .init(id:vm.identifier+".finish",group:.practice,title:language.text(.positionFinish),disabled:vm.busy,action:{vm.finish()})]
         value.onLayoutEditingChanged={vm.layoutEditingChanged($0)};value.layoutEditingBlocked=vm.busy
         value.onAimNudged={vm.nudgeAim($0)}
         value.resolveP01AimPan=nil // Scene drags observe; only the direction ruler changes aim.
         value.showsAimCloseupSetting=true;value.showsTrajectorySetting=false;value.showsSeparationSetting=false
-        value.onSpinChange={vm.setSpin($0,$1)};value.paletteKeys=vm.onTableKeys;value.maximumPaletteCount=2
-        value.paletteRoleDescription={ $0 == "_8" ? "黑八障碍球" : "目标球" }
-        value.secondaryMenu = .init(id:vm.identifier+".lastShot",title:"上一杆",disabled:vm.busy || vm.record?.latestShot == nil,items:historyMenu)
+        value.onSpinChange={vm.setSpin($0,$1)};value.paletteKeys=vm.paletteKeys;value.maximumPaletteCount=2
+        value.paletteRoleDescription={ [language] key in language.text(key == "_8" ? .spatialObstacle : .tableObjectBall) }
+        value.secondaryMenu = .init(id:vm.identifier+".lastShot",title:language.text(.layoutPreviousShot),disabled:vm.busy || vm.record?.latestShot == nil,items:historyMenu)
         return value
     }
     private var information:[BTTeachingInformation] {
-        if let notice=notices.message { return [.init(text:notice.text,kind:.notice,symbol:"info.circle",identifier:vm.identifier+".result")] }
-        if vm.canAdjust && !vm.cueAccessible { return [.init(text:"球杆受阻，请调整打点、方向或抬杆角度",kind:.notice,symbol:"info.circle",identifier:vm.identifier+".blocked")] }
+        if let notice=notices.message { return [.init(text:language.spatialQuizMessage(notice.text),kind:.notice,symbol:"info.circle",identifier:vm.identifier+".result")] }
+        if vm.canAdjust && !vm.cueAccessible { return [.init(text:language.text(.spatialBlocked),kind:.notice,symbol:"info.circle",identifier:vm.identifier+".blocked")] }
         return []
     }
+    private var title: String { language.text(vm.mode == .masse ? .sceneMasse : .sceneJump) }
+
+    private var settledResultKeys: [String] {
+        guard notices.message != nil, vm.record?.phase == .result, vm.session?.activity == .idle else { return [] }
+        // The palette lists object balls only. The cue ball may stop just behind the result icon.
+        return [PositionPlayBall.cueKey] + vm.onTableKeys
+    }
+
     private var table:some View {
-        BTTeachingTablePage(vm:vm,titleLabel:vm.mode.title,identifier:vm.identifier,preferencePage:vm.preferencePage,
+        BTTeachingTablePage(vm:vm,titleLabel:title,identifier:vm.identifier,preferencePage:vm.preferencePage,
             fixedView3D:true,velocity:Binding(get:{vm.displayedInput.speed},set:{value in vm.updateInput {$0.speed=value}}),
-            planning:controls,supplementalDetail:$detail,supplementalDetailTitle:"上一杆详情",information:information,
+            planning:controls,supplementalDetail:$detail,supplementalDetailTitle:language.text(.spatialDetails),information:information,
+            settledPerspectiveNoticeKeys:settledResultKeys,
             usesStandardTitle:true,fitsLongTitle:true,showsPalette:true,
             pairedLeftContent:{ layout in
                 AnyView(VStack(spacing:layout.groupSpacing) {
                     VStack(spacing:0) {
-                        Text("题目").foregroundStyle(HUDStyle.labelColor)
+                        Text(language.text(.positionQuestion)).foregroundStyle(HUDStyle.labelColor)
                         Text((vm.record?.configuration.freePractice == true || !subscription.isPremium) ? "\(vm.record?.questionNumber ?? 1)" : "\(vm.record?.questionNumber ?? 1)/15")
-                        Text("成功率").foregroundStyle(HUDStyle.labelColor)
+                        ViewThatFits(in: .horizontal) {
+                            Text(language.text(.historySuccessRate)).fixedSize()
+                            Text(language.text(.railRateShort))
+                        }
+                        .foregroundStyle(HUDStyle.labelColor)
+                        .accessibilityLabel(language.text(.historySuccessRate))
                         Text(vm.busy ? "—" : vm.record?.successRate ?? "—")
                     }.font(.btCaption2).monospacedDigit().foregroundStyle(.white)
                         .frame(height:layout.topDiameter+14).accessibilityElement(children:.combine)
@@ -123,14 +144,15 @@ struct SpatialQuizView: View {
                         .accessibilityIdentifier(vm.identifier+".aimWheel")
                     let actions=layout.horizontalActions ? AnyLayout(HStackLayout(spacing:layout.groupSpacing)) : AnyLayout(VStackLayout(spacing:layout.groupSpacing))
                     actions {
-                        BTHUDCompactAction(title:"重打",symbol:"arrow.uturn.backward",size:layout.auxiliarySize,action:vm.retry)
-                            .disabled(!vm.canRetry).accessibilityIdentifier(vm.identifier+".retry").freeControlItem("shot.undo",name:"重打")
+                        BTHUDCompactAction(title:language.text(.tableRetryShort),symbol:"arrow.uturn.backward",size:layout.auxiliarySize,action:vm.retry)
+                            .disabled(!vm.canRetry).accessibilityIdentifier(vm.identifier+".retry").accessibilityLabel(language.text(.layoutRetryShot))
+                            .freeControlItem("shot.undo", key: .layoutRetryShot)
                         if vm.showsDemonstration {
                             BTPracticeDemonstrationButton(enabled:vm.canDemonstrate,size:layout.auxiliarySize,
                                 identifier:vm.identifier+".demonstration",action:vm.demonstrate)
                         } else {
-                            BTHUDCompactAction(title:"回放",symbol:"play.rectangle",size:layout.auxiliarySize,action:vm.replay)
-                                .disabled(!vm.canReplay).accessibilityIdentifier(vm.identifier+".replay").freeControlItem("shot.replay",name:"回放")
+                            BTHUDCompactAction(title:language.text(.layoutReplay),symbol:"play.rectangle",size:layout.auxiliarySize,action:vm.replay)
+                                .disabled(!vm.canReplay).accessibilityIdentifier(vm.identifier+".replay").freeControlItem("shot.replay", key: .layoutReplay)
                         }
                     }.overlay(alignment:.bottomTrailing) {
                         BTSpatialElevationWheel(value:vm.displayedInput.elevation,enabled:vm.canAdjust,
@@ -138,7 +160,7 @@ struct SpatialQuizView: View {
                             .alignmentGuide(.trailing) { _ in -layout.groupSpacing }
                     }
                 }.frame(width:layout.columnWidth))
-            },title:{Text(vm.mode.title)},leftContent:{_ in EmptyView()},status:{EmptyView()})
+            },title:{Text(title)},leftContent:{_ in EmptyView()},status:{EmptyView()})
         .overlay(alignment:.topLeading) {
             #if DEBUG
             if SpatialRuntimeProbe.enabled {
@@ -182,5 +204,26 @@ extension SpatialQuizJudgement.Outcome {
             }
         case .unconfirmed: return "本次未能完成计算，请重试"
         }
+    }
+}
+
+private extension CueLanguage {
+    // The retired obstacleContact ruling remains readable without applying it to new shots.
+    static let spatialQuizKeys: [String: Key] = {
+        let keys: [Key] = [
+            .contactWon, .multiScratch, .spatialCueOff, .spatialObjectOff, .spatialEightPotted,
+            .spatialEightOff, .spatialEightFirst, .spatialEightTouched, .spatialMiss, .spatialRailFirst,
+            .spatialJumpFailed, .spatialMasseFailed, .spatialNoCompletion, .spatialUnconfirmed,
+            .spatialStartFailed, .spatialDraftFailed, .spatialDataFailed, .spatialCalculationFailed,
+            .spatialResultFailed, .spatialResave, .spatialStrokeFailed, .spatialRetryFailed,
+            .spatialFinishFailed, .spatialDemoFailed, .spatialDemoCameraFailed,
+            .spatialProgressFailed, .spatialReviewFailed, .positionNextFailed, .multiQuotaFailed
+        ]
+        return Dictionary(uniqueKeysWithValues: keys.map { (CueLanguage.simplified.text($0), $0) })
+    }()
+
+    func spatialQuizMessage(_ source: String) -> String {
+        guard self != .simplified, let key = Self.spatialQuizKeys[source] else { return source }
+        return text(key)
     }
 }

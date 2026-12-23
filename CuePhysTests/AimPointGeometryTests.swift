@@ -162,3 +162,38 @@ final class AimPointGeometryTests: XCTestCase {
         return (cue, target, ghost, aimDir)
     }
 }
+
+#if DEBUG
+extension AimPointGeometryTests {
+    @MainActor
+    func testGhostLanguageKeepsG1OffsetsSignsAndHitSide() throws {
+        let domain = "ghost.localized." + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: domain))
+        defer { defaults.removePersistentDomain(forName: domain) }
+        let vm = AimPointTrainingViewModel(limiter: AngleUsageLimiter(defaults: defaults))
+        for right in [false, true] {
+            let q = AimPointTrainingViewModel.Question(angleDegrees: 30, cutsRight: right)
+            vm.setQuestionForTesting(q)
+            let correct = vm.correctOffsetMM(for: q)
+            XCTAssertEqual(correct, 28.575, accuracy: 0.001)
+            XCTAssertEqual(vm.correctPhi < 0, right)
+            for factor in [-1.0, 0, 1, 1.5] {
+                vm.userPhi = factor * vm.correctPhi
+                let user = vm.userOffsetMM
+                let result = AimPointTrainingViewModel.RoundResult(question: q, errorMM: user - correct)
+                let key: CueLanguage.Key = factor < 0 ? .historyAimWrongSide : factor == 0 ? .ghostTooFull :
+                    factor == 1 ? .quizExact : .ghostTooThin
+                for lang in CueLanguage.allCases {
+                    XCTAssertTrue(q.cutPrompt(in: lang).contains("30°"))
+                    XCTAssertEqual(q.guide(in: lang), lang.text(right ? .ghostRightGuide : .ghostLeftGuide))
+                    XCTAssertEqual(result.guidance(offset: user, in: lang), lang.text(key))
+                    XCTAssertTrue(result.errorReadout(in: lang).contains(String(format: "%+.1f mm", user - correct)))
+                    XCTAssertTrue(lang.ghostComparison(correct: correct, user: user).contains(String(format: "%.1f mm", user)))
+                    XCTAssertEqual(vm.userOffsetMM, user)
+                    XCTAssertTrue(vm.sessionResults.isEmpty)
+                }
+            }
+        }
+    }
+}
+#endif

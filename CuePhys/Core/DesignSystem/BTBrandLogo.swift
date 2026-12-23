@@ -1,12 +1,8 @@
 import SwiftUI
 
-/// 品牌 Logo Mark（snail-QJ，类 Q 形扁平矢量）。
-///
-/// 来源：`18.qiuji_icon_design` spec 02 / selected-logo（`brand.logo-mark.snail-qj-c12`）。
-/// 资产 `BrandLogoMark`（Light `#1A6B3C` / Dark `#25A25A`，透明底，保留矢量）。
-///
-/// 与 App Icon 的关系：App Icon 是 3D 写实球员（Home Screen / App Store）；
-/// 本 Logo Mark 是 App 内扁平标识（Onboarding / Login / About / ShareCard）。二者视觉同源、形式不同。
+/// CuePhys F5 掠风贯通版。与 AppIcon 共用 CP、球杆和圆环球的矢量轮廓。
+/// 母稿见 `docs/design/cuephys-brand/F5-icon.svg`。
+/// `BrandLogoMark` 采用透明底，浅色模式为 #1A6B3C，深色模式为 #25A25A。
 struct BTBrandLogo: View {
     enum Style {
         /// 仅图形，透明背景。用于角标、最小尺寸。
@@ -34,7 +30,7 @@ struct BTBrandLogo: View {
             case .onTile:
                 tile(RoundedRectangle(cornerRadius: size * 0.2237, style: .continuous), inset: 0.10)
             case .onDisc:
-                // 圆形底保持 16%：squircle 的边角比内切圆宽裕，缩到 10% 会让尾尖顶出圆外。
+                // 保留圆形头像的原有留白。
                 tile(Circle(), inset: 0.16)
             }
         }

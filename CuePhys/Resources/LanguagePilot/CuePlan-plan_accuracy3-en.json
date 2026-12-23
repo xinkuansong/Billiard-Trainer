@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "plan_accuracy3",
+  "language": "en",
+  "sourceSHA256": "d07552eb221e8367bbda4249920895b8e96daf17db04049345a83eea67287989",
+  "strings": {
+    "nameZh": "Accuracy III · Shots with Sidespin",
+    "description": "Build on the long shots and thin cuts you played without sidespin. Warm up with small cuts from Accuracy I, then compare left and right sidespin on the same shot. Use right sidespin on wider cuts and compare high left with low right from a distance.",
+    "plan_accuracy3.stage01/title": "Small-Angle Cuts with Sidespin",
+    "plan_accuracy3.stage01/goal": "Pocket the 8 in the side and the corner with either left or right sidespin.",
+    "plan_accuracy3.stage01.lesson01/title": "Small Cuts with Left and Right Sidespin",
+    "plan_accuracy3.stage01.lesson01/summary": "From each spot, try both directions of sidespin. Decide how full to hit the 8 for the pocket you’re playing to.",
+    "plan_accuracy3.stage01.lesson02/title": "Repeating Small Cuts",
+    "plan_accuracy3.stage01.lesson02/summary": "Use about half a tip of sidespin. Keep pocketing the 8 and compare the cue ball’s path off the rail when you switch sides.",
+    "plan_accuracy3.stage01.lesson03/title": "Small Cut Check",
+    "plan_accuracy3.stage01.lesson03/summary": "Can you pocket the 8 with both left and right sidespin from every spot in the side pocket and corner pocket layouts?",
+    "plan_accuracy3.stage02/title": "Wider Cuts and Long Shots with Sidespin",
+    "plan_accuracy3.stage02/goal": "Keep your stroke on line as the cut gets thinner or the cue ball starts farther away.",
+    "plan_accuracy3.stage02.lesson01/title": "Wide-Angle Cuts with Sidespin",
+    "plan_accuracy3.stage02.lesson01/summary": "Use about half a tip of right sidespin. As the cuts get thinner, watch your speed and keep sending the 8 to the same corner.",
+    "plan_accuracy3.stage02.lesson02/title": "Long Cuts with Sidespin",
+    "plan_accuracy3.stage02.lesson02/summary": "Try high left and low right from each spot. Compare the cue ball’s path after you pocket the 8.",
+    "plan_accuracy3.stage02.lesson03/title": "Long Cut Check",
+    "plan_accuracy3.stage02.lesson03/summary": "Pocket the 8 both ways at every angle. With low right, check that the cue ball also stays on the table."
+  }
+}

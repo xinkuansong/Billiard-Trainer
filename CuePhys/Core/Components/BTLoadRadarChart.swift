@@ -44,9 +44,21 @@ enum LoadRadarCopy {
 }
 
 struct BTLoadRadarChart: View {
+    @Environment(\.cueLanguage) private var language
     let load: LoadAxes?
 
     @Environment(\.colorScheme) private var colorScheme
+
+    private func title(_ axis: LoadAxes.Axis) -> String {
+        switch axis {
+        case .aim: language.text(.libraryAim)
+        case .cue: language.text(.libraryStroke)
+        case .spin: language.text(.librarySpin)
+        case .position: language.text(.libraryPosition)
+        case .constraint: language.text(.libraryLimit)
+        case .speed: language.text(.libraryPower)
+        }
+    }
 
     var body: some View {
         Rectangle()
@@ -58,7 +70,7 @@ struct BTLoadRadarChart: View {
                 GeometryReader { geo in
                     let side = min(geo.size.width, geo.size.height)
                     let center = CGPoint(x: geo.size.width / 2, y: geo.size.height / 2)
-                    let labelInset: CGFloat = 52
+                    let labelInset: CGFloat = language == .english ? 68 : 52
                     let radius = max(24, side / 2 - labelInset)
 
                     ZStack {
@@ -83,7 +95,7 @@ struct BTLoadRadarChart: View {
                 }
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(LoadRadarCopy.sectionTitle)
+            .accessibilityLabel(language.text(.libraryRadar))
             .accessibilityValue(accessibilityValue)
             .accessibilityIdentifier("loadRadarChart")
             .accessibilityAddTraits(.isImage)
@@ -93,9 +105,11 @@ struct BTLoadRadarChart: View {
         let score = load.map { $0.displayScore(for: axis) }
         let isPeak = (score ?? 0) >= 4
         return VStack(spacing: 1) {
-            Text(axis.title)
+            Text(title(axis))
                 .font(.btCaption2)
                 .foregroundStyle(.btTextSecondary)
+                .frame(maxWidth: language == .english ? 80 : nil)
+                .fixedSize(horizontal: false, vertical: true)
             if let score {
                 Text("\(score)")
                     .font(.btTitle2)
@@ -107,10 +121,10 @@ struct BTLoadRadarChart: View {
     }
 
     private var accessibilityValue: String {
-        guard let load else { return "暂无数据" }
+        guard let load else { return language.text(.libraryNoData) }
         return LoadAxes.Axis.allCases.map { axis in
-            "\(axis.title)\(load.displayScore(for: axis))"
-        }.joined(separator: "，")
+            title(axis) + (language == .english ? " " : "") + String(load.displayScore(for: axis))
+        }.joined(separator: language == .english ? ", " : "，")
     }
 
     private var isDark: Bool { colorScheme == .dark }

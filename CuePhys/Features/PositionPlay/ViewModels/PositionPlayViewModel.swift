@@ -57,8 +57,8 @@ final class PositionPlayViewModel: ObservableObject {
 
     let scene: AngleTrainingScene
 
-    init(trajectoryWidths: TrajectoryStyle.Widths = .legacyIllustration) {
-        scene = AngleTrainingScene(trajectoryWidths: trajectoryWidths)
+    init(trajectoryWidths: TrajectoryStyle.Widths = .legacyIllustration, liveEntry: Bool = false) {
+        scene = liveEntry ? AngleTrainingScene.interactiveEntry() : AngleTrainingScene(trajectoryWidths: trajectoryWidths)
         derivedMemoryWarning = NotificationCenter.default.publisher(for: UIApplication.didReceiveMemoryWarningNotification)
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in self?.discardCompletedPredictionStorage() }
@@ -243,6 +243,40 @@ final class PositionPlayViewModel: ObservableObject {
     private var holdingRollingCamera = false
     private var observedRollingShot = false
     var canObserveRollingShot: Bool { isPlaying && scene.cameraRig?.p01RollingShot != nil }
+    var pocketPreviewLine: PocketPreviewLine? {
+        guard cameraMode == .perspective3D, !temporaryTopDownActive, !isBreakMode,
+              !isPlaying, !shotControlsBusy, replayReturnContext == nil, sequencePlayState == .idle,
+              bankAlternatives.isEmpty,
+              let key = selectedTargetKey, !PositionPlayBall.isCue(key), onTableKeys.contains(key) else { return nil }
+        if isSequenceMode {
+            guard sequenceSteps.indices.contains(sequenceStepIndex), !sequenceStepUnavailable,
+                  !sequenceFinished, solvedShot != nil else { return nil }
+            let step = sequenceSteps[sequenceStepIndex].shot
+            guard !step.isFree, step.targetKey == key, ShotIntent.pocketIndex(for: step.pocket) == selectedPocketIndex else { return nil }
+        }
+        if let solvedShot, solvedShot.shot.targetKey == key, solvedShot.prediction.hasCombinationRoute { return nil }
+        return .init(node: scene.allBallNodes[key], pocketIndex: selectedPocketIndex)
+    }
+
+    func beginPocketPreview(_ line: PocketPreviewLine) -> Bool {
+        guard line == pocketPreviewLine, let key = selectedTargetKey, let rig = scene.cameraRig,
+              rig.playerView != .firstPerson || playerCameraButtonsEnabled else { return false }
+        let target = SCNVector3(line.ball)
+        let index = line.pocketIndex
+        let point: SCNVector3
+        if aimMode == .free {
+            point = AngleSceneCalculator.pocketPositions(surfaceY: surfaceY)[index]
+        } else if isSequenceMode, let aim = sequenceSteps[sequenceStepIndex].shot.pocketAim {
+            point = PositionPlayShotSolver.scenePoint(aim, surfaceY: surfaceY)
+        } else {
+            let candidate = usesShotComfortRanking ? dailyCandidates(keys: [key]).first { $0.pocketIndex == index } : nil
+            point = candidate?.aim ?? AngleSceneCalculator.effectivePocketAimPoint(
+                targetBall: target, pocketIndex: index, surfaceY: surfaceY)
+        }
+        return rig.beginPocketPreview(target: target, pocket: point)
+    }
+
+
     var playerCameraButtonsEnabled: Bool {
         canObserveRollingShot || (!isPlaying && !shotControlsBusy && playerViewDirection != nil)
     }
@@ -3132,10 +3166,22 @@ final class PositionPlayViewModel: ObservableObject {
         scene.hideAllVisualization()
     }
 
+    #if DEBUG && targetEnvironment(simulator)
+    // The 420 ms visual pulse can finish before XCTest receives its next snapshot.
+    @Published private(set) var observedTablePulse: (serial: Int, key: String)?
+    private static let recordsTablePulses = ProcessInfo.processInfo.arguments.contains("-3dDrag.probe")
+        && ProcessInfo.processInfo.arguments.contains("-snakePractice.paletteProbe")
+    #endif
+
     /// 点击球库中「已在桌上」的球时，对应桌上球做一次放大→恢复脉冲，提示其位置（#5a）。
     func pulseTableBall(_ key: String) {
         guard !isPlaying, let node = scene.allBallNodes[key], !node.isHidden else { return }
         TableBallPulse.pulse(node)
+        #if DEBUG && targetEnvironment(simulator)
+        if Self.recordsTablePulses {
+            observedTablePulse = ((observedTablePulse?.serial ?? 0) + 1, key)
+        }
+        #endif
     }
 
     /// 选中环已移除（线语言 v2，条 12.3）：假想球圈 + 进球线已明确标示选中目标球，
@@ -4799,6 +4845,7 @@ final class PositionPlayViewModel: ObservableObject {
         scene.hideCueStick()
         boardBeforeBreak = currentSnapshot()
         let runner = BreakFlowRunner(scene: scene, game: game, seed: seed)
+        runner.onInventoryChanged = { [weak self] in self?.refreshOnTableKeys() }
         runner.onBeforeShot = { [weak self] in self?.boardMemory.save() }
         runner.showsAimAssist = showsShotAssists
         runner.autoDeliverOnSettle = !manualDeliver
@@ -4832,7 +4879,6 @@ final class PositionPlayViewModel: ObservableObject {
         } else {
             startBreakFlow(game: game, manualDeliver: false)
         }
-        refreshOnTableKeys()
     }
 
     /// 取消开球模式并恢复进场前桌面。
@@ -5086,5 +5132,107 @@ enum DailyRespotPlacement {
             }
         }
         return nil
+    }
+}
+
+// MARK: - Sequence presentation. Never feed localized copy into archived steps or solver inputs.
+extension PositionPlayViewModel {
+    func aimSelectionLabel(orientation: PocketDisplay.Orientation, language: CueLanguage) -> String {
+        guard language != .simplified else { return aimSelectionLabel(orientation: orientation) }
+        guard aimMode == .pocket else { return language.text(.tableFreeMode) }
+        guard let target = selectedTargetKey, selectedPocketIndex >= 0 else {
+            let prompt: CueLanguage.Key = selectedTargetKey == nil ? .multiTarget : .multiPocket
+            return language.text(.tablePocketMode) + " · " + language.text(prompt)
+        }
+        let pocket = PocketDisplay.name(index: selectedPocketIndex, orientation: orientation, language: language)
+        return language.text(.sequenceAim)
+            .replacingOccurrences(of: "{number}", with: PositionPlayBall.shortLabel(for: target))
+            .replacingOccurrences(of: "{pocket}", with: pocket)
+    }
+
+    func tryoutStatusText(orientation: PocketDisplay.Orientation, language: CueLanguage) -> String {
+        guard language != .simplified else { return tryoutStatusText(orientation: orientation) }
+        let selection = aimSelectionLabel(orientation: orientation, language: language)
+        guard hasSequence else { return selection }
+        return language.progress(.shotProgress, index: sequenceStepIndex + 1, count: sequenceSteps.count)
+            + " · " + selection
+    }
+
+    func authoringLandingHint(in language: CueLanguage) -> String? {
+        guard let reference = authoringLandingReference, reference.cuePocketed || reference.point == nil else { return nil }
+        return language.countText(reference.cuePocketed ? .sequenceCueScratch : .sequenceCueMissing, reference.index + 1)
+    }
+
+    func authoringTemplateHint(in language: CueLanguage) -> String? {
+        guard let index = authoringTemplateStepIndex, let template = followingShotTemplate else { return nil }
+        if aimMode == .pocket, selectedTargetKey == nil {
+            return language.countText(.sequenceMissingTarget, index + 1)
+        }
+        return language.progress(.sequenceImported, index: index + 1, count: template.steps.count)
+    }
+
+    func sequenceStatus(in language: CueLanguage) -> String {
+        guard language != .simplified else { return statusText }
+        // A guided arrangement can advance the index while the previous caption is still on screen.
+        // Validate the whole original caption against the exact displayed step, never a user title or note.
+        if statusText.hasPrefix("第 "),
+           let ordinal = Int(statusText.dropFirst(2).prefix(while: \.isNumber)),
+           ordinal > 0, sequenceSteps.indices.contains(ordinal - 1) {
+            let base = sequenceStatusText(ordinal - 1)
+            let suffix: CueLanguage.Key?
+            switch statusText {
+            case base: suffix = nil
+            case base + " · 当前球位无法接续，请选择其他杆": suffix = .sequenceCannotContinue
+            case base + " · 本杆暂无法演示，请选择其他杆": suffix = .sequenceUnavailable
+            case base + " · 本杆无可行解，已跳过": suffix = .sequenceSkipped
+            default: return statusText
+            }
+            let shot = sequenceSteps[ordinal - 1].shot
+            let target = shot.isFree ? language.text(.tableFreeMode)
+                : language.text(.sequenceTarget).replacingOccurrences(of: "{number}", with: PositionPlayBall.shortLabel(for: shot.targetKey))
+            var parts = [
+                language.progress(.shotProgress, index: ordinal, count: sequenceSteps.count),
+                target,
+                DrillTryoutBrief.spinPhrase(x: shot.spinX, y: shot.spinY, language: language),
+                DrillTryoutBrief.powerPhrase(shot.velocity, language: language)
+            ]
+            if let suffix { parts.append(language.text(suffix)) }
+            return parts.joined(separator: " · ")
+        }
+        switch statusText {
+        case "序列演示完成": return language.text(.sequenceFinished)
+        case "序列预览 · 第 1/\(sequence.steps.count) 杆":
+            return language.text(.sequencePreview) + " · " + language.progress(.shotProgress, index: 1, count: sequence.steps.count)
+        case "序列预览完成 · \(sequence.steps.count) 杆":
+            let count = sequence.steps.count
+            return language.text(.sequencePreviewDone) + " · " + language.countText(count == 1 ? .libraryShotOne : .libraryShotMany, count)
+        case "回放上一杆…": return language.text(.sequenceReplaying)
+        case "击球中…": return language.text(.sequenceShooting)
+        case "开球散局已落座 · 可直接编排击打": return language.text(.sequenceRackReady)
+        case "自由球轨迹已就绪": return language.text(.sequenceFreeReady)
+        case "传球路线 · 轨迹已就绪": return language.text(.sequenceComboReady)
+        case "进袋 · 母球走位已就绪": return language.text(.sequencePositionReady)
+        case "未进袋（试试加大力度或换角度更小的袋口）": return language.text(.sequenceMiss)
+        case "从下方球库摆球，点选目标球与袋口": return language.text(.snakeSetup)
+        case "请先把母球摆上桌": return language.text(.snakePlaceCue)
+        default: break
+        }
+        if let cap = maxTargetBalls, statusText == "本页最多摆 \(cap) 颗目标球" {
+            return language.countText(.sequenceLimit, cap)
+        }
+        if statusText.hasPrefix("未进袋 · ") {
+            for number in 1...15 where statusText == "未进袋 · \(number) 号球挡住线路（已如实模拟）" {
+                return language.text(.sequenceBlocked).replacingOccurrences(of: "{number}", with: String(number))
+            }
+        }
+        if statusText.hasPrefix("自由球 · "), let solvedShot, solvedShot.shot.isFree {
+            let balls = solvedShot.prediction.pocketedBalls.filter { $0 != ShotInput.cueBallName }
+                .map { PositionPlayBall.shortLabel(for: $0) }
+            if statusText == "自由球 · \(balls.joined(separator: "、")) 号进袋" {
+                return language.text(.sequencePotted)
+                    .replacingOccurrences(of: "{balls}", with: balls.joined(separator: language == .english ? ", " : "、"))
+            }
+        }
+        return language.freeTableNotice(statusText)
     }
 }

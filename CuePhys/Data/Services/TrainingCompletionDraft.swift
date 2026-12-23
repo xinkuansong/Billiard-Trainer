@@ -76,6 +76,7 @@ struct TrainingCompletionDraft: Sendable {
         }
     }
     struct Receipt: Sendable {
+        let lastSessionDate: Date?
         let itemsBefore: [ItemState]
         let itemsAfter: [ItemState]
         let plansBefore: [PlanState]
@@ -115,8 +116,10 @@ struct TrainingCompletionDraft: Sendable {
         }
         let plans = items.isEmpty ? [] : try PlanProgressService.officialRecords(ownerKey: owner, context: context)
         let itemsBefore = items.map(ItemState.init), plansBefore = plans.map(PlanState.init)
+        var lastSessionDate: Date?
         for draft in records {
             let session = TrainingSession(kind: "drill", ownerKey: owner)
+            lastSessionDate = session.date
             session.totalDurationMinutes = draft.minutes
             session.note = note; session.planId = draft.provenance?.planID ?? planID
             if let source = draft.provenance {
@@ -157,7 +160,8 @@ struct TrainingCompletionDraft: Sendable {
                 entityId: session.id, operation: SyncOperation.create, ownerKey: owner))
         }
         try TrainingReadCommit.save(context, persist: persist)
-        return Receipt(itemsBefore: itemsBefore, itemsAfter: items.map(ItemState.init),
+        return Receipt(lastSessionDate: lastSessionDate,
+                       itemsBefore: itemsBefore, itemsAfter: items.map(ItemState.init),
                        plansBefore: plansBefore, plansAfter: plans.map(PlanState.init))
     }
 }

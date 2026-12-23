@@ -6,6 +6,7 @@ struct HistoryCognitiveDetailView: View {
     let ownerKey: String
     @Environment(\.modelContext) private var context
     @Environment(TrainingReadService.self) private var readService
+    @Environment(\.cueLanguage) private var language
     @State private var value: CognitiveSessionItem?
     @State private var failed = false
     @State private var loaded = false
@@ -15,10 +16,11 @@ struct HistoryCognitiveDetailView: View {
         Group {
             if let value { AngleSessionDetailView(session: value) }
             else if failed {
-                BTEmptyState(icon: "exclamationmark.triangle", title: "加载失败",
-                    subtitle: "无法读取这条记录，请重试", actionTitle: "重试") { retry += 1 }
+                BTEmptyState(icon: "exclamationmark.triangle", title: language.text(.historyLoadFailed),
+                    subtitle: language.text(.historyLoadRetry), actionTitle: language.text(.accountRetry)) { retry += 1 }
             } else if loaded {
-                BTEmptyState(icon: "clock", title: "记录已不存在", subtitle: "请返回后重新查看训练记录")
+                BTEmptyState(icon: "clock", title: language.text(.historyMissingRecordTitle),
+                    subtitle: language.text(.historyReturnToRecords))
             } else { ProgressView() }
         }
         .task(id: "\(id)|\(ownerKey)|\(readService.sourceRevision)|\(retry)") {

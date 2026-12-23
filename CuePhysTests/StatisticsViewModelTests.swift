@@ -6,6 +6,28 @@ import UIKit
 
 @MainActor
 final class StatisticsViewModelTests: XCTestCase {
+    func testTrainingWeekBeginsMondayEvenWhenSystemWeekBeginsSunday() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "Asia/Shanghai"))
+        func date(_ day: Int) throws -> Date {
+            try XCTUnwrap(calendar.date(from: DateComponents(year: 2027, month: 1, day: day, hour: 12)))
+        }
+        let sessions = try [1, 2, 3].map { day in
+            let record = TrainingSession(kind: TrainingSessionKind.drill)
+            record.date = try date(day)
+            return record
+        }
+        for first in [1, 2] {
+            calendar.firstWeekday = first
+            for (day, expected) in [(3, 3), (4, 0)] {
+                let progress = TrainingGoalMetrics.progress(sessions, at: try date(day),
+                                                           calendar: calendar, weeklyGoalDays: 4)
+                XCTAssertEqual(progress.daysTrainedThisWeek, expected)
+                XCTAssertEqual(progress.weeklyProgress, CGFloat(expected) / 4)
+            }
+        }
+    }
+
 
     private var vm: StatisticsViewModel!
 

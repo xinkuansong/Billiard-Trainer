@@ -10,6 +10,12 @@ final class RenderQualityV62UITests: XCTestCase {
             entry.tap()
         }
         openRoom()
+        let off = app.buttons["关灯"]
+        let on = app.buttons["开灯"]
+        XCTAssertTrue(off.waitForExistence(timeout: 15))
+        if !off.isHittable { app.swipeUp() }
+        off.tap()
+        XCTAssertTrue(off.isSelected)
         let walnut = app.buttons["settings.roomStyle.walnut"]
         XCTAssertTrue(walnut.waitForExistence(timeout: 15))
         if !walnut.isHittable { app.swipeUp() }
@@ -17,6 +23,12 @@ final class RenderQualityV62UITests: XCTestCase {
         app.terminate(); app.launch(); openRoom()
         XCTAssertTrue(walnut.waitForExistence(timeout: 15))
         XCTAssertEqual(walnut.value as? String, "已选择")
+        XCTAssertTrue(off.isSelected)
+        let evening = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        evening.name = "room-main-light-off"; evening.lifetime = .keepAlways; add(evening)
+        if !on.isHittable { app.swipeUp() }
+        on.tap()
+        XCTAssertTrue(on.isSelected)
         let eastern = app.buttons["settings.roomStyle.eastern"]
         XCTAssertTrue(eastern.exists)
         if !eastern.isHittable { app.swipeUp() }
@@ -24,6 +36,7 @@ final class RenderQualityV62UITests: XCTestCase {
         app.terminate(); app.launch(); openRoom()
         XCTAssertTrue(eastern.waitForExistence(timeout: 15))
         XCTAssertEqual(eastern.value as? String, "已选择")
+        XCTAssertTrue(on.isSelected)
         let tournament = app.buttons["settings.roomStyle.tournament"]
         if !tournament.isHittable { app.swipeUp() }
         tournament.tap(); XCTAssertEqual(tournament.value as? String, "已选择")
@@ -43,18 +56,34 @@ final class RenderQualityV62UITests: XCTestCase {
 
     func testFrameRateSettings() throws {
         continueAfterFailure = false
-        let args = ["-v50.inMemoryStore", "-v53.authenticatedProfileFixture", "-deeplink.settings"]
+        let args = ["-v50.inMemoryStore", "-v53.authenticatedProfileFixture", "-deeplink.settings",
+                    "-v54.forceLight", "-renderFrameRate", "120"]
         let app = XCUIApplication.launchClean(extraArgs: args)
-        XCTAssertTrue(app.buttons["60 帧"].waitForExistence(timeout: 15))
-        for rate in ["30 帧", "120 帧", "60 帧"] {
-            app.buttons[rate].tap()
-            XCTAssertTrue(app.buttons[rate].isSelected)
+        let unavailable = app.buttons["120 帧"]
+        func checkSelection(_ name: String, screenshot: String) {
+            XCTAssertTrue(unavailable.waitForExistence(timeout: 15))
+            XCTAssertFalse(unavailable.isEnabled)
+            XCTAssertFalse(unavailable.isSelected)
+            XCTAssertTrue(app.buttons[name].isSelected)
+            let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            shot.name = screenshot
+            shot.lifetime = .keepAlways
+            add(shot)
         }
-        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-        shot.name = "frame-rate-settings"; shot.lifetime = .keepAlways; add(shot)
-        app.terminate(); app.launch()
-        XCTAssertTrue(app.buttons["60 帧"].waitForExistence(timeout: 15))
+        checkSelection("60 帧", screenshot: "frame-rate-upgrade-light")
+        app.buttons["30 帧"].tap()
+        XCTAssertTrue(app.buttons["30 帧"].isSelected)
+        unavailable.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertTrue(app.buttons["30 帧"].isSelected)
+        app.terminate()
+        app.launchArguments.removeAll { ["-v54.forceLight", "-renderFrameRate", "120"].contains($0) }
+        app.launchArguments.append("-v54.forceDark")
+        app.launch()
+        checkSelection("30 帧", screenshot: "frame-rate-settings-dark")
+        app.buttons["60 帧"].tap()
         XCTAssertTrue(app.buttons["60 帧"].isSelected)
+        app.terminate(); app.launch()
+        checkSelection("60 帧", screenshot: "frame-rate-settings")
     }
 
     func testReferenceShotSimulationPlayback() throws {

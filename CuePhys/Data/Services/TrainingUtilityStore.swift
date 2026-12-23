@@ -19,6 +19,27 @@ extension TrainingSession {
     }
 }
 
+/// Parse number-pad or pasted decimal digits without rewriting the user's text.
+/// Int still decides sign placement and overflow. Fractions, separators and
+/// non-decimal numerals (e.g. ①) must not be silently interpreted as a score.
+enum TrainingIntegerInput {
+    static func parse(_ text: String) -> Int? {
+        if text.utf8.allSatisfy({ $0 < 128 }) { return Int(text) }
+        var digits = ""
+        for scalar in text.unicodeScalars {
+            if scalar == "+" || scalar == "-" {
+                digits.unicodeScalars.append(scalar)
+            } else if scalar.properties.numericType == .decimal,
+                      let value = scalar.properties.numericValue {
+                digits.append(String(Int(value)))
+            } else {
+                return nil
+            }
+        }
+        return Int(digits)
+    }
+}
+
 @MainActor
 enum TrainingUtilityStore {
     enum Failure: LocalizedError {
@@ -86,6 +107,8 @@ enum TrainingUtilityStore {
         })
     }
 
+    struct ScoresChanged: Error {}
+
     /// Only the selected record's score fields change; frozen provenance is untouched.
     static func saveScores(context: ModelContext, session: TrainingSession, draft: TrainingDataDraft,
                            isPremium: Bool, save: @escaping @Sendable (ModelContext) throws -> Void = { try $0.save() }) async throws {
@@ -104,6 +127,7 @@ enum TrainingUtilityStore {
             guard HistoryAccessController.isAccessible(stored, isPremium: isPremium) else { throw Failure.historyLocked }
             let storedIDs = Set(stored.drillEntries.flatMap { $0.sets.map(\.id) })
             guard Set(draft.entries.flatMap { $0.sets.map(\.id) }) == storedIDs else { throw Failure.recordUnavailable }
+            guard draft.matchesOriginalScores(in: stored) else { throw ScoresChanged() }
             try draft.apply(to: stored)
             writer.insert(SyncPendingItem(entityType: SyncEntityType.trainingSession, entityId: id,
                 operation: SyncOperation.update, ownerKey: owner))

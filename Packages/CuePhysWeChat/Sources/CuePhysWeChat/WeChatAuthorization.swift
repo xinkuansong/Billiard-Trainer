@@ -138,9 +138,9 @@ public final class WeChatClient: NSObject, WXApiDelegate {
         active.continuation.resume(with: result)
     }
 
-    private enum Failure: LocalizedError {
+    public enum Failure: LocalizedError {
         case unavailable, notInstalled, busy, expired, denied
-        var errorDescription: String? {
+        public var errorDescription: String? {
             switch self {
             case .unavailable: return "微信登录暂不可用"
             case .notInstalled: return "请先安装微信，再回来授权"

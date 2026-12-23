@@ -1,5 +1,80 @@
 import Foundation
 
+/// Persist neither the translated message nor the raw response. The same failure can
+/// be shown on the initial survey, the profile page, or its birthday sheet.
+struct ProfileNotice: Equatable {
+    let title: CueLanguage.Key
+    let detail: CueLanguage.Key
+
+    init(_ title: CueLanguage.Key, _ detail: CueLanguage.Key) {
+        self.title = title
+        self.detail = detail
+    }
+
+    init?(_ title: CueLanguage.Key, error: Error) {
+        guard !Task.isCancelled else { return nil }
+        self.title = title
+        let fallback: CueLanguage.Key = title == .avatarReadFailed ? .avatarPhotoRetry : .profileRetry
+        switch error {
+        case is CancellationError, URLError.cancelled, CocoaError.userCancelled:
+            return nil
+        case URLError.notConnectedToInternet:
+            detail = .accountOffline
+        case URLError.timedOut:
+            detail = .accountTimeout
+        case is URLError, AppError.networkError:
+            detail = .accountConnectionFailed
+        case AppError.authRequired:
+            detail = .accountSignInAgain
+        case AppError.serverError(let status, _):
+            // A bare 401 or 403 does not establish session expiry or an age restriction.
+            switch status {
+            case 400 where title == .profileSaveFailed: detail = .profileCheckFields
+            case 400 where title == .avatarSaveFailed, 415 where title == .avatarSaveFailed: detail = .avatarInvalidImage
+            case 413 where title == .avatarSaveFailed: detail = .avatarTooLarge
+            case 408, 504: detail = .accountTimeout
+            case 500...599: detail = .accountServiceUnavailable
+            default: detail = fallback
+            }
+        default:
+            detail = fallback
+        }
+    }
+}
+
+extension PreferredSport {
+    func profileLabel(in language: CueLanguage) -> String {
+        switch self {
+        case .chinese8: language.text(.homeRunoutEight)
+        case .nineBall: language.text(.homeRunoutNine)
+        case .zhuifen: language.text(.profileZhuifen)
+        case .both: language.text(.profileBoth)
+        case .other: language.text(.profileOther)
+        }
+    }
+}
+
+extension YearsPlaying {
+    func profileLabel(in language: CueLanguage) -> String {
+        switch self {
+        case .lessThan1: language.text(.profileFirstYear)
+        case .oneToThree: language.text(.profileOneToThree)
+        case .threeToFive: language.text(.profileThreeToFive)
+        case .fivePlus: language.text(.profileFivePlus)
+        }
+    }
+}
+
+extension ProfileGender {
+    func profileLabel(in language: CueLanguage) -> String {
+        switch self {
+        case .male: language.text(.profileMale)
+        case .female: language.text(.profileFemale)
+        case .unspecified: language.text(.profilePrivate)
+        }
+    }
+}
+
 protocol UserProfileBackend: Sendable {
     func updateProfile(_ update: UserProfileUpdate) async throws -> UserDTO
 }
@@ -18,9 +93,12 @@ final class OwnerProfileStore: ObservableObject {
     @Published private(set) var birthDate: String?
     @Published private(set) var weeklyGoalDays: Int
     @Published private(set) var isSaving = false
-    @Published var errorMessage: String?
+    @Published var notice: ProfileNotice?
+    // Compatibility for existing callers. Views resolve both keys in their current language.
+    var errorMessage: String? { notice.map { CueLanguage.simplified.text($0.detail) } }
 
     let ownerKey: String
+    private var guestNickname: String?
     private let defaults: UserDefaults
     private let backend: any UserProfileBackend
     private static let persistedFields = [
@@ -36,7 +114,11 @@ final class OwnerProfileStore: ObservableObject {
         self.ownerKey = ownerKey
         self.defaults = defaults
         self.backend = backend
-        displayName = defaults.string(forKey: Self.key(ownerKey, "displayName")) ?? AppMetadata.defaultUserName
+        // An absent guest field is a localized placeholder, never a nickname.
+        // Treat already stored names as personal, even when equal to the default.
+        let savedName = defaults.string(forKey: Self.key(ownerKey, "displayName"))?.nilIfBlank
+        guestNickname = OwnerKey.isAccount(ownerKey) ? nil : savedName
+        displayName = savedName ?? AppMetadata.defaultUserName
         preferredSport = PreferredSport(rawValue:
             defaults.string(forKey: Self.key(ownerKey, "preferredSport")) ?? "") ?? .chinese8
         skillLevel = SkillLevel(rawValue:
@@ -49,7 +131,29 @@ final class OwnerProfileStore: ObservableObject {
         weeklyGoalDays = (1...7).contains(days) ? days : 3
     }
 
-    var personalInfoSummary: String { "\(preferredSport.displayName) · 球龄 \(yearsPlaying.displayName)" }
+    // A fallback game or duration is not an answer to a skipped guest question.
+    var selectedSport: PreferredSport? {
+        if OwnerKey.isAccount(ownerKey) { return preferredSport }
+        return defaults.string(forKey: Self.key(ownerKey, "preferredSport")).flatMap(PreferredSport.init(rawValue:))
+    }
+
+    var selectedYears: YearsPlaying? {
+        if OwnerKey.isAccount(ownerKey) { return yearsPlaying }
+        return defaults.string(forKey: Self.key(ownerKey, "yearsPlaying")).flatMap(YearsPlaying.init(rawValue:))
+    }
+
+    var personalInfoSummary: String? { personalInfoSummary(in: .simplified) }
+    func personalInfoSummary(in language: CueLanguage) -> String? {
+        guard let sport = selectedSport else {
+            guard let years = selectedYears else { return nil }
+            let label = years.profileLabel(in: language)
+            return language == .english ? label : language.text(.profileYears) + " " + label
+        }
+        guard let years = selectedYears else { return sport.profileLabel(in: language) }
+        return language.text(.profileSummary)
+            .replacingOccurrences(of: "{sport}", with: sport.profileLabel(in: language))
+            .replacingOccurrences(of: "{years}", with: years.profileLabel(in: language))
+    }
     var goalSummary: String { "每周 \(weeklyGoalDays) 天" }
 
     /// First-use submission only fills explicitly selected, absent guest fields. It never
@@ -59,16 +163,16 @@ final class OwnerProfileStore: ObservableObject {
         let preferences = preferences ?? .shared
         guard !authState.isLoading, !authState.isLoggedIn,
               ownerKey == DeviceGuestIdentity.ownerKey(in: defaults) else {
-            errorMessage = "当前资料已变化，请进入个人信息查看"
+            notice = ProfileNotice(.profileSaveFailed, .profileChanged)
             return false
         }
         let name = draft.displayName.trimmingCharacters(in: .whitespacesAndNewlines)
         guard name.count <= 20 else {
-            errorMessage = "昵称最多 20 个字符"
+            notice = ProfileNotice(.profileSaveFailed, .profileNameTooLong)
             return false
         }
         if let date = draft.birthDate, ProfileBirthday.date(date) == nil {
-            errorMessage = "请选择有效生日"
+            notice = ProfileNotice(.profileSaveFailed, .profileInvalidBirthday)
             return false
         }
         func fill(_ field: String, value: String?, apply: () -> Void) {
@@ -76,7 +180,7 @@ final class OwnerProfileStore: ObservableObject {
             defaults.set(value, forKey: Self.key(ownerKey, field))
             apply()
         }
-        fill("displayName", value: name.isEmpty ? nil : name) { displayName = name }
+        fill("displayName", value: name.isEmpty ? nil : name) { guestNickname = name; displayName = name }
         fill("preferredSport", value: draft.preferredSport?.rawValue) {
             preferredSport = draft.preferredSport!
             preferences.synchronizeDefaultGame(with: preferredSport)
@@ -90,8 +194,25 @@ final class OwnerProfileStore: ObservableObject {
         } else if let band = draft.ageBand, authState.canImportGuestData, !authState.localTrainingOnly {
             GuestAgeAnswer.save(band, in: defaults)
         }
-        errorMessage = nil
+        notice = nil
         return true
+    }
+
+    static func shortID(_ user: AppUser?) -> String {
+        user.map { String($0.id.prefix(7)) } ?? "—"
+    }
+
+    // Account caches can contain a generated default. Only the matching account
+    // can distinguish a missing nickname from a user who actually chose that text.
+    func nickname(for user: AppUser?) -> String? {
+        guard OwnerKey.isAccount(ownerKey) else { return guestNickname }
+        guard let user, OwnerKey.account(user.id) == ownerKey else { return nil }
+        return user.displayName?.nilIfBlank
+    }
+
+    func presentedName(for user: AppUser?, in language: CueLanguage) -> String {
+        nickname(for: user) ?? language.text(.profileUnnamedAccount)
+            .replacingOccurrences(of: "{app}", with: AppMetadata.displayName)
     }
 
     func load(from user: AppUser?) {
@@ -112,13 +233,13 @@ final class OwnerProfileStore: ObservableObject {
         // Validate before issuing the request so 21–40 character names cannot appear
         // accepted locally and then fail only after the server round trip.
         guard (1...20).contains(trimmed.count) else {
-            errorMessage = "昵称需为 1–20 个字符"
+            notice = ProfileNotice(.profileSaveFailed, .profileNameLength)
             return false
         }
         return await save(
             update: UserProfileUpdate(displayName: trimmed),
             authState: authState,
-            guestMutation: { self.displayName = trimmed }
+            guestMutation: { self.guestNickname = trimmed; self.displayName = trimmed }
         )
     }
 
@@ -153,13 +274,14 @@ final class OwnerProfileStore: ObservableObject {
         }
     }
 
-    func setWeeklyGoalDays(_ value: Int, authState: AuthState) async {
-        guard !isSaving, (1...7).contains(value) else { return }
+    /// The goal screen owns this result. A late failure must not appear in Personal Info.
+    func setWeeklyGoalDays(_ value: Int, authState: AuthState) async -> ProfileNotice? {
+        guard !isSaving, (1...7).contains(value) else { return nil }
         let old = weeklyGoalDays
         weeklyGoalDays = value
-        if !(await save(update: UserProfileUpdate(weeklyGoalDays: value), authState: authState)) {
-            weeklyGoalDays = old
-        }
+        let result = await persist(update: UserProfileUpdate(weeklyGoalDays: value), authState: authState)
+        if !result.saved { weeklyGoalDays = old }
+        return result.failure.map { ProfileNotice(.saveFailed, $0.detail) }
     }
 
     func setGender(_ value: ProfileGender, authState: AuthState) async -> Bool {
@@ -169,13 +291,13 @@ final class OwnerProfileStore: ObservableObject {
 
     func setBirthDate(_ value: String?, authState: AuthState) async -> Bool {
         if let value, ProfileBirthday.date(value) == nil {
-            errorMessage = "请选择有效生日"; return false
+            notice = ProfileNotice(.profileSaveFailed, .profileInvalidBirthday); return false
         }
         if AuthState.requiresLocalTraining(birthday: value) {
             authState.keepGuestDataLocal()
             if authState.hasLocalAccount {
-                authState.chooseLocalTrainingForAge()
-                errorMessage = AuthState.localTrainingMessage
+                authState.chooseLocalTrainingForAge(underageBirthday: true)
+                notice = ProfileNotice(.profileSaveFailed, .loginAgeLocal)
                 return false
             }
         }
@@ -188,15 +310,22 @@ final class OwnerProfileStore: ObservableObject {
                       authState: AuthState,
                       guestMutation: (() -> Void)? = nil) async -> Bool {
         guard !isSaving else { return false }
-        errorMessage = nil
+        notice = nil
+        let result = await persist(update: update, authState: authState, guestMutation: guestMutation)
+        if let failure = result.failure { notice = failure }
+        return result.saved
+    }
+
+    private func persist(update: UserProfileUpdate, authState: AuthState,
+                         guestMutation: (() -> Void)? = nil) async -> (saved: Bool, failure: ProfileNotice?) {
         if !authState.isLoggedIn {
             guestMutation?()
             if var guest = authState.currentUser {
-                guest.displayName = displayName
+                guest.displayName = guestNickname
                 authState.replaceGuestUser(guest)
             }
-            persistAll()
-            return true
+            persistAll(guestUpdate: update)
+            return (true, nil)
         }
 
         isSaving = true
@@ -206,25 +335,30 @@ final class OwnerProfileStore: ObservableObject {
             guard authState.isLoggedIn,
                   authState.currentUser?.id == user.id,
                   OwnerKey.account(user.id) == ownerKey else {
-                errorMessage = "账号已切换，本次修改未应用"
-                return false
+                return (false, ProfileNotice(.profileSaveFailed, .profileAccountChanged))
             }
             authState.replaceAuthenticatedUser(user)
             load(from: user)
-            return true
+            return (true, nil)
         } catch {
-            errorMessage = error.localizedDescription
-            return false
+            return (false, ProfileNotice(.profileSaveFailed, error: error))
         }
     }
 
-    private func persistAll() {
+    private func persistAll(guestUpdate: UserProfileUpdate? = nil) {
         defaults.set(gender.rawValue, forKey: Self.key(ownerKey, "gender"))
         defaults.set(birthDate, forKey: Self.key(ownerKey, "birthDate"))
-        defaults.set(displayName, forKey: Self.key(ownerKey, "displayName"))
-        defaults.set(preferredSport.rawValue, forKey: Self.key(ownerKey, "preferredSport"))
+        if OwnerKey.isAccount(ownerKey) || guestNickname != nil {
+            defaults.set(displayName, forKey: Self.key(ownerKey, "displayName"))
+        }
+        // Guest profile import reads these keys. Saving an unrelated field must not create them.
+        if OwnerKey.isAccount(ownerKey) || guestUpdate?.preferredSport != nil {
+            defaults.set(preferredSport.rawValue, forKey: Self.key(ownerKey, "preferredSport"))
+        }
         defaults.set(skillLevel.rawValue, forKey: Self.key(ownerKey, "skillLevel"))
-        defaults.set(yearsPlaying.rawValue, forKey: Self.key(ownerKey, "yearsPlaying"))
+        if OwnerKey.isAccount(ownerKey) || guestUpdate?.yearsPlaying != nil {
+            defaults.set(yearsPlaying.rawValue, forKey: Self.key(ownerKey, "yearsPlaying"))
+        }
         defaults.set(weeklyGoalDays, forKey: Self.key(ownerKey, "weeklyGoalDays"))
     }
 

@@ -11,6 +11,24 @@ extension EnvironmentValues {
     }
 }
 
+extension View {
+    /// A tab with a hidden title supplies no parent name. Keep UIKit's own
+    /// pop action and localize only the generic back item on its first push.
+    @ViewBuilder
+    func cueBackFromUntitledTab(_ language: CueLanguage, enabled: Bool = true) -> some View {
+        #if DEBUG
+        background {
+            if enabled && language != .simplified {
+                CueLocalizedBackItem(label: language.text(.back))
+                    .frame(width: 0, height: 0)
+            }
+        }
+        #else
+        self
+        #endif
+    }
+}
+
 #if DEBUG
 struct CueLanguageEnvironment: ViewModifier {
     @Environment(AppRouter.self) private var router

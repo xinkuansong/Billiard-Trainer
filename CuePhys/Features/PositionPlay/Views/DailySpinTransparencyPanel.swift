@@ -3,6 +3,7 @@ import SwiftUI
 /// Daily HUD only: keep the 252pt reference card while content still fits.
 /// Large text gets its own row; short windows scroll the reading area, never the table.
 struct DailySpinTransparencyPanel: View {
+    @Environment(\.cueLanguage) private var language
     @Binding var transparency: Double
     var availableSize: CGSize
     var onClose: () -> Void
@@ -92,7 +93,7 @@ struct DailySpinTransparencyPanel: View {
     }
 
     private var title: some View {
-        Text("打点盘透明度").font(.subheadline.weight(.semibold))
+        Text(language.text(.tableOpacity)).font(.subheadline.weight(.semibold))
             .accessibilityIdentifier("dailyClearance.spinTransparencyTitle")
     }
 
@@ -113,21 +114,21 @@ struct DailySpinTransparencyPanel: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(BTHUDPressStyle())
-        .accessibilityLabel("完成透明度设置")
+        .accessibilityLabel(language.text(.tableFinishTransparency))
         .accessibilityIdentifier("dailyClearance.spinTransparencyDone")
     }
 
     private var sliderAndLabels: some View {
         VStack(spacing: 0) {
-            Slider(value: $transparency, in: 0...1) { Text("打点盘透明度") }
+            Slider(value: $transparency, in: 0...1) { Text(language.text(.tableOpacity)) }
                 .tint(.white)
                 .accessibilityValue("\(Int((transparency * 100).rounded()))%")
                 .accessibilityIdentifier("dailyClearance.spinTransparencySlider")
             HStack {
-                Text("不透明")
+                Text(language.text(.tableOpaque))
                     .accessibilityIdentifier("dailyClearance.spinTransparencyOpaqueLabel")
                 Spacer(minLength: 0)
-                Text("全透明")
+                Text(language.text(.tableTransparent))
                     .accessibilityIdentifier("dailyClearance.spinTransparencyTransparentLabel")
             }
             .font(.caption)

@@ -6,6 +6,7 @@ import SwiftData
 private struct DrillSettingsTarget: Identifiable {
     let id: UUID
     let index: Int
+    let drillID: String
     let name: String
     /// 遍数倍数（唯一可调项，v34 R9：完整剂量 × N）。
     let rounds: Int
@@ -19,9 +20,10 @@ private struct DrillSettingsTarget: Identifiable {
 struct CustomPlanBuilderView: View {
     @StateObject private var viewModel: CustomPlanBuilderViewModel
     @Environment(AppRouter.self) private var router
+    @Environment(\.cueLanguage) private var language
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var trainingWriteAction = TrainingForegroundAction()
     @State private var drillSettingsTarget: DrillSettingsTarget?
 
@@ -30,19 +32,28 @@ struct CustomPlanBuilderView: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: Spacing.xxl) {
+        // A single list lets multiline names and quantities set each row's height.
+        List {
+            Section {
                 planInfoCard
-                drillListSection
-                addDrillButton
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.btBGSecondary)
             }
-            .padding(.horizontal, Spacing.lg)
-            .padding(.vertical, Spacing.md)
-            .padding(.bottom, Spacing.xxxxl)
+            drillListSection
+            Section {
+                addDrillButton
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.btBGSecondary)
+            }
         }
+        .listStyle(.insetGrouped)
+        .environment(\.editMode, .constant(.active))
+        .scrollContentBackground(.hidden)
         .background(.btBG)
-        .navigationTitle(viewModel.isEditing ? "编辑模版" : "新建模版")
+        .animation(BTMotion.springPanel, value: viewModel.drillItems.count)
+        .navigationTitle(language.text(viewModel.isEditing ? .templateEdit : .homeNewTemplate))
         .navigationBarTitleDisplayMode(.inline)
+        .cueBackFromUntitledTab(language)
         .toolbar(.hidden, for: .tabBar)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
@@ -63,10 +74,11 @@ struct CustomPlanBuilderView: View {
                     }
                 }
             )
+            .modifier(TemplateIssueAlert(error: $viewModel.saveError, active: viewModel.showDrillPicker))
         }
         .sheet(item: $drillSettingsTarget) { target in
             DrillSettingsSheet(
-                drillName: target.name,
+                drillName: CueDrillText.currentName(id: target.drillID, original: target.name, language: language),
                 initialRounds: target.rounds,
                 groups: target.groups,
                 unitLabel: target.unitLabel,
@@ -82,16 +94,7 @@ struct CustomPlanBuilderView: View {
                 }
             )
         }
-        .alert("保存失败", isPresented: Binding(
-            get: { viewModel.saveError != nil },
-            set: { if !$0 { viewModel.saveError = nil } }
-        )) {
-            Button("确定", role: .cancel) {}
-        } message: {
-            if let error = viewModel.saveError {
-                Text(error)
-            }
-        }
+        .modifier(TemplateIssueAlert(error: $viewModel.saveError, active: !viewModel.showDrillPicker))
         .task {
             viewModel.loadExistingPlan(context: modelContext)
         }
@@ -111,14 +114,16 @@ struct CustomPlanBuilderView: View {
             }
 
             VStack(alignment: .leading, spacing: Spacing.xs) {
-                TextField("我的模版", text: $viewModel.name)
-                    .font(.btHeadline)
+                TextField(language.text(.templatePlaceholder), text: $viewModel.name)
+                    .font(.headline)
                     .foregroundStyle(.btText)
+                    .accessibilityLabel(language.text(.libraryTemplateName))
                     .accessibilityIdentifier("customPlanNameField")
 
-                Text("\(viewModel.totalSetsCount) 组  \(viewModel.drillItems.count) 动作")
-                    .font(.btFootnote)
+                Text("\(language.sets(viewModel.totalSetsCount)) · \(language.countText(viewModel.drillItems.count == 1 ? .homeChooseDrill : .homeChooseDrills, viewModel.drillItems.count))")
+                    .font(.footnote)
                     .foregroundStyle(.btTextSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(Spacing.lg)
@@ -129,83 +134,91 @@ struct CustomPlanBuilderView: View {
     // MARK: - Drill List Section
 
     private var drillListSection: some View {
-        VStack(alignment: .leading, spacing: Spacing.sm) {
-            Text("训练项目")
-                .font(.btCaption)
-                .foregroundStyle(.btTextSecondary)
-                .textCase(.uppercase)
-                .tracking(1)
-                .padding(.horizontal, Spacing.xs)
-
+        Section {
             if viewModel.drillItems.isEmpty {
                 emptyDrillsPlaceholder
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.btBGSecondary)
             } else {
-                List {
-                    ForEach(Array(viewModel.drillItems.enumerated()), id: \.element.id) { index, item in
-                        drillRow(item: item, index: index)
-                            .listRowInsets(EdgeInsets())
-                            .listRowSeparator(.hidden)
-                            .listRowBackground(Color.btBGSecondary)
-                    }
-                    .onMove { source, destination in
-                        viewModel.moveDrills(from: source, to: destination)
-                    }
+                ForEach(Array(viewModel.drillItems.enumerated()), id: \.element.id) { index, item in
+                    drillRow(item: item, index: index)
+                        .listRowInsets(EdgeInsets(top: Spacing.sm, leading: Spacing.lg,
+                                                bottom: Spacing.sm, trailing: Spacing.sm))
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.btBGSecondary)
                 }
-                .listStyle(.plain)
-                .environment(\.editMode, .constant(.active))
-                .scrollDisabled(true)
-                .frame(height: CGFloat(viewModel.drillItems.count) * 80)
-                .animation(BTMotion.springPanel, value: viewModel.drillItems.count)
-                .clipShape(RoundedRectangle(cornerRadius: BTRadius.md))
+                .onMove { source, destination in
+                    viewModel.moveDrills(from: source, to: destination)
+                }
             }
+        } header: {
+            Text(language.text(.summaryDrills))
+                .font(.caption)
+                .foregroundStyle(.btTextSecondary)
         }
     }
 
     private func drillRow(item: CustomDrillItem, index: Int) -> some View {
-        HStack(spacing: Spacing.lg) {
-            BTDrillListThumbnail(drillId: item.drillId)
-
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text(item.nameZh)
-                    .font(.btHeadline)
-                    .foregroundStyle(.btText)
-                    .lineLimit(1)
-
-                Text(item.volumeText)
-                    .font(.btFootnote)
-                    .foregroundStyle(.btTextSecondary)
-            }
-
-            Spacer()
-
-            Button {
-                drillSettingsTarget = DrillSettingsTarget(
-                    id: item.id,
-                    index: index,
-                    name: item.nameZh,
-                    rounds: item.rounds,
-                    groups: item.groups,
-                    unitLabel: item.unitLabel
-                )
-            } label: {
-                Image(systemName: BTIcon.menuCircle)
-                    .font(.btBody)
-                    .foregroundStyle(.btTextSecondary)
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(BTPressableStyle.capsule)
+        let name = CueDrillText.currentName(id: item.drillId, original: item.nameZh, language: language)
+        let details = VStack(alignment: .leading, spacing: Spacing.xs) {
+            Text(name)
+                .font(.headline)
+                .foregroundStyle(.btText)
+            Text(item.resolved.volumeText(unitLabel: item.unitLabel, language: language))
+                .font(.footnote)
+                .foregroundStyle(.btTextSecondary)
         }
-        .padding(.horizontal, Spacing.lg)
-        .padding(.vertical, Spacing.sm)
+        .lineLimit(nil)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+
+        let settings = Button {
+            drillSettingsTarget = DrillSettingsTarget(
+                id: item.id,
+                index: index,
+                drillID: item.drillId,
+                name: item.nameZh,
+                rounds: item.rounds,
+                groups: item.groups,
+                unitLabel: item.unitLabel
+            )
+        } label: {
+            Image(systemName: BTIcon.menuCircle)
+                .font(.btBody)
+                .foregroundStyle(.btTextSecondary)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(BTPressableStyle.capsule)
+        .accessibilityLabel(language.text(.templateSettingsFor).replacingOccurrences(of: "{title}", with: name))
+        .accessibilityIdentifier("customPlan.settings.\(item.drillId)")
+
+        return Group {
+            if typeSize >= .xxLarge {
+                VStack(alignment: .leading, spacing: Spacing.sm) {
+                    HStack {
+                        BTDrillListThumbnail(drillId: item.drillId)
+                        Spacer()
+                        settings
+                    }
+                    details
+                }
+            } else {
+                HStack(spacing: Spacing.sm) {
+                    BTDrillListThumbnail(drillId: item.drillId)
+                    details
+                    settings
+                }
+            }
+        }
     }
 
     private var emptyDrillsPlaceholder: some View {
         // F-PL-14: reuse BTEmptyState; keep「添加训练项目」as separate section CTA below.
         BTEmptyState(
             icon: BTIcon.emptyDoc,
-            title: "还没有添加训练项目",
-            subtitle: "点击下方按钮从动作库选择"
+            title: language.text(.homeTemplateEmpty),
+            subtitle: language.text(.templateEmptyHint)
         )
         .padding(.vertical, Spacing.md)
         .frame(maxWidth: .infinity)
@@ -224,8 +237,9 @@ struct CustomPlanBuilderView: View {
                     .font(.btTitle2)
                     .fontWeight(.regular)
                     .foregroundStyle(.btPrimary)
-                Text("添加训练项目")
-                    .font(.btBody)
+                Text(language.text(.templateAddDrill))
+                    .font(.body)
+                    .fixedSize(horizontal: false, vertical: true)
                     .foregroundStyle(.btPrimary)
             }
             .frame(maxWidth: .infinity)
@@ -234,6 +248,7 @@ struct CustomPlanBuilderView: View {
             .clipShape(RoundedRectangle(cornerRadius: BTRadius.md))
         }
         .buttonStyle(BTPressableStyle.row)
+        .accessibilityIdentifier("customPlan.addDrill")
     }
 
     // MARK: - Save Menu
@@ -243,18 +258,21 @@ struct CustomPlanBuilderView: View {
             Button {
                 saveOnly()
             } label: {
-                Label("仅保存", systemImage: "square.and.arrow.down")
+                Label(language.text(.templateSaveOnly), systemImage: "square.and.arrow.down")
             }
+            .accessibilityIdentifier("customPlan.saveOnly")
 
             Button {
                 saveAndAddToToday()
             } label: {
-                Label("保存并加入今日安排", systemImage: "plus.circle")
+                Label(language.text(.templateSaveToday), systemImage: "plus.circle")
             }
+            .accessibilityIdentifier("customPlan.saveToday")
         } label: {
-            Text("保存")
+            Text(language.text(.summarySave))
                 .fontWeight(.semibold)
         }
+        .accessibilityIdentifier("customPlan.save")
         .disabled(!viewModel.canSave || trainingWriteAction.isPending)
     }
 
@@ -271,16 +289,19 @@ struct CustomPlanBuilderView: View {
             trainingWriteAction.submit(context: modelContext, ownerKey: CurrentOwnerContext.shared.ownerKey) { saveAndAddToToday() }
             return
         }
-        guard let planId = viewModel.save(context: modelContext) else { return }
+        guard let planId = viewModel.saveForScheduling(context: modelContext) else { return }
         do {
             let descriptor = FetchDescriptor<CustomPlan>(predicate: #Predicate { $0.id == planId })
-            guard let plan = try modelContext.fetch(descriptor).first else { return }
+            guard let plan = try modelContext.fetch(descriptor).first else {
+                viewModel.saveError = .addToToday(nil)
+                return
+            }
             _ = try TodayTrainingScheduleService(context: modelContext).addTemplate(plan)
             router.trainingPath = NavigationPath()
             dismiss()
         } catch {
             if viewModel.saveError == nil {
-                viewModel.saveError = "保存失败，请确认设备存储空间充足后重试"
+                viewModel.saveError = .addToToday(error as? ProContentAccess.Failure)
             }
         }
     }
@@ -298,6 +319,7 @@ private struct DrillSettingsSheet: View {
     let unitLabel: String
     let onSave: (Int) -> Void
     let onDelete: () -> Void
+    @Environment(\.cueLanguage) private var language
     @Environment(\.dismiss) private var dismiss
 
     init(drillName: String, initialRounds: Int, groups: [ResolvedDose.Group], unitLabel: String,
@@ -319,47 +341,53 @@ private struct DrillSettingsSheet: View {
     /// 总球数 = 完整剂量 × 遍数。
     private var totalBalls: Int { ballsPerPass * rounds }
 
+    private var unitLabels: (perSet: CueLanguage.Key, total: CueLanguage.Key) {
+        switch unitLabel {
+        case "次": return (.templateAttemptsPerSet, .templateTotalAttempts)
+        case "局": return (.templateRacksPerSet, .templateTotalRacks)
+        default: return (.templateShotsPerSet, .templateTotalShots)
+        }
+    }
+
+    private var perSetLabel: String {
+        let unit = language.text(unitLabels.perSet)
+        guard groups.count > 1 else { return unit }
+        return language.text(.templateByLayout).replacingOccurrences(of: "{unit}", with: unit)
+    }
+
     var body: some View {
         NavigationStack {
             List {
-                Section("训练设置") {
-                    Stepper(value: $rounds, in: 1...20) {
-                        HStack {
-                            Text("遍数")
-                                .font(.btBody)
-                                .foregroundStyle(.btText)
-                            Spacer()
-                            Text("×\(rounds)")
-                                .font(.btBodyMedium)
-                                .foregroundStyle(.btPrimary)
-                        }
-                    }
-
-                    HStack {
-                        Text(groups.count > 1 ? "每轮球数（逐球形）" : "每轮球数")
-                            .font(.btBody)
-                            .foregroundStyle(.btText)
-                        Spacer()
-                        Text(ballsPerRound.map(String.init).joined(separator: " / "))
-                            .font(.btBodyMedium)
-                            .foregroundStyle(.btTextSecondary)
-                    }
-
-                    HStack {
-                        Text("总\(unitLabel)数")
-                            .font(.btBody)
-                            .foregroundStyle(.btText)
-                        Spacer()
-                        Text("\(totalBalls)")
-                            .font(.btBodyMedium)
-                            .foregroundStyle(.btTextSecondary)
-                    }
-                }
-
                 Section {
-                    Text("完整剂量由动作内容决定；此处只调遍数（总球数 = 完整剂量 × 遍数）。")
-                        .font(.btFootnote)
-                        .foregroundStyle(.btTextTertiary)
+                    HStack(spacing: Spacing.sm) {
+                        // The native control combines its label's descendants on iOS 26.
+                        // Keep the visual amount separate so it is not announced twice.
+                        doseRow(language.text(.templatePasses), value: "×\(rounds)", highlight: true)
+                            .accessibilityHidden(true)
+                        Stepper(language.text(.templatePasses), value: $rounds, in: 1...20)
+                            .labelsHidden()
+                            .fixedSize()
+                            .accessibilityValue(String(rounds))
+                            .accessibilityIdentifier("customPlan.rounds")
+                    }
+
+                    doseRow(perSetLabel, value: ballsPerRound.map(String.init).joined(separator: " / "))
+                        .accessibilityElement(children: .combine)
+                    doseRow(language.text(unitLabels.total), value: String(totalBalls))
+                        .accessibilityElement(children: .combine)
+                } header: {
+                    Text(drillName)
+                        .font(.headline)
+                        .foregroundStyle(.btText)
+                        .textCase(nil)
+                        .lineLimit(nil)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
+                } footer: {
+                    Text(language.text(.templatePassHint))
+                        .font(.footnote)
+                        .foregroundStyle(.btTextSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
 
                 Section {
@@ -367,25 +395,103 @@ private struct DrillSettingsSheet: View {
                         onDelete()
                         dismiss()
                     } label: {
-                        Label("移除此训练", systemImage: "trash")
+                        Label(language.text(.templateRemove), systemImage: "trash")
                     }
+                    .accessibilityIdentifier("customPlan.remove")
                 }
             }
-            .navigationTitle(drillName)
+            .navigationTitle(language.text(.templateSettings))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("完成") {
+                    Button(language.text(.summaryDone)) {
                         onSave(rounds)
                         dismiss()
                     }
                     .fontWeight(.semibold)
+                    .accessibilityIdentifier("customPlan.done")
                 }
             }
         }
         // F-OV-01: form/settings sheet — medium (+ large) + drag indicator.
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
+    }
+
+    private func doseRow(_ label: String, value: String, highlight: Bool = false) -> some View {
+        let title = Text(label).foregroundStyle(.btText)
+        let amount = Text(value)
+            .font(.body.weight(.medium))
+            .foregroundStyle(highlight ? Color.btPrimary : Color.btTextSecondary)
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: Spacing.sm) {
+                title.fixedSize()
+                Spacer(minLength: 0)
+                amount.fixedSize()
+            }
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                title
+                amount
+            }
+            .lineLimit(nil)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+// MARK: - Display-only quantities and failures
+
+extension ResolvedDose {
+    func volumeText(unitLabel: String, language: CueLanguage) -> String {
+        // The one-layout form is already numeric. Preserve sequence vs repetition factor order.
+        guard language != .simplified, groups.count > 1 else { return volumeText(unitLabel: unitLabel) }
+        let count = totalBalls
+        let total: String
+        switch unitLabel {
+        case "球": total = language.shots(count)
+        case "次": total = language.countText(count == 1 ? .homeAttemptOne : .homeAttemptMany, count)
+        case "局": total = language.countText(count == 1 ? .homeRackOne : .homeRackMany, count)
+        default: return volumeText(unitLabel: unitLabel)
+        }
+        return "\(language.countText(.planDetailLayouts, groups.count)) · \(total)"
+    }
+}
+
+private struct TemplateIssueAlert: ViewModifier {
+    @Binding var error: CustomPlanBuilderViewModel.SaveIssue?
+    let active: Bool
+    @Environment(\.cueLanguage) private var language
+
+    func body(content: Content) -> some View {
+        content.alert(language.text(titleKey), isPresented: Binding(
+            get: { active && error != nil },
+            set: { if active && !$0 { error = nil } }
+        )) {
+            Button(language.text(.acknowledge), role: .cancel) {}
+        } message: {
+            if let error {
+                Text(language.text(messageKey(for: error)))
+            }
+        }
+    }
+
+    private var titleKey: CueLanguage.Key {
+        switch error {
+        case .addDrill: return .templateAddFailed
+        case .addToToday: return .templateScheduledFailed
+        default: return .saveFailed
+        }
+    }
+
+    private func messageKey(for error: CustomPlanBuilderViewModel.SaveIssue) -> CueLanguage.Key {
+        switch error {
+        case .ownerChanged: return .templateOwnerChanged
+        case .incomplete: return .templateIncomplete
+        case .storage: return .templateStorage
+        case .addDrill(let failure), .access(let failure), .addToToday(.some(let failure)):
+            return failure.messageKey
+        case .addToToday(nil): return .templateRetryToday
+        }
     }
 }
 

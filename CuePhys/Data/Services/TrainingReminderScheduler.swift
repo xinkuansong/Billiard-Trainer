@@ -128,7 +128,20 @@ final class TrainingReminderScheduler {
     enum EnableResult: Equatable {
         case scheduled
         case permissionDenied
-        case failed(String)
+        case failed(CueLanguage.Key)
+
+        // Keep a pending alert in sync with the screen without rescheduling or prompting.
+        func message(in language: CueLanguage) -> String? {
+            switch self {
+            case .scheduled:
+                return nil
+            case .permissionDenied:
+                return language.text(.goalReminderAllow)
+                    .replacingOccurrences(of: "{app}", with: AppMetadata.displayName)
+            case .failed(let key):
+                return language.text(key)
+            }
+        }
     }
 
     static let shared = TrainingReminderScheduler()
@@ -151,22 +164,22 @@ final class TrainingReminderScheduler {
     }
 
     func enable(at date: Date, calendar: Calendar = .current, weekdays: Set<Int> = Set(1...7)) async -> EnableResult {
-        guard !updating else { return .failed(language().text(.reminderBusy)) }
+        guard !updating else { return .failed(.reminderBusy) }
         guard !weekdays.isEmpty, weekdays.isSubset(of: Set(1...7)) else {
-            return .failed(language().text(.reminderDayRequired))
+            return .failed(.reminderDayRequired)
         }
         updating = true
         defer { finishUpdate() }
         let result = await schedule(at: date, calendar: calendar, weekdays: weekdays, mayPrompt: true)
         // The caller persists the new preferences after this method returns.
         if result == .scheduled || preferences.reminderEnabled { await applyPendingLanguage() }
-        return cancelled ? .failed(language().text(.reminderSaveFailed)) : result
+        return cancelled ? .failed(.reminderSaveFailed) : result
     }
 
     private func schedule(at date: Date, calendar: Calendar, weekdays: Set<Int>, mayPrompt: Bool) async -> EnableResult {
         do {
             let status = await center.authorization()
-            guard !cancelled else { return .failed(language().text(.reminderSaveFailed)) }
+            guard !cancelled else { return .failed(.reminderSaveFailed) }
             let allowed: Bool
             switch status {
             case .allowed:
@@ -182,9 +195,9 @@ final class TrainingReminderScheduler {
             return .scheduled
         } catch SystemTrainingReminderCenter.Failure.restorationFailed {
             preferences.persistReminder(enabled: false)
-            return .failed(language().text(.reminderRestoreFailed))
+            return .failed(.reminderRestoreFailed)
         } catch {
-            return .failed(language().text(.reminderSaveFailed))
+            return .failed(.reminderSaveFailed)
         }
     }
 

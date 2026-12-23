@@ -39,6 +39,8 @@ extension Color {
     static let btBGQuaternary   = Color("btBGQuaternary")
     static let btText           = Color("btText")
     static let btTextSecondary  = Color("btTextSecondary")
+    /// Small explanatory copy on opaque list and grouped backgrounds.
+    static let btTextAnnotation = Color.btText.opacity(0.72)
     static let btTextTertiary   = Color("btTextTertiary")
     static let btSeparator      = Color("btSeparator")
     static let btTableFelt      = Color("btTableFelt")
@@ -91,6 +93,7 @@ extension ShapeStyle where Self == Color {
     static var btBGQuaternary:  Color { Color("btBGQuaternary") }
     static var btText:          Color { Color("btText") }
     static var btTextSecondary: Color { Color("btTextSecondary") }
+    static var btTextAnnotation: Color { Color.btTextAnnotation }
     static var btTextTertiary:  Color { Color("btTextTertiary") }
     static var btSeparator:     Color { Color("btSeparator") }
     static var btTableFelt:     Color { Color("btTableFelt") }

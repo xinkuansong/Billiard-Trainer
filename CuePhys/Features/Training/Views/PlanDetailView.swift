@@ -123,7 +123,11 @@ struct PlanDetailView: View {
     }
 
     private var content: some View {
-        ZStack(alignment: .bottom) {
+        // A multiline action needs its own space so the final dose stays reachable.
+        let layout = accessible
+            ? AnyLayout(VStackLayout(spacing: 0))
+            : AnyLayout(ZStackLayout(alignment: .bottom))
+        return layout {
             if isLoading {
                 ProgressView()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -138,10 +142,10 @@ struct PlanDetailView: View {
                         weeksList(plan)
                             .padding(.horizontal, Spacing.lg)
 
-                        Spacer(minLength: 96)
+                        if !accessible { Spacer(minLength: 96) }
                     }
+                    .padding(.bottom, accessible ? Spacing.lg : 0)
                 }
-                .ignoresSafeArea(edges: accessible ? [] : .top)
 
                 fixedActivateButton(plan)
             } else {
@@ -155,6 +159,9 @@ struct PlanDetailView: View {
         .background(.btBG)
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
+        // Keep the status bar on the app background even when the artwork scrolls behind it.
+        .toolbarBackground(Color.btBG, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
         #if DEBUG
         .background {
             CueLocalizedBackItem(label: language.text(.back))
@@ -204,38 +211,21 @@ struct PlanDetailView: View {
         }
     }
 
-    // MARK: - Hero Header（杂志封面，方向 A：色块 + 大字，无图片）
+    // MARK: - Plan cover
 
-    @ViewBuilder
     private func heroHeader(_ plan: OfficialPlan) -> some View {
-        let cover = BTPlanCover(
-            planId: plan.id,
-            targetLevel: plan.targetLevel,
-            issueNumber: seriesIssueNumber,
-            mode: .hero
-        )
-
-        if accessible {
-            VStack(alignment: .leading, spacing: 0) {
-                cover
-                    .frame(height: 128)
-                heroText(plan)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(.btBGSecondary)
-            }
-        } else {
-            ZStack(alignment: .bottomLeading) {
-                cover
-                LinearGradient(
-                    colors: [.clear, .black.opacity(0.65)],
-                    startPoint: .center,
-                    endPoint: .bottom
-                )
-                heroText(plan)
-            }
-            .frame(minHeight: 280)
-            .frame(maxWidth: .infinity)
-            .clipped()
+        // Keep text off the artwork at every width, including longer localized titles.
+        VStack(alignment: .leading, spacing: 0) {
+            BTPlanCover(
+                planId: plan.id,
+                targetLevel: plan.targetLevel,
+                issueNumber: seriesIssueNumber,
+                mode: .hero
+            )
+            .frame(height: 128)
+            heroText(plan)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(.btBGSecondary)
         }
     }
 
@@ -244,7 +234,7 @@ struct PlanDetailView: View {
         return VStack(alignment: .leading, spacing: Spacing.xs) {
             Text(seriesName(for: plan.targetLevel))
                 .font(accessible ? .footnote : .btFootnote)
-                .foregroundStyle(accessible ? Color.btTextSecondary : .white.opacity(0.85))
+                .foregroundStyle(.btTextAnnotation)
 
             if accessible {
                 // Prefer a complete title at a Dynamic Type size that fits the available width.
@@ -261,21 +251,23 @@ struct PlanDetailView: View {
             } else {
                 Text(name)
                     .font(.system(.title, design: .rounded).bold())
-                    .foregroundStyle(.white)
+                    .foregroundStyle(.btText)
                     .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
             }
 
             Text(heroSubtitle(plan))
                 .font(accessible ? .footnote : .btFootnote)
-                .foregroundStyle(accessible ? Color.btText : .white.opacity(0.9))
+                .foregroundStyle(.btText)
                 .monospacedDigit()
 
             Text(durationEstimate(plan))
                 .font(caption)
-                .foregroundStyle(accessible ? Color.btTextSecondary : .white.opacity(0.82))
+                .foregroundStyle(.btTextAnnotation)
                 .monospacedDigit()
         }
-        .padding(Spacing.lg)
+        .padding(.horizontal, Spacing.lg)
+        .padding(.vertical, accessible ? Spacing.lg : Spacing.sm)
         .padding(.bottom, Spacing.sm)
     }
 
@@ -310,43 +302,74 @@ struct PlanDetailView: View {
     // MARK: - Fixed Activate Button
 
     @ViewBuilder
+    private func planActionLabel(_ title: String, icon: String? = nil, compactTitle: String? = nil) -> some View {
+        if accessible {
+            Group {
+                if let compactTitle {
+                    ViewThatFits(in: .horizontal) {
+                        Text(title).fixedSize()
+                        Text(compactTitle)
+                    }
+                } else {
+                    Text(title)
+                }
+            }
+            .font(.headline)
+            .lineLimit(nil)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.vertical, Spacing.sm)
+        } else if let icon {
+            Label(title, systemImage: icon)
+        } else {
+            Text(title)
+        }
+    }
+
+    private var planActionStyle: BTButtonStyle {
+        accessible ? .wrappingPrimary : .primary
+    }
+
     private func fixedActivateButton(_ plan: OfficialPlan) -> some View {
         VStack {
-            Spacer()
+            if !accessible { Spacer() }
 
             Group {
                 if !plan.isPremium || subscriptionManager.isPremium {
                     Button {
                         handlePrimaryCTA(plan)
                     } label: {
-                        Label(primaryCTATitle, systemImage: primaryCTAIcon)
+                        planActionLabel(primaryCTATitle, icon: primaryCTAIcon)
                     }
-                    .buttonStyle(BTButtonStyle.primary)
+                    .buttonStyle(planActionStyle)
                     .accessibilityIdentifier("planDetail.primaryCTA")
                     .transition(.opacity)
                 } else {
                     Button {
                         showSubscription = true
                     } label: {
-                        Label(language.text(.planDetailUnlock), systemImage: "lock.fill")
+                        planActionLabel(language.text(.planDetailUnlock), icon: "lock.fill")
                     }
-                    .buttonStyle(BTButtonStyle.primary)
+                    .buttonStyle(planActionStyle)
                     .transition(.opacity)
                 }
             }
             .animation(BTMotion.springPanel, value: isCurrentPlanActive)
             // F-PL-13: bottom CTA horizontal inset stays Spacing.lg (Home xxl is out of W2-7 scope).
             .padding(.horizontal, Spacing.lg)
+            .padding(.top, accessible ? Spacing.sm : 0)
             .padding(.bottom, Spacing.sm)
             .btTrainingPillObstacle()
             .background(alignment: .bottom) {
-                LinearGradient(
-                    colors: [Color.btBG.opacity(0), Color.btBG],
-                    startPoint: .top,
-                    endPoint: .center
-                )
-                .frame(height: 100)
-                .allowsHitTesting(false)
+                if !accessible {
+                    LinearGradient(
+                        colors: [Color.btBG.opacity(0), Color.btBG],
+                        startPoint: .top,
+                        endPoint: .center
+                    )
+                    .frame(height: 100)
+                    .allowsHitTesting(false)
+                }
             }
         }
     }
@@ -408,7 +431,7 @@ struct PlanDetailView: View {
 
     private func planSectionHeader(_ title: String, trailing: String) -> some View {
         let heading = Text(title).font(accessible ? .title2.bold() : .btTitle).foregroundStyle(Color.btText)
-        let summary = Text(trailing).font(caption).foregroundStyle(Color.btTextSecondary).monospacedDigit()
+        let summary = Text(trailing).font(caption).foregroundStyle(Color.btTextAnnotation).monospacedDigit()
         return ViewThatFits(in: .horizontal) {
             HStack(alignment: .firstTextBaseline, spacing: Spacing.md) {
                 heading
@@ -472,11 +495,11 @@ struct PlanDetailView: View {
                 if language == .english {
                     Text(language.text(.planDetailStageLabel))
                         .font(caption)
-                        .foregroundStyle(.btTextSecondary)
+                        .foregroundStyle(.btTextAnnotation)
                 } else {
                     Text("第")
                         .font(caption)
-                        .foregroundStyle(.btTextSecondary)
+                        .foregroundStyle(.btTextAnnotation)
                 }
                 Text("\(stage.order)")
                     .font(accessible ? .title2.bold() : .btChapterNumber)
@@ -485,7 +508,7 @@ struct PlanDetailView: View {
                 if language != .english {
                     Text(language.text(.planDetailStageLabel))
                         .font(caption)
-                        .foregroundStyle(.btTextSecondary)
+                        .foregroundStyle(.btTextAnnotation)
                 }
             }
             .fixedSize()
@@ -510,7 +533,7 @@ struct PlanDetailView: View {
 
                 Text(lessons(stage.lessons.count) + " · " + approx(totalMinutes))
                     .font(caption)
-                    .foregroundStyle(.btTextSecondary)
+                    .foregroundStyle(.btTextAnnotation)
                     .monospacedDigit()
             }
         }
@@ -586,7 +609,7 @@ struct PlanDetailView: View {
                 metadata {
                     Text(day)
                         .font(caption.weight(.semibold))
-                        .foregroundStyle(.btPrimary)
+                        .foregroundStyle(.btText)
                         .accessibilityIdentifier("planLessonDay-\(lesson.id)")
                     if !accessible { Spacer(minLength: Spacing.sm) }
                     Text(status.title)
@@ -594,7 +617,7 @@ struct PlanDetailView: View {
                         .foregroundStyle(status.color)
                     Text(approx(totalMin))
                         .font(caption)
-                        .foregroundStyle(.btTextTertiary)
+                        .foregroundStyle(.btTextAnnotation)
                         .monospacedDigit()
                 }
                 Text(lessonTitle(lesson))
@@ -656,7 +679,7 @@ struct PlanDetailView: View {
     }
 
     private func lessonStatus(_ lesson: PlanLesson) -> LessonVisualStatus {
-        guard let plan else { return .init(title: language.text(.planDetailNotStarted), color: .btTextTertiary) }
+        guard let plan else { return .init(title: language.text(.planDetailNotStarted), color: .btTextAnnotation) }
         let ordinal = plan.lessons.firstIndex { $0.id == lesson.id } ?? 0
         let current = activeLessonID.flatMap { id in plan.lessons.firstIndex { $0.id == id } }
         switch PlanLessonDisplayState.resolve(
@@ -670,7 +693,7 @@ struct PlanDetailView: View {
         case .current: return .init(title: language.text(.planDetailCurrent), color: .btPrimary)
         case .completed: return .init(title: language.text(.scheduleCompleted), color: .btSuccess, isCompleted: true)
         case .previewed: return .init(title: language.text(.planDetailPreviewed), color: .btPrimary, isCompleted: true)
-        case .notStarted: return .init(title: language.text(.planDetailNotStarted), color: .btTextTertiary)
+        case .notStarted: return .init(title: language.text(.planDetailNotStarted), color: .btTextAnnotation)
         }
     }
 
@@ -682,9 +705,9 @@ struct PlanDetailView: View {
             formationOptions: options
         )
         let original = drillNames[ref.drillId]
-        let name = original.map { planText.drillName(id: ref.drillId, original: $0, language: language) }
-            ?? language.text(.planDetailMissingDrill)
-        let isOriginal = language != .simplified && original == name
+        let translated = original.flatMap { planText.localizedDrillName(id: ref.drillId, original: $0, language: language) }
+        let name = translated ?? original ?? language.text(.planDetailMissingDrill)
+        let isOriginal = language != .simplified && original != nil && translated == nil
         let lines = localizedDoseLines(resolved)
         let summary = language.countText(.planDetailLayouts, resolved.groups.count)
         // 仅多球形可展开；单球形第二行直接渲染统一剂量行，无 chevron。
@@ -733,19 +756,19 @@ struct PlanDetailView: View {
                         if isOriginal {
                             Text(language.text(.planDetailOriginal))
                                 .font(.caption)
-                                .foregroundStyle(.btTextSecondary)
+                                .foregroundStyle(.btTextAnnotation)
                         }
                         if isMulti {
                             Text(summary)
                                 .font(accessible ? .footnote : .btFootnote)
-                                .foregroundStyle(.btTextSecondary)
+                                .foregroundStyle(.btTextAnnotation)
                         }
                         if !isMulti || isExpanded {
                             VStack(alignment: .leading, spacing: Spacing.xs) {
                                 ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
                                     Text(line)
                                         .font(.footnote)
-                                        .foregroundStyle(.btTextSecondary)
+                                        .foregroundStyle(.btTextAnnotation)
                                         .monospacedDigit()
                                         .fixedSize(horizontal: false, vertical: true)
                                 }
@@ -840,10 +863,16 @@ struct PlanDetailView: View {
 
                 VStack(alignment: .leading, spacing: Spacing.sm) {
                     if !accessible { arrangementSummary(plan) }
-                    Button(language.text(.homeAddLesson)) { addSelectionToToday(plan) }
-                        .buttonStyle(BTButtonStyle.primary)
-                        .disabled(selectedLessonIDs.isEmpty)
-                        .accessibilityIdentifier("planDetail.addToToday")
+                    Button {
+                        addSelectionToToday(plan)
+                    } label: {
+                        planActionLabel(language.text(.homeAddLesson),
+                                        compactTitle: language == .english ? language.text(.homeAddToday) : nil)
+                    }
+                    .buttonStyle(planActionStyle)
+                    .disabled(selectedLessonIDs.isEmpty)
+                    .accessibilityLabel(language.text(.homeAddLesson))
+                    .accessibilityIdentifier("planDetail.addToToday")
                 }
                 .padding(Spacing.lg)
                 .background(.btBGSecondary)
@@ -966,15 +995,6 @@ struct PlanDetailView: View {
         return parts.joined(separator: language == .english ? " · " : separator)
     }
 
-    private func accessMessage(_ error: ProContentAccess.Failure) -> String {
-        switch error {
-        case .unavailable: language.text(.planDetailUnavailable)
-        case .loginRequired: language.text(.planDetailLogin)
-        case .checking: language.text(.planDetailChecking)
-        case .proRequired: language.text(.planDetailPro)
-        }
-    }
-
     private func addSelectionToToday(_ plan: OfficialPlan) {
         guard TrainingWriteAdmission.ownsAdmission(in: modelContext.container) else {
             trainingWriteAction.submit(context: modelContext, ownerKey: ownerKey) { addSelectionToToday(plan) }
@@ -999,7 +1019,7 @@ struct PlanDetailView: View {
             showArrangeSheet = false
             BTToast.present(added == 0 ? language.text(.planDetailAlreadyScheduled) : language.text(.homeAddedLesson)) { toast = $0 }
         } catch let error as ProContentAccess.Failure {
-            BTToast.present(accessMessage(error), tone: .warning) { toast = $0 }
+            BTToast.present(language.text(error.messageKey), tone: .warning) { toast = $0 }
         } catch {
             BTToast.present(language.text(.planDetailAddFailed), tone: .error) { toast = $0 }
         }
@@ -1214,7 +1234,7 @@ struct PlanDetailView: View {
                 plan, ownerKey: ownerKey, context: modelContext
             )
         } catch let error as ProContentAccess.Failure {
-            BTToast.present(accessMessage(error), tone: .warning) { toast = $0 }
+            BTToast.present(language.text(error.messageKey), tone: .warning) { toast = $0 }
             return
         } catch {
             BTToast.present(language.text(.planDetailSwitchFailed), tone: .error) { toast = $0 }

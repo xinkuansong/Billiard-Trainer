@@ -1,6 +1,17 @@
 import XCTest
 @testable import CuePhys
 
+final class AngleKeypadInputTests: XCTestCase {
+    func testSubmissionBoundsPreserveRestoredAngles() {
+        for input in ["0", "1", "89", "90", "30.0", "47.6"] {
+            XCTAssertTrue(NumericKeypadHUD.accepts(input), input)
+        }
+        for input in ["", "-1", "90.1", "91", "999", "nan", "inf", "45°", "4,5"] {
+            XCTAssertFalse(NumericKeypadHUD.accepts(input), input)
+        }
+    }
+}
+
 final class AngleCalculatorTests: XCTestCase {
 
     func test_contactPointOffset_45degrees_approximately0707() {

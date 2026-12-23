@@ -111,6 +111,7 @@ struct CuePhysApp: App {
                 .onAppear {
                     authState.startMonitoringSessionRecovery()
                     authState.setApplicationActive(scenePhase == .active)
+                    subscriptionManager.setApplicationActive(scenePhase == .active)
                     SyncQueueManager.shared.configure(context: modelContainer.mainContext)
                     SyncRestoreService.shared.configure(context: modelContainer.mainContext)
                     dataCoordinator.configure(context: modelContainer.mainContext)
@@ -119,7 +120,7 @@ struct CuePhysApp: App {
                     // entitlements and cloud sync keep their existing lifecycle.
                     startupServicesReady = true
                 }
-                .task(id: startupServicesReady) {
+                .task(id: startupServicesReady) { [startupServicesReady] in
                     // onAppear configures all local dependencies first. Do not
                     // start profile notifications before the coordinator is ready.
                     guard startupServicesReady else { return }
@@ -133,8 +134,17 @@ struct CuePhysApp: App {
                         catch { preconditionFailure("Invalid guest UI fixture: \(error)") }
                     }
                     #endif
-                    await authState.bootstrap()
+                    // A rebuilt root view must not cancel an in-flight profile request.
+                    await Task { @MainActor [authState] in await authState.bootstrap() }.value
                     #if DEBUG && targetEnvironment(simulator)
+                    // Present only a post-deletion result in the isolated guest fixture.
+                    // Never call the deletion service from the language review.
+                    if ProcessInfo.processInfo.arguments.contains("-syncRepair.loginSheet"),
+                       ProcessInfo.processInfo.arguments.contains("-v50.inMemoryStore"),
+                       ProcessInfo.processInfo.arguments.contains("-syncRepair.deletionNotice") {
+                        authState.accountNotice = .deletion(appleRevocation: "pending", wasAppleUser: true,
+                                                            localDataPreserved: false, clearedAvatarCache: true)
+                    }
                     if ProcessInfo.processInfo.arguments.contains("-accountData.uiFixture"),
                        ProcessInfo.processInfo.arguments.contains("-v50.inMemoryStore"),
                        ProcessInfo.processInfo.arguments.contains("-v53.authenticatedProfileFixture") {
@@ -175,8 +185,10 @@ struct CuePhysApp: App {
                 }
                 .onChange(of: scenePhase) { _, newPhase in
                     authState.setApplicationActive(newPhase == .active)
+                    subscriptionManager.setApplicationActive(newPhase == .active)
                     appRouter.minimizedTrainingVM?.restAppActivityChanged(active: newPhase == .active)
                     trainingReadService.setActive(newPhase == .active)
+                    if newPhase == .background { ThreeBallBank.purge() }
                     if newPhase != .active { ShotAudioScheduler.shared.cancel() }
                     if newPhase == .active {
                         AngleUsageLimiter.shared.refreshDay()
@@ -191,6 +203,7 @@ struct CuePhysApp: App {
                 }
                 .onReceive(NotificationCenter.default.publisher(for: UIApplication.didReceiveMemoryWarningNotification)) { _ in
                     trainingReadService.handleMemoryPressure()
+                    ThreeBallBank.purge()
                 }
                 .onReceive(NotificationCenter.default.publisher(for: .formationNeedsSync)) { note in
                     if let owner = note.object as? String, owner != CurrentOwnerContext.shared.ownerKey { return }
@@ -408,15 +421,20 @@ struct DailyTableOrientation: UIViewControllerRepresentable {
             root?.presentedViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
             requestGeneration += 1
             let generation = requestGeneration
-            scene.requestGeometryUpdate(.iOS(interfaceOrientations: mask)) { [weak self] error in
-                if let self, self.requestGeneration == generation {
+            scene.requestGeometryUpdate(.iOS(interfaceOrientations: mask)) { @Sendable [weak self] error in
+                // UIKit can report a rejected geometry request on a background queue.
+                DispatchQueue.main.async { [weak self] in
+                    DailyLayoutProbe.record("orientation.failure", ["owner": self?.owner.uuidString ?? "nil", "error": String(describing: error)])
+                    NSLog("[DailyTableOrientation] %@", error.localizedDescription)
+                    guard let self, self.requestGeneration == generation else { return }
                     self.requestInFlight = false
+                    guard self.visible, let scene = self.ownedScene,
+                          CuePhysOrientationDelegate.owners[ObjectIdentifier(scene)] == self.owner,
+                          self.view.window?.windowScene === scene else { return }
                     ScreenAnchoredCarpet.Controller.owner(in: self.view.window)?.endTurn()
                     // Retry on the next real layout/appearance, never by a delay loop.
                     self.view.setNeedsLayout()
                 }
-                DailyLayoutProbe.record("orientation.failure", ["owner": self?.owner.uuidString ?? "nil", "error": String(describing: error)])
-                NSLog("[DailyTableOrientation] %@", error.localizedDescription)
             }
         }
     }

@@ -840,3 +840,113 @@ final class MultiBallPracticeController: ObservableObject, RackPracticeControlli
     }
 
 }
+
+// MARK: - Multi-ball display only. The rulings, checkpoints and score snapshots keep their original values.
+extension CueLanguage {
+    /// Only fixed messages from this practice are eligible. Never split or rewrite historical text.
+    private static let multiMessages: [String: Key] = {
+        let keys: [Key] = [
+            .multiSaveFailed, .multiQuotaFailed, .multiBankUnavailable,
+            .multiIncomplete, .multiScratch, .multiLowest, .multiMiss, .multiOneAtATime,
+            .multiEarlyEight, .multiWrongGroup, .multiNoOwnBall, .multiNextGone,
+            .multiNoScore, .multiBlocked, .multiNoDirect, .multiRotationGoal, .multiSolids, .multiStripes,
+            .multiChooseFirst, .multiChooseFirstPocket, .multiChooseSecond, .multiChooseSecondPocket,
+            .multiChooseThird, .multiFirstRequired, .multiSecondRequired, .multiEligible, .multiOwnFirst,
+            .multiOpponent, .multiEightLast, .multiOwn, .sceneBlocked, .multiTarget, .multiPocket,
+            .multiFreeAim, .multiSimulationFailed, .multiNoPrediction, .multiImpossible, .multiCut, .multiCueInWay
+        ]
+        var map = Dictionary(uniqueKeysWithValues: keys.map { (CueLanguage.simplified.text($0), $0) })
+        map["暂时无法读取练习，请重试。"] = .practiceReadFailed
+        return map
+    }()
+
+    func multiMessage(_ original: String) -> String {
+        guard self != .simplified, let key = Self.multiMessages[original] else { return original }
+        return text(key)
+    }
+
+    func multiAmount(_ key: Key, count: Int) -> String {
+        let language = multiDisplay([key, count == 1 ? .sceneRackOne : .sceneRackMany])
+        return language.text(key).replacingOccurrences(of: "{amount}",
+            with: TrainingProject.multiBall.quantity(count, language: language))
+    }
+
+    fileprivate func multiDisplay(_ keys: [Key], reason: String? = nil) -> Self {
+        #if DEBUG
+        guard let reason else { return presentationLanguage(requiring: keys) }
+        guard let key = Self.multiMessages[reason] else { return .simplified }
+        return presentationLanguage(requiring: keys + [key])
+        #else
+        return .simplified
+        #endif
+    }
+
+    fileprivate func multiScore(_ score: String, reason: String?) -> String {
+        let language = multiDisplay([.multiPositionScore], reason: reason)
+        return language.text(.multiPositionScore).replacingOccurrences(of: "{score}", with: score)
+            + (reason.map { " · " + language.multiMessage($0) } ?? "")
+    }
+}
+
+extension MultiBallPositionScore.Result {
+    func multiText(in language: CueLanguage) -> String {
+        language.multiScore(String(format: "%.1f", value), reason: reason)
+    }
+
+    func multiDetails(in requested: CueLanguage) -> String {
+        let language = requested.multiDisplay([.multiAngle, .multiDistance, .multiSpace, .multiDirection,
+                                              .tableScore, .multiZeroScore, .multiNoComponents], reason: reason)
+        return language.positionScoreDetails(comfort, total: value, reason: reason.map(language.multiMessage), direction: direction)
+    }
+}
+
+extension MultiBallPracticeController {
+    func ballInHand(in requested: CueLanguage) -> String {
+        let language = requested.multiDisplay([.multiPlaceCue, .multiProgress, .multiRoundProgress], reason: groupTitle)
+        var pieces: [String] = []
+        if !configuration.freePractice {
+            pieces.append(premiumProvider() && !sessionEnded
+                ? language.countText(.multiRoundProgress, TrainingProject.multiBall.roundCount)
+                    .replacingOccurrences(of: "{index}", with: String(questionNumber))
+                : language.countText(.multiProgress, questionNumber))
+        }
+        pieces += [language.text(.multiPlaceCue), language.multiMessage(groupTitle)]
+        return pieces.joined(separator: " · ")
+    }
+
+    func completionText(in language: CueLanguage) -> String {
+        guard isPlanning, let averageScore else { return language.text(.multiCleared) }
+        return language.text(.multiAverage).replacingOccurrences(of: "{score}", with: String(format: "%.1f", averageScore))
+    }
+
+    func noticeText(in language: CueLanguage) -> String {
+        if let checkpointError { return language.multiMessage(checkpointError) }
+        if let failure {
+            return isPlanning && previous?.plan != nil ? language.multiScore("0", reason: failure) : language.multiMessage(failure)
+        }
+        return completionVisible ? completionText(in: language) : ""
+    }
+
+    func paletteValue(_ key: String, role: Int?, onTable: Bool, active: Bool, language: CueLanguage) -> String {
+        if let role, let style = BallRoleStyle(rawValue: role) {
+            if language == .simplified { return style.label }
+            switch style {
+            case .current: return language.text(.tableBallCurrent)
+            case .next: return language.text(.tableBallNext)
+            case .upcoming: return language.text(.tableBallLater)
+            }
+        }
+        guard onTable else { return language.text(.multiPotted) }
+        if let ownership = ownershipDescription(key) { return language.multiMessage(ownership) }
+        return language.text(active ? .multiEligibleNow : .tableOn)
+    }
+}
+
+extension MultiBallPracticeController {
+    /// An unplanned final shot has no score of its own. The menu still offers the last scored shot.
+    var failedShotScore: MultiBallPositionScore.Result? {
+        guard showFailureChoice, isPlanning, let failure, let previous, previous.plan != nil,
+              scores.count == previous.scores.count + 1, let score = scores.last, score.reason == failure else { return nil }
+        return score
+    }
+}

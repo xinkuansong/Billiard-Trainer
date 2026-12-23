@@ -307,10 +307,7 @@ final class SnakePracticeUITests: XCTestCase {
         try snap("31-failure-record")
     }
 
-    func testLegalStrokeReplayDoesNotChangeProgressOrRecord() throws {
-        launch(); chooseCount(3); start()
-        // Refresh the native probe after the forced landscape layout has settled.
-        menu(); app.buttons["关闭菜单"].tap()
+    private func aimSnakeAtUpperMiddle() throws {
         let value = try XCTUnwrap(table.value as? String).data(using: .utf8)!
         let probe = try XCTUnwrap(JSONSerialization.jsonObject(with: value) as? [String: Any])
         let pockets = try XCTUnwrap(probe["pockets"] as? [[String: Any]])
@@ -330,6 +327,13 @@ final class SnakePracticeUITests: XCTestCase {
         XCTAssertEqual(placed[2], 0.3175, accuracy: 0.01)
         origin.withOffset(.init(dx: pocket[0], dy: pocket[1])).tap()
         ready(app.buttons["dailyClearance.strike"])
+    }
+
+    func testLegalStrokeReplayDoesNotChangeProgressOrRecord() throws {
+        launch(); chooseCount(3); start()
+        // Refresh the native probe after the forced landscape layout has settled.
+        menu(); app.buttons["关闭菜单"].tap()
+        try aimSnakeAtUpperMiddle()
         print("SNAKE_FIXTURE_STATE", state.value ?? "nil")
         print("SNAKE_FIXTURE_BALLS", try balls())
         try snap("38-legal-fixture-aim")
@@ -465,6 +469,146 @@ final class SnakePracticeUITests: XCTestCase {
 
 }
 
+
+// MARK: - B6. Use the visible practice card and an actual legal shot.
+extension SnakePracticeUITests {
+    func testSnakeLanguageHans() throws { try exerciseSnakeLanguage("zh-Hans") }
+    func testSnakeLanguageHant() throws { try exerciseSnakeLanguage("zh-Hant") }
+    func testSnakeLanguageEnglish() throws { try exerciseSnakeLanguage("en") }
+
+    private struct SnakeCopy {
+        let code: String
+        func text(_ hans: String, _ hant: String, _ english: String) -> String {
+            code == "en" ? english : code == "zh-Hant" ? hant : hans
+        }
+        var nextOne: String { text("目标_1", "下一顆目標球是 1 號球", "Next ball 1") }
+        var nextTwo: String { text("目标_2", "下一顆目標球是 2 號球", "Next ball 2") }
+        var canPlace: String { text("母球可摆true", "可自由擺放母球", "Ball in hand") }
+    }
+
+    private func snakeEvidence(_ scene: String, _ copy: SnakeCopy) throws {
+        let name = "language-snake-" + scene + "-" + copy.code
+        try snap(name)
+        let tree = XCTAttachment(string: app.debugDescription)
+        tree.name = name + "-tree"
+        tree.lifetime = .keepAlways
+        add(tree)
+    }
+
+    private func exerciseSnakeLanguage(_ code: String) throws {
+        #if targetEnvironment(simulator)
+        let copy = SnakeCopy(code: code)
+        app = .launchClean(extraArgs: [
+            "-v50.inMemoryStore", "-auth.deviceGuestID", UUID().uuidString, "-freeLayout.ephemeral",
+            "-forcePremium", "-v54.forceLight", "-3dDrag.probe", "-showTableGrid", "NO",
+            "-snakePractice.resetHistory", "-snakePractice.count", "3", "-snakePractice.mode", "沿线清台",
+            "-snakePractice.view3D", "NO", "-app.language.v1", code
+        ])
+        try openSnakeCard(copy)
+        try checkSnakeSettings(copy)
+        start()
+        if UIDevice.current.userInterfaceIdiom == .pad { XCUIDevice.shared.orientation = .landscapeLeft }
+        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            let frame = self.app.windows.firstMatch.frame
+            return frame.width > frame.height
+        }, object: nil)], timeout: 10), .completed)
+        menu()
+        let close = app.buttons["dailyClearance.menuClose"]
+        if close.exists { close.tap() } else {
+            app.buttons[copy.text("关闭菜单", "關閉選單", "Close menu")].firstMatch
+                .coordinate(withNormalizedOffset: .init(dx: 0.03, dy: 0.7)).tap()
+        }
+        ready(app.buttons["dailyClearance.strike"])
+        XCTAssertEqual(state.label, copy.text("蛇彩练习状态", "蛇彩練習狀態", "Snake drill status"))
+        checkPalette(3)
+        try aimSnakeAtUpperMiddle()
+        try checkSnakeReplayAndRetry(copy)
+        #else
+        throw XCTSkip("The history-reset fixture is limited to dedicated UI test simulators.")
+        #endif
+    }
+
+    private func openSnakeCard(_ copy: SnakeCopy) throws {
+        // The floating iPad tab can be a PopUpButton. The section and card keep their source IDs.
+        let tab = copy.text("练习", "練習", "Practice")
+        let tabs = app.descendants(matching: .any).matching(NSPredicate(format: "identifier == %@ OR label == %@", tab, tab))
+        XCTAssertTrue(tabs.firstMatch.waitForExistence(timeout: 10))
+        let target = try XCTUnwrap(tabs.allElementsBoundByIndex.first { $0.isHittable })
+        target.tap()
+        let position = app.buttons["angleHomeTab_走位"]
+        XCTAssertTrue(position.waitForExistence(timeout: 10))
+        position.tap()
+        let card = app.buttons["蛇彩练习"]
+        for _ in 0..<5 {
+            if card.exists && card.isHittable { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(card.isHittable)
+        XCTAssertTrue(card.label.contains(copy.text("蛇彩练习", "蛇彩練習", "Snake drill")), card.label)
+        XCTAssertTrue(card.label.contains(copy.text("按指定顺序连续进球与走位", "依指定順序進球，為下一桿留好位置",
+                                                     "Pocket each ball in order and leave a shot on the next.")), card.label)
+        try snakeEvidence("entry", copy)
+        card.tap()
+    }
+
+    private func checkSnakeSettings(_ copy: SnakeCopy) throws {
+        let start = app.buttons["snake.start"]
+        XCTAssertTrue(start.waitForExistence(timeout: 10))
+        XCTAssertEqual(start.label, copy.text("开始练习", "開始練習", "Start"))
+        let control = app.segmentedControls["snake.mode"]
+        let left = control.buttons[copy.text("从左到右", "從左到右", "Left to right")]
+        XCTAssertTrue(left.isSelected)
+        XCTAssertTrue(control.buttons[copy.text("从右到左", "從右到左", "Right to left")].exists)
+        let numbered = control.buttons[copy.text("按号", "按球號", "By number")]
+        numbered.tap()
+        XCTAssertTrue(numbered.isSelected)
+        let hint = copy.text("按所选的按号顺序", "球號隨機排列", "in numerical order")
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", hint))
+            .firstMatch.waitForExistence(timeout: 5))
+        try snakeEvidence("settings", copy)
+        left.tap()
+        XCTAssertTrue(left.isSelected)
+    }
+
+    private func checkSnakeReplayAndRetry(_ copy: SnakeCopy) throws {
+        let shoot = app.buttons["dailyClearance.strike"]
+        let undo = app.buttons["dailyClearance.undo"]
+        let replay = app.buttons["dailyClearance.playback"]
+        XCTAssertEqual(shoot.label, copy.text("击球", "擊球", "Shoot"))
+        XCTAssertEqual(undo.label, copy.text("重打", "重打", "Retry shot"))
+        XCTAssertEqual(replay.label, copy.text("回放", "重播", "Replay"))
+        XCTAssertEqual(app.buttons["snake.restart"].label, copy.text("重新开始", "重新開始", "Restart"))
+        let before = try XCTUnwrap(state.value as? String)
+        XCTAssertTrue(before.contains(copy.nextOne) && before.contains(copy.canPlace), before)
+        let positions = try balls()
+        try snakeEvidence("aim", copy)
+        shoot.tap()
+        ready(replay, timeout: 60)
+        XCTAssertFalse(app.buttons["snake.failure.retry"].exists)
+        let settled = try XCTUnwrap(state.value as? String)
+        XCTAssertTrue(settled.contains(copy.nextTwo) && !settled.contains(copy.canPlace), settled)
+        replay.tap()
+        ready(undo, timeout: 60)
+        XCTAssertEqual(state.value as? String, settled)
+        try snakeEvidence("replayed", copy)
+        undo.tap()
+        ready(shoot)
+        let restored = try XCTUnwrap(state.value as? String)
+        XCTAssertTrue(restored.contains(copy.nextOne) && restored.contains(copy.canPlace), restored)
+        XCTAssertFalse(undo.isEnabled)
+        XCTAssertFalse(replay.isEnabled)
+        XCTAssertEqual(try balls().count, positions.count)
+        for expected in positions {
+            let key = try XCTUnwrap(expected["key"] as? String)
+            let a = try XCTUnwrap(expected["world"] as? [Double])
+            let b = try XCTUnwrap(try ball(key)["world"] as? [Double])
+            XCTAssertEqual(a[0], b[0], accuracy: 0.0001)
+            XCTAssertEqual(a[2], b[2], accuracy: 0.0001)
+        }
+        try snakeEvidence("retry", copy)
+    }
+}
+
 /// Real gestures, world-position assertions and permission parity across camera modes.
 final class LegalBallMovementUITests: XCTestCase {
     private var app: XCUIApplication!
@@ -481,17 +625,29 @@ final class LegalBallMovementUITests: XCTestCase {
         let balls: [Ball]
         let camera: [Double]
         let panCount: Int
-        struct Pocket: Decodable { let screen: [Double] }
+        struct Pocket: Decodable {
+            let index: Int?
+            let screen: [Double]
+        }
         let pockets: [Pocket]?
         let cloth: [Double]?
         let virtualCue: [Double]?
+        let verticalFOV: Double?
         let clothMoving: Bool?
+        let previewFrames: Int?
         let addressAxis: [[Double]]?
         let diagramSurface: String
     }
     override func setUpWithError() throws { continueAfterFailure = false }
     override func tearDownWithError() throws { app?.terminate() }
-    private var table: XCUIElement { app.descendants(matching: .any)["table.scene"].firstMatch }
+    private var table: XCUIElement {
+        let id = switch route {
+        case "anglequiz3d": "angleTraining.scene"
+        case "aimpoint3d": "aimPointTraining.scene"
+        default: "table.scene"
+        }
+        return app.descendants(matching: .any).matching(identifier: id).firstMatch
+    }
     private func ready(_ e: XCUIElement) {
         XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == true AND enabled == true"), object: e)], timeout: 45), .completed)
     }
@@ -724,11 +880,191 @@ final class LegalBallMovementUITests: XCTestCase {
         try capture("free-resumed")
     }
 
+    private func exercisePocketPreview(_ name: String, duration: Double) throws {
+        let button = app.buttons["shotCamera.pocketPreview"]
+        ready(button)
+        XCTAssertTrue(button.isHittable)
+        let before = try probe()
+        try capture(name + "-before")
+        if duration > 1 {
+            let held = expectation(description: "Held camera")
+            DispatchQueue.global().asyncAfter(deadline: .now() + 2.2) {
+                let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+                a.name = self.route + "-" + name + "-held"
+                a.lifetime = .keepAlways
+                self.add(a)
+                held.fulfill()
+            }
+            button.press(forDuration: duration)
+            wait(for: [held], timeout: 6)
+        } else {
+            button.press(forDuration: duration)
+        }
+        waitForCameraToSettle()
+        let after = try probe()
+        try capture(name + "-restored")
+        XCTAssertGreaterThan(try XCTUnwrap(after.previewFrames), before.previewFrames ?? 0)
+        XCTAssertEqual(after.camera, before.camera)
+        XCTAssertEqual(after.cloth, before.cloth)
+        XCTAssertEqual(after.addressAxis, before.addressAxis)
+        try assertRetained(before, after)
+    }
+
+    private func exerciseFirstPersonPreview() throws {
+        let first = app.buttons["shotCamera.firstPerson"]
+        ready(first)
+        let before = try probe().camera
+        first.tap()
+        waitForCameraToSettle()
+        XCTAssertNotEqual(try probe().camera, before)
+        try exercisePocketPreview("first", duration: 3.5)
+    }
+
+    private func verifyPocketPreview(_ page: String, extra: [String] = []) throws {
+        try launch(page, extra: extra, cameraAudit: true)
+        mode("3D")
+        waitForCameraToSettle()
+        try exercisePocketPreview("line", duration: 3.5)
+        try exerciseFirstPersonPreview()
+    }
+
+    func testPocketPreviewObjectOnly() throws {
+        try launch("pocketTolerance", extra: ["-pocketTolerance.probe"], cameraAudit: true)
+        mode("3D")
+        waitForCameraToSettle()
+        let button = app.buttons["shotCamera.pocketPreview"]
+        XCTAssertTrue(button.exists)
+        XCTAssertFalse(button.isEnabled)
+        mode("2D")
+        XCTAssertFalse(button.exists)
+        let pockets = try XCTUnwrap(try probe().pockets)
+        let point = try XCTUnwrap(pockets.first { $0.index == 4 }?.screen)
+        table.coordinate(withNormalizedOffset: .zero).withOffset(.init(dx: point[0], dy: point[1])).tap()
+        mode("3D")
+        waitForCameraToSettle()
+        try exercisePocketPreview("object", duration: 3.5)
+        XCTAssertFalse(app.buttons["shotCamera.firstPerson"].isEnabled)
+    }
+
+    func testPocketPreviewShot() throws {
+        try verifyPocketPreview("shot", extra: ["-dailyLayout.probe"])
+        assertPocketPreviewColumn(app)
+    }
+
+    func testPocketPreviewComposer() throws {
+        try verifyPocketPreview("formalComposer", extra: ["-dailyLayout.probe"])
+        assertPocketPreviewColumn(app)
+    }
+
+    func testPocketPreviewMultiBall() throws { try verifyPocketPreview("multiball") }
+    func testPocketPreviewTryout() throws { try verifyPocketPreview("tryout") }
+
+    func testPocketPreviewCushionDiagram() throws { try verifyPocketPreview("cushion") }
+    func testPocketPreviewSnake() throws { try verifyPocketPreview("snake") }
+    func testPocketPreviewPlanThree() throws { try verifyPocketPreview("planthree") }
+    func testPocketPreviewAngleDiagram() throws {
+        try verifyPocketPreview("angleDynamic", extra: ["-angleDynamic.hasDraggedOnce", "YES"])
+    }
+    func testPocketPreviewSeparationDiagram() throws { try verifyPocketPreview("separation") }
+
+    private func verifyQuestionPreview() throws {
+        let third = app.buttons["shotCamera.thirdPerson"]
+        ready(third)
+        third.tap()
+        waitForCameraToSettle()
+        try exercisePocketPreview("question", duration: 3.5)
+    }
+
+    private func verifyQuizPreview(_ page: String, prefix: String) throws {
+        route = page
+        XCUIDevice.shared.orientation = .landscapeLeft
+        app = .launchClean(extraArgs: ["-v50.inMemoryStore", "-forcePremium", "-freeLayout.ephemeral",
+                                      "-3dDrag.probe", "-dailyInteraction.sharedPage=" + page])
+        let start = app.buttons[prefix + ".start"]
+        ready(start)
+        start.tap()
+        ready(app.buttons[prefix + ".settings"])
+        try verifyQuestionPreview()
+    }
+
+    func testPocketPreviewAngleQuiz() throws {
+        try verifyQuizPreview("anglequiz3d", prefix: "angleTraining")
+        XCTAssertFalse(app.buttons["shotCamera.firstPerson"].isEnabled)
+        app.buttons["angleTraining.primaryAction"].tap()
+        ready(app.buttons["angleKeypad.digit.3"])
+        XCTAssertFalse(app.buttons["shotCamera.pocketPreview"].isEnabled)
+    }
+
+    func testPocketPreviewAimPointQuiz() throws {
+        try verifyQuizPreview("aimpoint3d", prefix: "aimPointTraining")
+        try exerciseFirstPersonPreview()
+    }
+
+    func testPocketPreviewTwoBall() throws {
+        route = "twoBall"
+        XCUIDevice.shared.orientation = .portrait
+        app = .launchClean(extraArgs: ["-v50.inMemoryStore", "-freeLayout.ephemeral", "-forcePremium",
+                                      "-twoBall.probe", "-twoBall.fixedSeed", "-3dDrag.probe"])
+        app.switchTab(.angle)
+        app.buttons["angleHomeTab_走位"].tap()
+        let entry = app.buttons["两球走位"]
+        for _ in 0..<4 where !entry.isHittable { app.swipeUp() }
+        ready(entry)
+        entry.tap()
+        let start = app.buttons["twoBall.start"]
+        ready(start)
+        start.tap()
+        app.selectTrainingView("3D两球走位")
+        try verifyQuestionPreview()
+        try exerciseFirstPersonPreview()
+    }
+
+    func testDailyPocketPreviewHoldAndRestore() throws {
+        try launch("daily", extra: ["-dailyClearance.fixture=selection"], cameraAudit: true)
+        mode("3D")
+        waitForCameraToSettle()
+        let button = app.buttons["shotCamera.pocketPreview"]
+        ready(button)
+        let eye = app.buttons["shotCamera.temporaryTopDown"]
+        let third = app.buttons["shotCamera.thirdPerson"]
+        let first = app.buttons["shotCamera.firstPerson"]
+        XCTAssertTrue(button.isHittable)
+        XCTAssertLessThanOrEqual(eye.frame.maxY, button.frame.minY + 0.5)
+        XCTAssertLessThanOrEqual(button.frame.maxY, third.frame.minY + 0.5)
+        XCTAssertLessThanOrEqual(third.frame.maxY, first.frame.minY + 0.5)
+        try exercisePocketPreview("normal", duration: 3.5)
+        try exercisePocketPreview("early", duration: 0.15)
+        for offset in openClothOffsets(in: try probe()).prefix(4) {
+            table.coordinate(withNormalizedOffset: offset).tap()
+            if try probe().cloth != nil { break }
+        }
+        waitForCameraToSettle()
+        XCTAssertNotNil(try probe().cloth)
+        try exercisePocketPreview("cloth", duration: 3.5)
+        third.tap()
+        waitForCameraToSettle()
+        XCTAssertNil(try probe().cloth)
+        first.tap()
+        waitForCameraToSettle()
+        try exercisePocketPreview("first", duration: 3.5)
+        try exercisePocketPreview("first-early", duration: 0.15)
+        third.tap()
+        waitForCameraToSettle()
+        ready(button)
+        eye.tap()
+        XCTAssertFalse(button.isEnabled)
+        eye.tap()
+        ready(button)
+        mode("2D")
+        XCTAssertFalse(button.exists)
+    }
+
     private func verifyClothTap(_ page: String, extra: [String] = []) throws {
         try launch(page, extra: extra, cameraAudit: true)
         mode("3D")
         waitForCameraToSettle()
         if page == "bank" || page == "diamond" {
+            XCTAssertFalse(app.buttons["shotCamera.pocketPreview"].exists)
             let control = app.buttons["solver.mode"]
             ready(control)
             if control.value as? String != "自由" { control.tap() }
@@ -763,6 +1099,25 @@ final class LegalBallMovementUITests: XCTestCase {
         XCTAssertEqual(anchor[0], 0.5, accuracy: 0.003)
         XCTAssertEqual(anchor[1], 0.67, accuracy: 0.003)
         try assertRetained(original, observed)
+        if page == "daily" {
+            let point = try XCTUnwrap(observed.cloth)
+            let start = table.coordinate(withNormalizedOffset: try XCTUnwrap(openClothOffsets(in: observed).first))
+            start.press(forDuration: 0.1, thenDragTo: start.withOffset(.init(dx: 95, dy: 0)))
+            waitForCameraToSettle()
+            let turned = try probe()
+            XCTAssertEqual(turned.cloth, point)
+            XCTAssertNotEqual(try clothHeading(turned.camera), after)
+            guard point.count >= 2, observed.camera.count == 12, turned.camera.count == 12 else {
+                return XCTFail("Missing camera or virtual cue coordinates")
+            }
+            let r0 = hypot(observed.camera[9] - point[0], observed.camera[11] - point[1])
+            let r1 = hypot(turned.camera[9] - point[0], turned.camera[11] - point[1])
+            XCTAssertEqual(r0, r1, accuracy: 0.0001)
+            XCTAssertEqual(observed.camera[10], turned.camera[10], accuracy: 0.0001)
+            XCTAssertEqual(observed.camera[7], turned.camera[7], accuracy: 0.0001)
+            XCTAssertEqual(try XCTUnwrap(observed.verticalFOV), try XCTUnwrap(turned.verticalFOV), accuracy: 0.0001)
+            try capture("cloth-rotated")
+        }
         let third = app.buttons["shotCamera.thirdPerson"]
         ready(third)
         third.tap()
@@ -1319,5 +1674,137 @@ extension LegalBallMovementUITests {
         try launch("photo", cameraAudit: true)
         mode("3D")
         try verifyW14Observation(app, "A07")
+    }
+}
+
+// MARK: - B6 fixed target, adjacent hit boundaries and restart vs a new order
+extension SnakePracticeUITests {
+    func testSnakePaletteEdgesAndOrderHans() throws { try exerciseSnakeEdges("zh-Hans") }
+    func testSnakePaletteEdgesAndOrderHant() throws { try exerciseSnakeEdges("zh-Hant") }
+    func testSnakePaletteEdgesAndOrderEnglish() throws { try exerciseSnakeEdges("en") }
+
+    private func snakePositions() throws -> [String: [Double]] {
+        var result = [String: [Double]]()
+        for row in try balls() {
+            let key = try XCTUnwrap(row["key"] as? String)
+            let point = try XCTUnwrap(row["world"] as? [Double])
+            XCTAssertEqual(point.count, 3)
+            XCTAssertNil(result.updateValue(point, forKey: key))
+        }
+        XCTAssertEqual(Set(result.keys), Set(["cueBall", "_1", "_2", "_3"]))
+        return result
+    }
+
+    private func tapSnakeEdges(_ copy: SnakeCopy, board: [String: [Double]]) throws {
+        let before = try XCTUnwrap(state.value as? String)
+        XCTAssertTrue(before.contains(copy.nextOne) && before.contains(copy.canPlace), before)
+        XCTAssertFalse(before.contains(" | pulse="))
+        let window = app.windows.firstMatch
+        let keys = ["_1", "_2", "_3"]
+        let buttons = keys.map { app.buttons["paletteBall_" + $0] }
+        for (index, button) in buttons.enumerated() {
+            XCTAssertTrue(button.isHittable && button.isEnabled)
+            let n = index + 1
+            let value = index == 0 ? copy.text("本轮可击打", "這一輪可擊打", "Available to play")
+                                   : copy.text("在桌上", "在球檯上", "On the table")
+            XCTAssertEqual(button.value as? String, value)
+            XCTAssertEqual(button.label, copy.text("\(n)号球", "\(n) 號球", "\(n) ball"))
+        }
+        // Derive adjacency from the real hit frames, not the on-table numerical order.
+        let slots = buttons.enumerated().sorted { $0.element.frame.midX < $1.element.frame.midX }
+        var serial = 0
+        for (i, slot) in slots.enumerated() {
+            let f = slot.element.frame
+            XCTAssertTrue(window.frame.contains(f))
+            XCTAssertGreaterThan(f.width, 4)
+            XCTAssertGreaterThanOrEqual(f.height, 44)
+            if i > 0 {
+                let prev = slots[i - 1].element.frame
+                XCTAssertEqual(prev.midY, f.midY, accuracy: 1)
+                XCTAssertLessThanOrEqual(prev.maxX, f.minX + 0.5)
+            }
+            var taps = [CGPoint(x: f.minX + 2, y: f.midY), CGPoint(x: f.maxX - 2, y: f.midY)]
+            if i == 1 { taps += [CGPoint(x: f.midX, y: f.minY + 2), CGPoint(x: f.midX, y: f.maxY - 2)] }
+            for p in taps {
+                serial += 1
+                let expected = before + " | pulse=\(serial):\(keys[slot.offset])"
+                print("SNAKE_EDGE", copy.code, serial, slot.element.identifier, f, p)
+                window.coordinate(withNormalizedOffset: .zero)
+                    .withOffset(.init(dx: p.x - window.frame.minX, dy: p.y - window.frame.minY)).tap()
+                let received = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", expected), object: state)
+                XCTAssertEqual(XCTWaiter.wait(for: [received], timeout: 4), .completed, "\(expected) vs \(state.value ?? "nil")")
+            }
+        }
+        XCTAssertEqual(try snakePositions(), board)
+        XCTAssertFalse(app.buttons["dailyClearance.undo"].isEnabled)
+        XCTAssertFalse(app.buttons["dailyClearance.playback"].isEnabled)
+        try snakeEvidence("edges", copy)
+    }
+
+    private func exerciseSnakeEdges(_ code: String) throws {
+        #if targetEnvironment(simulator)
+        let copy = SnakeCopy(code: code)
+        app = .launchClean(extraArgs: [
+            "-v50.inMemoryStore", "-auth.deviceGuestID", UUID().uuidString, "-freeLayout.ephemeral",
+            "-forcePremium", "-v54.forceLight", "-3dDrag.probe", "-snakePractice.paletteProbe",
+            "-deeplink.snakePractice", "-snakePractice.count", "3", "-snakePractice.mode", "按号清台",
+            "-snakePractice.view3D", "NO", "-app.language.v1", code
+        ])
+        ready(app.buttons["snake.start"])
+        let mode = app.segmentedControls["snake.mode"]
+        XCTAssertTrue(mode.buttons[copy.text("按号", "按球號", "By number")].isSelected)
+        start()
+        if UIDevice.current.userInterfaceIdiom == .pad { XCUIDevice.shared.orientation = .landscapeLeft }
+        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            let frame = self.app.windows.firstMatch.frame
+            return frame.width > frame.height
+        }, object: nil)], timeout: 10), .completed)
+        ready(app.buttons["snake.restart"])
+        checkPalette(3)
+        let initial = try snakePositions()
+        try tapSnakeEdges(copy, board: initial)
+        let restart = app.buttons["snake.restart"]
+        let cancel = app.buttons["snake.restart.cancel"]
+        let confirm = app.buttons["snake.restart.confirm"]
+        restart.tap()
+        ready(cancel)
+        XCTAssertEqual(cancel.label, copy.text("继续练习", "繼續練習", "Keep playing"))
+        XCTAssertEqual(confirm.label, copy.text("重新开始", "重新開始", "Restart"))
+        try snakeEvidence("restartChoice", copy)
+        cancel.tap()
+        ready(restart)
+        XCTAssertEqual(try snakePositions(), initial)
+        restart.tap()
+        ready(confirm)
+        confirm.tap()
+        ready(app.buttons["dailyClearance.strike"])
+        XCTAssertEqual(try snakePositions(), initial)
+        // Numbered mode can legally shuffle to the same arrangement. Choose a deterministic
+        // order different from this actual rack, then check all original slots and the cue.
+        let ids = ["_1", "_2", "_3"]
+        let sorted = try ids.map { id in (id, try XCTUnwrap(initial[id]?.first)) }
+            .sorted { $0.1 < $1.1 }.map { $0.0 }
+        let reverse = sorted == ids
+        menu()
+        app.buttons["snake.settings"].tap()
+        let label = reverse ? copy.text("从右到左", "從右到左", "Right to left")
+                            : copy.text("从左到右", "從左到右", "Left to right")
+        ready(mode.buttons[label])
+        mode.buttons[label].tap()
+        XCTAssertTrue(mode.buttons[label].isSelected)
+        start()
+        let changed = try snakePositions()
+        let order = reverse ? Array(ids.reversed()) : ids
+        for (slot, key) in order.enumerated() {
+            XCTAssertEqual(try XCTUnwrap(changed[key]), try XCTUnwrap(initial[sorted[slot]]))
+        }
+        let cueX = try XCTUnwrap(changed["cueBall"]?.first)
+        XCTAssertEqual(cueX, try XCTUnwrap(changed["_1"]?.first), accuracy: 0.0001)
+        let status = try XCTUnwrap(state.value as? String)
+        XCTAssertTrue(status.contains(copy.nextOne) && status.contains(copy.canPlace), status)
+        try snakeEvidence("ordered", copy)
+        #else
+        throw XCTSkip("The pulse probe only exists in dedicated debug simulator builds.")
+        #endif
     }
 }

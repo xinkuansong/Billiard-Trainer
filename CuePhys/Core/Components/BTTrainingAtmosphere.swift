@@ -118,6 +118,7 @@ struct BTTrainingAtmosphere: View {
 
 struct BTProfileGameBall: View {
     @ObservedObject private var preferences = UserPreferences.shared
+    @Environment(\.cueLanguage) private var language
     let sport: PreferredSport
     var isPremium = false
 
@@ -168,8 +169,8 @@ struct BTProfileGameBall: View {
         .offset(y: isPremium ? 2.5 : 0)
         .allowsHitTesting(false)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(asset == "profileBall8" ? "黑八" : "九球")
-        .accessibilityValue(isPremium ? "Pro 已解锁" : "普通用户")
+        .accessibilityLabel(language.text(asset == "profileBall8" ? .profileEightBallImage : .profileNineBallImage))
+        .accessibilityValue(language.text(isPremium ? .profilePro : .profileFree))
         .accessibilityIdentifier("profile.gameBall")
     }
 }

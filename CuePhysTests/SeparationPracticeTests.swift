@@ -480,10 +480,16 @@ final class SeparationPracticeTests: XCTestCase {
         var saved: SeparationPracticeRecord?
         var saveCount = 0
         var failSubmissions = false
+        var rejectOversizedSubmission = false
+        private(set) var rejectedShot: SeparationShot?
         var failAtomic = false
         var lastBatch: [SeparationPracticeRecord] = []
         func save(_ record: SeparationPracticeRecord) throws {
-            if failSubmissions && !record.attempts.isEmpty { throw CocoaError(.fileWriteOutOfSpace) }
+            if !record.attempts.isEmpty && (failSubmissions || rejectOversizedSubmission) {
+                rejectedShot = record.latestShot
+                if rejectOversizedSubmission { throw LocalSeparationPracticeRepository.Failure.oversizedRecord }
+                throw CocoaError(.fileWriteOutOfSpace)
+            }
             saved = record; saveCount += 1
         }
         func saveAtomically(_ records: [SeparationPracticeRecord]) throws {
@@ -1508,3 +1514,140 @@ extension SeparationPracticeTests {
         XCTAssertEqual(vm.record?.attempts.count, 1)
     }
 }
+
+#if DEBUG
+extension SeparationPracticeTests {
+    func test_retrySave_lastFreeQuestion_reusesShotAndChargesOnce() async throws {
+        let f = try prefetchFixture(answered: false, premium: false, used: 14)
+        defer { f.close() }
+        let vm = f.vm, questionID = f.first.question.id
+        XCTAssertFalse(vm.limiter.isPremium)
+        XCTAssertEqual(vm.limiter.remainingToday, 1)
+        f.repo.failSubmissions = true
+        vm.strike()
+        try await waitForPrefetch { vm.phase != .preparing }
+        let failed = try XCTUnwrap(f.repo.rejectedShot)
+        XCTAssertEqual(failed.questionID, questionID)
+        XCTAssertEqual(vm.phase, .saveFailed)
+        XCTAssertEqual(vm.primaryKind, .retrySave)
+        XCTAssertFalse(vm.canAdjust)
+        XCTAssertEqual(vm.record?.attempts.count, 0)
+        XCTAssertEqual(f.repo.saved?.attempts.count, 0)
+        XCTAssertNil(vm.record?.presentation?.receipts[questionID])
+        XCTAssertNil(f.repo.saved?.presentation?.receipts[questionID])
+        XCTAssertEqual(vm.limiter.questionsUsedToday, 14)
+        let notice = try XCTUnwrap(vm.message)
+        XCTAssertEqual(CueLanguage.simplified.shotPracticeMessage(notice), "未能保存本杆，请重试保存；尚未扣除题数。")
+        XCTAssertEqual(CueLanguage.traditional.shotPracticeMessage(notice), "無法儲存這一桿，請再試一次。這次沒有扣除題數。")
+        XCTAssertEqual(CueLanguage.english.shotPracticeMessage(notice),
+                       "Couldn’t save the shot. Try saving again. This question didn’t count toward your limit.")
+
+        vm.message = nil // Same dismissal as the alert. Retry the original pending submission.
+        f.repo.failSubmissions = false
+        vm.retrySave()
+        XCTAssertEqual(vm.phase, .result)
+        XCTAssertNil(vm.message)
+        XCTAssertEqual(vm.record?.latestShot?.id, failed.id)
+        let saved = try XCTUnwrap(f.repo.saved)
+        XCTAssertEqual(saved.attempts.map(\.id), [failed.id])
+        XCTAssertEqual(saved.latestShot?.input, failed.input)
+        let receipt = try XCTUnwrap(saved.presentation?.receipts[questionID])
+        XCTAssertEqual(receipt, TrainingConsumptionReceipt(questionID: questionID, acceptedAt: failed.submittedAt, charged: true))
+        XCTAssertEqual(vm.limiter.questionsUsedToday, 15)
+        let writes = f.repo.saveCount
+        vm.retrySave()
+        XCTAssertEqual(f.repo.saveCount, writes)
+        let restored = SeparationPracticeViewModel(is3D: false, limiter: vm.limiter, defaults: f.defaults)
+        restored.attach(repository: f.repo)
+        XCTAssertEqual(restored.phase, .result)
+        XCTAssertEqual(restored.record?.latestShot?.id, failed.id)
+        XCTAssertEqual(restored.record?.presentation?.receipts[questionID], receipt)
+        XCTAssertEqual(restored.limiter.questionsUsedToday, 15)
+    }
+
+    func test_strike_oversizedRecording_allowsAdjustedResubmissionWithoutLosingQuota() async throws {
+        let f = try prefetchFixture(answered: false, premium: false, used: 14)
+        defer { f.close() }
+        let vm = f.vm, questionID = f.first.question.id
+        XCTAssertFalse(vm.limiter.isPremium)
+        XCTAssertEqual(vm.limiter.remainingToday, 1)
+        f.repo.rejectOversizedSubmission = true
+        vm.strike()
+        try await waitForPrefetch { vm.phase != .preparing }
+        let failed = try XCTUnwrap(f.repo.rejectedShot)
+        XCTAssertEqual(failed.questionID, questionID)
+        XCTAssertEqual(vm.phase, .aiming)
+        XCTAssertTrue(vm.canAdjust)
+        XCTAssertEqual(vm.primaryKind, .submit)
+        XCTAssertNil(vm.record?.latestShot)
+        XCTAssertEqual(vm.record?.attempts.count, 0)
+        XCTAssertEqual(f.repo.saved?.attempts.count, 0)
+        XCTAssertNil(vm.record?.presentation?.receipts[questionID])
+        XCTAssertNil(f.repo.saved?.presentation?.receipts[questionID])
+        XCTAssertEqual(vm.limiter.questionsUsedToday, 14)
+        let notice = try XCTUnwrap(vm.message)
+        XCTAssertEqual(CueLanguage.simplified.shotPracticeMessage(notice), "本题的轨迹记录过大，请调整打点或力度后重试；尚未扣除题数。")
+        XCTAssertEqual(CueLanguage.traditional.shotPracticeMessage(notice), "這一題的路線記錄太大，請調整擊球點或力道再試。這次沒有扣除題數。")
+        XCTAssertEqual(CueLanguage.english.shotPracticeMessage(notice),
+                       "The path recording is too large. Adjust the tip position or shot speed and try again. This question didn’t count toward your limit.")
+
+        vm.message = nil
+        f.repo.rejectOversizedSubmission = false
+        let writes = f.repo.saveCount
+        vm.retrySave()
+        XCTAssertEqual(f.repo.saveCount, writes)
+        XCTAssertEqual(vm.limiter.questionsUsedToday, 14)
+        vm.setSpin(0.08, -0.08)
+        vm.velocity = 2.1
+        let adjusted = SeparationInput(spinX: 0.08, spinY: -0.08, velocity: 2.1)
+        XCTAssertEqual(vm.input, adjusted)
+        XCTAssertNotEqual(failed.input, adjusted)
+        vm.strike()
+        try await waitForPrefetch { vm.phase != .preparing }
+        XCTAssertEqual(vm.phase, .result)
+        XCTAssertNil(vm.message)
+        let shot = try XCTUnwrap(f.repo.saved?.latestShot)
+        XCTAssertNotEqual(shot.id, failed.id)
+        XCTAssertEqual(shot.questionID, questionID)
+        XCTAssertEqual(shot.input, adjusted)
+        XCTAssertEqual(f.repo.saved?.attempts.map(\.id), [shot.id])
+        XCTAssertEqual(f.repo.saved?.presentation?.receipts[questionID],
+                       TrainingConsumptionReceipt(questionID: questionID, acceptedAt: shot.submittedAt, charged: true))
+        XCTAssertEqual(vm.limiter.questionsUsedToday, 15)
+    }
+
+    func testSeparationLanguageKeepsStoredScoresAndPriorityOfZeroReasons() throws {
+        let cn = CueLanguage.simplified, tw = CueLanguage.traditional, en = CueLanguage.english
+        let legacy = SeparationTrajectoryScore(version: SeparationTrajectoryScore.legacyAlgorithm, meanDTWCM: 20,
+                                                frechetCM: 20, matchingLength: 12, targetSampleCount: 10, actualSampleCount: 12)
+        let current = SeparationTrajectoryScore(rmsDistanceCM: 20, targetSampleCount: 10, actualSampleCount: 12)
+        func result(_ language: CueLanguage, _ score: SeparationTrajectoryScore?, previous: Bool = false,
+                    empty: Bool = false, scratched: Bool = false, made: Bool = true) -> String {
+            language.separationResult(score: score, noTrajectory: empty, scratched: scratched,
+                                      specifiedPocket: made, previous: previous)
+        }
+        for original in [legacy, current] {
+            let score = try JSONDecoder().decode(SeparationTrajectoryScore.self, from: JSONEncoder().encode(original))
+            XCTAssertEqual(result(cn, score), "本杆得分 50.0分")
+            XCTAssertEqual(result(tw, score, previous: true), "上一桿得分 50.0 分")
+            XCTAssertEqual(result(en, score), "This shot · Score 50.0")
+            XCTAssertTrue(result(en, score, made: false).contains(en.text(.positionObjectMiss)))
+            XCTAssertEqual(score, original)
+        }
+        var miss = current
+        miss.zeroReason = .targetNotPotted
+        XCTAssertEqual(result(en, miss, made: false), en.text(.positionCannotPot))
+        XCTAssertEqual(result(en, miss, scratched: true, made: false), "This shot · Score 0.0 · Scratch")
+        miss.zeroReason = .cuePocketed
+        XCTAssertEqual(result(cn, miss, previous: true, made: false), "上杆得分 0.0分 · 母球落袋")
+        XCTAssertEqual(result(tw, nil, empty: true, made: false), "未碰到目標球，無法評分。")
+        XCTAssertEqual(result(en, nil), "Unscored")
+        XCTAssertTrue(en.shotPrompt(4, pocket: 5, orientation: .portrait).hasSuffix("right side pocket"))
+        XCTAssertTrue(tw.shotPrompt(4, pocket: 5, orientation: .landscape).hasSuffix("下中袋"))
+        XCTAssertEqual(en.positionCutAngle(36), "Cut 36°")
+        XCTAssertEqual(en.shotPracticeMessage("当前打点受库边或球遮挡，请调整打点后击球。"), en.text(.positionTipBlocked))
+        XCTAssertEqual(tw.shotPracticeMessage("练习未能保存，请重试结束。"), tw.text(.practiceFinishUnsaved))
+        XCTAssertEqual(en.shotPracticeMessage("历史手记 · 当前打点受库边或球遮挡，请调整打点后击球。"), "历史手记 · 当前打点受库边或球遮挡，请调整打点后击球。")
+    }
+}
+#endif

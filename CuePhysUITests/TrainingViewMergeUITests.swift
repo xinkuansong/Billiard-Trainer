@@ -447,3 +447,91 @@ final class TableViewportUITests: XCTestCase {
         XCTAssertEqual((returned["balls"] as? [[String: Any]])?.compactMap { $0["world"] as? [Double] }, worlds)
     }
 }
+
+extension TrainingViewMergeUITests {
+    func testAccuracyLanguagesKeepFixtureAngleAndFirstAnswer() throws {
+        continueAfterFailure = false
+        var fixedOutcome: String?
+        for (code, title, retryLabel, aim, object) in [
+            ("zh-Hans", "准度练习", "重打", "瞄准线", "进球线"),
+            ("zh-Hant", "準度練習", "重打", "瞄準線", "進球線"),
+            ("en", "Accuracy practice", "Retry", "Aim line", "Object ball line")
+        ] {
+            let app = XCUIApplication.launchClean(extraArgs: [
+                "-forcePremium", "-v50.inMemoryStore", "-freeLayout.ephemeral", "-app.language.v1", code,
+                "-trainingMerge.probe", "-accuracy.answerReviewFixture", "-pro.route=mergeAccuracy"
+            ])
+            defer { app.terminate() }
+            app.maximizeTrainingTestWindow()
+            func element(_ id: String) -> XCUIElement { app.descendants(matching: .any).matching(identifier: id).firstMatch }
+            func info() throws -> [String: Any] {
+                let data = try XCTUnwrap((element("accuracy.mergeState").value as? String)?.data(using: .utf8))
+                return try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+            }
+            func waitPhase(_ phase: String) throws -> [String: Any] {
+                let settled = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                    (try? info()["phase"] as? String) == phase
+                }, object: app)
+                XCTAssertEqual(XCTWaiter.wait(for: [settled], timeout: 90), .completed)
+                return try info()
+            }
+            func evidence(_ stage: String) {
+                let name = "language-accuracy-" + code + "-" + stage
+                if stage == "aiming" || stage == "result" || stage == "retry" {
+                    let tray = element("dailyClearance.singleRowPalette")
+                    XCTAssertTrue(tray.waitForExistence(timeout: 5))
+                    XCTAssertEqual(tray.label, code == "en" ? "Ball tray" : (code == "zh-Hant" ? "球列區域" : "球库区域"))
+                }
+                let screen = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+                screen.name = name
+                screen.lifetime = .keepAlways
+                add(screen)
+                let tree = XCTAttachment(string: app.debugDescription)
+                tree.name = name + "-tree"
+                tree.lifetime = .keepAlways
+                add(tree)
+            }
+            let start = app.buttons["accuracy.start"]
+            XCTAssertTrue(start.waitForExistence(timeout: 40))
+            evidence("settings")
+            start.tap()
+            let strike = app.buttons["accuracy.strike"]
+            XCTAssertTrue(strike.waitForExistence(timeout: 90))
+            let initial = try waitPhase("aiming")
+            let question = try XCTUnwrap(initial["question"] as? String)
+            XCTAssertEqual(initial["pocket"] as? Int, 1)
+            XCTAssertEqual(initial["standardAnswer"] as? Bool, false)
+            let page = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", title)).firstMatch
+            XCTAssertTrue(page.waitForExistence(timeout: 8))
+            evidence("aiming")
+            strike.tap()
+            let shown = element("accuracy.result")
+            XCTAssertTrue(shown.waitForExistence(timeout: 75))
+            let notice = shown.label
+            let answer = try waitPhase("result")
+            let outcome = try XCTUnwrap(answer["outcome"] as? String)
+            XCTAssertTrue(outcome.hasPrefix("完成："))
+            if let fixedOutcome { XCTAssertEqual(outcome, fixedOutcome) } else { fixedOutcome = outcome }
+            let angle = outcome.filter(\.isNumber)
+            XCTAssertFalse(angle.isEmpty)
+            XCTAssertEqual(notice, code == "en" ? "Made · \(angle)°" : (code == "zh-Hant" ? "完成 · \(angle)°" : outcome))
+            XCTAssertEqual(answer["attempts"] as? Int, 1)
+            XCTAssertEqual(answer["standardAnswer"] as? Bool, true)
+            evidence("result")
+            let retry = app.buttons["accuracy.retry"]
+            XCTAssertEqual(retry.label, retryLabel)
+            retry.tap()
+            let again = try waitPhase("aiming")
+            XCTAssertEqual(again["question"] as? String, question)
+            XCTAssertEqual(again["used"] as? Int, answer["used"] as? Int)
+            XCTAssertEqual(again["attempts"] as? Int, 1)
+            XCTAssertEqual(again["standardAnswer"] as? Bool, false)
+            evidence("retry")
+            app.buttons["accuracy.more"].tap()
+            XCTAssertTrue(app.buttons["accuracy.aimLine"].waitForExistence(timeout: 8))
+            XCTAssertEqual(app.buttons["accuracy.aimLine"].label, aim)
+            XCTAssertEqual(app.buttons["accuracy.pocketLine"].label, object)
+            evidence("review-lines")
+        }
+    }
+}

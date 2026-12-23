@@ -2,6 +2,7 @@ import SwiftUI
 import SwiftData
 
 struct GeometricAngleQuizView: View {
+    @Environment(\.cueLanguage) private var language
     @Environment(\.modelContext) private var modelContext
     @EnvironmentObject private var subscriptionManager: SubscriptionManager
     @StateObject private var vm: GeometricAngleViewModel
@@ -42,12 +43,14 @@ struct GeometricAngleQuizView: View {
                             .transition(.opacity)
                     }
 
-                    recentPerformance
-                        // Keep its layout footprint so opening the keypad never
-                        // clamps the scroll offset or moves the question.
-                        .opacity(isInputting ? 0 : 1)
-                        .accessibilityHidden(isInputting)
-                        .allowsHitTesting(!isInputting)
+                    // Preserve past answers, but never direct a locked player to a missing button.
+                    if !vm.sessionResults.isEmpty || !vm.limiter.isLimitReached {
+                        recentPerformance
+                            // Reserve space while entering an answer to keep the question stationary.
+                            .opacity(isInputting ? 0 : 1)
+                            .accessibilityHidden(isInputting)
+                            .allowsHitTesting(!isInputting)
+                    }
                 }
                 .padding(.horizontal, Spacing.lg)
                 .padding(.bottom, Spacing.xxl)
@@ -76,24 +79,24 @@ struct GeometricAngleQuizView: View {
         .animation(BTMotion.easeChrome, value: isInputting)
         .angleSaveErrorBanner(message: vm.saveErrorMessage) { vm.retryFailedSaves() }
         .trainingBackgroundMusic()
-        .btAdaptiveToolChrome("角度预测")
+        .btAdaptiveToolChrome(language.text(.historyCognitivePrediction))
         .toolbar {
             ToolbarItem(placement: .principal) {
-                Text("角度预测").font(.btHeadline).foregroundStyle(.btPrimary)
+                Text(language.text(.historyCognitivePrediction)).font(.btHeadline).foregroundStyle(.btPrimary)
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Button { showResetConfirm = true } label: {
                     Image(systemName: "arrow.counterclockwise")
                         .foregroundStyle(.btText)
                 }
-                .accessibilityLabel("重置统计")
+                .accessibilityLabel(language.text(.quizStatsReset))
             }
         }
-        .confirmationDialog("重置统计", isPresented: $showResetConfirm, titleVisibility: .visible) {
-            Button("取消", role: .cancel) {}
-            Button("重置", role: .destructive) { vm.resetStatistics() }
+        .confirmationDialog(language.text(.quizStatsReset), isPresented: $showResetConfirm, titleVisibility: .visible) {
+            Button(language.text(.layoutCancel), role: .cancel) {}
+            Button(language.text(.layoutReset), role: .destructive) { vm.resetStatistics() }
         } message: {
-            Text("将清空本页练习次数、正确率与平均误差，此操作不可撤销。")
+            Text(language.text(.quizResetWarning))
         }
         .onAppear {
             vm.configure(context: modelContext)
@@ -152,28 +155,45 @@ struct GeometricAngleQuizView: View {
     /// 统一左对齐（ADR-P11-08）：与其他暗色场景页的顶部信息胶囊同一基线。
     private var statsCapsule: some View {
         HStack {
-            HStack(spacing: Spacing.sm) {
-                BTAdaptiveToolReadout(label: "次数", value: "\(vm.practiceCount)")
-                divider
-                BTAdaptiveToolReadout(label: "正确率", value: String(format: "%.0f%%", vm.accuracyRate))
-                divider
-                BTAdaptiveToolReadout(label: "平均", value: String(format: "%.1f°", vm.averageError))
-                if !vm.limiter.isPremium {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Spacing.sm) {
+                    attemptMetrics
                     divider
-                    BTAdaptiveToolReadout(label: "剩余", value: "\(vm.limiter.remainingToday)",
-                              size: .compact)
+                    errorMetrics
                 }
+                .padding(.horizontal, Spacing.md)
+                .padding(.vertical, Spacing.sm)
+                .background(Color.btSurface, in: Capsule())
+                .fixedSize()
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    HStack(spacing: Spacing.sm) { attemptMetrics }
+                    HStack(spacing: Spacing.sm) { errorMetrics }
+                }
+                .padding(.horizontal, Spacing.md)
+                .padding(.vertical, Spacing.sm)
+                .background(Color.btSurface, in: RoundedRectangle(cornerRadius: BTRadius.lg))
             }
             .foregroundStyle(.btText)
-            .padding(.horizontal, Spacing.md)
-            .padding(.vertical, Spacing.sm)
-            .background(Color.btSurface, in: Capsule())
 
-            Spacer()
+            Spacer(minLength: 0)
         }
         .padding(.horizontal, Spacing.lg)
         .padding(.top, Spacing.xs)
         .padding(.bottom, Spacing.sm)
+    }
+
+    @ViewBuilder private var attemptMetrics: some View {
+        BTAdaptiveToolReadout(label: language.text(.quizAttempts), value: "\(vm.practiceCount)")
+        divider
+        BTAdaptiveToolReadout(label: language.text(.quizPercent), value: String(format: "%.0f%%", vm.accuracyRate))
+    }
+
+    @ViewBuilder private var errorMetrics: some View {
+        BTAdaptiveToolReadout(label: language.text(.quizAverage), value: String(format: "%.1f°", vm.averageError))
+        if !vm.limiter.isPremium {
+            divider
+            BTAdaptiveToolReadout(label: language.text(.quizLeft), value: "\(vm.limiter.remainingToday)", size: .compact)
+        }
     }
 
     private var divider: some View {
@@ -184,7 +204,7 @@ struct GeometricAngleQuizView: View {
 
     private var actionChips: some View {
         HStack(spacing: Spacing.sm) {
-            actionChip(icon: "die.face.5.fill", title: "换题", filled: false) {
+            actionChip(icon: "die.face.5.fill", title: language.text(.quizShuffle), filled: false) {
                 withAnimation(BTMotion.easeChrome) {
                     isInputting = false
                 }
@@ -194,7 +214,7 @@ struct GeometricAngleQuizView: View {
             .opacity(vm.limiter.isLimitReached ? 0.4 : 1)
 
             actionChip(icon: vm.showReferenceGrid ? "eye.slash.fill" : "scope",
-                       title: vm.showReferenceGrid ? "隐藏参考" : "显示参考",
+                       title: vm.showReferenceGrid ? language.text(.quizHideGuide) : language.text(.quizShowGuide),
                        filled: false) {
                 vm.showReferenceGrid.toggle()
             }
@@ -203,7 +223,7 @@ struct GeometricAngleQuizView: View {
 
             // 答题（条 5：交互对齐 2D 瞄准训练——主操作弹数字键盘 HUD）。
             if vm.currentAngle > 0, !vm.showResult, !vm.limiter.isLimitReached, !isInputting {
-                actionChip(icon: "pencil.and.list.clipboard", title: "答题", filled: true) {
+                actionChip(icon: "pencil.and.list.clipboard", title: language.text(.layoutAnswer), filled: true) {
                     vm.userInput = ""
                     withAnimation(BTMotion.easeChrome) {
                         isInputting = true
@@ -218,14 +238,15 @@ struct GeometricAngleQuizView: View {
     private var keypadOverlay: some View {
         NumericKeypadHUD(
             input: $vm.userInput,
-            title: "估算角度",
-            subtitle: "范围 0° – 90°",
+            title: language.text(.quizEstimate),
+            subtitle: language.text(.quizRange),
             compact: true,   // P5.1：紧凑键盘，不遮挡「换题 / 显示参考」
             onSubmit: {
+                vm.submitAnswer()
+                guard vm.showResult else { return }
                 withAnimation(BTMotion.easeChrome) {
                     isInputting = false
                 }
-                vm.submitAnswer()
             },
             onCancel: {
                 vm.userInput = ""
@@ -242,7 +263,13 @@ struct GeometricAngleQuizView: View {
 
     private func actionChip(icon: String, title: String, filled: Bool,
                             action: @escaping () -> Void) -> some View {
-        Button(action: action) { Label(title, systemImage: icon) }
+        Button(action: action) {
+            ViewThatFits(in: .horizontal) {
+                Label(title, systemImage: icon).fixedSize()
+                Text(title).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .accessibilityLabel(title)
             .buttonStyle(BTAdaptiveToolActionStyle(isPrimary: filled))
     }
 
@@ -251,30 +278,31 @@ struct GeometricAngleQuizView: View {
     private var recentPerformance: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
             HStack(alignment: .firstTextBaseline) {
-                Text("本轮表现")
+                Text(language.text(.quizRound))
                     .font(.btSubheadlineSemibold)
                     .foregroundStyle(.btText)
                 Spacer()
                 if !vm.sessionResults.isEmpty {
-                    Text("最近 \(min(vm.sessionResults.count, 5)) 题")
+                    let count = min(vm.sessionResults.count, 5)
+                    Text(language.countText(count == 1 ? .quizRecentOne : .quizRecentMany, count))
                         .font(.btCaption)
                         .foregroundStyle(.btText)
                 }
             }
 
             if vm.sessionResults.isEmpty {
-                Text("先判断大致角度，再点击答题")
+                Text(language.text(.quizFirstStep))
                     .font(.btFootnote)
                     .foregroundStyle(.btText)
                     .accessibilityIdentifier("geometric.recent.empty")
-                Text("答题后，在这里回看你的估角与偏差。")
+                Text(language.text(.quizReviewHint))
                     .font(.btCaption)
                     .foregroundStyle(.btText)
             } else {
                 HStack {
-                    Text("估角 → 实际")
+                    Text(language.text(.quizCompare))
                     Spacer()
-                    Text("偏差")
+                    Text(language.text(.quizDifference))
                 }
                 .font(.btCaption)
                 .foregroundStyle(.btText)
@@ -297,14 +325,14 @@ struct GeometricAngleQuizView: View {
                             Text(String(format: "%.1f°", record.actualAngle))
                                 .foregroundStyle(.btText)
                             Spacer(minLength: Spacing.xs)
-                            Text(deviationText(record))
+                            Text(language.quizDeviation(record))
                                 .foregroundStyle(record.rating.color)
                         }
                         .font(latest ? .btFootnote.weight(.semibold) : .btFootnote)
                         .monospacedDigit()
                         .padding(.vertical, Spacing.sm)
                         .accessibilityElement(children: .ignore)
-                        .accessibilityLabel("第\(index + 1)题，估角\(Int(record.userAngle))度，实际\(String(format: "%.1f", record.actualAngle))度，\(deviationText(record))")
+                        .accessibilityLabel(language.quizReviewText(record, number: index + 1))
                         .accessibilityIdentifier("geometric.recent.row.\(index + 1)")
 
                         if index != max(0, vm.sessionResults.count - 5) {
@@ -321,13 +349,6 @@ struct GeometricAngleQuizView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func deviationText(_ record: GeometricAngleViewModel.AnswerRecord) -> String {
-        if record.error == 0 { return "无偏差" }
-        if record.error < 0.1 { return "误差 <0.1°" }
-        let direction = record.userAngle > record.actualAngle ? "偏大" : "偏小"
-        return "\(direction) \(String(format: "%.1f", record.error))°"
-    }
-
     private var limitReachedCard: some View {
         BTAdaptiveToolLimitGate { showSubscription = true }
     }
@@ -338,7 +359,7 @@ struct GeometricAngleQuizView: View {
         VStack(spacing: Spacing.lg) {
             if let last = vm.sessionResults.last {
                 HStack {
-                    Text(vm.lastErrorRating.label)
+                    Text(language.quizRating(vm.lastErrorRating))
                         .font(.btSubheadlineMedium)
                         .foregroundStyle(.white)
                         .padding(.horizontal, Spacing.md)
@@ -349,10 +370,10 @@ struct GeometricAngleQuizView: View {
                 }
 
                 VStack(alignment: .leading, spacing: Spacing.xs) {
-                    Text("你答了 ") + Text("\(Int(last.userAngle))°").bold().monospacedDigit() +
-                    Text("，实际是 ") + Text("\(Int(round(last.actualAngle)))°")
-                        .bold().monospacedDigit().foregroundColor(.btText)
-                    Text("误差 \(Int(round(last.error)))°")
+                    Text(language.quizResultText(last))
+                        .monospacedDigit()
+                        .accessibilityIdentifier("geometric.answer")
+                    Text(language.text(.quizError).replacingOccurrences(of: "{value}", with: String(Int(round(last.error)))))
                         .font(.btTitle)
                         .monospacedDigit()
                         .foregroundStyle(vm.lastErrorRating.color)
@@ -365,32 +386,15 @@ struct GeometricAngleQuizView: View {
             if vm.limiter.isLimitReached {
                 BTAdaptiveToolLimitGate(compact: true) { showSubscription = true }
             } else {
-                Button("下一题") { vm.nextQuestion() }
+                Button(language.text(.layoutNextQuestion)) { vm.nextQuestion() }
                     .buttonStyle(BTAdaptiveToolActionStyle(isPrimary: true))
             }
 
             // 学↔练闭环（T-P18-51）：偏差较大 → 回看原理补课；随时可去真台把估角落地。
-            HStack(spacing: Spacing.lg) {
-                if vm.lastErrorRating == .off {
-                    NavigationLink(value: AngleRoute.aimingPrinciple) {
-                        Label("瞄准原理", systemImage: "book")
-                            .font(.system(size: 13, weight: .semibold, design: .rounded))
-                            .foregroundStyle(.btText)
-                            .padding(.horizontal, Spacing.md)
-                            .padding(.vertical, 7)
-                            .background(Capsule().fill(Color.btBGTertiary))
-                    }
-                    .buttonStyle(BTPressableStyle.capsule)
-                }
-                NavigationLink(value: AngleRoute.sceneAiming2D) {
-                    Label(TrainingProject.angle.title, systemImage: "target")
-                        .font(.system(size: 13, weight: .semibold, design: .rounded))
-                        .foregroundStyle(.btText)
-                        .padding(.horizontal, Spacing.md)
-                        .padding(.vertical, 7)
-                        .background(Capsule().fill(Color.btBGTertiary))
-                }
-                .buttonStyle(BTPressableStyle.capsule)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Spacing.lg) { resultLinks }
+                    .fixedSize(horizontal: true, vertical: false)
+                VStack(spacing: Spacing.sm) { resultLinks }
             }
         }
         .padding(Spacing.xl)
@@ -398,9 +402,72 @@ struct GeometricAngleQuizView: View {
         .background(Color.btSurface)
         .clipShape(RoundedRectangle(cornerRadius: BTRadius.lg))
     }
+
+    @ViewBuilder private var resultLinks: some View {
+        if vm.lastErrorRating == .off {
+            resultLink(.aimingPrinciple, title: language.text(.practiceHomeAiming),
+                       icon: "book", id: "geometric.reviewAiming")
+        }
+        resultLink(.sceneAiming2D, title: TrainingProject.angle.displayTitle(language: language),
+                   icon: "target", id: "geometric.anglePractice")
+    }
+
+    private func resultLink(_ route: AngleRoute, title: String, icon: String, id: String) -> some View {
+        NavigationLink(value: route) {
+            Label(title, systemImage: icon)
+                .font(.system(.footnote, design: .rounded, weight: .semibold))
+                .foregroundStyle(.btText)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, Spacing.md)
+                .padding(.vertical, 7)
+                .background(Capsule().fill(Color.btBGTertiary))
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(BTPressableStyle.capsule)
+        .accessibilityIdentifier(id)
+    }
 }
 
 // MARK: - Angle Prediction Figure
+
+extension CueLanguage {
+    func quizRating(_ rating: GeometricAngleViewModel.ErrorRating) -> String {
+        switch rating {
+        case .accurate: text(.quizAccurate)
+        case .close: text(.quizClose)
+        case .off: text(.quizOff)
+        }
+    }
+
+    func quizDeviation(_ record: GeometricAngleViewModel.AnswerRecord) -> String {
+        if record.error == 0 { return text(.quizExact) }
+        if record.error < 0.1 { return text(.quizTiny) }
+        return text(record.userAngle > record.actualAngle ? .quizHigh : .quizLow)
+            .replacingOccurrences(of: "{value}", with: String(format: "%.1f", record.error))
+    }
+
+    func quizReviewText(_ record: GeometricAngleViewModel.AnswerRecord, number: Int) -> String {
+        text(.quizReview)
+            .replacingOccurrences(of: "{index}", with: String(number))
+            .replacingOccurrences(of: "{guess}", with: String(Int(record.userAngle)))
+            .replacingOccurrences(of: "{actual}", with: String(format: "%.1f", record.actualAngle))
+            .replacingOccurrences(of: "{difference}", with: quizDeviation(record))
+    }
+
+    // The result card rounds to full degrees. The recent answers retain tenths.
+    func quizResultText(_ record: GeometricAngleViewModel.AnswerRecord) -> AttributedString {
+        var result = AttributedString(text(.quizResult))
+        for (slot, value) in [("{guess}°", Int(record.userAngle)), ("{actual}°", Int(round(record.actualAngle)))] {
+            guard let range = result.range(of: slot) else { continue }
+            var reading = AttributedString("\(value)°")
+            reading.inlinePresentationIntent = .stronglyEmphasized
+            result.replaceSubrange(range, with: reading)
+        }
+        return result
+    }
+}
 
 private struct AngleQuizHeightKey: PreferenceKey {
     static let defaultValue: [String: CGFloat] = [:]

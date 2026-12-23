@@ -2,16 +2,18 @@ import SwiftUI
 
 /// Keep every upgrade entry on the same crown artwork as the profile.
 struct BTProUnlockLabel: View {
+    @Environment(\.cueLanguage) private var language
     var body: some View {
         HStack(spacing: Spacing.sm) {
             BTProfileCrown(width: 32)
-            Text(BTDailyLimitGate.unlockCTATitle)
+            Text(language.text(.proUnlockAction))
         }
     }
 }
 
 /// The destination is constructed only after authorization, including direct navigation.
 struct ProAccessGate<Content: View>: View {
+    @Environment(\.cueLanguage) private var language
     var requiresPremium = true
     @ViewBuilder let content: () -> Content
     @EnvironmentObject private var subscriptionManager: SubscriptionManager
@@ -27,18 +29,23 @@ struct ProAccessGate<Content: View>: View {
                     .accessibilityIdentifier("pro.authorized")
             case .checkingEntitlements:
                 VStack(spacing: Spacing.lg) {
-                    ProgressView("正在确认 Pro 权益…")
-                    Button("刷新权益") { Task { await subscriptionManager.checkEntitlements() } }
+                    if subscriptionManager.needsLifetimeRecovery {
+                        Button(language.text(.proRestore)) { showSubscription = true }
+                            .buttonStyle(.bordered)
+                    } else {
+                        ProgressView(language.text(.gateChecking))
+                    }
+                    Button(language.text(.gateRefresh)) { Task { await subscriptionManager.checkEntitlements() } }
                         .buttonStyle(.plain)
                         .foregroundStyle(.tint)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .accessibilityIdentifier("pro.checking")
             case .requiresLogin, .requiresPro:
-                BTPremiumLock(mode: .fullMask, title: "此功能为 Pro 专属",
+                BTPremiumLock(mode: .fullMask, title: language.text(.gateExclusive),
                               subtitle: decision == .requiresLogin
-                                  ? "登录后可购买或恢复已有的 Apple 购买权益"
-                                  : "购买 Pro 或恢复已有的 Apple 购买权益",
+                                  ? language.text(.gateLogin)
+                                  : language.text(.gatePurchase),
                               onSubscribeTap: { showSubscription = true }) {
                     Color.btBG
                 }
@@ -60,6 +67,7 @@ enum PremiumLockMode {
 // MARK: - BTPremiumLock
 
 struct BTPremiumLock<Content: View>: View {
+    @Environment(\.cueLanguage) private var language
     let mode: PremiumLockMode
     var title: String = "升级 Pro 解锁更多内容"
     var subtitle: String = "订阅后即可使用完整功能"
@@ -148,7 +156,7 @@ struct BTPremiumLock<Content: View>: View {
         Button {
             onSubscribeTap()
         } label: {
-            Text("已购买？恢复购买")
+            Text(language.text(.gateRestore))
                 .font(.btCaption)
                 .foregroundStyle(.btTextSecondary)
                 .underline()

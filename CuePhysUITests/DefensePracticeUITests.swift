@@ -427,3 +427,106 @@ extension DefensePracticeUITests {
         try verifyW14Observation(app, "B08")
     }
 }
+
+extension DefensePracticeUITests {
+    @MainActor
+    func testSafetyLanguagesKeepFixedQuestionAndFirstAnswer() throws {
+        var fixedQuestion: String?
+        var initialScore: Double?
+        for (language, modeLabel, freeLabel, selected, startTitle, title, scoreLabel, retryLabel) in [
+            ("zh-Hans", "轨迹模式", "自由模式", "已选", "开始训练", "防守练习", "本杆防守 ", "重试"),
+            ("zh-Hant", "軌跡模式", "自由模式", "已選取", "開始訓練", "防守練習", "這一桿的防守得分 ", "重試"),
+            ("en", "Match paths", "Plan your own", "Selected", "Start training", "Safety practice", "Safety score for this shot, ", "Retry")
+        ] {
+            app = XCUIApplication.launchClean(extraArgs: [
+                "-v50.inMemoryStore", "-forcePremium", "-freeLayout.ephemeral", "-app.language.v1", language,
+                "-defense.probe", "-defense.fixedSeed", "-pro.route=defensePractice", "-3dDrag.probe"
+            ])
+            defer { app.terminate() }
+            let prefix = "language-defense-" + language + "-"
+            func evidence(_ stage: String) {
+                capture(prefix + stage)
+                let tree = XCTAttachment(string: app.debugDescription)
+                tree.name = prefix + stage + "-tree"
+                tree.lifetime = .keepAlways
+                add(tree)
+            }
+            func reveal(_ control: XCUIElement, top: Bool = false) {
+                for _ in 0..<7 where !control.isHittable {
+                    if top { app.swipeDown() } else { app.swipeUp() }
+                }
+                ready(control)
+            }
+            let start = app.buttons["defense.start"]
+            ready(start)
+            XCTAssertEqual(start.label, startTitle)
+            let mode = node("defense.mode")
+            reveal(mode, top: true)
+            XCTAssertTrue(mode.buttons[freeLabel].exists)
+            mode.buttons[modeLabel].tap()
+            evidence("settings")
+            let three = app.buttons["defense.kind.three"]
+            reveal(three)
+            three.tap()
+            XCTAssertEqual(three.value as? String, selected)
+            let stroke = app.switches["defense.playsStroke"]
+            reveal(stroke)
+            if stroke.value as? String == "1" {
+                stroke.coordinate(withNormalizedOffset: .init(dx: 1, dy: 0.5)).withOffset(.init(dx: -25, dy: 0)).tap()
+            }
+            XCTAssertEqual(stroke.value as? String, "0")
+            evidence("roles")
+            start.tap()
+            phase("aiming")
+            let strike = app.buttons["defense.strike"]
+            ready(strike)
+            let first = probe()
+            let id = try XCTUnwrap(first["question"] as? String)
+            XCTAssertFalse(id.isEmpty)
+            if let fixedQuestion { XCTAssertEqual(id, fixedQuestion) } else { fixedQuestion = id }
+            XCTAssertEqual(first["mode"] as? String, "trajectory")
+            XCTAssertEqual(first["ballCount"] as? Int, 3)
+            XCTAssertEqual(first["attempts"] as? Int, 0)
+            XCTAssertEqual(first["referenceVisible"] as? Bool, true)
+            let heading = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", title)).firstMatch
+            XCTAssertTrue(heading.waitForExistence(timeout: 8))
+            evidence("aiming")
+            strike.tap()
+            phase("result")
+            let result = probe()
+            try assertNoticeClearsBalls(app, id: "defense.result", name: prefix + "result")
+            let score = try XCTUnwrap(result["score"] as? Double)
+            XCTAssertTrue((0...100).contains(score))
+            if let initialScore { XCTAssertEqual(score, initialScore, accuracy: 0.0001) } else { initialScore = score }
+            XCTAssertEqual(result["attempts"] as? Int, 1)
+            XCTAssertEqual(result["actualVisible"] as? Bool, true)
+            let safety = app.descendants(matching: .any)
+                .matching(NSPredicate(format: "label == %@", scoreLabel + String(format: "%.1f", score))).firstMatch
+            XCTAssertTrue(safety.waitForExistence(timeout: 10))
+            XCTAssertTrue(node("defense.targetLegend").exists)
+            XCTAssertTrue(node("defense.actualLegend").exists)
+            evidence("result")
+            let retry = app.buttons["defense.retry"]
+            ready(retry)
+            XCTAssertEqual(retry.label, retryLabel)
+            retry.tap()
+            phase("aiming")
+            let again = probe()
+            try assertNoticeClearsBalls(app, id: "defense.result", name: prefix + "retry")
+            XCTAssertEqual(again["question"] as? String, id)
+            XCTAssertEqual(again["attempts"] as? Int, 1)
+            XCTAssertEqual(again["quota"] as? Int, result["quota"] as? Int)
+            XCTAssertEqual(again["referenceVisible"] as? Bool, true)
+            XCTAssertEqual(again["actualVisible"] as? Bool, false)
+            ready(strike)
+            evidence("retry")
+            strike.tap()
+            phase("result")
+            let replayed = probe()
+            XCTAssertEqual(replayed["question"] as? String, id)
+            XCTAssertEqual(replayed["attempts"] as? Int, 1)
+            XCTAssertEqual(replayed["quota"] as? Int, result["quota"] as? Int)
+            XCTAssertEqual(try XCTUnwrap(replayed["score"] as? Double), score, accuracy: 0.0001)
+        }
+    }
+}

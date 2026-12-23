@@ -121,6 +121,20 @@ final class RoomReflectionProbeTests: XCTestCase {
         XCTAssertEqual(rootIDs, first.rootNode.childNodes.map(ObjectIdentifier.init), "Bake never inserts nodes in the host")
     }
 
+    func testRoomMainLightDoesNotChangeFreshReflectionBakes() throws {
+        let subject = try scene()
+        for style in RoomStyle.allCases {
+            // Bypass the cache so a stale probe cannot hide changed reflection inputs.
+            subject.installReferenceRoom(style: style, mainLight: .on)
+            let lit = try XCTUnwrap(RoomReflectionProbe.bake(scene: subject, style: style))
+            subject.installReferenceRoom(style: style, mainLight: .off)
+            let dim = try XCTUnwrap(RoomReflectionProbe.bake(scene: subject, style: style))
+            XCTAssertEqual(lit.floorRadiance, dim.floorRadiance, style.rawValue)
+            XCTAssertEqual(lit.irradianceSH, dim.irradianceSH, style.rawValue)
+            XCTAssertTrue(readHalfTexture(lit.texture) == readHalfTexture(dim.texture), style.rawValue)
+        }
+    }
+
     func testP01ProbeBakeIgnoresBallLayoutAndPreservesLiveScene() throws {
         RoomReflectionProbe.resetCache()
         defer { RoomReflectionProbe.resetCache() }

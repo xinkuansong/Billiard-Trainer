@@ -32,67 +32,71 @@ enum DrillTryoutBrief {
     /// 无序列 drill 走原 shotIntent 路径。
     static func lines(for drill: DrillContent,
                       formation: DrillTryoutFormation? = nil,
-                      orientation: PocketDisplay.Orientation) -> [Line] {
-        var lines: [Line] = []
-        lines.append(Line(label: "局面目标", text: goalText(for: drill, formation: formation, orientation: orientation)))
+                      orientation: PocketDisplay.Orientation,
+                      language: CueLanguage = .simplified) -> [Line] {
+        var lines = [Line(label: language.text(.tryoutGoal),
+                          text: goalText(for: drill, formation: formation, orientation: orientation, language: language))]
         if let focus = drill.coachingPoints.first, !focus.isEmpty {
-            lines.append(Line(label: "训练重点", text: DrillCopyDisplay.text(focus,
-                drillID: drill.id, field: "coachingPoints[0]", orientation: orientation)))
+            let localized = CueDrillText.resolve(drill: drill, language: language).details(for: orientation)
+            let point = localized?.coachingPoints.first ?? DrillCopyDisplay.text(focus,
+                drillID: drill.id, field: "coachingPoints[0]", orientation: orientation)
+            lines.append(Line(label: language.text(.tryoutFocus), text: point))
         }
         if let shot = formation?.firstShot, !shot.isFree {
-            lines.append(Line(label: "参考打法", text: referenceText(
-                velocity: shot.velocity, spinX: shot.spinX, spinY: shot.spinY)))
+            lines.append(Line(label: language.text(.tryoutSetup), text: referenceText(
+                velocity: shot.velocity, spinX: shot.spinX, spinY: shot.spinY, language: language)))
         } else if formation == nil, let shot = drill.shotIntent?.shots.first {
-            lines.append(Line(label: "参考打法", text: referenceText(for: shot)))
+            lines.append(Line(label: language.text(.tryoutSetup), text: referenceText(for: shot, language: language)))
         }
         return lines
     }
 
-    /// 局面目标：选袋方位转中文 + 多杆补充杆数。
+    /// A legacy animation pocket alone does not establish the ball's teaching role.
     static func goalText(for drill: DrillContent,
                          formation: DrillTryoutFormation? = nil,
-                         orientation: PocketDisplay.Orientation) -> String {
+                         orientation: PocketDisplay.Orientation,
+                         language: CueLanguage = .simplified) -> String {
         if let formation {
             return goalText(forFormation: formation, orientation: orientation,
-                            mode: formationMode(for: drill, formation: formation))
+                            mode: formationMode(for: drill, formation: formation), language: language)
         }
-        let pocketName = drill.shotIntent?.shots.first.map {
-            PocketDisplay.name(id: $0.pocket, orientation: orientation)
-        }
-        // A legacy animation pocket alone does not establish the ball's teaching role.
-        var text = pocketName.flatMap { $0 == "—" ? nil : "把目标球打进\($0)" }
-            ?? "按本球形示范练习"
+        var parts = [drill.shotIntent?.shots.first.flatMap {
+            potGoal($0.pocket, orientation: orientation, language: language)
+        } ?? language.text(.tryoutFollow)]
         if let count = drill.shotIntent?.shots.count, count > 1 {
-            text += "；共 \(count) 杆示范"
+            parts.append(language.countText(.tryoutShotCount, count))
         }
-        return text
+        return parts.joined(separator: language == .english ? " · " : "；")
     }
 
-    /// 序列球形版局面目标：首杆选袋 + 杆数（首杆自由球/袋口缺失时省略袋口句）。
+    private static func potGoal(_ id: String, orientation: PocketDisplay.Orientation,
+                                language: CueLanguage) -> String? {
+        let pocket = PocketDisplay.name(id: id, orientation: orientation, language: language)
+        guard pocket != "—" else { return nil }
+        return language.text(.tryoutPot).replacingOccurrences(of: "{pocket}", with: pocket)
+    }
+
+    /// Ignore free-aim and missing-target pockets. Retain the actual formation count and dose contract.
     static func goalText(forFormation formation: DrillTryoutFormation,
                          orientation: PocketDisplay.Orientation,
-                         mode: DrillContent.DoseMode? = nil) -> String {
+                         mode: DrillContent.DoseMode? = nil,
+                         language: CueLanguage = .simplified) -> String {
         var parts: [String] = []
-        if let shot = formation.firstShot, !shot.isFree, !shot.targetKey.isEmpty {
-            let pocketName = PocketDisplay.name(id: shot.pocket, orientation: orientation)
-            if pocketName != "—" {
-                parts.append("把目标球打进\(pocketName)")
-            }
+        if let shot = formation.firstShot, !shot.isFree, !shot.targetKey.isEmpty,
+           let goal = potGoal(shot.pocket, orientation: orientation, language: language) {
+            parts.append(goal)
         }
         if formation.stepCount > 1 {
+            let key: CueLanguage.Key
             switch mode {
-            case .sequence:
-                parts.append("共 \(formation.stepCount) 杆，按顺序接续完成")
-            case .repetition:
-                parts.append("共 \(formation.stepCount) 杆示范，各杆按示范摆位练习")
-            case nil:
-                parts.append("共 \(formation.stepCount) 杆示范")
+            case .sequence: key = .tryoutContinuous
+            case .repetition: key = .tryoutRepeat
+            case nil: key = .tryoutShotCount
             }
+            parts.append(language.countText(key, formation.stepCount))
         }
-        if parts.isEmpty {
-            parts.append("按视频示范球形自由练习")
-        }
-        return parts.joined(separator: "；")
+        if parts.isEmpty { return language.text(.tryoutPractice) }
+        return parts.joined(separator: language == .english ? " · " : "；")
     }
 
     /// Match authored training semantics, not physical board equality: a continuous
@@ -104,15 +108,27 @@ enum DrillTryoutBrief {
     }
 
     /// 参考打法：力度档（`PowerDisplay.name` 同口径）+ 杆法用语。
-    static func referenceText(for shot: ShotIntent.Shot) -> String {
+    static func referenceText(for shot: ShotIntent.Shot, language: CueLanguage = .simplified) -> String {
         referenceText(velocity: shot.velocity,
-                      spinX: shot.spin?.x ?? 0, spinY: shot.spin?.y ?? 0)
+                      spinX: shot.spin?.x ?? 0, spinY: shot.spin?.y ?? 0, language: language)
     }
 
     /// 参考打法（通用入口）：`PlannedShot` 与 `ShotIntent.Spin` 打点符号语义一致
     /// （x +左塞/−右塞，y +高杆/−低杆），两路共用。
-    static func referenceText(velocity: Double, spinX: Double, spinY: Double) -> String {
-        "\(powerPhrase(velocity)) · \(spinPhrase(x: spinX, y: spinY))"
+    static func referenceText(velocity: Double, spinX: Double, spinY: Double,
+                              language: CueLanguage = .simplified) -> String {
+        "\(powerPhrase(velocity, language: language)) · \(spinPhrase(x: spinX, y: spinY, language: language))"
+    }
+
+    static func powerPhrase(_ velocity: Double, language: CueLanguage) -> String {
+        guard language != .simplified else { return powerPhrase(velocity) }
+        return PowerDisplay.name(velocity, words: language.powerWords)
+    }
+
+    static func spinPhrase(x: Double, y: Double, language: CueLanguage) -> String {
+        let original = spinPhrase(x: x, y: y)
+        guard language != .simplified else { return original }
+        return TrainingFixedTip.allCases.first { $0.label == original }?.displayLabel(in: language) ?? original
     }
 
     /// 力度档名转人话（口径 = `PowerDisplay.name` 的五档分桶）。
@@ -141,6 +157,7 @@ enum DrillTryoutBrief {
 
 /// 半透明说明卡：贴球桌上方淡入，点卡或首次交互淡出。
 struct DrillTryoutBriefCard: View {
+    @Environment(\.cueLanguage) private var language
     @Environment(\.pocketDisplayOrientation) private var pocketOrientation
     let drill: DrillContent
     /// 出片序列球形（D4）：非 nil 时局面目标/参考打法取序列首杆真实参数。
@@ -150,13 +167,28 @@ struct DrillTryoutBriefCard: View {
     let onClose: () -> Void
 
     var body: some View {
+        let lines = DrillTryoutBrief.lines(for: drill, formation: formation, orientation: pocketOrientation, language: language)
+        ViewThatFits(in: .vertical) {
+            details(lines).fixedSize(horizontal: false, vertical: true)
+            ScrollView { details(lines) }.scrollBounceBehavior(.basedOnSize)
+        }
+        .padding(.horizontal, Spacing.lg)
+        .padding(.vertical, Spacing.md)
+        .btHudGlass(in: RoundedRectangle(cornerRadius: BTRadius.md, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: BTRadius.md, style: .continuous))
+        .onTapGesture { onClose() }
+        .accessibilityIdentifier("tryout.briefCard")
+    }
+
+    private func details(_ lines: [DrillTryoutBrief.Line]) -> some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
-            ForEach(DrillTryoutBrief.lines(for: drill, formation: formation, orientation: pocketOrientation)) { line in
+            ForEach(lines) { line in
                 HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
                     Text(line.label)
                         .font(.btCaption2)
                         .fontWeight(.semibold)
                         .foregroundStyle(.white.opacity(0.9))
+                        .fixedSize(horizontal: false, vertical: true)
                         .frame(width: 52, alignment: .leading)
                     Text(line.text)
                         .font(.btCaption)
@@ -173,11 +205,5 @@ struct DrillTryoutBriefCard: View {
                     .padding(.top, 2)
             }
         }
-        .padding(.horizontal, Spacing.lg)
-        .padding(.vertical, Spacing.md)
-        .btHudGlass(in: RoundedRectangle(cornerRadius: BTRadius.md, style: .continuous))
-        .contentShape(RoundedRectangle(cornerRadius: BTRadius.md, style: .continuous))
-        .onTapGesture { onClose() }
-        .accessibilityIdentifier("tryout.briefCard")
     }
 }

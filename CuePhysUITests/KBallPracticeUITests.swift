@@ -98,6 +98,150 @@ final class KBallPracticeUITests: XCTestCase {
         XCTAssertFalse(node("kBall.railSequence").exists)
         capture("kBall-colors-off-unchanged-felt")
     }
+    @MainActor
+    func testContactLanguagesPreserveFixedQuestionAndFirstAnswer() throws {
+        XCUIDevice.shared.orientation = .landscapeLeft
+        for (code, start, rail, rate, sequence, failure, previous, currentReadout, previousReadout, retry) in [
+            ("zh-Hans", "开始训练", "要求：两库", "成功率", "母球，第1库，蓝色，第2库，金色，可选",
+             "本杆：未K到第二球 · 失败", "上杆：未K到第二球 · 失败", "本杆结果, 未成功", "上杆结果, 未成功", "重试"),
+            ("zh-Hant", "開始訓練", "第 2 次碰庫", "成功率", "母球，第 1 庫，藍色，第 2 庫，金色，可省略",
+             "這一桿：母球未碰到第二球 · 失敗", "上一桿：母球未碰到第二球 · 失敗", "這一桿, 未成功", "上一桿, 未成功", "重試"),
+            ("en", "Start training", "2nd cushion", "Success rate", "Cue ball, Rail 1, Blue, Rail 2, Gold, optional",
+             "This shot: Failed · The cue ball missed the second ball", "Last shot: Failed · The cue ball missed the second ball",
+             "This shot, Missed", "Last shot, Missed", "Retry")
+        ] {
+            app = XCUIApplication.launchClean(extraArgs: [
+                "-v50.inMemoryStore", "-freeLayout.ephemeral", "-forcePremium", "-kBall.probe",
+                "-kBall.fixedSeed", "-pro.route=kBall", "-app.language.v1", code, "-3dDrag.probe"
+            ], environment: ["TABLE_PREFERENCES_TEST_DOMAIN": UUID().uuidString])
+            func evidence(_ stage: String) {
+                let name = "language-contact-" + stage + "-" + code
+                capture(name)
+                let tree = XCTAttachment(string: app.debugDescription)
+                tree.name = name + "-tree"
+                tree.lifetime = .keepAlways
+                add(tree)
+            }
+            let button = app.buttons["kBall.start"]
+            ready(button)
+            XCTAssertEqual(button.label, start)
+            evidence("settings")
+            // The seed is deterministic only for identical filters. Use the real settings action.
+            let reset = app.buttons["training.resetDefaults"]
+            for _ in 0..<5 where !reset.isHittable { app.swipeUp() }
+            ready(reset)
+            reset.tap()
+            let toggle = app.switches["kBall.playsStroke"]
+            for _ in 0..<5 where !toggle.isHittable { app.swipeUp() }
+            ready(toggle)
+            if toggle.value as? String == "1" {
+                toggle.coordinate(withNormalizedOffset: .init(dx: 1, dy: 0.5)).withOffset(.init(dx: -25, dy: 0)).tap()
+            }
+            XCTAssertEqual(toggle.value as? String, "0")
+            XCTAssertEqual(app.switches["kBall.railColors"].value as? String, "1")
+            evidence("options")
+            button.tap()
+            let prompt = node("kBall.question")
+            XCTAssertTrue(prompt.waitForExistence(timeout: 25))
+            let prefix = "language-contact-" + code + "-"
+            // On SE the AX frame becomes landscape before UIKit finishes rotating
+            // the portrait settings screen. Require a stable table and window
+            // during the transition, within the original three-second notice.
+            let scene = node("table.scene")
+            let deadline = Date().addingTimeInterval(2)
+            var lastFrame = CGRect.zero
+            var stableSince = Date()
+            var settled = false
+            repeat {
+                let frame = scene.frame
+                let window = app.frame
+                if frame != lastFrame || frame.width <= frame.height || window.width <= window.height ||
+                    !window.contains(frame) {
+                    lastFrame = frame
+                    stableSince = Date()
+                } else if Date().timeIntervalSince(stableSince) >= 0.6 {
+                    settled = true
+                    break
+                }
+                RunLoop.current.run(until: Date().addingTimeInterval(0.05))
+            } while Date() < deadline
+            XCTAssertTrue(settled, "Expected a stable landscape table before measuring the hint")
+            XCTAssertTrue(prompt.exists)
+            let instruction = prompt.label
+            XCTAssertTrue(instruction.contains(rail), instruction)
+            XCTAssertTrue(instruction.contains("①") && instruction.contains("②"), instruction)
+            try assertNoticeClearsBalls(app, id: "kBall.question", name: prefix + "entry")
+            evidence("entry")
+            phase("aiming")
+            XCTAssertTrue(node("kBall.requirement").label.contains(rail))
+            XCTAssertTrue(node("kBall.successRate").label.contains(rate))
+            let initial = try probe()
+            let question = try XCTUnwrap(initial["question"] as? String)
+            XCTAssertFalse(question.isEmpty)
+            XCTAssertEqual(initial["view"] as? String, "2D")
+            XCTAssertEqual(initial["attempts"] as? Int, 0)
+            XCTAssertEqual(initial["input"] as? [Double], [0, 0, 2])
+            let strike = app.buttons["kBall.strike"]
+            ready(strike)
+            strike.tap()
+            phase("result")
+
+            func checkMiss(_ stage: String, message: String, readout: String) throws -> [String: Any] {
+                let feedback = app.staticTexts["kBall.result"].firstMatch
+                XCTAssertTrue(feedback.waitForExistence(timeout: 5))
+                XCTAssertEqual(feedback.label, message)
+                try assertNoticeClearsBalls(app, id: "kBall.result", name: prefix + stage)
+                evidence(stage)
+                let state = try probe()
+                XCTAssertEqual(state["question"] as? String, question)
+                XCTAssertEqual(state["attempts"] as? Int, 1)
+                XCTAssertEqual(state["successes"] as? Int, 0)
+                XCTAssertEqual(state["actualVisible"] as? Bool, true)
+                XCTAssertEqual(state["referenceVisible"] as? Bool, false)
+                XCTAssertEqual(node("kBall.resultValue").label, readout)
+                XCTAssertEqual(node("kBall.successRate").label, rate + ", 0.0%")
+                XCTAssertEqual(node("kBall.railSequence").label, sequence)
+                return state
+            }
+            let first = try checkMiss("result", message: failure, readout: currentReadout)
+            let quota = try XCTUnwrap(first["quota"] as? Int)
+            let roles = code == "en" ? ["1 ball", "8 ball", "Current ball", "Next object ball"]
+                : code == "zh-Hant" ? ["1 號球", "8 號球", "目前要打的球", "下一顆目標球"]
+                : ["1号球", "8号球", "当前击打球", "下一颗目标球"]
+            let rails = node("kBall.railSequence").frame
+            let window = app.windows.firstMatch.frame
+            XCTAssertTrue(window.contains(rails) && !rails.isEmpty)
+            var tags: [CGRect] = []
+            for (index, ball) in [1, 8].enumerated() {
+                let slot = app.buttons["paletteBall__" + String(ball)]
+                XCTAssertEqual(slot.label, roles[index])
+                XCTAssertEqual(slot.value as? String, roles[index + 2])
+                XCTAssertFalse(slot.isEnabled)
+                let tag = slot.staticTexts[index == 0 ? "①" : "②"].frame
+                XCTAssertTrue(!tag.isEmpty && window.contains(tag))
+                XCTAssertTrue(slot.frame.intersects(tag))
+                XCTAssertFalse(rails.intersects(tag))
+                tags.append(tag)
+            }
+            XCTAssertLessThanOrEqual(tags[0].maxX, tags[1].minX)
+            let again = app.buttons["kBall.retry"]
+            ready(again)
+            XCTAssertEqual(again.label, retry)
+            again.tap()
+            phase("aiming")
+            let retried = try checkMiss("retry", message: previous, readout: previousReadout)
+            XCTAssertEqual(retried["quota"] as? Int, quota)
+            XCTAssertEqual(retried["input"] as? [Double], [0, 0, 2])
+            ready(strike)
+            strike.tap()
+            phase("result")
+            let replay = try checkMiss("resubmitted", message: failure, readout: currentReadout)
+            XCTAssertEqual(replay["quota"] as? Int, quota)
+            XCTAssertEqual(replay["successes"] as? Int, first["successes"] as? Int)
+            app.terminate()
+        }
+    }
+
     func testBaselineRetryAndSimplifiedMenu() throws {
         open(animated: false)
         waitForBaseline(true)

@@ -90,6 +90,33 @@ extension PracticeReplayRetentionTests {
         try await TrainingWriteAdmission.perform(in: container) { try context.saveTrainingChanges() }
         let store = await TrainingReadStore.make(container: container)
         while !(try await store.step(lease: lease)).complete { await Task.yield() }
+        #if DEBUG
+        // Mix records written before and after numeric display inputs were added.
+        // The existing byte-for-byte and generation checks below apply to both.
+        try await TrainingWriteAdmission.perform(in: container) {
+            let fixtureContext = ModelContext(container)
+            fixtureContext.autosaveEnabled = false
+            let records = try fixtureContext.fetch(FetchDescriptor<TrainingReadRecord>())
+                .filter { $0.sourceEntity == "TrainingSession" }.sorted { $0.kind < $1.kind }
+            XCTAssertEqual(records.count, 10)
+            for (index, record) in records.enumerated() {
+                let bytes = try XCTUnwrap(record.summary)
+                let summary = try JSONDecoder().decode(TrainingRecordSummary.self, from: bytes)
+                XCTAssertNotNil(summary.simulation?.facts, record.kind)
+                guard index.isMultiple(of: 2) else { continue }
+                var old = try XCTUnwrap(JSONSerialization.jsonObject(with: bytes) as? [String: Any])
+                var metrics = try XCTUnwrap(old["simulation"] as? [String: Any])
+                metrics.removeValue(forKey: "facts")
+                old["simulation"] = metrics
+                let legacy = try JSONSerialization.data(withJSONObject: old, options: .sortedKeys)
+                let decoded = try JSONDecoder().decode(TrainingRecordSummary.self, from: legacy)
+                XCTAssertNil(decoded.simulation?.facts)
+                XCTAssertEqual(decoded.simulation?.detail, summary.simulation?.detail)
+                record.summary = legacy
+            }
+            try fixtureContext.save()
+        }
+        #endif
         let before = TrainingReadCommit.generation(in: container)
         let sourceBefore = TrainingReadCommit.sourceGeneration(in: container)
         let summaryBytes = Dictionary(uniqueKeysWithValues: try ModelContext(container).fetch(FetchDescriptor<TrainingReadRecord>())
@@ -226,5 +253,68 @@ extension PracticeReplayRetentionTests {
         XCTAssertEqual(try fresh.fetch(FetchDescriptor<TrainingSession>()).first?.sourcePayloadSnapshot, original)
         let queue = try fresh.fetch(FetchDescriptor<SyncPendingItem>())
         XCTAssertEqual(queue.count, 1); XCTAssertEqual(queue.first?.operation, SyncOperation.delete)
+    }
+}
+
+extension PracticeReplayRetentionTests {
+    func testStatisticsBackfillsAllTenKindsWithoutChangingSourceRecords() async throws {
+        let schema = ModelContainerFactory.currentSchema
+        let container = try ModelContainer(for: schema, configurations: ModelConfiguration(schema: schema, isStoredInMemoryOnly: true))
+        let context = ModelContext(container)
+        context.autosaveEnabled = false
+        let owner = "guest:statistics-migration"
+        var sources: [UUID: Data] = [:]
+        let stamp = Date()
+        for fixture in try fixtures() {
+            let row = try legacyRow(fixture, owner: owner)
+            row.date = stamp
+            sources[row.id] = try XCTUnwrap(row.sourcePayloadSnapshot)
+            context.insert(row)
+        }
+        try await TrainingWriteAdmission.perform(in: container) { try context.saveTrainingChanges() }
+        let lease = TrainingReadLease(ownerKey: owner)
+        let store = await TrainingReadStore.make(container: container)
+        for _ in 0..<30 { if try await store.step(lease: lease).complete { break } }
+        try await TrainingWriteAdmission.perform(in: container) {
+            let old = ModelContext(container)
+            old.autosaveEnabled = false
+            let records = try old.fetch(FetchDescriptor<TrainingReadRecord>()).filter { $0.sourceEntity == "TrainingSession" }
+            XCTAssertEqual(records.count, 10)
+            for record in records {
+                let bytes = try XCTUnwrap(record.summary)
+                var json = try XCTUnwrap(JSONSerialization.jsonObject(with: bytes) as? [String: Any])
+                var simulation = try XCTUnwrap(json["simulation"] as? [String: Any])
+                simulation.removeValue(forKey: "facts")
+                simulation.removeValue(forKey: "scoredCount")
+                json["simulation"] = simulation
+                record.summary = try JSONSerialization.data(withJSONObject: json)
+                record.summaryVersion = 1
+            }
+            try old.save()
+        }
+        let worker = await TrainingReadStore.make(container: container)
+        var rebuilt = 0
+        for _ in 0..<30 {
+            let pass = try await worker.step(lease: lease, limits: .init(discoveryRows: 3, decodeRows: 3))
+            rebuilt += pass.decoded
+            if pass.complete { break }
+        }
+        XCTAssertEqual(rebuilt, 10)
+        let scope = TrainingReadScope(ownerKey: owner, now: stamp, calendar: .current, contentVersion: "stats-upgrade")
+        let result = try await TrainingAnalyticsRead.statistics(store: worker, lease: lease,
+            generation: TrainingReadCommit.generation(in: container), scope: scope,
+            start: Calendar.current.startOfDay(for: stamp), previousStart: stamp.addingTimeInterval(-86400),
+            range: .week, mapping: [:])
+        XCTAssertEqual(result.totalDurationMinutes, 0)
+        XCTAssertEqual(result.insights.simulations.count, 10)
+        XCTAssertEqual(result.insights.simulated.minutes, 120)
+        for (kind, value) in result.insights.simulations {
+            XCTAssertFalse(value.results.isEmpty, kind)
+            XCTAssertEqual(value.missing, 0, kind)
+        }
+        let fresh = ModelContext(container)
+        let actual = try fresh.fetch(FetchDescriptor<TrainingSession>())
+        XCTAssertEqual(actual.count, sources.count)
+        for row in actual { XCTAssertEqual(row.sourcePayloadSnapshot, sources[row.id], row.kind) }
     }
 }

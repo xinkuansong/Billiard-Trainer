@@ -30,9 +30,11 @@ struct AngleHistorySection: View {
     }
     private func retryReads() { readService.retry(); readRefresh += 1 }
 
+    @Environment(\.cueLanguage) private var language
     @Environment(\.colorScheme) private var colorScheme
     @StateObject private var vm = AngleHistoryViewModel()
     @State private var selectedPocket: PocketTrendFilter = .corner
+    @State private var showingCohorts = false
 
     var body: some View {
         ProAccessGate { authorizedContent }
@@ -41,33 +43,35 @@ struct AngleHistorySection: View {
 
     private var authorizedContent: some View {
         VStack(spacing: Spacing.xxl) {
-            if let error = reads.errorMessage, usableRead == nil {
-                BTEmptyState(icon:"exclamationmark.triangle",title:"加载失败",subtitle:error,actionTitle:"重试",action:retryReads)
+            if reads.errorMessage != nil, usableRead == nil {
+                BTEmptyState(icon: "exclamationmark.triangle",
+                             title: language.text(.statsUnavailable),
+                             subtitle: language.text(.statsRefreshRetry),
+                             actionTitle: language.text(.accountRetry), action: retryReads)
             } else if usableRead == nil {
                 TrainingReadStatus(isPending:true,failed:readService.preparationFailed,retry:retryReads)
             } else if !vm.hasReadResults {
                 BTEmptyState(icon: "chart.line.uptrend.xyaxis",
-                             title: "还没有训练记录",
-                             subtitle: "完成训练后，分角度的均差将在这里显示")
+                             title: language.text(.historyEmpty),
+                             subtitle: language.text(.statsAngleHint))
             } else {
                 quizTypeFilter
-                Picker("成绩口径", selection: $vm.cohortSelection) {
-                    Text("最近口径").tag(String?.none)
-                    ForEach(vm.availableCohorts, id: \.self) { Text(cohortLabel($0)).tag(Optional($0)) }
-                }
-                .accessibilityIdentifier("history.trainingCohort")
+                cohortPicker
                 BTSegmentedTab(tabs: AngleTimeRange.allCases,
-                               selected: $vm.timeRange) { $0.rawValue }
+                               selected: $vm.timeRange) { language.anglePeriod($0) }
 
                 if vm.totalQuestions == 0 {
                     BTEmptyState(icon: "chart.line.uptrend.xyaxis",
-                                 title: "该类型暂无数据",
-                                 subtitle: "尝试切换类型筛选或时间范围")
+                                 title: language.text(.statsAngleFiltered),
+                                 subtitle: language.text(.statsAngleFilterHint))
                 } else {
                     rangeAnalysis
                 }
             }
         }
+        // Give the ready state its own container. Otherwise SwiftUI assigns its
+        // identifier to the cohort menu, chart labels and time-range buttons.
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier(reads.isCurrent(vm.readRequest(scope:scope),revision:readService.generation,memory:readService.memoryRevision) ? "statistics.cognitive.ready" : "statistics.cognitive.updating")
         .overlay(alignment:.top) {
             if usableRead != nil {
@@ -96,13 +100,70 @@ struct AngleHistorySection: View {
         .onReceive(NotificationCenter.default.publisher(for:.NSSystemTimeZoneDidChange)) { _ in readClock = Date(); readRefresh += 1 }
     }
 
-    private func cohortLabel(_ value: String) -> String {
-        let parts = value.components(separatedBy: " · ").map {
-            $0 == "混合视图" ? "2D+3D" : $0
+    // Menu items truncate the scoring version or assistance status on narrow screens.
+    // Keep the original selection keys and give each option room to wrap.
+    private var cohortPicker: some View {
+        let title = language.text(.statsAngleGroup)
+        let latest = language.text(.statsAngleLatest)
+        let current = vm.cohortSelection.flatMap { key in
+            vm.availableCohorts.contains(key) ? language.angleCohort(key) : nil
+        } ?? latest
+        return Button {
+            showingCohorts = true
+        } label: {
+            HStack(spacing: Spacing.sm) {
+                Text(current)
+                    .font(.btSettingsValue)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                Image(systemName: "chevron.up.chevron.down").accessibilityHidden(true)
+            }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
-        guard parts.count == 3 else { return parts.joined(separator: " · ") }
-        return AngleQuizType(rawValue: parts[0]).displayNameZh + " · "
-            + (parts[1] == "legacy" ? "旧版" : "新版") + " · " + parts[2]
+        .accessibilityLabel(title)
+        .accessibilityValue(current)
+        .accessibilityIdentifier("history.trainingCohort")
+        .sheet(isPresented: $showingCohorts) {
+            NavigationStack {
+                List {
+                    cohortOption(nil, label: latest)
+                    ForEach(vm.availableCohorts, id: \.self) { key in
+                        cohortOption(key, label: language.angleCohort(key))
+                    }
+                }
+                .navigationTitle(title)
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(language.text(.layoutCancel)) { showingCohorts = false }
+                    }
+                }
+            }
+            .presentationDetents([.medium, .large])
+        }
+    }
+
+    private func cohortOption(_ key: String?, label: String) -> some View {
+        let selected = vm.cohortSelection.flatMap { vm.availableCohorts.contains($0) ? $0 : nil } == key
+        return Button {
+            if vm.cohortSelection != key { vm.cohortSelection = key }
+            showingCohorts = false
+        } label: {
+            HStack(spacing: Spacing.sm) {
+                Text(label)
+                    .foregroundStyle(.primary)
+                    .multilineTextAlignment(.leading)
+                    .lineLimit(nil)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                if selected { Image(systemName: "checkmark").accessibilityHidden(true) }
+            }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .accessibilityLabel(label)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     // MARK: - Quiz Type Filter
@@ -114,8 +175,9 @@ struct AngleHistorySection: View {
                     Button {
                         vm.quizTypeFilter = filter
                     } label: {
-                        Text(filter.title)
-                            .font(.btCaption)
+                        Text(language.angleFilter(filter))
+                            .font(.btSettingsDetail)
+                            .fixedSize()
                             .fontWeight(vm.quizTypeFilter == filter ? .semibold : .regular)
                             .foregroundStyle(vm.quizTypeFilter == filter ? .white : .btTextSecondary)
                             .padding(.horizontal, Spacing.md)
@@ -126,6 +188,8 @@ struct AngleHistorySection: View {
                                 Capsule()
                                     .stroke(vm.quizTypeFilter == filter ? Color.clear : Color.btSeparator, lineWidth: 1)
                             )
+                            .frame(minWidth: language == .english && filter == .all ? 44 : nil, minHeight: 44)
+                            .contentShape(Rectangle())
                     }
                     // F-AK-06：筛选 chip 共享 press，对齐 segmentedPill 手感。
                     .buttonStyle(BTPressableStyle.capsule)
@@ -233,11 +297,11 @@ struct AngleHistorySection: View {
     private var rangeAnalysis: some View {
         VStack(alignment: .leading, spacing: Spacing.lg) {
             VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text("角度区间分析")
-                    .font(.btHeadline)
+                Text(language.text(.statsAngleBreakdown))
+                    .font(.btSettingsHeading)
                     .foregroundStyle(.btPrimary)
-                Text("各角度范围均差")
-                    .font(.btCaption)
+                Text(language.text(.statsAngleMeans))
+                    .font(.btSettingsDetail)
                     .foregroundStyle(.btTextSecondary)
             }
 
@@ -255,16 +319,25 @@ struct AngleHistorySection: View {
     }
 
     private func rangeRow(range: AngleHistoryViewModel.RangeStat) -> some View {
-        HStack {
-            Text(range.label).font(.btCaption).foregroundStyle(.btTextSecondary)
-            Spacer()
-            VStack(alignment: .trailing, spacing: Spacing.xs) {
-                Text(range.meanError.map { String(format: "均差 %.1f%@", $0, vm.unit) } ?? "均差 —")
-                    .font(.btCaption).fontWeight(.semibold)
-                Text("\(range.sampleCount ?? 0)题")
-                    .font(.btCaption2).foregroundStyle(.btTextSecondary)
+        let name = Text(language.angleBand(range.label)).foregroundStyle(.btTextSecondary)
+        let count = range.sampleCount ?? 0
+        let error = range.meanError.map { String(format: "%.1f%@", $0, vm.unit) } ?? "—"
+        let mean = Text(language.text(.historyMeanShort) + " " + error).fontWeight(.semibold)
+        let samples = Text(language == .simplified ? "\(count)题" :
+            language.historyNumber(count == 1 ? .historyQuestionOne : .historyQuestionMany, count))
+            .foregroundStyle(.btTextSecondary)
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: Spacing.sm) {
+                name.fixedSize()
+                Spacer(minLength: 0)
+                VStack(alignment: .trailing, spacing: Spacing.xs) { mean; samples }.fixedSize()
             }
+            VStack(alignment: .leading, spacing: Spacing.xs) { name; mean; samples }
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .font(.btSettingsDetail)
+        .accessibilityElement(children: .combine)
     }
 
     private func barColor(for rate: Double) -> Color {
@@ -365,6 +438,75 @@ private struct TrendLineChart: View {
                                                 width: 2 * r, height: 2 * r)),
                          with: .color(color))
             }
+        }
+    }
+}
+
+// Presentation only. The read request, saved cohort and picker tags use the unmodified source.
+extension CueLanguage {
+    func anglePeriod(_ period: AngleTimeRange) -> String {
+        switch period {
+        case .week: return text(.statsAngleWeek)
+        case .month: return text(.statsAngleMonth)
+        case .all: return text(.statsAngleAllTime)
+        }
+    }
+
+    func angleFilter(_ filter: AngleQuizTypeFilter) -> String {
+        guard let value = filter.queryValue else { return text(.homeAllLevels) }
+        let (key, view) = angleQuiz(value)
+        return text(key) + view
+    }
+
+    func angleCohort(_ value: String) -> String {
+        let parts = value.components(separatedBy: " · ")
+        guard parts.count == 3 || parts.count == 4 else { return value }
+        let mode: Key
+        switch parts.last {
+        case "独立": mode = .historyIndependent
+        case "辅助": mode = .historyAssisted
+        case "复练": mode = .historyPracticeAgain
+        case "辅助状态未知": mode = .historyAidUnknown
+        default: return value
+        }
+        if parts.count == 3 {
+            let (source, view) = angleQuiz(parts[0])
+            let version: Key = parts[1] == "legacy" ? .statsAngleLegacy : .statsAngleCurrent
+            let display = angleLanguage([source, version, mode])
+            return [display.text(source) + view, display.text(version), display.text(mode)]
+                .joined(separator: " · ")
+        }
+        // A view-bearing cohort retains the actual scoring version so filters stay distinguishable.
+        let project: Key
+        switch parts[0] {
+        case TrainingProject.angle.title: project = .sceneAngle
+        case TrainingProject.aimPoint.title: project = .sceneAimPoint
+        default: return value
+        }
+        let display = angleLanguage([project, mode])
+        let view = parts[1] == "混合视图" ? "2D+3D" : parts[1]
+        return [display.text(project), view, parts[2], display.text(mode)].joined(separator: " · ")
+    }
+
+    func angleLanguage(_ keys: [Key]) -> Self {
+        #if DEBUG
+        presentationLanguage(requiring: keys)
+        #else
+        self
+        #endif
+    }
+
+    func angleBand(_ label: String) -> String {
+        // The score projection covers 71–90°. The training bank stops at 85°.
+        // Numeric 15° legacy bands and unknown labels pass through unchanged.
+        typealias Band = SceneTrainingConfiguration.AngleRange
+        switch label {
+        case Band.straight.label: return text(.sceneStraightBand)
+        case Band.small.label: return text(.sceneSmallBand)
+        case Band.medium.label: return text(.sceneMediumBand)
+        case Band.large.label: return text(.sceneLargeBand)
+        case "极薄球 · 71–90°": return text(.historyThinBand)
+        default: return label
         }
     }
 }

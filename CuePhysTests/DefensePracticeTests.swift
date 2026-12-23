@@ -852,3 +852,108 @@ extension DefensePracticeTests {
         XCTAssertEqual(vm.record?.attempts.count, 1)
     }
 }
+
+#if DEBUG
+extension DefensePracticeTests {
+    func testSafetyResultLanguagesKeepZeroUnscoredAndBlockedDistinct() throws {
+        func effect(_ failure: String? = nil, score: Double? = 0, unavailable: String? = nil, blocked: Bool = false) -> DefenseEffect {
+            .init(scoringVersion: DefenseEffect.version, failure: failure, fullDirectBlock: blocked,
+                  cueToleranceDegrees: nil, comfort: nil, opponentBallNumber: 8, score: score, unavailableReason: unavailable)
+        }
+        let en = CueLanguage.english, tw = CueLanguage.traditional, cn = CueLanguage.simplified
+        let failures = ["母球落袋", "8号球进袋，本次防守结束", "我方球进袋，未完成纯防守任务", "未先碰我方目标球", "碰球后没有球碰库或进袋"]
+        for source in failures {
+            let shot = effect(source)
+            XCTAssertEqual(cn.defenseResult(shot, previous: false), "本杆：" + source)
+            XCTAssertTrue(tw.defenseResult(shot, previous: false).hasPrefix("這一桿："))
+            XCTAssertTrue(en.defenseResult(shot, previous: true).hasPrefix("Last shot · "))
+            XCTAssertFalse(en.defenseResult(shot, previous: true).contains(source))
+            XCTAssertEqual(tw.defenseScore(shot), "0.0")
+            XCTAssertEqual(shot.failure, source)
+        }
+        XCTAssertEqual(en.defenseResult(effect(failures[0]), previous: false), "This shot · Scratch")
+        XCTAssertEqual(tw.defenseResult(effect(failures[3]), previous: true), "上一桿：沒有先碰到自己的目標球")
+        XCTAssertEqual(en.defenseResult(effect(score: 0), previous: false), "This shot · Safety score 0.0")
+        var partial = effect(score: 100)
+        partial.potContactsBlocked = true
+        XCTAssertEqual(en.defenseResult(partial, previous: false), "This shot · Safety score 100.0")
+        XCTAssertEqual(en.defenseResult(partial, previous: true), en.defenseResult(effect(score: 100, blocked: true), previous: true))
+        XCTAssertFalse(partial.fullDirectBlock)
+        XCTAssertEqual(en.defenseScore(effect(score: nil)), "Unscored")
+        XCTAssertTrue(tw.defenseResult(effect(score: nil), previous: true).contains("不列入平均分數"))
+        let legacy = effect(score: nil, unavailable: "未找到可靠的进袋路线；不计均分")
+        XCTAssertTrue(en.defenseResult(legacy, previous: false).contains("Excluded from the average."))
+        let unknown = effect(score: nil, unavailable: "旧值{shot} · 8号")
+        XCTAssertEqual(en.defenseResult(unknown, previous: false), "本杆：" + unknown.resultText)
+        XCTAssertEqual(tw.defenseMessage("备注：母球落袋"), "备注：母球落袋")
+        XCTAssertEqual(en.defenseMessage("本题参考杆缺少击球方向"), en.text(.defenseMissingAim))
+        XCTAssertEqual(tw.defenseMessage("未能保存本杆，请重试保存；尚未扣除题数。"), tw.text(.positionSaveShotFailed))
+    }
+
+    func testSafetyDemoOrientationUsesOrderedRailSegmentsAndCorrectBall() throws {
+        typealias Reference = DefenseBankQuestion.Reference
+        func event(_ rail: Int, ball: Int, kind: String = "cushion") throws -> Reference.Expected.Event {
+            let data = try JSONSerialization.data(withJSONObject: ["kind": kind, "timeSeconds": 0, "ballNumbers": [ball], "railIndex": rail])
+            return try JSONDecoder().decode(Reference.Expected.Event.self, from: data)
+        }
+        let events = try [event(0, ball: 0), event(1, ball: 0), event(2, ball: 0), event(3, ball: 0),
+                          event(4, ball: 1), event(5, ball: 1), event(5, ball: 1), event(1, ball: 9),
+                          event(3, ball: 1, kind: "pocket"), event(49, ball: 0)]
+        func route(_ id: String, events: [Reference.Expected.Event]) -> Reference {
+            .init(id: id, parameters: .init(direction: [1, 0], velocity: 2, spinX: 0, spinY: 0),
+                  tactics: nil, effect: nil, execution: nil, selectionProbes: nil,
+                  expected: .init(finalBalls: [], pocketedBallNumbers: [], events: events))
+        }
+        let bank = DefenseBankQuestion(id: "fixed", sourceFormationID: "fixed", sampleID: "fixed", kind: "three",
+            cue: [0,0], balls: [], ownBallNumber: 1, opponentBallNumber: 9,
+            references: [route("one", events: events), route("two", events: [])])
+        let question = DefenseQuestion(id: UUID(), source: bank, referenceIndex: 0, referencePaths: [:])
+        let en = CueLanguage.english, tw = CueLanguage.traditional, cn = CueLanguage.simplified
+        XCTAssertEqual(cn.defenseDemo(question, at: 0, orientation: .landscape), question.demoTitle(at: 0))
+        XCTAssertEqual(tw.defenseDemo(question, at: 0, orientation: .portrait),
+                       "本題目標 · 母球右長庫下段→右長庫上段→左長庫下段→左長庫上段 · 1 號球下短庫→上短庫→上短庫")
+        XCTAssertEqual(en.defenseDemo(question, at: 1, orientation: .landscape), "Route 2 · Cue ball no rail · 1 ball no rail")
+        XCTAssertTrue(en.defenseDemo(question, at: 0, orientation: .portrait).hasSuffix("1 ball bottom short rail→top short rail→top short rail"))
+        XCTAssertEqual(cn.defensePrompt(own: 1, other: 9), question.requirementText)
+        XCTAssertTrue(tw.defensePrompt(own: 8, other: 9).contains("對手打 9 號球"))
+        XCTAssertTrue(en.defensePrompt(own: 1, other: 8).contains("Hit the 1 first."))
+        for kind in DefenseKind.allCases {
+            XCTAssertEqual(cn.defenseKind(kind), kind.title)
+            XCTAssertNotEqual(en.defenseKind(kind), kind.title)
+            XCTAssertTrue(tw.defenseKind(kind).contains("號球"))
+        }
+    }
+
+    func testSafetyRetryLanguageProjectionDoesNotRewriteFirstScoreOrShotIDs() throws {
+        let configuration = DefenseConfiguration()
+        let prepared = try DefenseQuestionPreparer.prepare(configuration, seed: 11)
+        let question = prepared.question, p = try XCTUnwrap(question.reference).parameters
+        let input = SeparationInput(spinX: Float(p.spinX), spinY: Float(p.spinY), velocity: Float(p.velocity))
+        let prediction = try DefenseQuestionPreparer.solve(question: question, input: input,
+            direction: .init(Float(p.direction[0]), 0, Float(p.direction[1])), surfaceY: 0.8, profile: AccuracyTipSelector.renderedProfile())
+        let shot = try DefenseShot(question: question, input: input, prediction: prediction, surfaceY: 0.8)
+        let retry = try DefenseShot(question: question, input: input, prediction: prediction, surfaceY: 0.8)
+        var record = DefensePracticeRecord(ownerKey: "safety-test", is3D: false, configuration: configuration, prepared: prepared)
+        record.accept(shot)
+        let average = record.average
+        record.accept(retry)
+        XCTAssertNotEqual(shot.id, retry.id)
+        let saved = try DefensePracticeRecord.decodePayload(record.encodedPayload())
+        let last = try XCTUnwrap(saved.latestShot)
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        let baseline = try encoder.encode(saved)
+        for language in CueLanguage.allCases {
+            XCTAssertTrue(language.defenseResult(last.effect, previous: false).contains(last.effect.scoreText))
+            XCTAssertTrue(language.defenseResult(last.effect, previous: true).contains(language.text(.positionPrevious)))
+            XCTAssertEqual(try encoder.encode(saved), baseline)
+        }
+        XCTAssertEqual(saved.attempts.count, 1)
+        XCTAssertEqual(saved.attempts.first?.id, shot.id)
+        XCTAssertEqual(saved.average, average)
+        XCTAssertEqual(last.id, retry.id)
+        XCTAssertEqual(last.trajectoryScore, retry.trajectoryScore)
+        XCTAssertEqual(last.effect.score, retry.effect.score)
+    }
+}
+#endif

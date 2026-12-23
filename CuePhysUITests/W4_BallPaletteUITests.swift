@@ -166,20 +166,12 @@ final class PaletteCameraModesUITests: XCTestCase {
             try setMode("3D")
         }
         let top = app.buttons["shotCamera.temporaryTopDown"]
-        // This object-only page deliberately offers global/target observation, without a temporary view.
-        if route == "pocketTolerance" {
-            XCTAssertFalse(top.exists)
-            try setMode("2D")
-            try tapAdd("_14", name: "2D")
-            try dragAdd("_15", name: "2D")
-        } else {
-            ready(top); top.tap()
-            wait({ (try? self.probe()["diagramSurface"] as? String) == "temporaryTopDown" }, "Temporary renderer visible")
-            try tapAdd("_14", name: "temporary")
-            try dragAdd("_15", name: "temporary")
-        }
+        ready(top); top.tap()
+        wait({ (try? self.probe()["diagramSurface"] as? String) == "temporaryTopDown" }, "Temporary renderer visible")
+        try tapAdd("_14", name: "temporary")
+        try dragAdd("_15", name: "temporary")
         let before = try balls()
-        if route != "pocketTolerance" { top.tap() }
+        top.tap()
         wait({ (try? self.probe()["diagramSurface"] as? String) == "main" }, "Return to perspective")
         try setMode("2D")
         let after = try balls()

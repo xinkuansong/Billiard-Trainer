@@ -566,9 +566,20 @@ extension SpatialQuizIntegrationTests {
             XCTAssertNil(rig.ordinaryShotCameraPlayback);XCTAssertEqual(rig.playerView,.firstPerson)
             XCTAssertEqual(rig.ordinaryShotCameraRequestCount,0)
             let id=try XCTUnwrap(session.record?.pending?.id)
+            XCTAssertEqual(vm.message, CueLanguage.simplified.text(.spatialResave))
+            vm.message = nil // Dismiss the first warning, then retry before storage recovers.
+            vm.primary()
+            try await waitUntil { vm.message != nil }
+            XCTAssertEqual(vm.message, CueLanguage.simplified.text(.spatialResave))
+            XCTAssertEqual(session.activity, .saveFailed)
+            XCTAssertEqual(session.record?.pending?.id, id)
+            XCTAssertTrue(session.record?.firstAnswers.isEmpty == true)
+            XCTAssertEqual(rig.ordinaryShotCameraRequestCount, 0)
+            vm.message = nil
             let row=try XCTUnwrap(context.fetch(FetchDescriptor<TrainingSession>()).first { $0.id == session.record?.id })
             row.kind=vm.mode.kind;try context.save()
             _=try await verifyV79OrdinaryPlayback(vm,prepareAddress:false,strike:vm.primary,settled:{ !vm.busy })
+            XCTAssertNil(vm.message)
             XCTAssertEqual(vm.record?.latestShot?.id,id);XCTAssertEqual(vm.record?.firstAnswers.count,1)
         }
     }

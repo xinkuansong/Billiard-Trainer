@@ -42,12 +42,17 @@ enum TrainingSummaryBuilder {
         let title: String
         let detail: String
         let activeMinutes: Int?
-        init(hasAnswers: Bool, startedAt: Date, title: String, detail: String, activeMinutes: Int? = nil) {
+        let facts: TrainingSimulationFacts?
+        let scoredCount: Int?
+        init(hasAnswers: Bool, startedAt: Date, title: String, detail: String, activeMinutes: Int? = nil,
+             facts: TrainingSimulationFacts?, scoredCount: Int? = nil) {
             state = hasAnswers ? .recorded : .draft
             self.startedAt = startedAt
             self.title = title
             self.detail = detail
             self.activeMinutes = activeMinutes
+            self.facts = facts
+            self.scoredCount = scoredCount
         }
     }
 
@@ -57,6 +62,7 @@ enum TrainingSummaryBuilder {
         var historyDay = reporting
         var historySort = reporting
         var title = source.note
+        var usesToolTitleFallback: Bool?
         var measurement: TrainingMeasurementSummary?
         var simulation: TrainingSimulationSummary?
         switch TrainingReadKind(rawValue: source.kind) {
@@ -81,7 +87,10 @@ enum TrainingSummaryBuilder {
         case .tool:
             historyDay = .instant(source.date)
             historySort = historyDay
-            if title.isEmpty { title = "工具使用" }
+            if source.note.isEmpty {
+                title = "工具使用"
+                usesToolTitleFallback = true
+            }
         case .drill, .none: break
         default:
             do {
@@ -90,20 +99,23 @@ enum TrainingSummaryBuilder {
                     try check(source, id: prepared.key.id, owner: prepared.key.ownerKey,
                               compatible: prepared.compatible && prepared.kind == source.kind)
                     value = .init(hasAnswers: prepared.hasAnswers, startedAt: prepared.startedAt,
-                                  title: prepared.title, detail: prepared.detail, activeMinutes: prepared.activeMinutes)
+                                  title: prepared.title, detail: prepared.detail, activeMinutes: prepared.activeMinutes,
+                                  facts: prepared.facts, scoredCount: prepared.scoredCount)
                 } else { value = try decodeSimulation(source) }
                 state = value.state
                 historyDay = .instant(value.startedAt)
                 historySort = historyDay
                 title = value.title
-                simulation = .init(detail: value.detail, activeMinutes: value.activeMinutes)
+                simulation = .init(detail: value.detail, activeMinutes: value.activeMinutes,
+                                   facts: value.facts?.validated(against: value.detail, kind: source.kind), scoredCount: value.scoredCount)
             } catch { state = .unreadable }
         }
         return .init(key: source.key, sourceRevision: source.revision, kind: source.kind,
             state: state, sourceDate: source.date, reportingDate: reporting,
             historyDayDate: historyDay, historySortDate: historySort,
             durationMinutes: source.durationMinutes, title: title,
-            measurement: measurement, simulation: simulation, origin: source.origin, drills: source.drills)
+            measurement: measurement, simulation: simulation, origin: source.origin, drills: source.drills,
+            usesToolTitleFallback: usesToolTitleFallback)
     }
 
     private static func reportingDate(_ source: TrainingSummarySource) -> TrainingReportingDate {
@@ -129,40 +141,48 @@ enum TrainingSummaryBuilder {
             let r = try JSONDecoder().decode(AccuracyPracticeRecord.self, from: data)
             try check(source, id: r.id, owner: r.ownerKey, compatible: r.version == AccuracyPracticeRecord.payloadVersion)
             return .init(hasAnswers: !r.attempts.isEmpty, startedAt: r.startedAt, title: r.displayName,
-                         detail: "\(r.validAttempts.count)题 · 进球 \(r.successCount)")
+                         detail: "\(r.validAttempts.count)题 · 进球 \(r.successCount)", facts: TrainingSimulationFacts(r))
         case .separationPractice:
             let r = try SeparationPracticeRecord.decodePayload(data)
             try check(source, id: r.id, owner: r.ownerKey, compatible: r.version == SeparationPracticeRecord.payloadVersion)
-            return .init(hasAnswers: !r.attempts.isEmpty, startedAt: r.startedAt, title: r.displayName, detail: r.historyDetail)
+            return .init(hasAnswers: !r.attempts.isEmpty, startedAt: r.startedAt, title: r.displayName, detail: r.historyDetail,
+                         facts: TrainingSimulationFacts(r))
         case .twoBallPractice:
             let r = try TwoBallPracticeRecord.decodePayload(data)
             try check(source, id: r.id, owner: r.ownerKey, compatible: r.version == TwoBallPracticeRecord.payloadVersion)
-            return .init(hasAnswers: !r.attempts.isEmpty, startedAt: r.startedAt, title: r.displayName, detail: r.historyDetail)
+            return .init(hasAnswers: !r.attempts.isEmpty, startedAt: r.startedAt, title: r.displayName, detail: r.historyDetail,
+                         facts: TrainingSimulationFacts(r), scoredCount: r.mode == .trajectory ? r.scoredQuestionValues.count : nil)
         case .threeBallPractice:
             let r = try ThreeBallPracticeRecord.decodePayload(data)
             try check(source, id: r.id, owner: r.ownerKey, compatible: r.isCompatible)
-            return .init(hasAnswers: !r.attempts.isEmpty, startedAt: r.startedAt, title: r.displayName, detail: r.historyDetail)
+            return .init(hasAnswers: !r.attempts.isEmpty, startedAt: r.startedAt, title: r.displayName, detail: r.historyDetail,
+                         facts: TrainingSimulationFacts(r), scoredCount: r.previousScoreCount + r.firstAnswerScores.count)
         case .kBallPractice:
             let r = try KBallPracticeRecord.decodePayload(data)
             try check(source, id: r.id, owner: r.ownerKey, compatible: r.version == KBallPracticeRecord.payloadVersion)
-            return .init(hasAnswers: !r.attempts.isEmpty, startedAt: r.startedAt, title: r.displayName, detail: r.historyDetail)
+            return .init(hasAnswers: !r.attempts.isEmpty, startedAt: r.startedAt, title: r.displayName, detail: r.historyDetail,
+                         facts: TrainingSimulationFacts(r))
         case .kickPractice:
             let r = try KickPracticeRecord.decodePayload(data)
             try check(source, id: r.id, owner: r.ownerKey, compatible: r.version == KickPracticeRecord.payloadVersion)
-            return .init(hasAnswers: !r.attempts.isEmpty, startedAt: r.startedAt, title: r.displayName, detail: r.historyDetail)
+            return .init(hasAnswers: !r.attempts.isEmpty, startedAt: r.startedAt, title: r.displayName, detail: r.historyDetail,
+                         facts: TrainingSimulationFacts(r))
         case .bankPractice:
             let r = try BankPracticeRecord.decodePayload(data)
             try check(source, id: r.id, owner: r.ownerKey, compatible: r.version == BankPracticeRecord.payloadVersion)
-            return .init(hasAnswers: !r.attempts.isEmpty, startedAt: r.startedAt, title: r.displayName, detail: r.historyDetail)
+            return .init(hasAnswers: !r.attempts.isEmpty, startedAt: r.startedAt, title: r.displayName, detail: r.historyDetail,
+                         facts: TrainingSimulationFacts(r))
         case .defensePractice:
             let r = try DefensePracticeRecord.decodePayload(data)
             try check(source, id: r.id, owner: r.ownerKey, compatible: r.version == DefensePracticeRecord.payloadVersion)
-            return .init(hasAnswers: !r.attempts.isEmpty, startedAt: r.startedAt, title: r.displayName, detail: r.historyDetail)
+            return .init(hasAnswers: !r.attempts.isEmpty, startedAt: r.startedAt, title: r.displayName, detail: r.historyDetail,
+                         facts: TrainingSimulationFacts(r), scoredCount: r.scoredCount)
         case .massePractice, .jumpPractice:
             let r = try SpatialQuizRecord.decodePayload(data)
             try check(source, id: r.id, owner: r.ownerKey, compatible: r.mode.kind == source.kind)
             return .init(hasAnswers: !r.firstAnswers.isEmpty, startedAt: r.startedAt, title: r.displayName,
-                         detail: r.historyDetail, activeMinutes: Int(r.activeSeconds / 60))
+                         detail: r.historyDetail, activeMinutes: Int(r.activeSeconds / 60),
+                         facts: TrainingSimulationFacts(r))
         default: throw Failure.invalid
         }
     }

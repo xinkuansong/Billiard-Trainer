@@ -11,6 +11,8 @@ import SwiftUI
 /// 编号 chip 保留（数据标签，产品要求），但只作**页面标识**：⛔ 不进正文句子
 ///（v30 红线 3），且对读屏隐藏，避免朗读出「T03」这种内部标签。
 struct TheoryPageHeader: View {
+    @Environment(\.cueLanguage) private var language
+    let usesSimplifiedArticle: Bool
     let pageID: TheoryPageID
     /// 结论主句 = 卡标题。取材 vendored `theorem-tags.json` 的 `statement_one_liner`，
     /// 允许口语化转写（禁造新断言），改动点记在转写模板的取舍对照表里。
@@ -20,8 +22,10 @@ struct TheoryPageHeader: View {
     /// 一行适用边界预告（可选），脚注级。
     var caption: String?
 
-    init(pageID: TheoryPageID, headline: String, detail: String? = nil, caption: String? = nil) {
+    init(pageID: TheoryPageID, usesSimplifiedArticle: Bool = false,
+         headline: String, detail: String? = nil, caption: String? = nil) {
         self.pageID = pageID
+        self.usesSimplifiedArticle = usesSimplifiedArticle
         self.headline = headline
         self.detail = detail
         self.caption = caption
@@ -38,6 +42,11 @@ struct TheoryPageHeader: View {
                     .padding(.vertical, 2)
                     .background(Color.btBGTertiary, in: Capsule())
                     .accessibilityHidden(true)
+            }
+
+            if usesSimplifiedArticle && language != .simplified {
+                LearnDocText.footnote(language.text(.theoryOriginalArticle))
+                    .accessibilityIdentifier("theoryLanguageNotice_\(pageID.rawValue)")
             }
 
             LearnDocSectionCard(title: headline) {
@@ -71,10 +80,11 @@ struct TheoryMistakeCard: View {
         let right: String
     }
 
+    @Environment(\.cueLanguage) private var language
     let mistakes: [Mistake]
 
     var body: some View {
-        LearnDocSectionCard(title: "常见误区") {
+        LearnDocSectionCard(title: language.text(.theoryCommonMistakes)) {
             VStack(alignment: .leading, spacing: Spacing.md) {
                 ForEach(mistakes) { mistake in
                     HStack(alignment: .top, spacing: Spacing.sm) {

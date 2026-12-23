@@ -37,9 +37,10 @@ CURRENT = ("ModelTrial20261010_TaiQiuZhuo.usdz", "ModelTrial20261010_CueUV.usdz"
 LEGACY = ("TaiQiuZhuo.usdz", "CueUV.usdz")
 ROOM_MODELS = tuple(f"Room_{style}_{part}.usdz"
                     for style in ("eastern", "tournament", "walnut")
-                    for part in ("floor", "perimeter"))
-ROOM_TEXTURES = tuple(f"{style}_{part}.png"
+                    for part in ("floor", "perimeter", "shell"))
+ROOM_TEXTURES = tuple(f"{style}_{mode}{part}.png"
                       for style in ("eastern", "tournament", "walnut")
+                      for mode in ("", "on_", "off_")
                       for part in ("floor", "perimeter")) + tuple(
                           f"Carpet_{style}.png" for style in ("eastern", "tournament", "walnut"))
 

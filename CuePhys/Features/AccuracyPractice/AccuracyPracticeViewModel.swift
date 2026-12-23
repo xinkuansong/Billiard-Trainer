@@ -180,9 +180,13 @@ final class AccuracyPracticeViewModel: ObservableObject, TeachingTableHost {
         return true
     }
     var targetNode: SCNNode? { scene.targetBallNodes.first }
+    var permitsPocketPreview: Bool { record?.current != nil && canAim && !isReplaying }
     var selectedPocketIndex: Int { record?.current?.board.pocketIndex ?? 0 }
     var selectedTargetKey: String? { record?.current.map { "_\($0.ballNumber)" } }
-    var onTableKeys: [String] { [PositionPlayBall.cueKey] + [selectedTargetKey].compactMap { $0 } }
+    var onTableKeys: [String] {
+        let removed = phase == .result && !showsStandardAnswer ? displayedResult?.pocketedBalls : nil
+        return practiceTableKeys([(selectedTargetKey, ShotInput.targetBallName)], pocketed: Array(removed ?? []))
+    }
     var draggableBalls: [SCNNode] { [] }
     var selectableBalls: [SCNNode] { [] }
     var isDragging: Bool { false }
@@ -244,12 +248,13 @@ final class AccuracyPracticeViewModel: ObservableObject, TeachingTableHost {
         record.map { $0.status != .active || (!$0.configuration.freePractice && $0.validAttempts.count >= TrainingProject.ordinaryRoundCount) } == true
             || limiter.isLimitReached
     }
-    var primaryTitle: String {
-        if isReplaying { return "停止" }
+    var primaryTitle: String { primaryKind.legacyTitle }
+    var primaryKind: TeachingPrimaryAction {
+        if isReplaying { return .stop }
         return switch phase {
-        case .computing: "计算中"; case .playing: "击球中"; case .saveFailed: "重试保存"
-        case .result: record?.currentAttempt?.result?.countsAsAttempt == true ? (shouldFinish ? "查看总结" : "下一题") : "重试"
-        default: "击球"
+        case .computing: .calculating; case .playing: .shooting; case .saveFailed: .retrySave
+        case .result: record?.currentAttempt?.result?.countsAsAttempt == true ? (shouldFinish ? .viewSummary : .nextQuestion) : .retry
+        default: .shoot
         }
     }
     var outcomeText: String {
@@ -264,7 +269,7 @@ final class AccuracyPracticeViewModel: ObservableObject, TeachingTableHost {
         case .technicalFailure: return "本杆计算未完成，未计入成绩"
         }
     }
-    private var displayedResult: AccuracyPracticeAttempt.Result? {
+    var displayedResult: AccuracyPracticeAttempt.Result? {
         (isRetrying ? practiceAttempt : record?.currentAttempt)?.result
     }
     var showsStandardAnswer: Bool {

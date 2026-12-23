@@ -1271,13 +1271,14 @@ final class ScreenshotTourUITests: XCTestCase {
         guard resetV47ShotDirectory() else { return }
 
         app.terminate()
-        app = XCUIApplication.launchClean(extraArgs: ["-forcePremium"])
+        app = XCUIApplication.launchClean(extraArgs: ["-accountData.uiFixture", "-v50.inMemoryStore",
+            "-v53.authenticatedProfileFixture", "-forcePremium"])
         openV47Statistics()
 
-        XCTAssertTrue(app.staticTexts["统计区间"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["训练概况"].exists)
-        XCTAssertTrue(app.staticTexts["分钟 · 总时长"].exists)
-        XCTAssertTrue(app.staticTexts["训练组数"].exists)
+        XCTAssertTrue(app.staticTexts["statistics.ready"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["训练时长"].exists)
+        XCTAssertTrue(app.descendants(matching: .any)["statistics.chart"].exists)
+        XCTAssertTrue(app.buttons["statistics.frequency"].exists)
         snap("01-statistics-top")
 
         let scrollSurface = app.scrollViews.firstMatch
@@ -1295,9 +1296,10 @@ final class ScreenshotTourUITests: XCTestCase {
         guard resetV47ShotDirectory() else { return }
 
         app.terminate()
-        app = XCUIApplication.launchClean(extraArgs: ["-forcePremium"])
+        app = XCUIApplication.launchClean(extraArgs: ["-accountData.uiFixture", "-v50.inMemoryStore",
+            "-v53.authenticatedProfileFixture", "-forcePremium"])
         openV47Statistics()
-        XCTAssertTrue(app.staticTexts["训练概况"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["训练时长"].waitForExistence(timeout: 5))
         snap("01-statistics-ax-large")
     }
 
@@ -1325,10 +1327,11 @@ final class ScreenshotTourUITests: XCTestCase {
         guard resetV47ShotDirectory() else { return }
 
         app.terminate()
-        app = XCUIApplication.launchClean(extraArgs: ["-forcePremium"])
+        app = XCUIApplication.launchClean(extraArgs: ["-accountData.uiFixture", "-v50.inMemoryStore",
+            "-v53.authenticatedProfileFixture", "-forcePremium"])
         openV47Statistics()
 
-        let overview = app.staticTexts["训练概况"]
+        let overview = app.staticTexts["训练时长"]
         let empty = app.staticTexts["还没有训练数据"]
         XCTAssertTrue(
             overview.waitForExistence(timeout: 3) || empty.waitForExistence(timeout: 3),
@@ -1340,7 +1343,8 @@ final class ScreenshotTourUITests: XCTestCase {
     /// W8 15–30 秒交互证据：切换周/月/年并滚动查看趋势和分类。
     func testV47StatisticsInteractionEvidence() {
         app.terminate()
-        app = XCUIApplication.launchClean(extraArgs: ["-forcePremium"])
+        app = XCUIApplication.launchClean(extraArgs: ["-accountData.uiFixture", "-v50.inMemoryStore",
+            "-v53.authenticatedProfileFixture", "-forcePremium"])
         openV47Statistics()
 
         for range in ["月", "年", "周"] {
@@ -1354,7 +1358,7 @@ final class ScreenshotTourUITests: XCTestCase {
         XCTAssertTrue(scrollSurface.waitForExistence(timeout: 3))
         scrollSurface.swipeUp(velocity: .slow)
         scrollSurface.swipeDown(velocity: .slow)
-        XCTAssertTrue(app.staticTexts["训练概况"].exists)
+        XCTAssertTrue(app.staticTexts["训练时长"].exists)
     }
 
     private func openV47Statistics() {

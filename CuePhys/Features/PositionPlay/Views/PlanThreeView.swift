@@ -3,6 +3,7 @@ import SceneKit
 
 /// Constraint solving keeps its own model and actions inside the shared daily table shell.
 struct PlanThreeView: View {
+    @Environment(\.cueLanguage) private var language
     let initialBoard: BoardSnapshot?
     init(initialBoard: BoardSnapshot? = nil) { self.initialBoard = initialBoard }
     @State private var informationPanel: PlanningPanel?
@@ -18,7 +19,7 @@ struct PlanThreeView: View {
     }
     private var hides3DAssists: Bool { !tablePreferences.snapshot(for: .planThree).enabled(.shows3DTrajectory) }
     var body: some View {
-        BTTeachingTablePage(vm: vm, titleLabel: "打一走二想三", identifier: "planthree", preferencePage: .planThree,
+        BTTeachingTablePage(vm: vm, titleLabel: language.text(.proBenefitPlanThree), identifier: "planthree", preferencePage: .planThree,
             velocity: velocity, planning: controls,
             usesStandardTitle: true,
             onPocketOrientationChange: { pocketOrientation = $0 },
@@ -64,16 +65,16 @@ struct PlanThreeView: View {
                     .frame(width: layout.topDiameter, height: layout.topDiameter)
                     .background { BTHUDControlBackground(shape: Circle()) }
                     .overlay(Circle().stroke(HUDStyle.hairline, lineWidth: 1))
-                Text(vm.isBreakMode ? "重开" : "开球").font(.btMicro).btHUDActionContent()
+                Text(language.text(vm.isBreakMode ? .spatialRackShort : .layoutBreak)).font(.btMicro).btHUDActionContent()
             }.frame(width: layout.columnWidth).contentShape(Rectangle())
         }
         .buttonStyle(BTHUDPressStyle())
         .disabled(busy || vm.temporaryTopDownActive || vm.cameraTransitionBusy)
         .opacity(busy || vm.temporaryTopDownActive || vm.cameraTransitionBusy ? 0.3 : 1)
-        .accessibilityLabel(vm.isBreakMode ? "重开" : "开球")
-        .accessibilityValue(BreakFlowRunner.title(for: vm.breakRunner?.game ?? BreakFlowRunner.game(forBallCount: breakGameBallCount)))
+        .accessibilityLabel(language.text(vm.isBreakMode ? .spatialRackShort : .layoutBreak))
+        .accessibilityValue((vm.breakRunner?.game ?? BreakFlowRunner.game(forBallCount: breakGameBallCount)).hudTitle(in: language))
         .accessibilityIdentifier(vm.isBreakMode ? "break.rerack" : "break.entry")
-        .freeControlItem(vm.isBreakMode ? "break.rerack" : "break.entry", name: "开球")
+        .freeControlItem(vm.isBreakMode ? "break.rerack" : "break.entry", key: vm.isBreakMode ? .layoutRerack : .layoutBreak)
     }
 
     private var velocity: Binding<Double> {
@@ -102,7 +103,7 @@ struct PlanThreeView: View {
             allowsObservationWhileAnimating: vm.isTeachingShotRolling, allowsClothObservation: !vm.isBreakMode,
             paletteEnabled: !busy && !vm.isBreakMode,
             showsPlacementHint: !vm.canUndoShot && vm.informationEvent.kind != .failure,
-            primaryTitle: vm.isBreakMode ? "开球" : vm.primaryActionTitle,
+            primaryKind: vm.isBreakMode ? .breakShot : vm.primaryKind,
             primaryEnabled: !busy && !vm.temporaryTopDownActive && !vm.cameraTransitionBusy,
             onPrimary: {
                 if let runner = vm.breakRunner {
@@ -127,7 +128,7 @@ struct PlanThreeView: View {
                 if let runner = vm.breakRunner { runner.spinX = x; runner.spinY = y }
                 else { vm.adjustCurrentSolution(spinX: x, spinY: y) }
             },
-            paletteRoles: vm.paletteRoles, paletteRoleDescription: { vm.paletteRoleDescription($0, orientation: pocketOrientation) },
+            paletteRoles: vm.paletteRoles, paletteRoleDescription: { vm.paletteRoleDescription($0, orientation: pocketOrientation, language: language) },
             onPaletteClearRole: { vm.clearPaletteRole($0) }, breakGameSelection: Binding(get: { breakGameBallCount }, set: { count in
                 breakGameBallCount = count
                 vm.selectBreakGame(BreakFlowRunner.game(forBallCount: count))
@@ -144,7 +145,7 @@ struct PlanThreeView: View {
                         TeachingSolutionButton(count: vm.solutions.count, currentIndex: vm.currentIndex,
                             enabled: !busy && !vm.temporaryTopDownActive, next: { vm.nextSolution() },
                             isModified: vm.isSolutionAdjusted)
-                            .freeControlItem("planning.nextSolution", name: "下一解")
+                            .freeControlItem("planning.nextSolution", key: .layoutNextSolution)
                             .frame(width: layout.horizontalActions ? layout.auxiliarySize * 2 + layout.groupSpacing : layout.columnWidth, alignment: layout.horizontalActions ? .leading : .center)
                             .frame(width: layout.columnWidth, alignment: layout.horizontalActions ? .trailing : .center)
                     }
@@ -153,23 +154,24 @@ struct PlanThreeView: View {
                 ? AnyLayout(HStackLayout(spacing: layout.groupSpacing))
                 : AnyLayout(VStackLayout(spacing: layout.groupSpacing))
             actions {
-                BTHUDCompactAction(title: vm.canGoToPreviousStep || !vm.canUndoShot ? "上一步" : "重打",
+                BTHUDCompactAction(title: language.text(vm.canGoToPreviousStep || !vm.canUndoShot ? .planningBackShort : .tableRetryShort),
                     symbol: "arrow.uturn.backward", size: layout.auxiliarySize) {
                     if vm.canGoToPreviousStep { vm.goToPreviousStep() } else { vm.undoLastShot() }
                 }.disabled(busy || vm.temporaryTopDownActive || !(vm.canGoToPreviousStep || vm.canUndoShot))
+                    .accessibilityLabel(language.text(vm.canGoToPreviousStep || !vm.canUndoShot ? .layoutPreviousStep : .layoutRetryShot))
                     .accessibilityIdentifier("planthree.undo")
-                    .freeControlItem("shot.undo", name: vm.canGoToPreviousStep || !vm.canUndoShot ? "上一步" : "重打")
-                BTHUDCompactAction(title: "回放", symbol: "play.rectangle", size: layout.auxiliarySize) { vm.replayLastShot() }
+                    .freeControlItem("shot.undo", key: vm.canGoToPreviousStep || !vm.canUndoShot ? .layoutPreviousStep : .layoutRetryShot)
+                BTHUDCompactAction(title: language.text(.layoutReplay), symbol: "play.rectangle", size: layout.auxiliarySize) { vm.replayLastShot() }
                     .disabled(busy || vm.temporaryTopDownActive || !vm.canPlayback)
                     .accessibilityIdentifier("planthree.replay")
-                    .freeControlItem("shot.replay", name: "回放")
+                    .freeControlItem("shot.replay", key: .layoutReplay)
             }
         }.frame(width: layout.columnWidth)
     }
 
     private var menuItems: [DailyHUDMenuItem] {
         var items: [DailyHUDMenuItem] = []
-        items.append(.init(id: "planthree.help", group: .help, title: "操作说明", disclosure: true, disabled: vm.isBreakMode,
+        items.append(.init(id: "planthree.help", group: .help, title: language.text(.planningHelp), disclosure: true, disabled: vm.isBreakMode,
                            action: { informationPanel = .help }))
         return items
     }
@@ -185,7 +187,7 @@ struct PlanThreeView: View {
     @ViewBuilder private var informationOverlay: some View {
         if let runner = vm.breakRunner {
             if let message = runner.actionRequiredMessage {
-                BTTeachingInformationLayer(items: [.init(text: message)])
+                BTTeachingInformationLayer(items: [.init(text: language.dailyMessage(message))])
             }
         } else {
             PlanningInformationOverlay(page: "planthree", event: vm.informationEvent, prompt: nil,
@@ -196,13 +198,13 @@ struct PlanThreeView: View {
     private var compactPrompt: String? { vm.missingSelection }
     private func informationSections(_ panel: PlanningPanel) -> [(String, String)] {
         var sections: [(String, String)] = []
-        if vm.informationEvent.kind == .failure { sections.append(("当前问题", vm.informationEvent.text)) }
-        else if let prompt = compactPrompt { sections.append(("当前步骤", prompt)) }
+        if vm.informationEvent.kind == .failure { sections.append((language.text(.planningIssue), language.planningMessage(vm.informationEvent.text))) }
+        else if let prompt = compactPrompt { sections.append((language.text(.planningStep), language.planningMessage(prompt))) }
         sections += [
-            ("计划", "依次点球库里的当前球、当前袋口、下一球、下一袋口和后续球。要改选，先点球库中对应的已选球，再点替换球或袋口。第三球不需要选袋；长按球库中已选球可清除该项。"),
-            ("摆球与求解", "未击球时可直接拖动球或从球库摆球。按台面剩余球数选齐计划后自动求解；亮琥珀色虚线为自动推荐落区。暂无推荐区域时可调整球形或袋口。求解完成后可点击击球；改球形或计划后自动更新方案。计划未完整时，点击击球查看缺项提示。"),
-            ("上一步与重打", "上一步按第三球、第二颗球袋口、第二颗球、第一颗球袋口、第一颗球逐步返回，每次清除后续选择及标记，桌上的球保持原位。击球后承接的球和袋口仍可修改。退到第一步后，有上一杆时按钮变为重打，恢复上一杆击打前的球形、计划和方案；回放结束后恢复进入回放前的草稿。"),
-            ("方案", "轻点解按钮切换下一解，按钮显示当前序号和总数。打点和杆速调整后显示“微调”。")
+            (language.text(.planningPlan), language.text(.planningPlanHelp)),
+            (language.text(.planningSetup), language.text(.planningSetupHelp)),
+            (language.text(.planningUndo), language.text(.planningUndoHelp)),
+            (language.text(.planningSolutions), language.text(.planningSolutionsHelp))
         ]
         return sections
     }

@@ -3,10 +3,11 @@ import SceneKit
 
 /// Eight real side-spin cushion trajectories in the shared daily teaching shell.
 struct CushionEnglishAtlasView: View {
+    @Environment(\.cueLanguage) private var language
     @StateObject private var vm = CushionEnglishAtlasViewModel()
 
     var body: some View {
-        BTTeachingTablePage(vm: vm, titleLabel: "加塞吃库图谱", identifier: "cushionEnglishAtlas", preferencePage: .cushionEnglishAtlas,
+        BTTeachingTablePage(vm: vm, titleLabel: language.text(.practiceHomeRailChart), identifier: "cushionEnglishAtlas", preferencePage: .cushionEnglishAtlas,
             velocity: $vm.velocity, spinHeight: $vm.spinY,
             atlasCushions: .init(selection: vm.cushionSelection, isComputing: vm.isComputing, onSelect: vm.selectCushionCount),
             leftControlGroup: .information, layoutEditingBlocked: vm.isComputing,
@@ -15,7 +16,9 @@ struct CushionEnglishAtlasView: View {
             leftContent: { size in
                 VStack(spacing: 4) {
                     VStack(spacing: 2) {
-                        Text("切角").font(.btCaption2).foregroundStyle(.white.opacity(0.6))
+                        Text(language.text(.atlasCutShort)).font(.btCaption2).foregroundStyle(.white.opacity(0.6))
+                            .lineLimit(1).minimumScaleFactor(0.8)
+                            .accessibilityLabel(language.text(.dynamicCut))
                         Text(vm.selectedTargetKey == nil ? "—" : "\(Int(vm.cutAngleDegrees.rounded()))°")
                             .font(.btFootnote.weight(.medium).monospacedDigit())
                     }.accessibilityElement(children: .combine)
@@ -31,13 +34,13 @@ struct CushionEnglishAtlasView: View {
             .overlay(alignment: .bottom) {
                 if ProcessInfo.processInfo.arguments.contains("-w2.uiHooks") {
                     HStack {
-                        Button("高杆") { vm.spinY = 0.3 }
+                        Button(language.text(.sceneTipHigh)) { vm.spinY = 0.3 }
                             .buttonStyle(.plain)
                             .foregroundStyle(.tint).accessibilityIdentifier("w2.bumpCueHeight")
-                        Button("高力度") { vm.velocity = 5.5 }
+                        Button(language.text(.atlasHighSpeed)) { vm.velocity = 5.5 }
                             .buttonStyle(.plain)
                             .foregroundStyle(.tint).accessibilityIdentifier("w2.bumpPower")
-                        Button("最低力度") { vm.velocity = Double(ShotTuning.velocityRange.lowerBound) }
+                        Button(language.text(.atlasMinSpeed)) { vm.velocity = Double(ShotTuning.velocityRange.lowerBound) }
                             .buttonStyle(.plain)
                             .foregroundStyle(.tint).accessibilityIdentifier("w2.minimumPower")
                         Text(String(format: "%.1f", vm.lastParallelSimMs)).accessibilityIdentifier("w2.parallelSimMs")
@@ -57,7 +60,7 @@ struct CushionEnglishAtlasView: View {
     }
     private var teachingInformation: [BTTeachingInformation] {
         guard let text = vm.statusText, !vm.isComputing else { return [] }
-        return [.init(text: text, identifier: "cushionEnglishAtlas.status")]
+        return [.init(text: language.atlasMessage(text), identifier: "cushionEnglishAtlas.status")]
     }
 
 }
@@ -68,6 +71,7 @@ struct CushionEnglishAtlasView: View {
 /// 点落在当前高低杆的打滑弦上（高杆点偏上、弦更短）。
 /// 纯左塞（index 0）在上 → 纯右塞（index 7）在下；点选开关对应色轨迹。
 struct CushionEnglishAtlasSpinLegend: View {
+    @Environment(\.cueLanguage) private var layoutLanguage
     let spinY: Double
     let enabledTracks: Set<Int>
     let onToggle: (Int) -> Void
@@ -92,7 +96,7 @@ struct CushionEnglishAtlasSpinLegend: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("cushionEnglishAtlas.spinLegend")
-        .accessibilityLabel("8 档左右塞色序，点选开关轨迹，左塞在上右塞在下，至少留一档")
+        .accessibilityLabel(layoutLanguage.text(.atlasSideLegend))
     }
 
     private func miniPad(index: Int, size: CGFloat, rowHeight: CGFloat) -> some View {
@@ -105,6 +109,8 @@ struct CushionEnglishAtlasSpinLegend: View {
         let dx = -CGFloat(placeX) * ballR
         let dy = -CGFloat(placeY) * ballR
         let enabled = enabledTracks.contains(index)
+        let label = layoutLanguage.text(.layoutSidespinLevel)
+            .replacingOccurrences(of: "{index}", with: String(index + 1))
         return Button {
             onToggle(index)
         } label: {
@@ -131,11 +137,11 @@ struct CushionEnglishAtlasSpinLegend: View {
         }
         .buttonStyle(BTAtlasTrackButtonStyle(isSelected: enabled))
         .accessibilityIdentifier("cushionEnglishAtlas.spinLegend.\(index)")
-        .accessibilityLabel("左右塞第\(index + 1)档")
+        .accessibilityLabel(label)
         .accessibilityAddTraits(enabled ? .isSelected : [])
-        .accessibilityValue(enabled ? "已选" : "未选")
-        .accessibilityHint(enabled && enabledTracks.count == 1 ? "至少保留一档轨迹" : (enabled ? "轻点隐藏这条轨迹" : "轻点显示这条轨迹"))
-        .freeControlItem("cushion.legend.\(index)", name: "左右塞第\(index + 1)档")
+        .accessibilityValue(layoutLanguage.text(enabled ? .selected : .notSelected))
+        .accessibilityHint(layoutLanguage.atlasPathHint(enabled: enabled, selectedCount: enabledTracks.count))
+        .freeControlItem("cushion.legend.\(index)", name: layoutLanguage.text(.layoutSidespinLevel).replacingOccurrences(of: "{index}", with: String(index + 1)))
     }
 }
 

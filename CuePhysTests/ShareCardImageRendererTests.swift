@@ -1,6 +1,7 @@
 import XCTest
 import SwiftUI
 import CoreImage
+import Photos
 import CuePhysWeChat
 @testable import CuePhys
 
@@ -116,10 +117,279 @@ final class ShareCardImageRendererTests: XCTestCase {
         )
     }
 
+    func testPhotoExportCancellationBeforeAndAfterWrite() async {
+        for cancelOnAuthorization in [true, false] {
+            let task = Task { @MainActor in
+                var writes = 0
+                do {
+                    try await TrainingShareView.exportPhoto(authorize: {
+                        if cancelOnAuthorization { withUnsafeCurrentTask { $0?.cancel() } }
+                        return .authorized
+                    }, write: {
+                        writes += 1
+                        withUnsafeCurrentTask { $0?.cancel() }
+                    })
+                    XCTFail("Cancelled export reported success")
+                } catch is CancellationError {
+                    XCTAssertEqual(writes, cancelOnAuthorization ? 0 : 1)
+                } catch {
+                    XCTFail("Unexpected export error: \(error)")
+                }
+            }
+            await task.value
+        }
+        do {
+            try await TrainingShareView.exportPhoto(authorize: { .authorized }, write: { throw CancellationError() })
+            XCTFail("A cancelled writer must not report success")
+        } catch is CancellationError {
+            XCTAssertFalse(Task.isCancelled)
+        } catch {
+            XCTFail("A cancelled writer was reported as a failure")
+        }
+    }
+
+    func testPhotoExportDenialAndFailedWriteCanRetry() async throws {
+        var writes = 0
+        for (status, expected) in [(PHAuthorizationStatus.denied, PhotoExportError.denied),
+                                   (.restricted, .restricted), (.notDetermined, .failed), (.authorized, .failed)] {
+            do {
+                try await TrainingShareView.exportPhoto(authorize: { status }, write: {
+                    writes += 1
+                    throw CocoaError(.fileWriteUnknown)
+                })
+                XCTFail("Unexpected export success")
+            } catch let error as PhotoExportError {
+                XCTAssertEqual(error, expected)
+            }
+            XCTAssertEqual(writes, status == .authorized ? 1 : 0)
+        }
+        try await TrainingShareView.exportPhoto(authorize: { .limited }, write: { writes += 1 })
+        XCTAssertEqual(writes, 2)
+    }
+
+    func testPhotoExportOnlySuggestsSettingsForDeniedAccess() throws {
+        XCTAssertNil(PhotoExportError.authorizationFailure(.authorized))
+        XCTAssertNil(PhotoExportError.authorizationFailure(.limited))
+        let statuses: [(PHAuthorizationStatus, PhotoExportError, CueLanguage.Key)] = [
+            (.denied, .denied, .sharePhotoDenied),
+            (.restricted, .restricted, .sharePhotoRestricted),
+            (.notDetermined, .failed, .sharePhotoFailed)
+        ]
+        for (status, failure, key) in statuses {
+            let actual = try XCTUnwrap(PhotoExportError.authorizationFailure(status))
+            XCTAssertEqual(actual, failure)
+            XCTAssertEqual(TrainingShareView.message(for: actual, savingPhoto: true), key)
+        }
+        for language in CueLanguage.available {
+            let restricted = language.text(.sharePhotoRestricted)
+            XCTAssertFalse(restricted.isEmpty)
+            XCTAssertFalse(restricted.contains("{app}"))
+            XCTAssertNotEqual(restricted, language.text(.sharePhotoDenied))
+            XCTAssertNotEqual(restricted, language.text(.sharePhotoFailed))
+        }
+    }
+
     func test_sizeConstants_matchPreviewContract() {
         XCTAssertEqual(ShareCardImageRenderer.cardWidth, 375)
         XCTAssertEqual(ShareCardImageRenderer.maxCardHeight, 3_000)
     }
+
+    #if DEBUG
+    func testSharePercentMatchesLessonSummaryAndHistory() {
+        for (made, total, label) in [(2, 15, "13%"), (2, 105, "2%"), (2, 155, "1%"),
+                                     (4, 15, "27%"), (4, 105, "4%"), (4, 155, "3%"),
+                                     (0, 10, "0%"), (10, 10, "100%")] {
+            XCTAssertEqual(BTShareCard.percentLabel(made: made, target: total), label)
+        }
+    }
+
+    func testShareErrorsUseTheOperationAndKeepSDKTextPrivate() {
+        let cases: [(Error, CueLanguage.Key)] = [
+            (WeChatShareError.notInstalled, .shareWeChatMissing),
+            (WeChatShareError.unavailable, .shareWeChatUnavailable),
+            (WeChatShareError.busy, .shareWeChatBusy),
+            (WeChatShareError.invalidImage, .shareInvalidImage),
+            (WeChatShareError.imageTooLarge, .shareLargeImage),
+            (WeChatShareError.unconfirmed, .shareWeChatUnconfirmed),
+            (PhotoExportError.denied, .sharePhotoDenied),
+            (PhotoExportError.failed, .sharePhotoFailed)
+        ]
+        for (error, key) in cases {
+            XCTAssertEqual(TrainingShareView.message(for: error, savingPhoto: error is PhotoExportError), key)
+        }
+        let unknown = NSError(domain: "test", code: 1, userInfo: [NSLocalizedDescriptionKey: "未处理原文"])
+        XCTAssertEqual(TrainingShareView.message(for: unknown, savingPhoto: true), .sharePhotoFailed)
+        XCTAssertEqual(TrainingShareView.message(for: unknown, savingPhoto: false), .shareWeChatUnavailable)
+    }
+
+    func test_render_longHistoryNames_preservesSnapshotOrderAcrossLanguages() throws {
+        // Start at the card boundary. The old labels differ from today's drill catalog.
+        // Keep the two result identities and order fixed, even though c025 sorts before c029.
+        let firstName = "定杆分离角精确控制 · Stop shots"
+        let secondName = "薄球分离角感知 · Thin cuts"
+        let first = TrainingSessionSummary.DrillResult(
+            name: firstName, setsCount: 2, madeBalls: 16, targetBalls: 20, drillId: "drill_c029",
+            sets: [.init(id: 1, madeBalls: 9, targetBalls: 10), .init(id: 2, madeBalls: 7, targetBalls: 10)])
+        let second = TrainingSessionSummary.DrillResult(
+            name: secondName, setsCount: 1, madeBalls: 5, targetBalls: 10, drillId: "drill_c025",
+            sets: [.init(id: 1, madeBalls: 5, targetBalls: 10)])
+        XCTAssertNotEqual(first.id, second.id)
+        let note = "第一项 16/20，第二组有点急。\n薄球 5/10 · Slow down，記得停頓。"
+        let date = Date(timeIntervalSince1970: 1_700_000_000)
+        var exports = Set<Data>()
+        for (language, title, overview, details, notes) in [
+            (CueLanguage.simplified, "分离角训练", "成绩概览", "训练明细", "训练心得"),
+            (.traditional, "分離角訓練", "成績概覽", "訓練明細", "訓練心得"),
+            (.english, "Separation angles", "Results", "Drill breakdown", "Training notes")
+        ] {
+            let input = TrainingSessionSummary(
+                date: date, planName: language.historyCategory(.separation), durationMinutes: 24,
+                completedDrills: 2, totalSets: 3, overallSuccessRate: 21.0 / 30.0,
+                drills: [first, second], note: note)
+            XCTAssertEqual(input.planName, title)
+            XCTAssertEqual(language.text(.shareOverview), overview)
+            XCTAssertEqual(language.text(.summaryDetails), details)
+            XCTAssertEqual(language.text(.trainingNotes), notes)
+            let image = try XCTUnwrap(ShareCardImageRenderer.render(
+                session: input, theme: .paper, language: language, scale: 3))
+            let png = try XCTUnwrap(image.pngData())
+            let attachment = XCTAttachment(data: png, uniformTypeIdentifier: "public.png")
+            attachment.name = "share-history-long-\(language.rawValue)"
+            attachment.lifetime = .keepAlways
+            add(attachment)
+            XCTAssertTrue(exports.insert(png).inserted, language.rawValue)
+            let decoded = try XCTUnwrap(UIImage(data: png)?.cgImage)
+            XCTAssertEqual(decoded.width, 1125)
+            XCTAssertGreaterThan(decoded.height, decoded.width)
+            XCTAssertLessThanOrEqual(decoded.height, Int(ShareCardImageRenderer.maxCardHeight * 3))
+            let footer = try XCTUnwrap(decoded.cropping(to: CGRect(
+                x: 0, y: decoded.height - 450, width: decoded.width, height: 450)))
+            XCTAssertEqual(try decodedQRCode(footer), ShareCardProductQRCode.destination)
+
+            XCTAssertEqual(input.date, date)
+            XCTAssertEqual(input.drills.map(\.id), [first.id, second.id])
+            XCTAssertEqual(input.drills.map(\.drillId), ["drill_c029", "drill_c025"])
+            XCTAssertEqual(input.drills.map(\.name), [firstName, secondName])
+            XCTAssertEqual(input.drills.map(\.setsCount), [2, 1])
+            XCTAssertEqual(input.drills.flatMap(\.sets).map(\.id), [1, 2, 1])
+            XCTAssertEqual(input.drills.flatMap(\.sets).map(\.madeBalls), [9, 7, 5])
+            XCTAssertEqual(input.totalBallsMade, 21)
+            XCTAssertEqual(input.totalBallsTarget, 30)
+            XCTAssertEqual(BTShareCard.percentLabel(made: input.totalBallsMade, target: input.totalBallsTarget), "70%")
+            XCTAssertEqual(input.note, note)
+        }
+    }
+
+    func testShareScoreLabelDistinguishesRecordedUnits() throws {
+        var input = sampleSession
+        XCTAssertEqual(input.madeLabel(in: .simplified), "进球")
+        let made = input.totalBallsMade
+        input.includesNonBallScores = true
+        XCTAssertEqual(input.madeLabel(in: .simplified), "成功数")
+        XCTAssertEqual(input.madeLabel(in: .traditional), "成功數")
+        XCTAssertEqual(input.madeLabel(in: .english), "Successes")
+        XCTAssertEqual(input.totalBallsMade, made)
+        let image = try XCTUnwrap(ShareCardImageRenderer.render(
+            session: input, theme: .paper, fontChoice: .system, hideSuccessRate: false,
+            language: .simplified, scale: 2))
+        let file = XCTAttachment(image: image)
+        file.name = "lesson-share-mixed-zh-Hans"
+        file.lifetime = .keepAlways
+        add(file)
+    }
+
+    func testShareExportPreservesSetUnitsAndUnknownRecords() throws {
+        typealias Drill = TrainingSessionSummary.DrillResult
+        let groups = [["球"], ["局"], ["次"], ["球", "次", "局", "旧单位", ""]]
+        let names = ["A", "B", "C", "D"]
+        let drills = groups.enumerated().map { index, units in
+            Drill(name: names[index], setsCount: units.count, madeBalls: 3 * units.count,
+                  targetBalls: 10 * units.count, sets: units.enumerated().map { offset, unit in
+                Drill.SetResult(id: offset + 1, madeBalls: 3, targetBalls: 10, unitLabel: unit)
+            })
+        }
+        let input = TrainingSessionSummary(date: Date(timeIntervalSince1970: 1_700_000_000),
+                                           planName: "旧记录 · Mixed", durationMinutes: 48,
+                                           completedDrills: drills.count, totalSets: 8,
+                                           overallSuccessRate: 0.3, drills: drills, includesNonBallScores: true)
+        for language in CueLanguage.allCases {
+            for hidden in [false, true] {
+                let image = try XCTUnwrap(ShareCardImageRenderer.render(
+                    session: input, theme: .paper, fontChoice: .system, hideSuccessRate: hidden,
+                    language: language, scale: 3))
+                let cg = try XCTUnwrap(image.cgImage)
+                XCTAssertEqual(cg.width, 1125)
+                XCTAssertLessThanOrEqual(image.size.height, ShareCardImageRenderer.maxCardHeight)
+                let footer = try XCTUnwrap(cg.cropping(to: CGRect(x: 0, y: cg.height - 450, width: cg.width, height: 450)))
+                XCTAssertEqual(try decodedQRCode(footer), ShareCardProductQRCode.destination)
+                let file = XCTAttachment(data: try XCTUnwrap(image.pngData()), uniformTypeIdentifier: "public.png")
+                file.name = "lesson-units-export-\(language.rawValue)-\(hidden ? "private" : "rates")"
+                file.lifetime = .keepAlways
+                add(file)
+            }
+        }
+        XCTAssertEqual(input.drills.map { $0.sets.map(\.unitLabel) }, groups)
+    }
+
+    func testLongMixedShareKeepsFoldedSetsAndFooterInBounds() throws {
+        typealias Drill = TrainingSessionSummary.DrillResult
+        let units = ["次", "局", "球"]
+        let drills: [Drill] = (0..<9).map { index in
+            let sets = (1...20).map { number in
+                Drill.SetResult(id: number, madeBalls: 12, targetBalls: 15,
+                                unitLabel: units[index % units.count])
+            }
+            return Drill(name: "Practice \(index + 1) · Position play", setsCount: sets.count,
+                         madeBalls: 240, targetBalls: 300, drillId: "drill_c010", sets: sets)
+        }
+        let input = TrainingSessionSummary(date: Date(timeIntervalSince1970: 1_700_000_000),
+                                           planName: "练习 · Practice", durationMinutes: 90,
+                                           completedDrills: drills.count, totalSets: 180, overallSuccessRate: 0.8,
+                                           drills: drills, note: String(repeating: "复盘 · Slow stroke. ", count: 60),
+                                           includesNonBallScores: true)
+        for language in CueLanguage.allCases {
+            let image = try XCTUnwrap(ShareCardImageRenderer.render(
+                session: input, theme: .paper, fontChoice: .rounded, hideSuccessRate: false,
+                language: language, scale: 3))
+            let file = XCTAttachment(data: try XCTUnwrap(image.pngData()), uniformTypeIdentifier: "public.png")
+            file.name = "lesson-units-long-\(language.rawValue)"
+            file.lifetime = .keepAlways
+            add(file)
+            let cg = try XCTUnwrap(image.cgImage)
+            XCTAssertEqual(cg.width, 1125)
+            XCTAssertLessThanOrEqual(image.size.height, ShareCardImageRenderer.maxCardHeight, language.rawValue)
+            XCTAssertLessThanOrEqual(cg.height, 8192, language.rawValue)
+            let footer = try XCTUnwrap(cg.cropping(to: CGRect(x: 0, y: cg.height - 450, width: cg.width, height: 450)))
+            XCTAssertEqual(try decodedQRCode(footer), ShareCardProductQRCode.destination)
+        }
+    }
+
+    func testShareExportUsesSelectedLanguageAndPreservesMixedSnapshots() throws {
+        let input = session(drillCount: 9, setsPerDrill: 17, note: "原文 {count} · 慢 slow ⚪️")
+        var hashes = Set<Data>()
+        for language in CueLanguage.allCases {
+            let date = BTShareCard.dateLabel(input.date, language: language)
+            XCTAssertEqual(date.contains("年"), language != .english)
+            for hidden in [false, true] {
+                let image = try XCTUnwrap(ShareCardImageRenderer.render(
+                    session: input, theme: .paper, fontChoice: .rounded, hideSuccessRate: hidden,
+                    language: language, scale: 3))
+                let cg = try XCTUnwrap(image.cgImage)
+                XCTAssertEqual(cg.width, 1125)
+                XCTAssertLessThanOrEqual(image.size.height, ShareCardImageRenderer.maxCardHeight)
+                let footer = try XCTUnwrap(cg.cropping(to: CGRect(x: 0, y: cg.height - 450, width: cg.width, height: 450)))
+                XCTAssertEqual(try decodedQRCode(footer), ShareCardProductQRCode.destination)
+                let file = XCTAttachment(image: image)
+                file.name = "share-export-\(language.rawValue)-\(hidden ? "private" : "rates")"
+                file.lifetime = .keepAlways
+                add(file)
+                XCTAssertTrue(hashes.insert(try XCTUnwrap(image.pngData())).inserted)
+            }
+        }
+        XCTAssertEqual(input.planName, "力量训练 Day 1")
+        XCTAssertEqual(input.note, "原文 {count} · 慢 slow ⚪️")
+    }
+    #endif
 
     func test_productQRCode_decodesToVerifiedProductPage() throws {
         let image = try XCTUnwrap(ShareCardProductQRCode.image)
@@ -250,5 +520,22 @@ final class TrainingSessionSummaryStatsTests: XCTestCase {
         // rates 0.2 / 0.8 → mean 0.5, population σ = 0.3
         let spread = try XCTUnwrap(summary(sets: [(2, 10), (8, 10)]).setRateStdDev)
         XCTAssertEqual(spread, 0.3, accuracy: 1e-9)
+    }
+}
+
+extension ShareCardImageRendererTests {
+    func testHandbookExactScoreRoundingAcrossStatsAndShare() {
+        let samples = [(4, 155, 3), (4, 105, 4), (4, 15, 27), (2, 105, 2), (2, 155, 1),
+                       (1, 8, 13), (23, 40, 58), (29, 100, 29), (1, 200, 1), (1, 201, 0),
+                       (199, 200, 100), (0, 10, 0), (10, 10, 100), (Int.max, Int.max, 100)]
+        for (made, target, expected) in samples {
+            let score = StatisticsInsights.Score(made: made, target: target)
+            XCTAssertEqual(score.percent, expected, "\(made)/\(target)")
+            XCTAssertEqual(BTShareCard.percentLabel(made: made, target: target), "\(expected)%")
+        }
+        XCTAssertNil(StatisticsInsights.Score().percent)
+        XCTAssertEqual(BTShareCard.percentLabel(made: 0, target: 0), "—")
+        XCTAssertNil(TrainingSuccessRate.percent(made: -1, target: 10))
+        XCTAssertNil(TrainingSuccessRate.percent(made: Int.max, target: 1))
     }
 }

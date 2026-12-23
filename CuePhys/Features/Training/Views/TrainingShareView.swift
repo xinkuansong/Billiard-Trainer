@@ -1,9 +1,13 @@
 import SwiftUI
 import Photos
 import CuePhysWeChat
+#if DEBUG && targetEnvironment(simulator)
+import SwiftData
+#endif
 
 struct TrainingShareView: View {
     let session: TrainingSessionSummary
+    @Environment(\.cueLanguage) private var language
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
 
@@ -11,10 +15,17 @@ struct TrainingShareView: View {
     @State private var selectedFont: ShareCardFont = .system
     @State private var hideSuccessRate = false
     @State private var showErrorAlert = false
-    @State private var errorTitle = "分享失败"
-    @State private var errorMessage = ""
+    @State private var errorTitle = CueLanguage.Key.shareNotice
+    @State private var errorMessage = CueLanguage.Key.shareInvalidImage
     @State private var activeExport: ExportDestination?
     @State private var exportTask: Task<Void, Never>?
+    #if DEBUG && targetEnvironment(simulator)
+    @Environment(\.modelContext) private var modelContext
+    @State private var photoAttempt = 0
+    private var simulatePhotoErrors: Bool {
+        ProcessInfo.processInfo.arguments.contains("-languagePilot.photoErrors")
+    }
+    #endif
     @State private var panelHeight: CGFloat = 0
     @ScaledMetric(relativeTo: .footnote) private var choiceFontSize: CGFloat = 14
 
@@ -48,7 +59,7 @@ struct TrainingShareView: View {
                 }
             }
             .background(Color.btBG.ignoresSafeArea())
-            .navigationTitle("分享训练")
+            .navigationTitle(language.text(.shareTitle))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -58,15 +69,15 @@ struct TrainingShareView: View {
                     } label: {
                         HStack(spacing: Spacing.xs) {
                             Image(systemName: "chevron.left").fontWeight(.semibold)
-                            Text("返回")
+                            Text(language.text(.back))
                         }
                     }
                 }
             }
-            .alert(errorTitle, isPresented: $showErrorAlert) {
-                Button("确定", role: .cancel) {}
+            .alert(language.text(errorTitle), isPresented: $showErrorAlert) {
+                Button(language.text(.acknowledge), role: .cancel) {}
             } message: {
-                Text(errorMessage)
+                Text(language.text(errorMessage).replacingOccurrences(of: "{app}", with: AppMetadata.displayName))
             }
             .onDisappear { exportTask?.cancel() }
         }
@@ -74,7 +85,7 @@ struct TrainingShareView: View {
 
     private var shareCard: some View {
         BTShareCard(session: session, theme: selectedTheme,
-                    fontChoice: selectedFont, hideSuccessRate: hideSuccessRate)
+                    fontChoice: selectedFont, hideSuccessRate: hideSuccessRate, language: language)
     }
 
     private var cardPreview: some View {
@@ -97,19 +108,35 @@ struct TrainingShareView: View {
 
     private var customizationPanel: some View {
         VStack(spacing: Spacing.lg) {
-            choiceRow("背景") {
-                HStack(spacing: Spacing.md) {
-                    ForEach(ShareCardTheme.allCases) { themeCircle($0) }
+            if language == .english {
+                // Keep every colour visible before falling back to the scrollable row.
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .top, spacing: Spacing.md) {
+                        backgroundTitle
+                        Spacer(minLength: 0)
+                        themeChoices(spacing: Spacing.md)
+                    }
+                    VStack(alignment: .leading, spacing: Spacing.sm) {
+                        backgroundTitle
+                        themeChoices(spacing: Spacing.sm)
+                    }
+                    choiceRow(language.text(.shareBackground)) {
+                        themeChoices(spacing: Spacing.xs)
+                    }
                 }
-                .padding(Spacing.xs)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                choiceRow(language.text(.shareBackground)) {
+                    themeChoices(spacing: Spacing.md)
+                }
             }
-            choiceRow("字体") {
+            choiceRow(language.text(.shareFont)) {
                 HStack(spacing: 0) {
                     ForEach(ShareCardFont.allCases, id: \.rawValue) { font in
                         Button {
                             selectedFont = font
                         } label: {
-                            Text(font.rawValue)
+                            Text(language.text(font == .system ? .automatic : .shareRounded))
                                 .font(.system(size: choiceFontSize, weight: .medium))
                                 .fixedSize()
                                 .foregroundStyle(selectedFont == font ? .white : .btTextSecondary)
@@ -118,6 +145,7 @@ struct TrainingShareView: View {
                                 .frame(minHeight: 44)
                                 .background(selectedFont == font ? Color.btPrimary : Color.clear)
                                 .clipShape(Capsule())
+                                .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
                         .accessibilityAddTraits(selectedFont == font ? .isSelected : [])
@@ -126,11 +154,11 @@ struct TrainingShareView: View {
                 .background(Color.btBGTertiary)
                 .clipShape(Capsule())
             }
-            choiceRow("选项") {
+            choiceRow(language.text(.shareOptions)) {
                 Button {
                     hideSuccessRate.toggle()
                 } label: {
-                    Text("隐藏成功率")
+                    Text(language.text(.shareHideRate))
                         .font(.footnote)
                         .fixedSize()
                         .foregroundStyle(hideSuccessRate ? .white : .btTextSecondary)
@@ -141,7 +169,9 @@ struct TrainingShareView: View {
                         .clipShape(Capsule())
                 }
                 .buttonStyle(.plain)
-                .accessibilityValue(hideSuccessRate ? "已开启" : "已关闭")
+                .accessibilityValue(language == .simplified ? (hideSuccessRate ? "已开启" : "已关闭")
+                                    : language.text(hideSuccessRate ? .settingsOn : .settingsOff))
+                .accessibilityIdentifier("share.hideRate")
             }
             Divider()
             ViewThatFits(in: .horizontal) {
@@ -171,6 +201,18 @@ struct TrainingShareView: View {
         }
     }
 
+    private var backgroundTitle: some View {
+        Text(language.text(.shareBackground)).font(.subheadline)
+            .foregroundStyle(.btTextSecondary).fixedSize()
+    }
+
+    private func themeChoices(spacing: CGFloat) -> some View {
+        HStack(spacing: spacing) {
+            ForEach(ShareCardTheme.allCases) { themeCircle($0) }
+        }
+        .padding(Spacing.xs)
+    }
+
     private func themeCircle(_ theme: ShareCardTheme) -> some View {
         Button {
             selectedTheme = theme
@@ -183,26 +225,37 @@ struct TrainingShareView: View {
                 .frame(width: 36, height: 36)
                 .overlay(Circle().stroke(selectedTheme == theme ? Color.btPrimary : Color.clear, lineWidth: 2).padding(-3))
                 .overlay(Circle().stroke(Color.btSeparator.opacity(0.5), lineWidth: 1))
-                Text(theme.rawValue)
+                Text(language.text(theme.titleKey))
                     .font(.caption2)
                     .fixedSize()
                     .foregroundStyle(selectedTheme == theme ? .btText : .btTextSecondary)
             }
             .frame(minWidth: 44, minHeight: 44)
+            .contentShape(Rectangle())
         }
         .buttonStyle(BTPressableStyle.capsule)
-        .accessibilityLabel(theme.rawValue)
+        .accessibilityLabel(language.text(theme.titleKey))
         .accessibilityAddTraits(selectedTheme == theme ? .isSelected : [])
     }
 
     @ViewBuilder private var shareActions: some View {
-        shareButton(.friend, icon: "message.fill", label: "微信好友", id: "shareWeChatFriend")
-        shareButton(.timeline, icon: "camera.fill", label: "朋友圈", id: "shareWeChatTimeline")
-        shareButton(.photos, icon: "arrow.down.to.line.compact", label: "保存相册", id: "shareSaveToPhotos")
+        shareButton(.friend, icon: "message.fill", label: language.text(.shareFriend), id: "shareWeChatFriend")
+        shareButton(.timeline, icon: "camera.fill", label: language.text(.shareTimeline), id: "shareWeChatTimeline")
+        shareButton(.photos, icon: "arrow.down.to.line.compact", label: language.text(.sharePhotos), id: photoButtonID)
+    }
+
+    private var photoButtonID: String {
+        #if DEBUG && targetEnvironment(simulator)
+        if simulatePhotoErrors { return "share.simulatedPhotos" }
+        #endif
+        return "shareSaveToPhotos"
     }
 
     private func shareButton(_ destination: ExportDestination, icon: String, label: String, id: String) -> some View {
-        Button { beginExport(destination) } label: {
+        let progress = destination == .photos
+            ? (language == .simplified ? "保存中" : language.text(.summarySaving))
+            : language.text(.shareProcessing)
+        return Button { beginExport(destination) } label: {
             VStack(spacing: Spacing.sm) {
                 ZStack {
                     Circle()
@@ -214,14 +267,15 @@ struct TrainingShareView: View {
                         Image(systemName: icon).font(.btTitle).foregroundStyle(.white)
                     }
                 }
-                Text(activeExport == destination ? (destination == .photos ? "保存中" : "处理中") : label)
+                Text(activeExport == destination ? progress : label)
                     .font(.caption2)
                     .foregroundStyle(.btTextSecondary)
-                    .fixedSize()
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .buttonStyle(BTPressableStyle.capsule)
-        .accessibilityLabel(label)
+        .accessibilityLabel(activeExport == destination ? progress : label)
         .accessibilityIdentifier(id)
     }
 
@@ -229,14 +283,14 @@ struct TrainingShareView: View {
         guard activeExport == nil else { return }
         activeExport = destination
         // Freeze the visible choices before yielding to paint progress.
-        let theme = selectedTheme, font = selectedFont, hidesRate = hideSuccessRate
+        let theme = selectedTheme, font = selectedFont, hidesRate = hideSuccessRate, exportLanguage = language
         exportTask = Task { @MainActor in
             defer { activeExport = nil; exportTask = nil }
             await Task.yield()
             do {
                 try Task.checkCancellation()
                 guard let image = ShareCardImageRenderer.render(session: session, theme: theme,
-                        fontChoice: font, hideSuccessRate: hidesRate) else {
+                        fontChoice: font, hideSuccessRate: hidesRate, language: exportLanguage) else {
                     throw WeChatShareError.invalidImage
                 }
                 if destination == .photos {
@@ -254,36 +308,97 @@ struct TrainingShareView: View {
                 // Leaving the sheet releases the operation without an alert.
             } catch {
                 guard !Task.isCancelled else { return }
-                errorTitle = destination == .photos ? "保存失败" : "分享提示"
-                errorMessage = error.localizedDescription
+                errorTitle = destination == .photos ? .saveFailed : .shareNotice
+                errorMessage = Self.message(for: error, savingPhoto: destination == .photos)
                 showErrorAlert = true
             }
         }
     }
 
-    @MainActor private func saveToPhotos(_ image: UIImage) async throws {
-        let status = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
-        try Task.checkCancellation()
-        guard status == .authorized || status == .limited else {
-            throw PhotoExportError.denied
+    static func message(for error: Error, savingPhoto: Bool) -> CueLanguage.Key {
+        if let photoError = error as? PhotoExportError {
+            switch photoError {
+            case .denied: return .sharePhotoDenied
+            case .restricted: return .sharePhotoRestricted
+            case .failed: return .sharePhotoFailed
+            }
         }
-        do {
+        guard let error = error as? WeChatShareError else {
+            return savingPhoto ? .sharePhotoFailed : .shareWeChatUnavailable
+        }
+        switch error {
+        case .notInstalled: return .shareWeChatMissing
+        case .unavailable: return .shareWeChatUnavailable
+        case .busy: return .shareWeChatBusy
+        case .invalidImage: return .shareInvalidImage
+        case .imageTooLarge: return .shareLargeImage
+        case .unconfirmed: return .shareWeChatUnconfirmed
+        }
+    }
+
+    @MainActor private func saveToPhotos(_ image: UIImage) async throws {
+        #if DEBUG && targetEnvironment(simulator)
+        if simulatePhotoErrors {
+            guard ProcessInfo.processInfo.arguments.contains("-v50.inMemoryStore"),
+                  modelContext.container.configurations.allSatisfy({ $0.isStoredInMemoryOnly }) else {
+                throw PhotoExportError.failed
+            }
+            photoAttempt += 1
+            let status: PHAuthorizationStatus = photoAttempt == 1 ? .denied : (photoAttempt == 2 ? .restricted : .authorized)
+            return try await Self.exportPhoto(authorize: { status }, write: { throw PhotoExportError.failed })
+        }
+        #endif
+        try await Self.exportPhoto(authorize: {
+            await PHPhotoLibrary.requestAuthorization(for: .addOnly)
+        }, write: {
             try await PHPhotoLibrary.shared().performChanges {
                 PHAssetChangeRequest.creationRequestForAsset(from: image)
             }
+        })
+    }
+
+    @MainActor
+    static func exportPhoto(authorize: () async -> PHAuthorizationStatus, write: () async throws -> Void) async throws {
+        try Task.checkCancellation()
+        let status = await authorize()
+        try Task.checkCancellation()
+        if let failure = PhotoExportError.authorizationFailure(status) { throw failure }
+        do {
+            try await write()
+        } catch is CancellationError {
+            throw CancellationError()
         } catch {
+            try Task.checkCancellation()
             PracticeRecoveryDiagnostics.record(error, stage: "training.sharePhoto")
             throw PhotoExportError.failed
+        }
+        // A submitted write cannot be undone. Cancellation suppresses subsequent UI work.
+        try Task.checkCancellation()
+    }
+}
+
+enum PhotoExportError: Error, Equatable {
+    case denied, restricted, failed
+
+    static func authorizationFailure(_ status: PHAuthorizationStatus) -> Self? {
+        switch status {
+        case .authorized, .limited: return nil
+        case .denied: return .denied
+        case .restricted: return .restricted
+        case .notDetermined: return .failed
+        @unknown default: return .failed
         }
     }
 }
 
-private enum PhotoExportError: LocalizedError {
-    case denied, failed
-    var errorDescription: String? {
+private extension ShareCardTheme {
+    var titleKey: CueLanguage.Key {
         switch self {
-        case .denied: "未获得相册权限，请在系统设置中允许 \(AppMetadata.displayName) 写入照片"
-        case .failed: "保存到相册失败，请稍后重试"
+        case .paper: .light
+        case .defaultGreen: .shareCharcoal
+        case .blackWhite: .shareMonochrome
+        case .nightBlue: .shareNightBlue
+        case .deepPurple: .shareDeepPurple
         }
     }
 }
@@ -316,7 +431,7 @@ private let previewSession = TrainingSessionSummary(
     durationMinutes: 48,
     completedDrills: 3,
     totalSets: 12,
-    overallSuccessRate: 0.72,
+    overallSuccessRate: 87.0 / 120,
     drills: [
         .init(name: "定点红球进袋", setsCount: 4, madeBalls: 31, targetBalls: 40),
         .init(name: "斯诺克直线进袋", setsCount: 3, madeBalls: 28, targetBalls: 30),

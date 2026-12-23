@@ -4810,6 +4810,132 @@ final class RenderQualityV62Tests: XCTestCase {
         }
     }
 
+    func testRoomLightPreferenceIsIndependentOfStyle() throws {
+        let suite = "test.roomLight." + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let prefs = UserPreferences(defaults: defaults)
+        XCTAssertEqual(prefs.roomMainLight, .on)
+        prefs.roomMainLight = .off
+        for style in RoomStyle.allCases {
+            prefs.roomStyle = style
+            let restored = UserPreferences(defaults: defaults)
+            XCTAssertEqual(restored.roomStyle, style)
+            XCTAssertEqual(restored.roomMainLight, .off)
+        }
+        prefs.roomMainLight = .on
+        XCTAssertEqual(RoomMainLight.selected(in: defaults), .on)
+        defaults.set("unknown", forKey: RoomMainLight.preferenceKey)
+        XCTAssertEqual(RoomMainLight.selected(in: defaults), .on)
+    }
+
+    func testRoomLightChangesOnlyTheSurroundings() throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let s = AngleTrainingScene()
+        s.configureDailyClearanceRendering(asynchronousReflection: false)
+        s.setupScene(recipe: .liveReference)
+        s.setCameraMode(.perspective3D, animated: false)
+        s.hideAllBalls()
+        let y = s.surfaceY + AngleSceneCalculator.ballRadius
+        s.showBall(key: PositionPlayBall.cueKey, scenePosition: SCNVector3(-0.1, y, 0))
+        s.showBall(key: "_8", scenePosition: SCNVector3(0.1, y, 0))
+        // A relative look(at:) reuses the previous roll when alternating directions.
+        // Give each shot a fixed transform and explicit world up, as in the settings preview.
+        func viewport(from position: SCNVector3, at target: SCNVector3) -> SCNRenderer {
+            let camera = SCNNode()
+            camera.camera = SCNCamera()
+            camera.camera?.zNear = 0.01
+            camera.camera?.fieldOfView = 60
+            camera.position = position
+            camera.look(at: target, up: SCNVector3(0, 1, 0), localFront: SCNVector3(0, 0, -1))
+            let renderer = SCNRenderer(device: device, options: nil)
+            renderer.scene = s
+            renderer.pointOfView = camera
+            renderer.autoenablesDefaultLighting = false
+            return renderer
+        }
+        let wide = viewport(from: SCNVector3(-3.2, 1.8, -1.2), at: SCNVector3(0, 1.15, 0))
+        let detailView = viewport(from: SCNVector3(0, y + 0.38, 0.12), at: SCNVector3(0, y, 0))
+        func pixels(_ image: UIImage) throws -> Data {
+            let cg = try XCTUnwrap(image.cgImage)
+            let context = try XCTUnwrap(CGContext(data: nil, width: cg.width, height: cg.height,
+                bitsPerComponent: 8, bytesPerRow: cg.width * 4, space: CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+            context.draw(cg, in: CGRect(x: 0, y: 0, width: cg.width, height: cg.height))
+            return Data(bytes: try XCTUnwrap(context.data), count: cg.width * cg.height * 4)
+        }
+        func material(_ part: String, _ room: SCNNode) throws -> SCNMaterial {
+            var result: SCNMaterial?
+            room.childNode(withName: part, recursively: false)?.enumerateChildNodes { node, _ in
+                if let material = node.geometry?.firstMaterial { result = material }
+            }
+            return try XCTUnwrap(result)
+        }
+        for style in RoomStyle.allCases {
+            s.installReferenceRoom(style: style, mainLight: .on)
+            let room = try XCTUnwrap(s.rootNode.childNode(withName: "reference_room", recursively: false))
+            let table = try XCTUnwrap(s.tableNode)
+            let probe = try XCTUnwrap(s.roomReflectionProbe)
+            let inputs = RoomReflectionProbe.Inputs(style: style, scene: s)
+            let lights = s.rootNode.childNodes.compactMap { $0.light }.map(ObjectIdentifier.init)
+            let balls = s.allBallNodes.mapValues(ObjectIdentifier.init)
+            let parts = try ["room_perimeter", "room_floor"].map { try material($0, room) }
+            let maps = try parts.map { try XCTUnwrap($0.diffuse.contents as? UIImage) }
+            let peer = BakedTrainingRoom.make(style: style, mainLight: .on)
+            var geometry = [ObjectIdentifier]()
+            room.enumerateChildNodes { node, _ in
+                XCTAssertNil(node.light)
+                if let g = node.geometry { geometry.append(ObjectIdentifier(g)) }
+            }
+            var overview: Data?
+            var litTable: Data?
+            for mode in [RoomMainLight.on, .off, .on] {
+                s.installReferenceRoom(style: style, mainLight: mode)
+                XCTAssertTrue(room === s.rootNode.childNode(withName: "reference_room", recursively: false))
+                XCTAssertTrue(s.tableNode === table)
+                XCTAssertTrue(s.roomReflectionProbe === probe)
+                XCTAssertEqual(s.installedRoomMainLight, mode)
+                XCTAssertEqual(inputs, RoomReflectionProbe.Inputs(style: style, scene: s))
+                XCTAssertEqual(s.rootNode.childNodes.compactMap { $0.light }.map(ObjectIdentifier.init), lights)
+                XCTAssertEqual(s.allBallNodes.mapValues(ObjectIdentifier.init), balls)
+                var installed = [ObjectIdentifier]()
+                room.enumerateChildNodes { node, _ in
+                    if let g = node.geometry { installed.append(ObjectIdentifier(g)) }
+                }
+                XCTAssertEqual(installed, geometry)
+                if mode == .off {
+                    for (index, part) in parts.enumerated() {
+                        XCTAssertFalse(part.diffuse.contents as? UIImage === maps[index])
+                    }
+                    let other = try material("room_floor", peer)
+                    XCTAssertTrue(other.diffuse.contents as? UIImage === maps[1])
+                }
+                SCNTransaction.flush()
+                let image = wide.snapshot(atTime: 0, with: CGSize(width: 960, height: 614), antialiasingMode: .none)
+                let close = detailView.snapshot(atTime: 0, with: CGSize(width: 384, height: 224), antialiasingMode: .none)
+                if mode == .off || overview == nil {
+                    for (name, capture) in [("room", image), ("table", close)] {
+                        let shot = XCTAttachment(image: capture)
+                        shot.name = "\(name)-\(style.rawValue)-\(mode.rawValue)"
+                        shot.lifetime = .keepAlways
+                        add(shot)
+                    }
+                }
+                let fullFrame = try pixels(image)
+                if let overview { XCTAssertNotEqual(fullFrame, overview) }
+                overview = fullFrame
+                let patch = try pixels(close)
+                if let litTable {
+                    let changed = zip(patch, litTable).reduce(0) { $0 + ($1.0 == $1.1 ? 0 : 1) }
+                    XCTAssertEqual(patch.count, litTable.count)
+                    XCTAssertEqual(changed, 0, "\(style.rawValue) \(mode.rawValue) cloth and balls must remain pixel-identical")
+                } else {
+                    litTable = patch
+                }
+            }
+        }
+    }
+
     func testRoomCacheIsolation() throws {
         let first = BakedTrainingRoom.make(style: .tournament)
         let second = BakedTrainingRoom.make(style: .tournament)
@@ -4920,6 +5046,55 @@ final class RenderQualityV62Tests: XCTestCase {
         }
         XCTAssertGreaterThan(stylesChecked, 0, "No completed room bake was compared")
     }
+
+    #if DEBUG
+    func testPosterLanguageIsIsolatedAndFitsEachPrint() throws {
+        let room = BakedTrainingRoom.make(style: .tournament)
+        let other = BakedTrainingRoom.make(style: .tournament)
+        func check(_ room: SCNNode, expected: CueLanguage) throws {
+            let gallery = try XCTUnwrap(room.childNode(withName: "room_posters", recursively: false))
+            XCTAssertEqual(gallery.childNodes.count, 8)
+            var allKeys = Set<String>()
+            for poster in gallery.childNodes {
+                let image = try XCTUnwrap(poster.childNode(withName: "poster_print", recursively: false))
+                let plane = try XCTUnwrap(image.geometry as? SCNPlane)
+                let landscape = poster.name == "room_poster_practice" || poster.name == "room_poster_calm"
+                let width = landscape ? 1.30 : 0.64
+                let height = landscape ? 0.65 : 0.96
+                let frame = CGRect(x: -width / 2, y: -height / 2, width: width, height: height)
+                let photo = CGRect(x: CGFloat(image.position.x) - plane.width / 2,
+                                   y: CGFloat(image.position.y) - plane.height / 2,
+                                   width: plane.width, height: plane.height)
+                var boxes = [CGRect]()
+                for label in poster.childNodes {
+                    guard let text = label.geometry as? SCNText else { continue }
+                    let name = try XCTUnwrap(label.name)
+                    let key = try XCTUnwrap(CueLanguage.Key(rawValue: name))
+                    XCTAssertTrue(allKeys.insert(name).inserted)
+                    XCTAssertEqual(text.string as? String, expected.text(key), name)
+                    let bounds = text.boundingBox
+                    let low = label.convertPosition(bounds.min, to: poster)
+                    let high = label.convertPosition(bounds.max, to: poster)
+                    let box = CGRect(x: CGFloat(low.x), y: CGFloat(low.y), width: CGFloat(high.x - low.x),
+                                     height: CGFloat(high.y - low.y))
+                    XCTAssertFalse(box.isEmpty, name)
+                    XCTAssertTrue(frame.contains(box), name)
+                    XCTAssertFalse(photo.intersects(box), name)
+                    XCTAssertFalse(boxes.contains { $0.intersects(box) }, name)
+                    boxes.append(box)
+                }
+                XCTAssertEqual(boxes.count, 2)
+            }
+            XCTAssertEqual(allKeys.count, 16)
+        }
+        try check(room, expected: .simplified)
+        for language in [CueLanguage.english, .traditional, .simplified] {
+            BakedTrainingRoom.updatePosterText(in: room, language: language)
+            try check(room, expected: language)
+            try check(other, expected: .simplified)
+        }
+    }
+    #endif
 
     func testPostersCoverFourWallsAndFollowRoomStyle() throws {
         for style in RoomStyle.allCases {
@@ -5608,7 +5783,7 @@ final class RenderQualityV62Tests: XCTestCase {
         XCTAssertEqual(counter.value, before, "The FPS readout must not create a feedback redraw loop")
         XCTAssertTrue(view.accessibilityValue?.contains("FPS · 静止") == true)
         coordinator.contentIsAnimating = true
-        for selected in RenderFrameRate.allCases {
+        for selected in RenderFrameRate.allCases where selected.isSelectable {
             UserPreferences.shared.renderFrameRate = selected
             coordinator.requestInteractiveFrames()
             XCTAssertEqual(view.preferredFramesPerSecond,
@@ -5649,7 +5824,7 @@ final class RenderQualityV62Tests: XCTestCase {
                 for thermal in [ProcessInfo.ThermalState.nominal, .fair, .serious, .critical] {
                     for lowPower in [false, true] {
                         let limit = thermal == .critical ? 30 : ((thermal == .serious || lowPower) ? 60 : maximum)
-                        XCTAssertEqual(AngleSceneView.requestedFPS(maximum: maximum, selected: selected, active: true, thermal: thermal, lowPower: lowPower), min(selected.rawValue, maximum, limit))
+                        XCTAssertEqual(AngleSceneView.requestedFPS(maximum: maximum, selected: selected, active: true, thermal: thermal, lowPower: lowPower), min(selected.rawValue, 60, maximum, limit))
                         XCTAssertEqual(AngleSceneView.requestedFPS(maximum: maximum, selected: selected, active: false, thermal: thermal, lowPower: lowPower), 30)
                     }
                 }
@@ -5663,7 +5838,17 @@ final class RenderQualityV62Tests: XCTestCase {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         XCTAssertEqual(UserPreferences(defaults: defaults).renderFrameRate, .fps60)
-        for rate in RenderFrameRate.allCases {
+        XCTAssertEqual(RenderFrameRate.allCases, [.fps30, .fps60, .fps120])
+        XCTAssertEqual(RenderFrameRate.allCases.filter(\.isSelectable), [.fps30, .fps60])
+        defaults.set(120, forKey: "renderFrameRate")
+        let upgraded = UserPreferences(defaults: defaults)
+        XCTAssertEqual(upgraded.renderFrameRate, .fps60)
+        XCTAssertEqual(defaults.integer(forKey: "renderFrameRate"), 120)
+        upgraded.renderFrameRate = .fps30
+        upgraded.renderFrameRate = .fps120
+        XCTAssertEqual(upgraded.renderFrameRate, .fps30)
+        XCTAssertEqual(defaults.integer(forKey: "renderFrameRate"), 30)
+        for rate in [RenderFrameRate.fps30, .fps60] {
             UserPreferences(defaults: defaults).renderFrameRate = rate
             XCTAssertEqual(UserPreferences(defaults: defaults).renderFrameRate, rate)
         }

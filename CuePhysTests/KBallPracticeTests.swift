@@ -4,6 +4,42 @@ import SwiftData
 @testable import CuePhys
 
 final class KBallPracticeTests: XCTestCase {
+    func testContactLanguagesPreserveJudgementAndRailOrder() throws {
+        let failures: [KBallJudgement.Failure] = [.incomplete, .firstContact, .pocket, .missingK, .rail, .railOrder, .railFacts]
+        for item in failures {
+            let encoded = try JSONEncoder().encode(item)
+            for language in CueLanguage.allCases {
+                for previous in [true, false] {
+                    let message = language.contactOutcome(previous: previous, failure: item, observedRail: nil)
+                    XCTAssertFalse(message.contains("{"))
+                    if language == .simplified {
+                        XCTAssertEqual(message, (previous ? "上杆：" : "本杆：") + item.rawValue + " · 失败")
+                    } else {
+                        XCTAssertFalse(message.contains(item.rawValue))
+                        XCTAssertTrue(message.contains(language == .english ? "Failed" : "失敗"))
+                    }
+                }
+            }
+            XCTAssertEqual(try JSONEncoder().encode(item), encoded)
+            XCTAssertEqual(try JSONDecoder().decode(KBallJudgement.Failure.self, from: encoded), item)
+        }
+        XCTAssertEqual(CueLanguage.simplified.contactOutcome(previous: false, failure: nil, observedRail: nil),
+                       "本杆：进A并按要求K到B · 成功")
+        XCTAssertEqual(CueLanguage.simplified.contactOutcome(previous: true, failure: .rail, observedRail: 0),
+                       "上杆：K球库次不符（本杆：0库） · 失败")
+        XCTAssertFalse(CueLanguage.english.contactOutcome(previous: true, failure: .rail, observedRail: 0).contains("0"))
+        for (index, ordinal) in ["1st", "2nd", "3rd"].enumerated() {
+            let count = index + 1
+            XCTAssertEqual(CueLanguage.english.contactRail(count, required: true), ordinal + " cushion")
+            XCTAssertEqual(CueLanguage.simplified.contactRail(count, required: false), "\(count)库")
+            for language in CueLanguage.allCases {
+                let message = language.contactOutcome(previous: false, failure: .rail, observedRail: count)
+                XCTAssertTrue(message.contains(String(count)))
+                XCTAssertFalse(message.contains("{"))
+            }
+        }
+    }
+
     /// Opt-in, final-bundle audit. Normal runs exercise the representative contract tests below.
     func testPromotedPocketJawReferencesInAppHost() throws {
         let env = ProcessInfo.processInfo.environment
@@ -149,6 +185,36 @@ final class KBallPracticeTests: XCTestCase {
         XCTAssertEqual(restored.latestShot?.id, success.id)
         XCTAssertFalse(TrainingSessionKind.countsTowardAccuracy(TrainingSessionKind.kBallPractice))
         XCTAssertFalse(TrainingSessionKind.countsTowardGoal(TrainingSessionKind.kBallPractice))
+
+        // Same bank and initial input as the language UI route. Both strokes go through the
+        // player solver, including the retry with the bank's tip position and speed.
+        let fixed = try KBallQuestionPreparer.prepare(.init(), seed: 29)
+        let q = fixed.question
+        XCTAssertEqual([q.ballNumber, q.secondBallNumber], [1, 8])
+        XCTAssertEqual(q.railHintSegments.count, 2)
+        let y = BTTablePhysics.surfaceY
+        func playerShot(_ input: SeparationInput) throws -> KBallShot {
+            let result = try KBallQuestionPreparer.solve(layout: q.layout, question: q.source,
+                input: input, surfaceY: y, profile: AccuracyTipSelector.renderedProfile())
+            return try KBallShot(question: q, input: input, prediction: result, surfaceY: y)
+        }
+        var actual = KBallPracticeRecord(ownerKey: "fixed", is3D: false, configuration: .init(), prepared: fixed)
+        let miss = try playerShot(actual.draftInput)
+        XCTAssertEqual(miss.failure, .missingK, q.contentID)
+        actual.accept(miss)
+        let hit = try playerShot(q.demonstrationInput)
+        XCTAssertNil(hit.failure, q.contentID)
+        actual.accept(hit)
+        let decoded = try KBallPracticeRecord.decodePayload(actual.encodedPayload())
+        XCTAssertTrue(decoded.canResumeCurrentTraining)
+        XCTAssertEqual(decoded.current?.id, q.id)
+        XCTAssertEqual(decoded.currentAttempt?.id, miss.id)
+        XCTAssertEqual(decoded.currentAttempt?.failure, .missingK)
+        XCTAssertEqual(decoded.latestShot?.id, hit.id)
+        XCTAssertNil(decoded.latestShot?.failure)
+        XCTAssertEqual(decoded.attempts.count, 1)
+        XCTAssertEqual(decoded.successCount, 0)
+        XCTAssertEqual(decoded.successRate, "0.0%")
     }
     func testShotUsesOrderedRailsWithoutIncomingDirectionAndPreservesLegacyHistory() throws {
         let prepared = try KBallQuestionPreparer.prepare(.init(), seed: 30)
@@ -210,6 +276,11 @@ final class KBallPracticeTests: XCTestCase {
                 let reference = try KBallQuestionPreparer.solve(layout: q.layout, question: q.source,
                     input: .init(), surfaceY: BTTablePhysics.surfaceY, profile: AccuracyTipSelector.renderedProfile(), reference: true)
                 XCTAssertNil(KBallJudgement.failure(reference, pocket: q.board.pocketIndex, question: q.source), q.contentID)
+                // Strict replay proves the actual prefix before B, including the zero-bounce
+                // one-cushion case. The order shown to the player always includes the last hint.
+                XCTAssertEqual(q.source.railsBeforeK, timing == .before ? prefix : expected)
+                XCTAssertNil(KBallJudgement.failure(reference, pocket: q.board.pocketIndex,
+                    question: q.source, requiresReferenceTiming: true), q.contentID)
             }
         }
     }

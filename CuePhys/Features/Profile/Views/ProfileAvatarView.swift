@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ProfileAvatarView: View {
     @EnvironmentObject private var avatarStore: AvatarStore
+    @Environment(\.cueLanguage) private var language
     let size: CGFloat
     var gender: ProfileGender = .unspecified
     var badgeAlignment: Alignment = .bottomTrailing
@@ -37,7 +38,25 @@ struct ProfileAvatarView: View {
                     .accessibilityHidden(true)
             }
         }
-        .accessibilityLabel((avatarStore.image == nil ? "默认头像" : "用户头像") +
-                            (gender == .unspecified ? "" : "，性别" + gender.title))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Self.spokenLabel(hasPhoto: avatarStore.image != nil, gender: gender, in: language))
+        .accessibilityValue(Self.spokenStatus(avatarStore.phase, in: language))
+    }
+
+    static func spokenStatus(_ phase: AvatarStore.Phase, in language: CueLanguage) -> String {
+        switch phase {
+        case .idle: ""
+        case .loading: language.text(.profilePhotoLoading)
+        case .uploading: language.text(.profilePhotoUploading)
+        case .deleting: language.text(.profilePhotoDeleting)
+        }
+    }
+
+    static func spokenLabel(hasPhoto: Bool, gender: ProfileGender, in language: CueLanguage) -> String {
+        let photo = language.text(hasPhoto ? .profileUserPhoto : .profileDefaultPhoto)
+        guard gender != .unspecified else { return photo }
+        return language.text(.profilePhotoWithGender)
+            .replacingOccurrences(of: "{photo}", with: photo)
+            .replacingOccurrences(of: "{gender}", with: gender.profileLabel(in: language))
     }
 }

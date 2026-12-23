@@ -79,7 +79,8 @@ enum PracticeReplayMigration {
         guard before == after else { throw Failure.inconsistentSummary }
         return .init(payload: payload, summary: .init(key: source.key, kind: source.kind,
             compatible: true, hasAnswers: after.state == .recorded, startedAt: headerDate(after),
-            title: after.title, detail: after.simulation?.detail ?? "", activeMinutes: after.simulation?.activeMinutes),
+            title: after.title, detail: after.simulation?.detail ?? "", activeMinutes: after.simulation?.activeMinutes,
+            facts: after.simulation?.facts, scoredCount: after.simulation?.scoredCount),
             bytesRemoved: data.count - payload.count)
     }
     /// Enforce the existing exclusive raw-size limit during decompression, not

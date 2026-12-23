@@ -13,6 +13,7 @@ extension EnvironmentValues {
 
 /// The page owns the frozen explanation so transient result notices can expire safely.
 struct BTScoreDetailsButton<Label: View>: View {
+    @Environment(\.cueLanguage) private var language
     let detail: String
     let identifier: String
     var minimumHeight: CGFloat = 44
@@ -25,19 +26,29 @@ struct BTScoreDetailsButton<Label: View>: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
-        .accessibilityHint("查看本杆评分明细")
+        .accessibilityHint(language.text(.tableScoreAction))
         .accessibilityIdentifier(identifier)
+    }
+}
+
+extension CueLanguage {
+    /// These headings are app-owned noun phrases. Keep the panel title as written.
+    func closePanelLabel(_ heading: String) -> String {
+        let noun = self == .english ? heading.prefix(1).lowercased() + heading.dropFirst() : heading
+        return text(.tableClosePanel).replacingOccurrences(of: "{heading}", with: noun)
     }
 }
 
 /// Page-local points, x right / y down. The anchor is the shared unzoomed
 /// playfield rect; 3D keeps the same stable HUD reference as the other controls.
 struct BTScoreDetailsOverlay: View {
+    @Environment(\.cueLanguage) private var language
     let detail: String
     let tableRect: CGRect
     let size: CGSize
     let dismiss: () -> Void
-    var heading = "评分详情"
+    var heading: String?
+    private var panelHeading: String { heading ?? language.text(.tableScoreTitle) }
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @AccessibilityFocusState private var titleFocused: Bool
     @State private var contentHeight: CGFloat = 100
@@ -52,12 +63,12 @@ struct BTScoreDetailsOverlay: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("关闭" + heading)
+            .accessibilityLabel(language.closePanelLabel(panelHeading))
             .accessibilityIdentifier("scoreDetails.dismissOutside")
             VStack(alignment: .leading, spacing: Spacing.sm) {
                 HStack(spacing: Spacing.xs) {
                     Image(systemName: "info.circle").font(.btFootnote).accessibilityHidden(true)
-                    Text(heading).font(.btSubheadlineSemibold)
+                    Text(panelHeading).font(.btSubheadlineSemibold)
                         .accessibilityAddTraits(.isHeader).accessibilityFocused($titleFocused)
                 }
                 .frame(maxWidth: .infinity, alignment: .center)
@@ -66,11 +77,13 @@ struct BTScoreDetailsOverlay: View {
                         ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
                             let parts = line.components(separatedBy: "　")
                             if parts.count == 2 {
-                                if parts[0] == "得分" {
+                                // Score snapshots use a fixed field and an ideographic-space delimiter.
+                                let isScore = parts[0] == CueLanguage.simplified.text(.tableScore)
+                                if isScore {
                                     Divider().accessibilityHidden(true)
                                 }
                                 HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
-                                    Text(parts[0])
+                                    Text(isScore ? language.text(.tableScore) : parts[0])
                                     Spacer(minLength: Spacing.sm)
                                     Text(parts[1]).monospacedDigit()
                                 }
@@ -126,12 +139,13 @@ enum BTTeachingBallRole: String {
         case .completed: .clear
         }
     }
-    var label: String {
+    var label: String { label(in: .simplified) }
+    func label(in language: CueLanguage) -> String {
         switch self {
-        case .current: "当前击打球"
-        case .next: "下一颗目标球"
-        case .completed: "已完成"
-        case .upcoming: "后续目标球"
+        case .current: language.text(.tableBallCurrent)
+        case .next: language.text(.tableBallNext)
+        case .completed: language.text(.tableDone)
+        case .upcoming: language.text(.tableBallLater)
         }
     }
 }
@@ -142,6 +156,45 @@ struct BTTableMenuSection {
     var title: String
     var disabled = false
     var items: [DailyHUDMenuItem]
+}
+
+private extension TeachingPrimaryAction {
+    var compactSymbol: String {
+        switch self {
+        case .breakShot, .shoot: "play.fill"
+        case .calculating, .shooting: "hourglass"
+        case .retrySave, .retryCalculation, .retry: "arrow.clockwise"
+        case .skip: "forward.end.fill"
+        case .viewSummary: "list.clipboard"
+        case .newRoute: "arrow.triangle.branch"
+        case .stop: "stop.fill"
+        case .submit: "checkmark"
+        case .nextQuestion, .nextShot: "arrow.right"
+        case .returnCueBall: "plus.circle"
+        case .rails: "number"
+        }
+    }
+
+    var layoutName: CueLanguage.Key {
+        switch self {
+        case .breakShot: .layoutBreak
+        case .calculating: .layoutCalculating
+        case .shoot: .layoutShoot
+        case .shooting: .layoutShooting
+        case .retrySave: .layoutRetrySave
+        case .retryCalculation: .layoutRetryCalculation
+        case .skip: .layoutSkip
+        case .viewSummary: .layoutViewSummary
+        case .newRoute: .layoutNewRoute
+        case .stop: .layoutStop
+        case .submit: .layoutSubmit
+        case .nextQuestion: .layoutNextQuestion
+        case .retry: .layoutRetry
+        case .nextShot: .layoutNextShot
+        case .returnCueBall: .layoutReturnCueBall
+        case .rails: .layoutRails
+        }
+    }
 }
 
 /// Business actions supplied by solver/planning pages; the table layout and camera remain shared.
@@ -173,7 +226,7 @@ struct BTTablePlanningControls {
     var paletteEnabled: Bool
     var showsPlacementHint = true
     var allowsPocketSelection: Bool = true
-    var primaryTitle: String
+    var primaryKind: TeachingPrimaryAction
     var primaryEnabled: Bool
     var onPrimary: () -> Void
     var primaryControlID: String = "shot.strike"
@@ -221,6 +274,7 @@ struct BTAtlasCushionControls {
 }
 
 private struct BTAtlasCushionMenu: View {
+    @Environment(\.cueLanguage) private var language
     let controls: BTAtlasCushionControls
     let identifier: String
     let dismiss: () -> Void
@@ -233,7 +287,7 @@ private struct BTAtlasCushionMenu: View {
                 Button { controls.onSelect(count); dismiss() } label: {
                     HStack(spacing: Spacing.sm) {
                         BTSelectionIndicator(isSelected: selected)
-                        Text("\(count)库")
+                        Text(language.railCountLabel(count)).fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 0)
                     }
                     .font(.btBody).padding(.horizontal, Spacing.md)
@@ -241,7 +295,7 @@ private struct BTAtlasCushionMenu: View {
                 }
                 .buttonStyle(.plain).disabled(!enabled).opacity(enabled ? 1 : 0.3)
                 .accessibilityIdentifier(identifier + ".cushions.\(count)")
-                .accessibilityValue(selected ? "已选" : "未选")
+                .accessibilityValue(selected ? language.text(.selected) : language.text(.notSelected))
                 .accessibilityAddTraits(selected ? .isSelected : [])
             }
         }
@@ -267,6 +321,7 @@ struct BTTeachingGridControls {
 
 /// Common daily-template shell for editable teaching tables. Hosts own business behavior.
 struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Status: View>: View {
+    @Environment(\.cueLanguage) private var layoutLanguage
     @ObservedObject var vm: Host
     @ObservedObject private var memoryOwner = CurrentOwnerContext.shared
     private var memoryHost: (any BoardMemoryHosting)? { vm as? any BoardMemoryHosting }
@@ -274,7 +329,7 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
     let identifier: String
     let preferencePage: TablePreferencePage
     /// Hosts with fixed question layouts can describe the small-window state without suggesting ball editing.
-    var insufficientSpaceMessage = "扩大窗口后继续摆球"
+    var insufficientSpaceMessage: String?
     /// Entry identity can fix the presentation independently of general preferences.
     var fixedView3D: Bool? = nil
     /// Opt-in training host owns durable view state; changing it never rebuilds a question.
@@ -294,9 +349,16 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
     var viewModeMenuItems: [DailyHUDMenuItem] = []
     /// Optional fixed-question explanation, positioned by the actual shared table layout.
     var supplementalDetail: Binding<String?>? = nil
-    var supplementalDetailTitle = "本题要求"
+    var supplementalDetailTitle: String?
     /// Opt-in migration: notices and persistent teaching readouts retain distinct lifetimes.
     var information: [BTTeachingInformation]? = nil
+    var avoidsNoticeBallOverlap = false
+    /// Only for a 2D renderer whose local bounds are the teaching stage.
+    var projectsNoticeInStage = false
+    /// A short readout can move sideways if the next free row is outside the upper strip.
+    var permitsHorizontalNoticeClearance = false
+    /// Supplied only for a completed perspective shot, never while aiming or replaying.
+    var settledPerspectiveNoticeKeys: [String] = []
     var usesStandardTitle = false
     var fitsLongTitle = false
     var showsPalette = true
@@ -327,14 +389,11 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
         || vm.temporaryTopDownActive || vm.cameraTransitionBusy || vm.isDragging
         || aimTouchActive || powerTouchActive || spinTouchActive || layoutAimDragging || draggingKey != nil
     }
-    private var effectivePrimaryTitle: String {
-        guard layoutAimDragging || aimTouchActive,
-              let title = planning?.primaryTitle,
-              title.contains("计算") || title.contains("求解") else {
-            return planning?.primaryTitle ?? (atlasCushions == nil ? "击球" : "库数")
-        }
-        return "击球"
+    private var effectivePrimaryKind: TeachingPrimaryAction {
+        guard let planning else { return atlasCushions == nil ? .shoot : .rails }
+        return planning.primaryKind.displayed(whileAiming: layoutAimDragging || aimTouchActive)
     }
+    private var effectivePrimaryTitle: String { layoutLanguage.text(effectivePrimaryKind.layoutName) }
     @Environment(\.displayScale) private var displayScale
     @ViewBuilder var title: () -> Title
     @ViewBuilder var leftContent: (CGSize) -> Left
@@ -358,6 +417,7 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
     @State private var dragLocation = CGPoint.zero
     @State private var dragOverTable = false
     var onFirstDrag: () -> Void = {}
+    @State private var pocketPreviewHeld = false
     @State private var cameraStackHeight: CGFloat = 188
     private var is3D: Bool { vm.cameraMode == .perspective3D }
     @Environment(\.dismiss) private var dismiss
@@ -437,6 +497,7 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
         .background(Color.black.ignoresSafeArea())
         .background { DailyTableOrientation(landscape: true, allowsTabletRotation: true, tableFrameReady: usesPhone2DEntry ? entryRendered : nil) }
         .trainingBackgroundMusic()
+        .pocketPreviewShield(pocketPreviewHeld)
         .btDarkToolChrome(titleLabel)
         .toolbar(.hidden, for: .navigationBar)
         .statusBarHidden(UIDevice.current.userInterfaceIdiom != .pad)
@@ -525,6 +586,43 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
         memoryHost?.boardMemory.save()
     }
 
+    /// Project settled balls into the same stage coordinates as the notice.
+    /// Moving cameras, aiming gestures and replay keep the original HUD anchor.
+    private func noticeBallFrames(_ items: [BTTeachingInformation], stageSize: CGSize, rotated: Bool) -> [CGRect] {
+        guard is3D ? !settledPerspectiveNoticeKeys.isEmpty : avoidsNoticeBallOverlap,
+              !items.isEmpty, !showSpinPad,
+              !vm.temporaryTopDownActive, !vm.cameraTransitionBusy, !vm.isDragging,
+              !editingControlLayout, !layoutAimDragging, !aimTouchActive,
+              planning?.isAnimating != true, !vm.isTeachingShotRolling else { return [] }
+        // The renderer can still have portrait bounds during the landscape layout pass.
+        // For a fitted top-down stage derive the same orthographic fit from the NEW size.
+        if projectsNoticeInStage && !is3D, let rig = vm.scene.cameraRig,
+           let fit = CameraRig.landscapeOrthographicScale(viewSize: stageSize,
+               halfLength: rotated ? rig.tableOuterHalfWidth : rig.tableOuterHalfLength,
+               halfWidth: rotated ? rig.tableOuterHalfLength : rig.tableOuterHalfWidth) {
+            let scale = fit / rig.topDownZoom
+            return vm.scene.allBallNodes.values.compactMap { node in
+                guard !node.isHidden else { return nil }
+                let world = vm.scene.visualCenter(of: node)
+                return BTTeachingNoticePlacement.ball(in: stageSize, rotated: rotated,
+                    worldXZ: CGPoint(x: CGFloat(world.x), y: CGFloat(world.z)),
+                    pan: rig.topDownPanOffset, orthographicScale: scale)
+            }
+        }
+        guard let stage = cameraReadableFrame, !stage.isEmpty,
+              let diameter = projector.ballDiameter, let project = projector.projectInWindow else { return [] }
+        let origin = stage.origin
+        let keys = is3D ? settledPerspectiveNoticeKeys : vm.onTableKeys
+        return keys.compactMap { key in
+            guard let node = vm.scene.allBallNodes[key], !node.isHidden else { return nil }
+            let world = vm.scene.visualCenter(of: node)
+            guard let center = project(world), let size = diameter(world), size > 0, size.isFinite,
+                  center.x.isFinite, center.y.isFinite else { return nil }
+            return CGRect(x: center.x - origin.x - size / 2, y: center.y - origin.y - size / 2,
+                          width: size, height: size)
+        }
+    }
+
     private func template(size: CGSize, safe: CGFloat) -> some View {
         let side = max(4, safe)
         let titleWidth: CGFloat = usesStandardTitle ? standardTitleWidth : max(60, titleSize.width)
@@ -577,7 +675,7 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
                             .frame(width: 44, height: 44)
                             .background { BTHUDControlBackground(shape: Circle()) }
                     }.overlay(Circle().strokeBorder(HUDStyle.hairline, lineWidth: HUDStyle.hairlineWidth).allowsHitTesting(false))
-                    .accessibilityLabel("更多").accessibilityIdentifier("\(identifier).more")
+                    .accessibilityLabel(layoutLanguage.text(.layoutMore)).accessibilityIdentifier("\(identifier).more")
                     .accessibilityFocused($moreFocused)
                 }, ball: { key, diameter, height in ballToken(key, diameter: diameter, slotHeight: height) },
                 paletteMarker: { frameReader("palette") })
@@ -602,25 +700,34 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
                         .controlLayoutGroup(.instrument)
                     if let planning {
                         Button { showSpinPad = false; planning.onPrimary() } label: {
-                            Text(effectivePrimaryTitle).font(.btSubheadlineSemibold)
-                                .frame(width: instruments.strikeDiameter, height: instruments.strikeDiameter)
+                            ViewThatFits(in: .horizontal) {
+                                Text(effectivePrimaryTitle).fixedSize()
+                                Image(systemName: effectivePrimaryKind.compactSymbol)
+                            }
+                            .font(.btSubheadlineSemibold)
+                            .frame(width: instruments.strikeDiameter, height: instruments.strikeDiameter)
                         }.buttonStyle(DailyStrikeButtonStyle())
                             .disabled(!primaryEnabled)
                             .opacity(primaryEnabled ? 1 : 0.3)
+                            .accessibilityLabel(effectivePrimaryTitle)
                             .accessibilityIdentifier(identifier + ".strike")
-                            .freeControlItem(planning.primaryControlID, name: effectivePrimaryTitle)
+                            .freeControlItem(planning.primaryControlID, key: effectivePrimaryKind.layoutName)
                             .controlLayoutGroup(.primary)
                     } else if let atlasCushions {
                         Button { showSpinPad = false; menu = nil; showAtlasCushions.toggle() } label: {
-                            Text("\(atlasCushions.selection.selected)库").font(.btSubheadlineSemibold)
+                            ViewThatFits(in: .horizontal) {
+                                Text(layoutLanguage.railCountLabel(atlasCushions.selection.selected)).fixedSize()
+                                Text(String(atlasCushions.selection.selected))
+                            }
+                            .font(.btSubheadlineSemibold)
                                 .frame(width: instruments.strikeDiameter, height: instruments.strikeDiameter)
                         }
                         .buttonStyle(DailyStrikeButtonStyle())
                         .overlay(alignment: .topTrailing) { TeachingMenuIndicator().allowsHitTesting(false) }
-                        .accessibilityLabel("轨迹库数")
-                        .accessibilityValue(atlasCushions.selection.maximum == 0 ? "无碰库，显示完整轨迹" : "\(atlasCushions.selection.selected)库")
+                        .accessibilityLabel(layoutLanguage.text(.tableTrajectoryCount))
+                        .accessibilityValue(atlasCushions.selection.maximum == 0 ? layoutLanguage.text(.tableNoRails) : layoutLanguage.railCountLabel(atlasCushions.selection.selected))
                         .accessibilityIdentifier(identifier + ".cushions")
-                        .freeControlItem("atlas.cushionCount", name: "库数")
+                        .freeControlItem("atlas.cushionCount", key: .layoutRails)
                         .controlLayoutGroup(.primary)
                     }
                 }
@@ -636,10 +743,12 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
                 Color.clear.allowsHitTesting(false)
                 if canPresentPlacementHint, vm.onTableKeys == [PositionPlayBall.cueKey] {
                     if showsPlacementHint {
-                        BTTeachingInformationLayer(items: [.init(text: BTBallPaletteHint.text, identifier: "palette.placementHint")])
+                        BTTeachingInformationLayer(items: [.init(text: layoutLanguage.text(.tablePaletteHint), identifier: "palette.placementHint")])
                     }
                 } else if let information {
-                    BTTeachingInformationLayer(items: information)
+                    BTTeachingInformationLayer(items: information, ballFrames: noticeBallFrames(
+                        information, stageSize: f.stage.size, rotated: f.rotated),
+                        permitsHorizontalClearance: permitsHorizontalNoticeClearance)
                 } else {
                     status()
                 }
@@ -670,13 +779,13 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
                 teachingSpinPad(spinHeight ?? planning!.spinY, foundation: f, pointsPerMetre: pointsPerMetre)
             }
             if !plan.fits && !preservesPersonalControlLayout {
-                Text(insufficientSpaceMessage).font(.btFootnote).padding()
+                Text(insufficientSpaceMessage ?? layoutLanguage.text(.tableWindow)).font(.btFootnote).padding()
                     .background(.regularMaterial, in: Capsule())
                     .position(x: size.width / 2, y: size.height / 2)
             }
             if showAtlasCushions, let atlasCushions {
                 Button { showAtlasCushions = false } label: { Color.clear.contentShape(Rectangle()) }
-                    .buttonStyle(.plain).accessibilityLabel("收起库数菜单")
+                    .buttonStyle(.plain).accessibilityLabel(layoutLanguage.text(.tableCollapseRails))
                     .accessibilityIdentifier(identifier + ".cushions.dismissOutside")
                 BTAtlasCushionMenu(controls: atlasCushions, identifier: identifier,
                     dismiss: { showAtlasCushions = false })
@@ -686,7 +795,7 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
             }
             if menu != nil {
                 Button { self.menu = nil } label: { Color.clear.contentShape(Rectangle()) }
-                    .buttonStyle(.plain).accessibilityLabel("关闭菜单")
+                    .buttonStyle(.plain).accessibilityLabel(layoutLanguage.text(.tableCloseMenu))
                     .accessibilityIdentifier("\(identifier).dismissMenu")
                 let available = CGSize(width: size.width - 2 * (side + windowControls.right),
                                        height: size.height - DailyLayoutMetrics.Panels.top - 8)
@@ -701,7 +810,7 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
                         DailySpinTransparencyPanel(transparency: planning.transparency,
                             availableSize: available, onClose: { menu = nil })
                     } else if let page = menu, page != .settings {
-                        let title = page == .ghostBall ? "假想球" : (page == .trajectory ? "轨迹显示" : (page == .breakGame ? "开球玩法" : planning?.secondaryMenu?.title))
+                        let title = page == .ghostBall ? layoutLanguage.text(.tableGhost) : (page == .trajectory ? layoutLanguage.text(.tablePaths) : (page == .breakGame ? layoutLanguage.text(.tableBreakGame) : planning?.secondaryMenu?.title))
                         DailyHUDMenuPanel(title: title, items: settingsItems(for: page),
                             availableSize: available, onBack: { menu = .settings }, onClose: { menu = nil },
                             fitsShortOptions: page == .trajectory || page == .ghostBall,
@@ -742,7 +851,7 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
             if let detail = supplementalDetail?.wrappedValue {
                 BTScoreDetailsOverlay(detail: detail,
                     tableRect: layout.innerRect.offsetBy(dx: f.stage.minX, dy: f.stage.minY), size: size,
-                    dismiss: { supplementalDetail?.wrappedValue = nil }, heading: supplementalDetailTitle)
+                    dismiss: { supplementalDetail?.wrappedValue = nil }, heading: supplementalDetailTitle ?? layoutLanguage.text(.tableRequirements))
             } else if let detail = selectedScoreDetail {
                 BTScoreDetailsOverlay(detail: detail,
                     tableRect: layout.innerRect.offsetBy(dx: f.stage.minX, dy: f.stage.minY), size: size,
@@ -771,7 +880,7 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
             Button { dismiss() } label: {
                 Image(systemName: "chevron.left").font(.system(size: 20, weight: .semibold))
                     .frame(width: 44, height: 44).contentShape(Rectangle())
-            }.accessibilityLabel("返回").accessibilityIdentifier("\(identifier).back")
+            }.accessibilityLabel(layoutLanguage.text(.back)).accessibilityIdentifier("\(identifier).back")
             Group {
                 if usesStandardTitle {
                     BTTablePageTitle(titleLabel, width: width, compact: compact, fitsLongText: fitsLongTitle,
@@ -811,6 +920,9 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
                 tablePreferences.setGhostBallStyle(next, for: preferencePage)
                 vm.scene.tablePreferences?.ghostBallStyle = next
                 vm.applyGhostBallStyle(next)
+            }.map { item in
+                guard let choice = GhostBallStyle.Choice.allCases.first(where: { item.id == "menu.ghostBall." + $0.rawValue }) else { return item }
+                return item.tableTitle(layoutLanguage.ghostChoiceTitle(choice))
             }
         }
         if page == .secondary, let section = planning?.secondaryMenu {
@@ -824,26 +936,29 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
         }
         if page == .breakGame, let selection = planning?.breakGameSelection {
             return BreakFlowRunner.gameSettingItems(selection: selection,
-                disabled: planning?.isAnimating == true || planning?.breakGameDisabled == true)
+                disabled: planning?.isAnimating == true || planning?.breakGameDisabled == true).map { item in
+                    guard let option = BreakFlowRunner.gameOptions.first(where: { item.id == "break.game." + String($0.game.ballCount) }) else { return item }
+                    return item.tableTitle(layoutLanguage.breakGameTitle(option.game))
+                }
         }
         if page == .trajectory, let planning {
             var items: [DailyHUDMenuItem] = []
             if is3D, let hidden = planning.hides3DAssists {
-                items.append(.init(id: identifier + ".trajectory.off", title: "关闭轨迹线", selected: hidden.wrappedValue,
+                items.append(.init(id: identifier + ".trajectory.off", title: layoutLanguage.text(.tableHideLines), selected: hidden.wrappedValue,
                     action: { setPagePreference(.shows3DTrajectory, 0) }))
             }
             items += TrajectoryDetail.allCases.map { detail in
-                DailyHUDMenuItem(id: identifier + ".trajectory.\(detail.rawValue)", title: detail.label,
+                DailyHUDMenuItem(id: identifier + ".trajectory.\(detail.rawValue)", title: detail.tableLabel(in: layoutLanguage),
                     selected: pagePreferences.trajectoryDetail == detail && !(is3D && planning.hides3DAssists?.wrappedValue == true), action: {
                         setPagePreference(.trajectory, Double(detail.rawValue))
                     })
             }
             return items
         }
-        var items: [DailyHUDMenuItem] = [.init(id: "\(identifier).display", title: "显示"),
-         .init(id: "\(identifier).cameraMode", group: .table, title: "视图", detail: is3D ? "3D" : "2D",
+        var items: [DailyHUDMenuItem] = [.init(id: "\(identifier).display", title: layoutLanguage.text(.tableDisplay)),
+         .init(id: "\(identifier).cameraMode", group: .table, title: layoutLanguage.text(.tableView), detail: is3D ? "3D" : "2D",
                segments: ["2D", "3D"], disabled: controlLayoutBusy || editingControlLayout, action: toggleCamera),
-         .init(id: "menu.tableGrid", group: .table, title: "台面网格 4×8", selected: pagePreferences.enabled(.grid), action: {
+         .init(id: "menu.tableGrid", group: .table, title: layoutLanguage.text(.settingsGrid), selected: pagePreferences.enabled(.grid), action: {
              setPagePreference(.grid, pagePreferences.enabled(.grid) ? 0 : 1)
          })]
         if let gridControls {
@@ -851,18 +966,18 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
             let configuration = gridControls.configuration
             items.removeAll { $0.id == "menu.tableGrid" }
             items += [
-                .init(id: identifier + ".gridDensity", group: .table, title: "网格精度",
+                .init(id: identifier + ".gridDensity", group: .table, title: layoutLanguage.text(.tableGridPrecision),
                       detail: configuration.density.title, segments: ["4×8", "8×16"], disabled: disabled, action: {
                           guard !controlLayoutBusy, !editingControlLayout, !gridControls.settingsBusy else { return }
                           var next = configuration; next.density = next.density == .coarse ? .fine : .coarse
                           gridControls.change(next)
                       }),
-                .init(id: identifier + ".gridSnap", group: .table, title: "网格吸附",
+                .init(id: identifier + ".gridSnap", group: .table, title: layoutLanguage.text(.tableGridSnap),
                       selected: configuration.snapping, disabled: disabled, action: {
                           guard !controlLayoutBusy, !editingControlLayout, !gridControls.settingsBusy else { return }
                           var next = configuration; next.snapping.toggle(); gridControls.change(next)
                       }),
-                .init(id: "menu.tableGrid", group: .table, title: "显示网格",
+                .init(id: "menu.tableGrid", group: .table, title: layoutLanguage.text(.tableShowGrid),
                       selected: pagePreferences.enabled(.grid), disabled: disabled, action: {
                           guard !controlLayoutBusy, !editingControlLayout, !gridControls.settingsBusy else { return }
                           setPagePreference(.grid, pagePreferences.enabled(.grid) ? 0 : 1)
@@ -877,30 +992,32 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
         if fixedView3D != nil { items.removeAll { $0.id == "\(identifier).cameraMode" } }
         if let planning {
             if planning.showsAimCloseupSetting && (!planning.assessmentMode || planning.allowsAssessmentAimCloseup) {
-            items.append(.init(id: "menu.aimCloseup", group: .shot, title: "瞄准特写", detail: planning.closeupUnavailableReason, selected: pagePreferences.enabled(.closeup),
+            items.append(.init(id: "menu.aimCloseup", group: .shot, title: layoutLanguage.text(.settingsCloseup), detail: planning.closeupUnavailableReason, selected: pagePreferences.enabled(.closeup),
                 disabled: planning.closeupUnavailableReason != nil,
                 action: { setPagePreference(.closeup, pagePreferences.enabled(.closeup) ? 0 : 1) }))
             }
             if !planning.assessmentMode {
             if planning.showsTrajectorySetting {
-            items.append(.init(id: identifier + ".trajectory", group: .shot, title: "轨迹显示 · " + (is3D && planning.hides3DAssists?.wrappedValue == true ? "关闭轨迹线" : pagePreferences.trajectoryDetail.label),
+            items.append(.init(id: identifier + ".trajectory", group: .shot, title: layoutLanguage.text(.tablePathMode)
+                    .replacingOccurrences(of: "{mode}", with: is3D && planning.hides3DAssists?.wrappedValue == true
+                        ? layoutLanguage.text(.tableHideLines) : pagePreferences.trajectoryDetail.tableLabel(in: layoutLanguage)),
                 disclosure: true, action: { menu = .trajectory }))
             }
             if planning.showsSeparationSetting {
             items += [TablePreferenceField.separation].map { field in
-                DailyHUDMenuItem(id: identifier + "." + field.rawValue, group: .shot, title: field.title,
+                DailyHUDMenuItem(id: identifier + "." + field.rawValue, group: .shot, title: layoutLanguage.text(.settingsSeparation),
                     selected: pagePreferences.enabled(field), action: {
                         setPagePreference(field, pagePreferences.enabled(field) ? 0 : 1)
                     })
             }
             }
             }
-            items.append(.init(id: identifier + ".transparency", group: .controls, title: "打点盘透明度",
+            items.append(.init(id: identifier + ".transparency", group: .controls, title: layoutLanguage.text(.tableOpacity),
                 detail: "\(Int((planning.transparency.wrappedValue * 100).rounded()))%", disclosure: true, action: { showSpinPad = true; menu = .transparency }))
         }
         if preferencePage.usesFreeControlLayout && !FreeControlCatalog.ids(page: preferencePage, mode: is3D ? .threeD : .twoD).isEmpty {
-            items.append(.init(id: "controlLayout.open", group: .controls, title: "操作布局",
-                detail: controlLayoutBusy ? "请先完成当前操作" : nil, disclosure: true,
+            items.append(.init(id: "controlLayout.open", group: .controls, title: layoutLanguage.text(.layoutOpen),
+                detail: controlLayoutBusy ? layoutLanguage.text(.layoutBusy) : nil, disclosure: true,
                 disabled: controlLayoutBusy, action: {
                     guard !controlLayoutBusy else { return }
                     menu = nil; showSpinPad = false; editingControlLayout = true
@@ -927,22 +1044,22 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
             return closingItem
         }
         if let style = pagePreferences.ghostBallStyle {
-            let item = DailyHUDMenuItem(id: "menu.ghostBall", group: preferencePage.ghostBallReference == "预测碰撞位置" ? .shot : .diagram, title: "假想球",
-                detail: style.summary,
+            let item = DailyHUDMenuItem(id: "menu.ghostBall", group: preferencePage.ghostBallReference == "预测碰撞位置" ? .shot : .diagram, title: layoutLanguage.text(.tableGhost),
+                detail: !style.ring && !style.sphere ? layoutLanguage.text(.tableGhostOff) : style.summary,
                 disclosure: true, disabled: controlLayoutBusy, action: { menu = .ghostBall })
             let index = items.firstIndex { $0.id == "angleDynamic.aimPipe" } ?? items.endIndex
             items.insert(item, at: index)
         }
         if let memoryHost {
-            items.append(.init(id: identifier + ".reset", group: .formation, title: "恢复默认球形",
+            items.append(.init(id: identifier + ".reset", group: .formation, title: layoutLanguage.text(.tableResetBalls),
                 disabled: planning?.isAnimating == true || (gridControls != nil && controlLayoutBusy), action: {
                     menu = nil
                     memoryHost.boardMemory.reset { memoryHost.resetRememberedBoard() }
                 }))
         }
         if let planning, let selection = planning.breakGameSelection {
-            let game = DailyHUDMenuItem(id: "break.settings", group: .gameplay, title: "开球玩法",
-                detail: BreakFlowRunner.title(for: BreakFlowRunner.game(forBallCount: selection.wrappedValue)),
+            let game = DailyHUDMenuItem(id: "break.settings", group: .gameplay, title: layoutLanguage.text(.tableBreakGame),
+                detail: layoutLanguage.breakGameTitle(BreakFlowRunner.game(forBallCount: selection.wrappedValue)),
                 disclosure: true, disabled: planning.isAnimating || planning.breakGameDisabled, action: { menu = .breakGame })
             items.append(game)
         }
@@ -1014,6 +1131,14 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
         .background(frameReader("scene"))
     }
 
+    private var pocketPreview: PocketPreviewControl? {
+        guard preferencePage.supportsPocketPreview else { return nil }
+        let available = !controlLayoutBusy && !editingControlLayout && menu == nil && !showSpinPad
+            && !showAtlasCushions && !paletteTouchActive && !vm.isTeachingShotRolling
+        return vm.pocketPreviewControl(held: $pocketPreviewHeld, enabled: available,
+            publicPocketOnly: preferencePage.pocketPreviewPolicy == .question, didBegin: { planning?.onObservation?("observation") })
+    }
+
     @ViewBuilder private var cameraButtons: some View {
         if let rig = vm.scene.cameraRig {
             ShotPlayerCameraButtons(controlSpacing: 4, rig: rig,
@@ -1021,6 +1146,7 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
                 temporaryTopDownActive: vm.temporaryTopDownActive,
                 onTemporaryTopDownBegan: { vm.beginTemporaryTopDown() },
                 onTemporaryTopDownEnded: { vm.endTemporaryTopDown() },
+                pocketPreview: pocketPreview,
                 observationOnly: objectObservationOnly,
                 observationTargetAvailable: vm.targetNode != nil,
                 firstPersonAvailable: !rig.usesP01Camera || rig.p01RollingShot != nil || (vm.permitsTeachingPlayerView && vm.permitsFirstPersonAddress),
@@ -1058,12 +1184,12 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
             spinTapEnabled: !vm.temporaryTopDownActive,
             onPowerDragBegan: { powerTouchActive = true }, onPowerDragEnded: { _ in powerTouchActive = false },
             fixedPowerBarHeight: f.rulerLength,
-            powerLabel: "杆速", compactPowerBarWidth: DailyLayoutMetrics.rulerWidth,
+            powerControlName: .layoutCueSpeed, compactPowerBarWidth: DailyLayoutMetrics.rulerWidth,
             compactSpinButtonDiameter: f.topDiameter, compactGroupSpacing: Spacing.xs,
             reportsPowerShellBounds: true)
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("solver.power")
-            .accessibilityLabel("杆速")
+            .accessibilityLabel(layoutLanguage.text(.layoutCueSpeed))
             .accessibilityValue(String(format: "%.2f", velocity.wrappedValue))
             .frame(width: instrumentWidth)
             .overlayPreferenceValue(BTPowerShellBoundsKey.self) { bounds in
@@ -1109,16 +1235,23 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
     /// 球库槽位：在库点击上桌；在桌点击（非母球）撤下回库；当前目标球高亮圈。
     private func ballToken(_ key: String, diameter: CGFloat, slotHeight: CGFloat) -> some View {
         let onTable = vm.onTableKeys.contains(key)
-        let selected = vm.selectedTargetKey == key
-        let role = planning?.paletteRoles[key]
+        let assigned = planning?.paletteRoles[key]
+        let state = BTBallPaletteState(allowsPaletteDrag ? .placement : .remaining,
+            onTable: onTable && assigned != .completed,
+            selected: vm.selectedTargetKey == key || assigned != nil, preparingBreak: vm.isBreakMode)
+        let role = state.showsSelection ? assigned : nil
+        let value = vm.isBreakMode ? layoutLanguage.text(.freeBreakLocked)
+            : !allowsPaletteDrag && !state.isOnTable ? layoutLanguage.text(.tableDone)
+            : planning?.paletteRoleDescription?(key) ?? role?.label(in: layoutLanguage)
+                ?? layoutLanguage.text(onTable ? .tableOn : .tableOff)
         return Button {
             if let onPaletteTap { onPaletteTap(key) }
             else if let planning { planning.onPaletteTap(key) }
             else if onTable { vm.removeFromTable(key) } else { vm.placeFromPalette(key) }
         } label: {
-            PoolBallFace(key: key, diameter: diameter).opacity(role == .completed ? 0.3 : role != nil || selected ? 1 : onTable ? 0.3 : 1)
+            PoolBallFace(key: key, diameter: diameter).opacity(state.opacity)
                 .overlay(Circle().stroke(role?.tint ?? BallRoleStyle.current.color, style: StrokeStyle(lineWidth: 2, dash: role == .upcoming ? [3, 3] : []))
-                    .padding(-1).opacity(role != nil ? (role == .completed ? 0 : 1) : (selected ? 1 : 0)))
+                    .padding(-1).opacity(state.showsSelection ? 1 : 0))
                 .overlay(alignment: .bottomTrailing) {
                     if planning?.showsPaletteRoleNumbers == true, let role {
                         BTPaletteRoleNumber(role: role)
@@ -1150,20 +1283,20 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
                 guard let world = final.requestedWorld else { return }
                 onPalettePlace?(key, world)
             }, including: allowsPaletteDrag && !onTable ? .all : .subviews)
-        .accessibilityLabel("\(PositionPlayBall.shortLabel(for: key))号球")
+        .accessibilityLabel(layoutLanguage.tableBallName(key))
         .contextMenu {
             if let clear = planning?.onPaletteClearRole, role != nil {
-                Button("清除此项") { clear(key) }
+                Button(layoutLanguage.text(.tableClearRole)) { clear(key) }
             }
         }
         .accessibilityActions {
             if let clear = planning?.onPaletteClearRole, role != nil {
-                Button("清除此项") { clear(key) }
+                Button(layoutLanguage.text(.tableClearRole)) { clear(key) }
             }
         }
-        .accessibilityValue(planning?.paletteRoleDescription?(key) ?? role?.label ?? (onTable ? "在桌上" : "未在桌上"))
-        .accessibilityHint(planning?.assessmentMode == true ? "题目指定，不可更改" :
-            (onTable ? (planning == nil && onPaletteTap == nil ? "点按撤回球库" : planning?.onPaletteClearRole != nil ? "点按选择或切换角色，长按清除角色" : "点按定位桌上球，拖回球库可移除") : "点按摆到桌面"))
+        .accessibilityValue(value)
+        .accessibilityHint(planning?.assessmentMode == true ? layoutLanguage.text(.tableLockedBall) :
+            (onTable ? (planning == nil && onPaletteTap == nil ? layoutLanguage.text(.tablePutBack) : planning?.onPaletteClearRole != nil ? layoutLanguage.text(.tableChooseRole) : layoutLanguage.text(.tableLocate)) : layoutLanguage.text(.tablePlace)))
         .accessibilityIdentifier("paletteBall_\(key)")
     }
 
@@ -1233,6 +1366,7 @@ struct BTTeachingInstrumentLayout: Equatable {
 /// reserve it without exposing inactive controls; their primary action shares the
 /// standard strike baseline regardless of whether an auxiliary action is present.
 struct BTTeachingPrimaryActionColumn<Actions: View>: View {
+    @Environment(\.cueLanguage) private var language
     let layout: BTTeachingInstrumentLayout
     @ViewBuilder var actions: () -> Actions
     var body: some View {
@@ -1240,12 +1374,12 @@ struct BTTeachingPrimaryActionColumn<Actions: View>: View {
             VStack(spacing: layout.groupSpacing) {
                 VStack(spacing: 2) {
                     Color.clear.frame(height: layout.topDiameter)
-                    Text("击球点").font(.btMicro)
+                    Text(language.text(language == .english ? .tableTipShort : .layoutTipPosition)).font(.btMicro)
                 }
                 VStack(spacing: 6) {
                     Color.clear.frame(height: layout.rulerLength)
                     VStack(spacing: 0) {
-                        Text("杆速").font(.btMicro)
+                        Text(language.text(.tableCueSpeedShort)).font(.btMicro)
                         Text("2.00").font(HUDStyle.valueFontCompact)
                     }.fixedSize()
                 }.padding(.vertical, 6)
@@ -1288,6 +1422,7 @@ extension EnvironmentValues {
 }
 
 struct BTTeachingAimRuler: View {
+    @Environment(\.cueLanguage) private var language
     @Environment(\.teachingInstrumentActivity) private var reportActivity
     let layout: BTTeachingInstrumentLayout
     var enabled = true
@@ -1305,7 +1440,7 @@ struct BTTeachingAimRuler: View {
                 }, visibleWidth: layout.rulerWidth,
                 usesCompactAppearance: true, showsDirectionLabel: false)
                 .frame(width: 44, height: layout.rulerLength)
-            Text("方向").font(.btMicro).foregroundStyle(.btTextSecondary)
+            Text(language.text(.layoutAim)).font(.btMicro).foregroundStyle(.btTextSecondary)
         }
         .padding(.vertical, 6)
         .background {
@@ -1318,7 +1453,7 @@ struct BTTeachingAimRuler: View {
         .frame(width: layout.columnWidth)
         .disabled(!enabled)
         .opacity(enabled ? 1 : 0.3)
-        .freeControlItem("shot.aim", name: "方向")
+        .freeControlItem("shot.aim", key: .layoutAim)
     }
 }
 
@@ -1326,13 +1461,14 @@ struct BTTeachingAimRuler: View {
 /// Match the ruler's intrinsic label height, including Dynamic Type, without
 /// registering an invisible editable control in the personal layout editor.
 struct BTTeachingAimRulerSpace: View {
+    @Environment(\.cueLanguage) private var language
     let layout: BTTeachingInstrumentLayout
 
     var body: some View {
         VStack(spacing: 6) {
             Spacer(minLength: 0).frame(height: layout.rulerLength)
                 .accessibilityHidden(true)
-            Text("方向").font(.btMicro).hidden().accessibilityHidden(true)
+            Text(language.text(.layoutAim)).font(.btMicro).hidden().accessibilityHidden(true)
         }
         .padding(.vertical, 6)
         .frame(width: layout.columnWidth)
@@ -1399,6 +1535,7 @@ struct BTTeachingInformation: Equatable {
     var expandedText: String? = nil
     var showsSymbol = true
     var detailText: String? = nil
+    var overlaysLightTrajectory = false
 
     var effectiveSymbol: String? { showsSymbol ? (symbol ?? (kind == .notice ? "info.circle" : nil)) : nil }
     func isVisible(spinPadPresented: Bool) -> Bool {
@@ -1407,12 +1544,80 @@ struct BTTeachingInformation: Equatable {
     }
 }
 
+enum BTTeachingNoticePlacement {
+    /// A ball under one end of a short readout may leave no second free row.
+    /// Slide within the existing scroll viewport, without changing the text width.
+    static func horizontalClearance(text: CGRect, balls: [CGRect], viewportWidth: CGFloat) -> CGFloat {
+        guard !text.isEmpty, text.width < viewportWidth else { return 0 }
+        let obstacles = balls.map { $0.insetBy(dx: -4, dy: -4) }
+        guard obstacles.contains(where: { $0.intersects(text) }) else { return 0 }
+        let limit = (viewportWidth - text.width) / 2
+        let offsets = obstacles.flatMap { [floor($0.minX - text.maxX), ceil($0.maxX - text.minX)] }
+        return offsets.filter { delta in
+            abs(delta) <= limit && !obstacles.contains { $0.intersects(text.offsetBy(dx: delta, dy: 0)) }
+        }.min { abs($0) < abs($1) } ?? 0
+    }
+
+    /// A tappable score reserves the entire button, including the space above and below the text.
+    static func placement(text: CGRect, balls: [CGRect], viewportWidth: CGFloat, bottom: CGFloat,
+                          allowsHorizontal: Bool, top: CGFloat?) -> CGSize {
+        let down = displacement(text: text, balls: balls, bottom: bottom)
+        guard allowsHorizontal, down == 0 else { return CGSize(width: 0, height: down) }
+        let side = horizontalClearance(text: text, balls: balls, viewportWidth: viewportWidth)
+        let sameRow = CGSize(width: side, height: 0)
+        guard let top, top < text.minY, text.width <= viewportWidth,
+              balls.contains(where: { text.intersects($0.insetBy(dx: -4, dy: -4)) }) else {
+            return sameRow
+        }
+        // A second ball can force a large sideways jump. Prefer the closer safe position.
+        let upper = text.offsetBy(dx: 0, dy: top - text.minY)
+        let dx = horizontalClearance(text: upper, balls: balls, viewportWidth: viewportWidth)
+        let candidate = upper.offsetBy(dx: dx, dy: 0)
+        guard candidate.maxY <= bottom,
+              !balls.contains(where: { candidate.intersects($0.insetBy(dx: -4, dy: -4)) }),
+              side == 0 || hypot(dx, top - text.minY) < abs(side) else { return sameRow }
+        return CGSize(width: dx, height: top - text.minY)
+    }
+
+    /// Same axes as CameraRig.applyTopDown2D and applyTopDown2DRotated.
+    static func ball(in stage: CGSize, rotated: Bool, worldXZ: CGPoint, pan: CGPoint,
+                     orthographicScale: Double) -> CGRect? {
+        guard orthographicScale.isFinite, orthographicScale > 0, stage.height > 0,
+              worldXZ.x.isFinite, worldXZ.y.isFinite else { return nil }
+        let ppm = stage.height / CGFloat(2 * orthographicScale)
+        let x = (worldXZ.x - pan.x) * ppm
+        let z = (worldXZ.y - pan.y) * ppm
+        let radius = CGFloat(AngleSceneCalculator.ballRadius) * ppm
+        return CGRect(x: stage.width / 2 + (rotated ? z : x) - radius,
+                      y: stage.height / 2 + (rotated ? -x : z) - radius,
+                      width: 2 * radius, height: 2 * radius)
+    }
+
+    /// The first free strip in the upper table. Never push a scroller into the
+    /// editor, the closeup reserve or the lower two thirds of the playing area.
+    static func displacement(text: CGRect, balls: [CGRect], bottom: CGFloat) -> CGFloat {
+        guard !balls.isEmpty, !text.isEmpty, text.maxY <= bottom else { return 0 }
+        var candidate = text
+        for ball in balls.sorted(by: { $0.minY < $1.minY }) where !ball.isEmpty {
+            let obstacle = ball.insetBy(dx: -4, dy: -4)
+            if candidate.intersects(obstacle) {
+                candidate.origin.y = obstacle.maxY.rounded(.up)
+                if candidate.maxY > bottom { return 0 }
+            }
+        }
+        return candidate.minY - text.minY
+    }
+}
+
 struct BTTeachingInformationLayer: View {
     @Environment(\.teachingTableLayout) private var layout
-    @State private var naturalHeight: CGFloat = 1
+    @State private var naturalSize = CGSize(width: 0, height: 1)
+    private var naturalHeight: CGFloat { naturalSize.height }
     @State private var wideHeight: CGFloat = 1
     @Environment(\.presentScoreDetails) private var presentScoreDetails
     let items: [BTTeachingInformation]
+    var ballFrames: [CGRect] = []
+    var permitsHorizontalClearance = false
 
     var body: some View {
         if let layout {
@@ -1435,12 +1640,23 @@ struct BTTeachingInformationLayer: View {
                 ? max(44, fullWidth - BTAimCloseupHUD.defaultDiameter - Spacing.sm) : fullWidth)
             let availableHeight = aboveEditor ? aboveEditorHeight
                 : (expanded || sideColumn ? lane.height : topCapacity)
+            let textFrame = CGRect(x: (layout.stageSize.width - naturalSize.width) / 2,
+                y: layout.informationTop, width: naturalSize.width, height: naturalHeight)
+            let hasDetails = items.contains { $0.detailText != nil }
+            let offset: CGSize = expanded || sideColumn ? .zero : BTTeachingNoticePlacement.placement(
+                text: textFrame, balls: ballFrames, viewportWidth: width,
+                bottom: min(layout.informationTop + topCapacity, layout.innerRect.minY + layout.innerRect.height / 3),
+                allowsHorizontal: permitsHorizontalClearance,
+                top: hasDetails ? layout.innerRect.minY + Spacing.xs : nil)
             ScrollView(.vertical) {
                 content(expanded: expanded, leading: leading)
                     .background(GeometryReader { geometry in
-                        Color.clear.preference(key: BTTeachingInformationHeightKey.self, value: geometry.size.height)
+                        // A result can be laid out while the balls are still rolling.
+                        // Keep its width even when projection is temporarily unavailable.
+                        Color.clear.preference(key: BTTeachingInformationSizeKey.self, value: geometry.size)
                     })
                     .anchorPreference(key: BTTeachingInformationBoundsKey.self, value: .bounds) { $0 }
+                    .offset(x: hasDetails ? 0 : offset.width)
             }
             .scrollBounceBehavior(.basedOnSize)
             .scrollDisabled(naturalHeight <= availableHeight)
@@ -1473,15 +1689,29 @@ struct BTTeachingInformationLayer: View {
                 }
             }
             .accessibilityIdentifier("teaching.informationViewport")
-            .allowsHitTesting(naturalHeight > availableHeight || items.contains { $0.detailText != nil })
-            .onPreferenceChange(BTTeachingInformationHeightKey.self) { height in
-                if height.isFinite && height >= 0 { naturalHeight = height }
+            #if DEBUG
+            .background {
+                if ProcessInfo.processInfo.arguments.contains("-kBall.probe") {
+                    Color.clear.frame(width: 1, height: 1).accessibilityElement()
+                        .accessibilityIdentifier("kBall.noticeGeometry")
+                        .accessibilityLabel("Notice geometry")
+                        .accessibilityValue(Text(verbatim: "stage=\(layout.stageSize) text=\(textFrame) shift=\(offset.height) cap=\(topCapacity) side=\(sideColumn) expanded=\(expanded) balls=\(ballFrames)"))
+                        .allowsHitTesting(false)
+                }
+            }
+            #endif
+            .allowsHitTesting(naturalHeight > availableHeight || hasDetails)
+            // The vertical scroller can shrink to the score button's width. Move the viewport
+            // with the button so the label and its hit area are never clipped at the old origin.
+            .offset(x: hasDetails ? offset.width : 0)
+            .onPreferenceChange(BTTeachingInformationSizeKey.self) { size in
+                if size.width.isFinite, size.height.isFinite, size.height >= 0 { naturalSize = size }
             }
             .onPreferenceChange(BTTeachingInformationWideHeightKey.self) { height in
                 if height.isFinite && height >= 0 { wideHeight = height }
             }
             .padding(.leading, leading ? lane.minX : 0)
-            .padding(.top, layout.informationTop)
+            .padding(.top, layout.informationTop + offset.height)
             .frame(width: layout.stageSize.width, height: layout.stageSize.height,
                    alignment: leading ? .topLeading : .top)
         }
@@ -1493,7 +1723,7 @@ struct BTTeachingInformationLayer: View {
                 if item.isVisible(spinPadPresented: expanded) {
                     if let detail = item.detailText {
                         Button { presentScoreDetails(detail) } label: {
-                            informationLabel(item, expanded: expanded).frame(minHeight: 44)
+                            informationLabel(item, expanded: expanded).frame(minHeight: 44).contentShape(Rectangle())
                         }.buttonStyle(.plain)
                     } else {
                         informationLabel(item, expanded: expanded)
@@ -1505,7 +1735,7 @@ struct BTTeachingInformationLayer: View {
     }
 
     private func informationLabel(_ item: BTTeachingInformation, expanded: Bool) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
+        let label = HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
             if let symbol = item.effectiveSymbol {
                 Image(systemName: symbol).accessibilityHidden(true)
             }
@@ -1513,7 +1743,16 @@ struct BTTeachingInformationLayer: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .font(expanded ? .footnote : .subheadline).foregroundStyle(.white)
-
+        return Group {
+            if item.overlaysLightTrajectory {
+                // Keep the dark edge close to the glyphs where a white dash crosses the result.
+                label.shadow(color: .black, radius: 0.5, y: -0.5)
+                    .shadow(color: .black, radius: 0.5, y: 0.5)
+                    .shadow(color: .black, radius: 0.7)
+            } else {
+                label
+            }
+        }
         .shadow(color: .black.opacity(0.8), radius: 2, y: 1)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(item.text)
@@ -1529,9 +1768,12 @@ private struct BTTeachingInformationBoundsKey: PreferenceKey {
     }
 }
 
-private struct BTTeachingInformationHeightKey: PreferenceKey {
-    static let defaultValue: CGFloat = 0
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
+private struct BTTeachingInformationSizeKey: PreferenceKey {
+    static let defaultValue = CGSize.zero
+    static func reduce(value: inout CGSize, nextValue: () -> CGSize) {
+        let next = nextValue()
+        if next.height >= value.height { value = next }
+    }
 }
 private struct BTTeachingInformationWideHeightKey: PreferenceKey {
     static let defaultValue: CGFloat = 0
@@ -1578,6 +1820,26 @@ struct BTTablePageTitleLayout: Equatable {
         return min(max(0, availableWidth), max(legacyWidth, natural))
     }
 
+    // English titles have no spare middle glyph. Keep hyphenated names and
+    // 2D / 3D together and minimize the width of the wider of the two rows.
+    private static func wordLines(_ text: String, font: UIFont) -> (String, String)? {
+        guard text.contains(" "), text.contains(where: { $0.isASCII && $0.isLetter }) else { return nil }
+        var best: (String, String)?
+        var width = CGFloat.greatestFiniteMagnitude
+        for index in text.indices where text[index] == " " {
+            let first = String(text[..<index]).trimmingCharacters(in: .whitespaces)
+            let second = String(text[index...]).trimmingCharacters(in: .whitespaces)
+            guard !first.isEmpty, !second.isEmpty else { continue }
+            let required = max((first as NSString).size(withAttributes: [.font: font]).width,
+                               (second as NSString).size(withAttributes: [.font: font]).width)
+            if required < width {
+                best = (first, second)
+                width = required
+            }
+        }
+        return best
+    }
+
     init(_ text: String, width: CGFloat = 60, compact: Bool = false, preferredLineBreak: Int? = nil,
          maximumSingleLineUnits: Int? = nil) {
         let characters = Array(text.filter { !$0.isNewline })
@@ -1599,6 +1861,11 @@ struct BTTablePageTitleLayout: Equatable {
            units.count <= (maximumSingleLineUnits ?? Int.max),
            (clean as NSString).size(withAttributes: [.font: font]).width <= self.width {
             upper = clean; lower = nil; middle = nil; fontSize = singleSize
+        } else if let lines = Self.wordLines(clean, font: font) {
+            upper = lines.0
+            lower = lines.1
+            middle = nil
+            fontSize = compact ? 12 : 13
         } else {
             let count = units.count / 2
             upper = units.prefix(count).joined()
@@ -1630,7 +1897,7 @@ struct BTTablePageTitle: View {
         let layout = BTTablePageTitleLayout(text, width: width, compact: compact, preferredLineBreak: preferredLineBreak,
             maximumSingleLineUnits: maximumSingleLineUnits)
         Group {
-            if fitsLongText {
+            if fitsLongText || (layout.lower != nil && text.contains(" ") && text.contains(where: { $0.isASCII && $0.isLetter })) {
                 // Measure the actual two-row SwiftUI content, including the odd
                 // middle column. Fit both rows together; never truncate either row
                 // or publish the natural width back to the table's reservation.
@@ -1679,6 +1946,31 @@ struct BTPaletteRoleNumber: View {
                 .font(.btMicro).foregroundStyle(role.tint)
                 .offset(x: 5, y: 5)
                 .allowsHitTesting(false).accessibilityHidden(true)
+        }
+    }
+}
+
+private extension DailyHUDMenuItem {
+    func tableTitle(_ localized: String) -> Self {
+        .init(id: id, group: group, title: localized, detail: detail, segments: segments,
+              selected: selected, disclosure: disclosure, disabled: disabled, action: action)
+    }
+}
+
+private extension CueLanguage {
+    func ghostChoiceTitle(_ choice: GhostBallStyle.Choice) -> String {
+        switch choice {
+        case .none: text(.tableGhostNone)
+        case .ring: text(.tableGhostRing)
+        case .sphere: text(.tableGhostSphere)
+        }
+    }
+
+    func breakGameTitle(_ game: RackGame) -> String {
+        switch game {
+        case .chineseEightBall: text(.historyChineseEight)
+        case .nineBall: text(.homeRunoutNine)
+        case .zhuifen: text(.homeRunoutDrill).replacingOccurrences(of: "{count}", with: String(game.ballCount))
         }
     }
 }

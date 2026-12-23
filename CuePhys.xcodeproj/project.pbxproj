@@ -84,6 +84,7 @@
 		0E07D547AADBCD8130CF68EA /* TheoryFlowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3809380C7B725D613925543E /* TheoryFlowView.swift */; };
 		0E3CBA9407F25E87A3A8EBAD /* BTToast.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF27BD4D997233CE303C27EB /* BTToast.swift */; };
 		0F5FC73370262D23FBAF8DB5 /* PositionPlayUndoSnapshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F801FDCB980AF4BA1B56D47 /* PositionPlayUndoSnapshotTests.swift */; };
+		5A8281E1D502F00EEEF7B6CE /* BrandFilms in Resources */ = {isa = PBXBuildFile; fileRef = CDBF205E110383FC5404D37B /* BrandFilms */; };
 		0F723450B52849B47CFA7756 /* DrillBoards in Resources */ = {isa = PBXBuildFile; fileRef = 98073A46627312940E734913 /* DrillBoards */; };
 		0FA80B4D57D64BE9F0CEEF3D /* TrainingReminderScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48797D4EB3BB27DA4B3923F2 /* TrainingReminderScheduler.swift */; };
 		100DE7E467FCE9B73827391A /* DailyAdaptivePanelUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AAB59488069DB3D4320BACF /* DailyAdaptivePanelUITests.swift */; };
@@ -93,6 +94,9 @@
 		10BA7DCB670233F2C496D553 /* V78TwoBallWriteTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDA2DD84A5B9B575C2BAA220 /* V78TwoBallWriteTests.swift */; };
 		10C7FF2CA25EE15524A1C485 /* TrainingGridInventoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73EB36F01ABBBEF75708FE20 /* TrainingGridInventoryTests.swift */; };
 		10DFE5C80732B35C0F52176E /* Room_eastern_perimeter.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 29C33D780A315E06FEEC7C14 /* Room_eastern_perimeter.usdz */; };
+		CF1457C414D2D2103C893039 /* Room_walnut_shell.usdz in Resources */ = {isa = PBXBuildFile; fileRef = B7150FAF9030273FAB6B6036 /* Room_walnut_shell.usdz */; };
+		19D82D5D1A6BF22F387F599A /* Room_tournament_shell.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 5D6E2442F0242EAAC8BA010B /* Room_tournament_shell.usdz */; };
+		9942C45C1238675C1F30FFD4 /* Room_eastern_shell.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 42C674C380EF42267857826D /* Room_eastern_shell.usdz */; };
 		11460E03122D3C5CFFE5D1E4 /* ShotPredictor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18F2E4A2DD15DF27CAD53B3B /* ShotPredictor.swift */; };
 		115FC23FF680F359898BD422 /* RackGeneratorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73F018C22574965BF17A974A /* RackGeneratorTests.swift */; };
 		116700671AA0EB2CDE0AD2B0 /* BallStickerSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52445A155D2525A42772D02C /* BallStickerSettingsView.swift */; };
@@ -187,6 +191,7 @@
 		23C0804F66168FA60E592803 /* TrainingAnalyticsRead.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52CC2F5AF5BAAB06600C9FEE /* TrainingAnalyticsRead.swift */; };
 		23CBAADAAA45C1F7368551DE /* Room_walnut_perimeter.usdz in Resources */ = {isa = PBXBuildFile; fileRef = FBACDB8CEBA52804ED1531B6 /* Room_walnut_perimeter.usdz */; };
 		24140D73D42C889B8A8185C3 /* TrainingReminderNavigation.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5CA89B416839A1A81E8F283 /* TrainingReminderNavigation.swift */; };
+		24548829D7F84E626E9F9017 /* CueDrill-drill_c076-en.json in Resources */ = {isa = PBXBuildFile; fileRef = 8AD1955D14EEF98723E1A2A8 /* CueDrill-drill_c076-en.json */; };
 		2486D2CFEB1B3B2F4E40D3B2 /* BTFloatingIndicator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A7981DD209427E997EFA43F /* BTFloatingIndicator.swift */; };
 		249B55DE2836D652B6E2ADC2 /* ShotSimulationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95536C62AB129FDB22F78BCB /* ShotSimulationView.swift */; };
 		24A96C51BDA023957AF6DC79 /* AimCloseupBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73AB4CED31CFBCC2A2855905 /* AimCloseupBuilder.swift */; };
@@ -266,6 +271,7 @@
 		38E8322ACECC31645586FD26 /* UserPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75B5435B2F278A9ABB4C4342 /* UserPreferences.swift */; };
 		38EE795409C212456DE3EF24 /* SpatialCueElevation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D791A0E00503F109A1C2BFF /* SpatialCueElevation.swift */; };
 		38F89359E2AFFDF022EFD3FE /* BTPremiumLock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05F328DB6A16FDD24B1449DF /* BTPremiumLock.swift */; };
+		390952C2D30198BCACA84534 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 2BB8364F41E1247DEDD352EF /* InfoPlist.xcstrings */; };
 		395656959D76521B4ECE2E2F /* LocalSeparationPracticeRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D29EF5E9DEC41B71335B102 /* LocalSeparationPracticeRepository.swift */; };
 		3967AF606656C9681B680D2A /* MultiBallPracticeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD4EAA430866B93C532EB5EA /* MultiBallPracticeTests.swift */; };
 		3969362A2CCFD4475557F3A0 /* X1_PracticePolishUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A150C01BCAD39187AF5A0F65 /* X1_PracticePolishUITests.swift */; };
@@ -323,6 +329,7 @@
 		448278DD9E51709A862D5A16 /* TableBranding.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8518AF8A732B3C84A84F5BC /* TableBranding.swift */; };
 		44B8F23B43FB174E7C5B2A6F /* V22W5PlanEnglishTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A184AFD0720B94AF2382F53 /* V22W5PlanEnglishTests.swift */; };
 		44CE51F3EFCC63BE13527C2D /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81E457A672D899844349CCFE /* LoginView.swift */; };
+		452300DDD58510841EFD7054 /* CueDrill-drill_c076-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 6D5FE3BE6C984D8AABF39C22 /* CueDrill-drill_c076-zh-Hant.json */; };
 		45264AE0A8732D70854BEB93 /* SyncRestoreWorker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E6EBB6C97A39AD0E0A042F9 /* SyncRestoreWorker.swift */; };
 		4597D931B223577258587C5A /* KBallPracticeSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3456E0D529C92034B9A8C179 /* KBallPracticeSettings.swift */; };
 		45CA1DF1E75434FC99672B46 /* MultiBallBank.swift in Sources */ = {isa = PBXBuildFile; fileRef = 432C3F77DF3DDD63976F7700 /* MultiBallBank.swift */; };
@@ -476,6 +483,7 @@
 		6809E70F91CA05A798B4CCFE /* V21W4ScreenshotUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7D7F3BC1C20AA0194E83936 /* V21W4ScreenshotUITests.swift */; };
 		680FFC8258A661BA699D3022 /* SceneAimingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DA96AA5CDDEC5DAF4D0483F /* SceneAimingView.swift */; };
 		6810F6C476183DEE7E89FD16 /* TrainingStatisticsProjection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53B3869666FAC9F82CA123A8 /* TrainingStatisticsProjection.swift */; };
+		752F5B57BF1D45A68EA53E484727C84F /* StatisticsInsights.swift in Sources */ = {isa = PBXBuildFile; fileRef = F203649AC7104338925DE51BDE759595 /* StatisticsInsights.swift */; };
 		68C3E5BCD7949AA4FFEA0F76 /* DefensePracticeSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25A55712E8FE5CF47407255B /* DefensePracticeSettings.swift */; };
 		691CD92B3559455C441F3087 /* PracticeStorageKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FF5566BE48620694FA6C3AA /* PracticeStorageKey.swift */; };
 		698F1DE56EFE7DA84DC281A9 /* TableStylePreview_ivory.png in Resources */ = {isa = PBXBuildFile; fileRef = 80CF6BF3ADB4267AEEBEFD27 /* TableStylePreview_ivory.png */; };
@@ -505,6 +513,172 @@
 		6F65049127694D155A9C768B /* BTThumbnailFrame.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0FC4BA1C5B9212B63F8F811 /* BTThumbnailFrame.swift */; };
 		6FD77C319BAD0909D23A22E7 /* BTBlueprintBackground.swift in Sources */ = {isa = PBXBuildFile; fileRef = 691F526D7279382DA7A2FFF0 /* BTBlueprintBackground.swift */; };
 		6FD9DEC35783EDB7119D61BD /* PracticeRecoveryIssue.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEA41FAAB133C63E22E9AA72 /* PracticeRecoveryIssue.swift */; };
+		01EE98423A108B9A2AB10ACB /* CueDrill-drill_c020-en.json in Resources */ = {isa = PBXBuildFile; fileRef = 64C944C25F1979D83572D7B0 /* CueDrill-drill_c020-en.json */; };
+		0289B75FC5287421A1701BF4 /* CueDrill-drill_c035-en.json in Resources */ = {isa = PBXBuildFile; fileRef = E08CABF7DB3689B6AB0D0A80 /* CueDrill-drill_c035-en.json */; };
+		03C7F8187DC079199EFCA9CC /* CueDrill-drill_c048-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = EE2A1B5D82E433E03628AEA4 /* CueDrill-drill_c048-zh-Hant.json */; };
+		04BA5DBD13132ABC80CADC8A /* CueDrill-drill_c020-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 66DF74C57729182EB5C5DC24 /* CueDrill-drill_c020-zh-Hant.json */; };
+		04C8B963C15194E0E9EDC49E /* CueDrill-drill_c073-en.json in Resources */ = {isa = PBXBuildFile; fileRef = D73947A888EB773377EFB754 /* CueDrill-drill_c073-en.json */; };
+		062F9593369AD9A4B584C9D5 /* CueDrill-drill_c071-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 7557568456FE2A0C01C3DAE0 /* CueDrill-drill_c071-zh-Hant.json */; };
+		0961FF874A57AA965691F054 /* CuePlan-plan_english-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = E32D0B90C7D1AA2DECF0947A /* CuePlan-plan_english-zh-Hant.json */; };
+		0997023CCBB1409183D8DE8A /* CueDrill-drill_c030-en.json in Resources */ = {isa = PBXBuildFile; fileRef = 6AC6AF82785D96301BA1616A /* CueDrill-drill_c030-en.json */; };
+		0D2F1E9A81C27744F35F3E8F /* CueDrill-drill_c011-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = C99022E2A596534924F28E03 /* CueDrill-drill_c011-zh-Hant.json */; };
+		0FDB124CC8FBB28EC04E6148 /* CueDrill-drill_c049-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 3AF702C7BEEAD3C19BD0110D /* CueDrill-drill_c049-zh-Hant.json */; };
+		1172400043B23823FDE8053C /* CueDrill-drill_c024-en.json in Resources */ = {isa = PBXBuildFile; fileRef = 3B9680CE1A6E65FF3F06A956 /* CueDrill-drill_c024-en.json */; };
+		122AC7B4E871BD6693F1EA94 /* CueDrill-drill_c005-en.json in Resources */ = {isa = PBXBuildFile; fileRef = AF7815E23553DF590581991E /* CueDrill-drill_c005-en.json */; };
+		13FC334F9DF07AEF95B36821 /* CueDrill-drill_c064-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 1C3C84295AEEC7CB3D559E14 /* CueDrill-drill_c064-zh-Hant.json */; };
+		156EBA69B232FD1A08B41BFF /* CueDrill-drill_c057-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 22358DFE86915EA0B0B34055 /* CueDrill-drill_c057-zh-Hant.json */; };
+		16D3BDD46F0465CCE5B10409 /* CueDrill-drill_c084-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 241FB8C3ED9DC7744AA84621 /* CueDrill-drill_c084-zh-Hant.json */; };
+		1716EB95938242D07AEBB2F3 /* CueDrill-drill_c031-en.json in Resources */ = {isa = PBXBuildFile; fileRef = 93C1D96C202DD6D91FE619F4 /* CueDrill-drill_c031-en.json */; };
+		1A81886E8E8464A20932FF2D /* CueDrill-drill_c070-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 74FE3003B4958C1C6DF36DEC /* CueDrill-drill_c070-zh-Hant.json */; };
+		1DBFA9855C7473DE0B773849 /* CueDrill-drill_c080-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 3EEBDC72CAFB73453F6E4BBF /* CueDrill-drill_c080-zh-Hant.json */; };
+		1E11352BFAF2BEE1C71AAACD /* CuePlan-plan_english-en.json in Resources */ = {isa = PBXBuildFile; fileRef = DB07AA6217FD05DF9A1CABEB /* CuePlan-plan_english-en.json */; };
+		1E133758C1B0D17A1ACF3A5D /* CuePlan-plan_fullskill-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 094D219B19C0A2CC17159B9B /* CuePlan-plan_fullskill-zh-Hant.json */; };
+		1E4EAACE759062B349204771 /* CueDrill-drill_c028-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 7A313EE15BB413FFE5033F75 /* CueDrill-drill_c028-zh-Hant.json */; };
+		1F1D09C913EA266A5E011256 /* CueDrill-drill_c069-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 3D82093EF172C173D7F15296 /* CueDrill-drill_c069-zh-Hant.json */; };
+		239D05A9CD9EBEDCEB32591F /* CueDrill-drill_c081-en.json in Resources */ = {isa = PBXBuildFile; fileRef = 180BD150EF9A8107D141173B /* CueDrill-drill_c081-en.json */; };
+		242D186358FB21DB22DE4153 /* CueDrill-drill_c083-en.json in Resources */ = {isa = PBXBuildFile; fileRef = 8D22CB497130DE1CEC00F867 /* CueDrill-drill_c083-en.json */; };
+		24435D769DFC37275F74E442 /* CueDrill-drill_c004-en.json in Resources */ = {isa = PBXBuildFile; fileRef = CE20F980396E70ADF92C49A5 /* CueDrill-drill_c004-en.json */; };
+		25DEFDFB68E5B474445932CC /* CuePlan-plan_force-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = B33850D7B76CCDA965CAF02F /* CuePlan-plan_force-zh-Hant.json */; };
+		263C1648E4D0B60E1720DEEE /* CueDrill-drill_c038-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 8757E866A59927847E400E51 /* CueDrill-drill_c038-zh-Hant.json */; };
+		2667625833BF4E133E7EF0CF /* CueDrill-drill_c034-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 8CD3F9F07257A7793BBB0E6C /* CueDrill-drill_c034-zh-Hant.json */; };
+		28E489FB335F0B27626F6C66 /* CueDrill-drill_c053-en.json in Resources */ = {isa = PBXBuildFile; fileRef = 16F9F4D7975DF19F20FE4D5C /* CueDrill-drill_c053-en.json */; };
+		2924D103DD683896C3F49B85 /* CueDrill-drill_c003-en.json in Resources */ = {isa = PBXBuildFile; fileRef = D707FE7EFF63AB2C8CC06694 /* CueDrill-drill_c003-en.json */; };
+		2A81FFCC4ACB3042EC00450E /* CuePlan-plan_separation-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 0FA8A56A4F2AD46A99136EAC /* CuePlan-plan_separation-zh-Hant.json */; };
+		2AB1DC55F28AC1520B81B925 /* CueDrill-drill_c005-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 8861ACC1FACCEB51C14E025A /* CueDrill-drill_c005-zh-Hant.json */; };
+		2DB700A23D1B8A58BCCF832F /* CueDrill-drill_c040-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = FE1A35E651005C1B4605E7D1 /* CueDrill-drill_c040-zh-Hant.json */; };
+		2EEF039108330B13926FB06A /* CueDrill-drill_c085-en.json in Resources */ = {isa = PBXBuildFile; fileRef = 1E3FD2B6487626F5C944239F /* CueDrill-drill_c085-en.json */; };
+		32F55A9D8479D13828844709 /* CueDrill-drill_c040-en.json in Resources */ = {isa = PBXBuildFile; fileRef = EA7824EACF1F610D588C4EC6 /* CueDrill-drill_c040-en.json */; };
+		34EA4E08DE5B73BA7D36088C /* CueDrill-drill_c054-en.json in Resources */ = {isa = PBXBuildFile; fileRef = 0554D35A2547F5E2FB9F873A /* CueDrill-drill_c054-en.json */; };
+		352C5A845045E6778D601E5E /* CueDrill-drill_c041-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = CFFCA2DE176336EE5EE52BBA /* CueDrill-drill_c041-zh-Hant.json */; };
+		388AADA8909645A26E1C554C /* CueDrill-drill_c074-en.json in Resources */ = {isa = PBXBuildFile; fileRef = 39740541BCE93BB043DE1EAE /* CueDrill-drill_c074-en.json */; };
+		396895B61BDF069EE6A4C0DA /* CueDrill-drill_c018-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 13DE2C47232E2A852C874A01 /* CueDrill-drill_c018-zh-Hant.json */; };
+		3A1045AF7ED2FB303A611B17 /* CueDrill-drill_c015-en.json in Resources */ = {isa = PBXBuildFile; fileRef = E99A5578D81A67C35CAEFF9A /* CueDrill-drill_c015-en.json */; };
+		3CF4E50403934B8A689BAF57 /* CueDrill-drill_c013-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = BE8AF07EC4A2917E52A3736A /* CueDrill-drill_c013-zh-Hant.json */; };
+		3D8CBB8FD1AC3EFEAC72644B /* CueDrill-drill_c063-en.json in Resources */ = {isa = PBXBuildFile; fileRef = B85D0651CBFEE394CA718AF9 /* CueDrill-drill_c063-en.json */; };
+		410BF2591453806265F92F05 /* CuePlan-plan_positioning-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = B03F56FD4A15D18CB99E6B39 /* CuePlan-plan_positioning-zh-Hant.json */; };
+		41951D1579B0BEF69D68A549 /* CueDrill-drill_c068-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = D889EB886DE74B3BF7B06477 /* CueDrill-drill_c068-zh-Hant.json */; };
+		42D9424F718199AFB80B6F50 /* CueDrill-drill_c035-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 57822D2FC979170A30E3DB1F /* CueDrill-drill_c035-zh-Hant.json */; };
+		432E27B7128A47E46C8FBF00 /* CueDrill-drill_c017-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 65334F92231DF47875B657C3 /* CueDrill-drill_c017-zh-Hant.json */; };
+		4627D1506B7FAF6670BB9ED4 /* CueDrill-drill_c022-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 96A9F1B6E79965836396B602 /* CueDrill-drill_c022-zh-Hant.json */; };
+		4821821CF45263920A1FC47C /* CueDrill-drill_c058-en.json in Resources */ = {isa = PBXBuildFile; fileRef = A6B761F2F49A9BB99A670B11 /* CueDrill-drill_c058-en.json */; };
+		4830C98A13B5A1342BF5C616 /* CueDrill-drill_c064-en.json in Resources */ = {isa = PBXBuildFile; fileRef = 5A4373FFFFA1C5021C1D1C3C /* CueDrill-drill_c064-en.json */; };
+		4A2FB980F04C8BE0EF97F617 /* CueDrill-drill_c023-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = DB2EE58347322B8EE5FAC027 /* CueDrill-drill_c023-zh-Hant.json */; };
+		4AB331323F1AFBE0E84048F6 /* CueDrill-drill_c079-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 5004D3D6448D6B26484844B1 /* CueDrill-drill_c079-zh-Hant.json */; };
+		4F0BDFBE380CEA58760A3231 /* CuePlan-plan_advanced-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = ACFA5D8289E0A9A37A397D20 /* CuePlan-plan_advanced-zh-Hant.json */; };
+		4F386895861401ED20E476C9 /* CueDrill-drill_c014-en.json in Resources */ = {isa = PBXBuildFile; fileRef = CA07CC27B5D31495FF8EF62C /* CueDrill-drill_c014-en.json */; };
+		4F7D4979E7276057680F9550 /* CuePlan-plan_intermediate-en.json in Resources */ = {isa = PBXBuildFile; fileRef = 4EFFEFC4C4E8B1C441F651EB /* CuePlan-plan_intermediate-en.json */; };
+		50E559ED396EFF207AA80FCF /* CueDrill-drill_c054-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = A2D40DCB5DDD7F2062B2B312 /* CueDrill-drill_c054-zh-Hant.json */; };
+		525244079D24F449B87BD114 /* CueDrill-drill_c069-en.json in Resources */ = {isa = PBXBuildFile; fileRef = 54C83D195273A47FAFA7D44A /* CueDrill-drill_c069-en.json */; };
+		5396D40FA321BCF7BEEEAC83 /* CueDrill-drill_c074-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 95D952061E5B460F45A7F71F /* CueDrill-drill_c074-zh-Hant.json */; };
+		540936BFD33DA96808951976 /* CueDrill-drill_c009-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 0596505C5DFB79BAFCCCD60A /* CueDrill-drill_c009-zh-Hant.json */; };
+		541FC6F61620209C26C5B4AE /* CueDrill-drill_c032-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 4309529E0B7B690DFCC080FA /* CueDrill-drill_c032-zh-Hant.json */; };
+		57184BDD42B28063C4658A77 /* CueDrill-drill_c046-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 1BA5B0284A5A126FA9CF6F9F /* CueDrill-drill_c046-zh-Hant.json */; };
+		57B4262FCCF9349BC944478C /* CueDrill-drill_c052-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = F8448029F08B16422F446E7F /* CueDrill-drill_c052-zh-Hant.json */; };
+		57B8466CB2E1D390B1A94DCA /* CueDrill-drill_c070-en.json in Resources */ = {isa = PBXBuildFile; fileRef = F96DDF4965CD529B66F38BA4 /* CueDrill-drill_c070-en.json */; };
+		5A23FE5AECFF3E46CFD718DE /* CueDrill-drill_c046-en.json in Resources */ = {isa = PBXBuildFile; fileRef = 97DA195264D40675078CD968 /* CueDrill-drill_c046-en.json */; };
+		5A8408A36E164CE88BE19D67 /* CueDrill-drill_c060-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 8ADB86A26926CDC54A4E9986 /* CueDrill-drill_c060-zh-Hant.json */; };
+		5DB5FC450CAC4471DDC375C9 /* CueDrill-drill_c037-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 62FEDEC7CF693FB5D356B934 /* CueDrill-drill_c037-zh-Hant.json */; };
+		5E862FF055E97809ACB3542C /* CueDrill-drill_c014-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 98E55F345EB10404EC0ACE35 /* CueDrill-drill_c014-zh-Hant.json */; };
+		614401293C5ED0B986CE3997 /* CuePlan-plan_force-en.json in Resources */ = {isa = PBXBuildFile; fileRef = B6AEBE2F9CE3FA67C68E5895 /* CuePlan-plan_force-en.json */; };
+		64D8F0F1136CD67B07872780 /* CueDrill-drill_c012-en.json in Resources */ = {isa = PBXBuildFile; fileRef = 22509EEABF3A4E6FB5BE17EB /* CueDrill-drill_c012-en.json */; };
+		6790E430FB317B5BCE2A79E4 /* CuePlan-plan_positioning2-en.json in Resources */ = {isa = PBXBuildFile; fileRef = 9FCBD5C612B539CE91BA16D6 /* CuePlan-plan_positioning2-en.json */; };
+		67F1EB42846CB1D81670F4B8 /* CueDrill-drill_c017-en.json in Resources */ = {isa = PBXBuildFile; fileRef = 57701B6C1CEC278FEC63E8AD /* CueDrill-drill_c017-en.json */; };
+		69F1A9EEF657B59FEEC8C4E0 /* CueDrill-drill_c048-en.json in Resources */ = {isa = PBXBuildFile; fileRef = 83E86452B5BA1CC92B7A4514 /* CueDrill-drill_c048-en.json */; };
+		6A56D59AE05068D7D64B32F3 /* CueDrill-drill_c012-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 728653DD13172AD7E24D8F28 /* CueDrill-drill_c012-zh-Hant.json */; };
+		6AB0BADEBB1D094C5D9659E5 /* CueDrill-drill_c033-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 96EFBFD52FE96CA823527668 /* CueDrill-drill_c033-zh-Hant.json */; };
+		6B4F280A3D92294D3B3A1B3A /* CuePlan-plan_advanced-en.json in Resources */ = {isa = PBXBuildFile; fileRef = 3DC769D7484CA57245D16AAE /* CuePlan-plan_advanced-en.json */; };
+		6C11C4E57D2ACE5BC07A966B /* CueDrill-drill_c075-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 126BE48D665C4CF941009901 /* CueDrill-drill_c075-zh-Hant.json */; };
+		6C6D012E4FBBA8C7D864C2A7 /* CueDrill-drill_c033-en.json in Resources */ = {isa = PBXBuildFile; fileRef = 791D7EBE7D76FD5168468EC9 /* CueDrill-drill_c033-en.json */; };
+		6CCD5CFF37753765AE8FEED3 /* CueDrill-drill_c085-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 9D7446330E4A29B0D8473D91 /* CueDrill-drill_c085-zh-Hant.json */; };
+		6CEC6616AD5506F3BECE2CA1 /* CueDrill-drill_c029-en.json in Resources */ = {isa = PBXBuildFile; fileRef = E21F3FAD49872647FCFE033D /* CueDrill-drill_c029-en.json */; };
+		6D7CD307EFBD322E826B652B /* CueDrill-drill_c025-en.json in Resources */ = {isa = PBXBuildFile; fileRef = 426FC28A26861B4DCFF1A729 /* CueDrill-drill_c025-en.json */; };
+		6DF8E56320DCFFCC3D5C3784 /* CueDrill-drill_c045-en.json in Resources */ = {isa = PBXBuildFile; fileRef = 7EF3F4CE6F2A0A1CC1A60439 /* CueDrill-drill_c045-en.json */; };
+		6E0D64DFE110A774BF1B2AD6 /* CueDrill-drill_c042-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 6E8F9166BC5E4B1679B2D4AF /* CueDrill-drill_c042-zh-Hant.json */; };
+		6F32E39DA396F3B0171D7ED9 /* CueDrill-drill_c004-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 226F323271DD74F8EAF51BCB /* CueDrill-drill_c004-zh-Hant.json */; };
+		6F4EF56042BDB77B60FC7420 /* CueDrill-drill_c082-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 20936F312EDBF32BB3AF01B7 /* CueDrill-drill_c082-zh-Hant.json */; };
+		6F7F2356E079450ACCDA335D /* CueDrill-drill_c036-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = CD60B72F57815A69448251D0 /* CueDrill-drill_c036-zh-Hant.json */; };
+		6FE1E90C01F0B5F52B2482BE /* CueDrill-drill_c023-en.json in Resources */ = {isa = PBXBuildFile; fileRef = 35BDEEA4332470CD57FC9681 /* CueDrill-drill_c023-en.json */; };
+		708BBBCD1F352E286647546B /* CueDrill-drill_c058-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = CC3FB8865133CC763E11F56F /* CueDrill-drill_c058-zh-Hant.json */; };
+		711848402DA1764A74D7F3B0 /* CueDrill-drill_c083-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 1EC66B0F6856C434AD7D8E8E /* CueDrill-drill_c083-zh-Hant.json */; };
+		715A4D45CC7645DFB99AB2AD /* CueContentIndex.json in Resources */ = {isa = PBXBuildFile; fileRef = 298A292EB3F8A95E0C731335 /* CueContentIndex.json */; };
+		A817F411CECE47D4A61A34AB /* CueRecordText.json in Resources */ = {isa = PBXBuildFile; fileRef = 3A068D57A1A545E395153FB0 /* CueRecordText.json */; };
+		726604CA47AC9AA4211FA9FB /* CueDrill-drill_c080-en.json in Resources */ = {isa = PBXBuildFile; fileRef = 06A608C5FF5F573E1C2FF9C3 /* CueDrill-drill_c080-en.json */; };
+		78784A0F115D4FB9295299DC /* CueDrill-drill_c082-en.json in Resources */ = {isa = PBXBuildFile; fileRef = 90207C51FBAD63F047B80008 /* CueDrill-drill_c082-en.json */; };
+		7A6D004084054828702CC360 /* CueDrill-drill_c003-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 6AA3181CFF5F9B40E2D2B8F1 /* CueDrill-drill_c003-zh-Hant.json */; };
+		7A896ACBEE73F14E97E68CB2 /* CueDrill-drill_c031-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 19586A240C763E9D3752AAD2 /* CueDrill-drill_c031-zh-Hant.json */; };
+		7DB10F24C20FCB189F6F2C2D /* CueDrill-drill_c016-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = EFA18CDC8CE8EE23AE7DB362 /* CueDrill-drill_c016-zh-Hant.json */; };
+		8029D1C191B45EEE2825DFDE /* CueDrill-drill_c032-en.json in Resources */ = {isa = PBXBuildFile; fileRef = 3D58C6D26A3141938959EDE3 /* CueDrill-drill_c032-en.json */; };
+		80D17F2A217F85355E133818 /* CueDrill-drill_c051-en.json in Resources */ = {isa = PBXBuildFile; fileRef = 8BAC875FB7E16267430F69D1 /* CueDrill-drill_c051-en.json */; };
+		81307B3E629177FB8637B33C /* CueDrill-drill_c047-en.json in Resources */ = {isa = PBXBuildFile; fileRef = 88F575C604D11E6B4C186B1B /* CueDrill-drill_c047-en.json */; };
+		8267E2A451C49DA0EE9315DC /* CueDrill-drill_c057-en.json in Resources */ = {isa = PBXBuildFile; fileRef = 0C1816D605EF6016B8B231AA /* CueDrill-drill_c057-en.json */; };
+		85AE5B4EE6ADC50581F4B25F /* CuePlan-plan_positioning2-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = D83FCCDD4810761028A5B62D /* CuePlan-plan_positioning2-zh-Hant.json */; };
+		85FA5B7F7EE2A3B6D1A1498B /* CuePlan-plan_cueball-en.json in Resources */ = {isa = PBXBuildFile; fileRef = 46A10D13263F42728A0086DE /* CuePlan-plan_cueball-en.json */; };
+		881F0F24BBDD7AFBF22D0712 /* CueDrill-drill_c027-en.json in Resources */ = {isa = PBXBuildFile; fileRef = 44AC50CAD1E628387DBEEC62 /* CueDrill-drill_c027-en.json */; };
+		8840B4E9315E1B32C29BF3C3 /* CueDrill-drill_c042-en.json in Resources */ = {isa = PBXBuildFile; fileRef = FEADB6D9C21D8BF87DCE96D9 /* CueDrill-drill_c042-en.json */; };
+		8A566F70DAB5EFBB4476FDBB /* CueDrill-drill_c009-en.json in Resources */ = {isa = PBXBuildFile; fileRef = C1B1139502504BB3845D30D5 /* CueDrill-drill_c009-en.json */; };
+		8AF3E3B694C858E3050B3920 /* CueDrill-drill_c056-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = B20CB1324492FC05366F8338 /* CueDrill-drill_c056-zh-Hant.json */; };
+		8BB2271001B9341BA582BDDF /* CueDrill-drill_c078-en.json in Resources */ = {isa = PBXBuildFile; fileRef = E962F810F6745DF6C2C1EAB5 /* CueDrill-drill_c078-en.json */; };
+		8C39B98A24198045FF030987 /* CueDrill-drill_c072-en.json in Resources */ = {isa = PBXBuildFile; fileRef = 4D9BF4FFF78B75978DB0A96A /* CueDrill-drill_c072-en.json */; };
+		8C88B76C379B880D0E7B626E /* CueDrill-drill_c063-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 9B8B5FBE0B850123A8597730 /* CueDrill-drill_c063-zh-Hant.json */; };
+		8FC59DAF5F3A808A6C9FB72F /* CuePlan-plan_intermediate-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = E5963FDA73A240CB132B142C /* CuePlan-plan_intermediate-zh-Hant.json */; };
+		90C202E66D111DB5D7F47056 /* CueDrill-drill_c078-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 0DAA5E605C9E1CDC0325EC42 /* CueDrill-drill_c078-zh-Hant.json */; };
+		920970534FF64DF11ABF5322 /* CueDrill-drill_c044-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 346B1CD2B1DDEF643B39B9A5 /* CueDrill-drill_c044-zh-Hant.json */; };
+		92A15C88F61D46820CE10F5A /* CueDrill-drill_c065-en.json in Resources */ = {isa = PBXBuildFile; fileRef = 2B8DEF1401B1A339F26B9C49 /* CueDrill-drill_c065-en.json */; };
+		930141A1A3CCD43AF646FEBB /* CuePlan-plan_fullskill-en.json in Resources */ = {isa = PBXBuildFile; fileRef = FDF064823A92F6023A8AE1E9 /* CuePlan-plan_fullskill-en.json */; };
+		936D7B2AF28B8AEEDA751C53 /* CueDrill-drill_c038-en.json in Resources */ = {isa = PBXBuildFile; fileRef = CF385464E9567DE167B898C8 /* CueDrill-drill_c038-en.json */; };
+		93957E066BA8FA9904840933 /* CueDrill-drill_c015-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 2CC802E168204A3742A823B5 /* CueDrill-drill_c015-zh-Hant.json */; };
+		96B1A4BD5C4B546AA28B943B /* CuePlan-plan_cueball-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = F87E66E3BB29863D26C4A5D2 /* CuePlan-plan_cueball-zh-Hant.json */; };
+		9875C191F50612DFD34FD133 /* CueDrill-drill_c077-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 18ED197D9DD7969B3C5565B5 /* CueDrill-drill_c077-zh-Hant.json */; };
+		9ACD1C6569C8193EC44DC35B /* CueDrill-drill_c075-en.json in Resources */ = {isa = PBXBuildFile; fileRef = 22AC058F0C242A8F7CCEBCE4 /* CueDrill-drill_c075-en.json */; };
+		A0AD4443E2EE4EA474AAD3B7 /* CueDrill-drill_c041-en.json in Resources */ = {isa = PBXBuildFile; fileRef = D5EA147FB6DA7B536B7514BC /* CueDrill-drill_c041-en.json */; };
+		A46D37E5579D4CFD31A4611E /* CueDrill-drill_c049-en.json in Resources */ = {isa = PBXBuildFile; fileRef = 643626CCBB605498B4B4F972 /* CueDrill-drill_c049-en.json */; };
+		A51D10E9BCF38767CB344015 /* CueDrill-drill_c036-en.json in Resources */ = {isa = PBXBuildFile; fileRef = 356F2ABACA5386B8F2710877 /* CueDrill-drill_c036-en.json */; };
+		A5797D5848C06AFBE144F66F /* CueDrill-drill_c056-en.json in Resources */ = {isa = PBXBuildFile; fileRef = E68A30270FE4D1C91613EFF9 /* CueDrill-drill_c056-en.json */; };
+		A92B04ED8FBCB17A792B3003 /* CueDrill-drill_c039-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 361C32CD56F7F80753F6E7FD /* CueDrill-drill_c039-zh-Hant.json */; };
+		AA7327828182AA79C54EC4CA /* CueDrill-drill_c028-en.json in Resources */ = {isa = PBXBuildFile; fileRef = B40C345B318A7EDA726A07A7 /* CueDrill-drill_c028-en.json */; };
+		B14FD6DC7DF0B9F96A50BB27 /* CueDrill-drill_c071-en.json in Resources */ = {isa = PBXBuildFile; fileRef = 5BD0330ECBBD4F785BBDFF71 /* CueDrill-drill_c071-en.json */; };
+		B1EA06950749FE861D2DC1E2 /* CueDrill-drill_c037-en.json in Resources */ = {isa = PBXBuildFile; fileRef = A1C54CA92191545A825CC4A2 /* CueDrill-drill_c037-en.json */; };
+		B3C7D719A5392BD7BA1D122E /* CueDrill-drill_c011-en.json in Resources */ = {isa = PBXBuildFile; fileRef = 9ECD3B5B81D10BDB06842E16 /* CueDrill-drill_c011-en.json */; };
+		B633384EA069265E2B9D4633 /* CueDrill-drill_c055-en.json in Resources */ = {isa = PBXBuildFile; fileRef = F8793A21A8A0B6F2614C93B7 /* CueDrill-drill_c055-en.json */; };
+		B845892785301597013248B7 /* CueDrill-drill_c027-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 48CBAE93AF3265E755A86004 /* CueDrill-drill_c027-zh-Hant.json */; };
+		B869541A1FD5DB6A37385759 /* CueDrill-drill_c050-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 0EE2C278370B57C84745E5FB /* CueDrill-drill_c050-zh-Hant.json */; };
+		B8F8CFA4C30153E81189A464 /* CueDrill-drill_c068-en.json in Resources */ = {isa = PBXBuildFile; fileRef = F0A505689643855FB9DBE9A0 /* CueDrill-drill_c068-en.json */; };
+		BCF81ABEF1E431E4D1B825B6 /* CueDrill-drill_c024-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 012F55337938F247A1C09002 /* CueDrill-drill_c024-zh-Hant.json */; };
+		BE37B96F61F176067D5CD730 /* CueDrill-drill_c045-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 8BC454D60E155CD53B3A3475 /* CueDrill-drill_c045-zh-Hant.json */; };
+		C020B9CEDCA5BB0875DCF100 /* CueDrill-drill_c029-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 205670984739AA4403F2EC27 /* CueDrill-drill_c029-zh-Hant.json */; };
+		C4AD11F715CECF7704765FAE /* CuePlan-plan_accuracy-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 27A16B3B455CD88CE48F30B6 /* CuePlan-plan_accuracy-zh-Hant.json */; };
+		C92AD64CB07D8B3E8E53A0F6 /* CueDrill-drill_c055-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 232CF201CA8FDAAE23A7FAB5 /* CueDrill-drill_c055-zh-Hant.json */; };
+		CCDEB2670D6144267AF145E7 /* CuePlan-plan_accuracy3-en.json in Resources */ = {isa = PBXBuildFile; fileRef = 7C23F8AE3A7C3C68006FBF29 /* CuePlan-plan_accuracy3-en.json */; };
+		CD046D86F2E2DE1BE6083591 /* CuePlan-plan_accuracy3-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 030C8B46BC256C091A03DBC2 /* CuePlan-plan_accuracy3-zh-Hant.json */; };
+		CF109971C65C07313D395463 /* CueDrill-drill_c022-en.json in Resources */ = {isa = PBXBuildFile; fileRef = 98CA7384398CF7B452CD4F40 /* CueDrill-drill_c022-en.json */; };
+		D18652B5E4231D09F32285B9 /* CuePlan-plan_accuracy-en.json in Resources */ = {isa = PBXBuildFile; fileRef = CFBEA3098C09EF8AC29DD98F /* CuePlan-plan_accuracy-en.json */; };
+		D56575B0868C71AC0A0E4EE9 /* CueDrill-drill_c013-en.json in Resources */ = {isa = PBXBuildFile; fileRef = 076562C8B7F8BABB91B839D4 /* CueDrill-drill_c013-en.json */; };
+		D70214AEB9384DB7C26328BC /* CueDrill-drill_c039-en.json in Resources */ = {isa = PBXBuildFile; fileRef = F2617CD96921579AC2C4A88C /* CueDrill-drill_c039-en.json */; };
+		D8960C5BBC42E31E99DEF8BB /* CueDrill-drill_c050-en.json in Resources */ = {isa = PBXBuildFile; fileRef = 23A9FD7F1FE239C58D7E6573 /* CueDrill-drill_c050-en.json */; };
+		D9641D4A3420DF958BFB3293 /* CueDrill-drill_c065-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 24B00560ED91FF2ACEC122D0 /* CueDrill-drill_c065-zh-Hant.json */; };
+		DA71786136DCDE960018FDC2 /* CueDrill-drill_c021-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 59C01D8F46140B336A002DFC /* CueDrill-drill_c021-zh-Hant.json */; };
+		DB6B790DAD620B4FF2C6E6A6 /* CuePlan-plan_separation-en.json in Resources */ = {isa = PBXBuildFile; fileRef = 2A7A360CE76C0BFFE5E3ED87 /* CuePlan-plan_separation-en.json */; };
+		DDF71FE91BF6B252FCE771C1 /* CueDrill-drill_c053-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 8B9D3ECE72D0BE056593BA11 /* CueDrill-drill_c053-zh-Hant.json */; };
+		DEF72CE55F695DDD2D6C2D1D /* CueDrill-drill_c051-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = A01DB663D66F6069C576ACD0 /* CueDrill-drill_c051-zh-Hant.json */; };
+		DFD211F05A00F81DF3F940CE /* CueDrill-drill_c047-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = F83CD802BAA158116F83F59F /* CueDrill-drill_c047-zh-Hant.json */; };
+		E08DFBB9F66627ABEF440375 /* CueDrill-drill_c034-en.json in Resources */ = {isa = PBXBuildFile; fileRef = 638FCCE50F7213EA2E20EC2E /* CueDrill-drill_c034-en.json */; };
+		E2C79984A269F05D6B0D12AC /* CueDrill-drill_c052-en.json in Resources */ = {isa = PBXBuildFile; fileRef = 1D7CEDDE84EA7F119022A5B6 /* CueDrill-drill_c052-en.json */; };
+		E43E81FED07E9BC8ED04550F /* CueDrill-drill_c026-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 06A1156B4A5058DD1716ACA8 /* CueDrill-drill_c026-zh-Hant.json */; };
+		E4A2A0A401D0BC9AB915067B /* CueDrill-drill_c079-en.json in Resources */ = {isa = PBXBuildFile; fileRef = 0935EE71AEAB32B74A41587F /* CueDrill-drill_c079-en.json */; };
+		E6CE0D97D12A4793232460B5 /* CueDrill-drill_c021-en.json in Resources */ = {isa = PBXBuildFile; fileRef = 00D1F3A51566D154A8BDC0C1 /* CueDrill-drill_c021-en.json */; };
+		E72AB08EC265F88846843DFA /* CueDrill-drill_c025-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = C0BE87F8FCB36A421F5296B8 /* CueDrill-drill_c025-zh-Hant.json */; };
+		EA25B95D2B627133398E7118 /* CueDrill-drill_c073-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 2334A8A88581EA9F95E3EC83 /* CueDrill-drill_c073-zh-Hant.json */; };
+		EDF76122D3960A0C2E45DF97 /* CueDrill-drill_c018-en.json in Resources */ = {isa = PBXBuildFile; fileRef = 7504567047F4F4007207371A /* CueDrill-drill_c018-en.json */; };
+		EECAE2629E386FA59DF39094 /* CueDrill-drill_c026-en.json in Resources */ = {isa = PBXBuildFile; fileRef = BFEDF6470097C45FCF8BCDC5 /* CueDrill-drill_c026-en.json */; };
+		F00B75286EBC74FB02D71479 /* CueDrill-drill_c016-en.json in Resources */ = {isa = PBXBuildFile; fileRef = 3EC72DA46FECDD4BC76D55F2 /* CueDrill-drill_c016-en.json */; };
+		F3CE5BA433030A06AB2C3FF4 /* CueDrill-drill_c030-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 36D0A1BFE38BBD0C90E25B8B /* CueDrill-drill_c030-zh-Hant.json */; };
+		F7F69EECD301856ED55F6DA2 /* CueDrill-drill_c084-en.json in Resources */ = {isa = PBXBuildFile; fileRef = CE9F231BBE1E6FCA7F3A8A13 /* CueDrill-drill_c084-en.json */; };
+		F96C314C930E5E24E1876BC7 /* CueDrill-drill_c060-en.json in Resources */ = {isa = PBXBuildFile; fileRef = A76AFDAE168DB6ADE7AB2A47 /* CueDrill-drill_c060-en.json */; };
+		F9F73509F0586F40B79E5DCF /* CueDrill-drill_c081-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 9B7A0839A6446B2C1B5ACEA3 /* CueDrill-drill_c081-zh-Hant.json */; };
+		F9FA4FCDA07B903466B88EC0 /* CueDrill-drill_c044-en.json in Resources */ = {isa = PBXBuildFile; fileRef = 83B62C46541F25B4DFA78F95 /* CueDrill-drill_c044-en.json */; };
+		FB695F37A4006DA6855A8E06 /* CuePlan-plan_positioning-en.json in Resources */ = {isa = PBXBuildFile; fileRef = E4F38C7C49B30A31B44A6A64 /* CuePlan-plan_positioning-en.json */; };
+		FC5A83B41326B9625C2C34C5 /* CueDrill-drill_c077-en.json in Resources */ = {isa = PBXBuildFile; fileRef = F982788F8EC3A3396303FFEF /* CueDrill-drill_c077-en.json */; };
+		FDBBFF93C831662E2AE5FB3B /* CueDrill-drill_c072-zh-Hant.json in Resources */ = {isa = PBXBuildFile; fileRef = 60AA25152A05A7D67C649904 /* CueDrill-drill_c072-zh-Hant.json */; };
 		706CDB7D6BC68BC45F71FB04 /* CueDrill-drill_c001-en.json in Resources */ = {isa = PBXBuildFile; fileRef = 0049BC005E3B9C0F1A66A579 /* CueDrill-drill_c001-en.json */; };
 		70C20A5A5CC45B0610290C3D /* PocketPipe in Resources */ = {isa = PBXBuildFile; fileRef = DE2800D8BBCF19A8C1F63281 /* PocketPipe */; };
 		7202C21EA5DC5C41FB11174F /* V21W1EvidenceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A049956DDDD01978C582070A /* V21W1EvidenceTests.swift */; };
@@ -587,6 +761,7 @@
 		841DF562309E3C5677415751 /* ProfileAvatarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CADFB8FF9C63A3C2A638F360 /* ProfileAvatarView.swift */; };
 		8470090FF443F1F9324B8590 /* LocalTrainingSessionRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = B54DA8EEA041B431C3E2FF38 /* LocalTrainingSessionRepository.swift */; };
 		848AF9F52FD39D67DD0A4C51 /* CuePlanText.swift in Sources */ = {isa = PBXBuildFile; fileRef = D22B176E909227DE5F379DA5 /* CuePlanText.swift */; };
+		48796553EAD64554BD3EADEA /* CueRecordText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02312637535C463380CCAD00 /* CueRecordText.swift */; };
 		84B05CAE0183531290B596B4 /* TwoBallQuestionPreparer.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3515215C07EE64B08A3307E /* TwoBallQuestionPreparer.swift */; };
 		84BB62472D4B1C95487D8D99 /* ShotComfortScore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0DC884AE19CC2F388B40894 /* ShotComfortScore.swift */; };
 		85043C869A486EACB3FCE032 /* V54DataMigrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B5180B5D6AE104E539117D9 /* V54DataMigrationTests.swift */; };
@@ -956,6 +1131,8 @@
 		D88DF1A1CD78C0D0C07A0178 /* V21W2ScreenshotUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CED4BCDF842FA0B361A3C75 /* V21W2ScreenshotUITests.swift */; };
 		D897B42263FCB8EF5B189A7E /* MobileTableSoftbox.hdr in Resources */ = {isa = PBXBuildFile; fileRef = 776A987BF8B8C1E49900714D /* MobileTableSoftbox.hdr */; };
 		D8C6EAEE16CF19760EDE62F4 /* IntroLabCinematicComposition.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB4ABBB6B1F42DE20285B825 /* IntroLabCinematicComposition.swift */; };
+		E9B0FF41366A1C1548AEF62F /* ProOffer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0369C0827175C95A86AE60DA /* ProOffer.swift */; };
+		74D366B8F681B11D9E2C6067 /* BrandPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2142A8EC93E46F93749D368 /* BrandPresentation.swift */; };
 		D8CA28AB255897244FB009BD /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53FB5C4336FEDB7DFF8D054C /* OnboardingView.swift */; };
 		D936E157F0227D3B93385AA0 /* UserNoticePolicyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 882B5E77F3EE46CB9807DE1C /* UserNoticePolicyTests.swift */; };
 		D93A17D81DC083A94C70BC1D /* AppError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 390B634124B0906A4876CF68 /* AppError.swift */; };
@@ -982,6 +1159,18 @@
 		DE405869A40F28377FEDA7A6 /* KickPracticeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C64B1C22D512A928C8FF9E8 /* KickPracticeTests.swift */; };
 		DE443AF85B6AD3C98535CD1D /* W1_ShareSavePhotosUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5D5F8039CFD66ACF4AA71A5 /* W1_ShareSavePhotosUITests.swift */; };
 		DE545AA7DE2341E7DE9601F4 /* eastern_floor.png in Resources */ = {isa = PBXBuildFile; fileRef = FFC9FC2EBE37EF9666120C72 /* eastern_floor.png */; };
+		3903C2F88301336D3D413214 /* walnut_on_perimeter.png in Resources */ = {isa = PBXBuildFile; fileRef = 22DB3E5AF9A8FC84A40F5FC7 /* walnut_on_perimeter.png */; };
+		AD002D8BD864A20F0E930E9D /* walnut_on_floor.png in Resources */ = {isa = PBXBuildFile; fileRef = 138B445DB1864C99083B7D62 /* walnut_on_floor.png */; };
+		567B5DB8F01DA88C56E88350 /* walnut_off_perimeter.png in Resources */ = {isa = PBXBuildFile; fileRef = 4FA4B16C9DDC501A97A89F77 /* walnut_off_perimeter.png */; };
+		B3B2C885A177D83B20374EFD /* walnut_off_floor.png in Resources */ = {isa = PBXBuildFile; fileRef = E80FB068DA5028FB0D92AA1F /* walnut_off_floor.png */; };
+		B2923149E583CE970093E058 /* tournament_on_perimeter.png in Resources */ = {isa = PBXBuildFile; fileRef = 45FEC2ED8824CAEA948BE190 /* tournament_on_perimeter.png */; };
+		4CD23CD4B8E487DB06752172 /* tournament_on_floor.png in Resources */ = {isa = PBXBuildFile; fileRef = F63F44B9F52BE7D6FA8D8BDB /* tournament_on_floor.png */; };
+		EECC8E0F060837B3F3CE93A7 /* tournament_off_perimeter.png in Resources */ = {isa = PBXBuildFile; fileRef = B6AB725430E805D4727F9CCA /* tournament_off_perimeter.png */; };
+		6B47B2043108740993139DD6 /* tournament_off_floor.png in Resources */ = {isa = PBXBuildFile; fileRef = 9AD20CD83283CE4864F2A556 /* tournament_off_floor.png */; };
+		1F0971E3F752F139ACC1BDDB /* eastern_on_perimeter.png in Resources */ = {isa = PBXBuildFile; fileRef = B432A8AC5ADCB118E117959D /* eastern_on_perimeter.png */; };
+		922EFBCB06B14129FAA9DDFB /* eastern_on_floor.png in Resources */ = {isa = PBXBuildFile; fileRef = 92E590A27B8DA33D6061BB42 /* eastern_on_floor.png */; };
+		B303DB27B4707EAF8FCBFBC1 /* eastern_off_perimeter.png in Resources */ = {isa = PBXBuildFile; fileRef = F03634698BD7707ED8824FA9 /* eastern_off_perimeter.png */; };
+		1B1BFF520793EA7DDBD169A3 /* eastern_off_floor.png in Resources */ = {isa = PBXBuildFile; fileRef = C281661AB4AD8C15493E3B4B /* eastern_off_floor.png */; };
 		DEA447174F035DF42F19CA42 /* SpatialPracticeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBF0F89C959BB00CF94F97DF /* SpatialPracticeView.swift */; };
 		DEC51C169C186B2FFEB60AEE /* DefenseAttackAssessment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27F1DD8981018BFB31816864 /* DefenseAttackAssessment.swift */; };
 		DEC5B03F3F011A3935383150 /* BTButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = F181D1695DBBFFEDB60DCF0E /* BTButton.swift */; };
@@ -1031,6 +1220,8 @@
 		EA691154392706D98C062DAD /* AngleTrainingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCD962D5363643318DE182B7 /* AngleTrainingTests.swift */; };
 		EA920CC175BBC40798A7AFF6 /* AimingMethodsGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90951558A2379A17945F62F2 /* AimingMethodsGeometry.swift */; };
 		EACCB83ED42BC1DDFA311BB6 /* StatisticsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A39AD64335E10DD94A9055F /* StatisticsView.swift */; };
+		6861C1A890E74F95BE218F38B0DF55CC /* StatisticsDetails.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28BC57C74DF149AB9F2E275014059439 /* StatisticsDetails.swift */; };
+		91DA8AC28ABA4F558BB0E9FCF2C4252E /* StatisticsDashboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF3799A3D27642A7AAA6F8C65750B8B8 /* StatisticsDashboard.swift */; };
 		EACEB566D9BC75B9D4EB2975 /* AngleSceneViewPanArbitrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4227DBEF06AD76C47A5F9ECF /* AngleSceneViewPanArbitrationTests.swift */; };
 		EADB30AD5F0A03F67353B05E /* AimingCorrectionZ2EvidenceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48EA804A91DA0DA2D4AEE6AC /* AimingCorrectionZ2EvidenceTests.swift */; };
 		EB30E1A5DFCC66290CE8CC60 /* SiluTrainerViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF5998B9E089D1128D7EFDEB /* SiluTrainerViewModel.swift */; };
@@ -1166,6 +1357,172 @@
 
 /* Begin PBXFileReference section */
 		0010687E828FDC50B3802E14 /* V49W8CopyEvidenceUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = V49W8CopyEvidenceUITests.swift; sourceTree = "<group>"; };
+		00D1F3A51566D154A8BDC0C1 /* CueDrill-drill_c021-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c021-en.json"; sourceTree = "<group>"; };
+		012F55337938F247A1C09002 /* CueDrill-drill_c024-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c024-zh-Hant.json"; sourceTree = "<group>"; };
+		030C8B46BC256C091A03DBC2 /* CuePlan-plan_accuracy3-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CuePlan-plan_accuracy3-zh-Hant.json"; sourceTree = "<group>"; };
+		0554D35A2547F5E2FB9F873A /* CueDrill-drill_c054-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c054-en.json"; sourceTree = "<group>"; };
+		0596505C5DFB79BAFCCCD60A /* CueDrill-drill_c009-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c009-zh-Hant.json"; sourceTree = "<group>"; };
+		06A1156B4A5058DD1716ACA8 /* CueDrill-drill_c026-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c026-zh-Hant.json"; sourceTree = "<group>"; };
+		06A608C5FF5F573E1C2FF9C3 /* CueDrill-drill_c080-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c080-en.json"; sourceTree = "<group>"; };
+		076562C8B7F8BABB91B839D4 /* CueDrill-drill_c013-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c013-en.json"; sourceTree = "<group>"; };
+		0935EE71AEAB32B74A41587F /* CueDrill-drill_c079-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c079-en.json"; sourceTree = "<group>"; };
+		094D219B19C0A2CC17159B9B /* CuePlan-plan_fullskill-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CuePlan-plan_fullskill-zh-Hant.json"; sourceTree = "<group>"; };
+		0C1816D605EF6016B8B231AA /* CueDrill-drill_c057-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c057-en.json"; sourceTree = "<group>"; };
+		0DAA5E605C9E1CDC0325EC42 /* CueDrill-drill_c078-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c078-zh-Hant.json"; sourceTree = "<group>"; };
+		0EE2C278370B57C84745E5FB /* CueDrill-drill_c050-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c050-zh-Hant.json"; sourceTree = "<group>"; };
+		0FA8A56A4F2AD46A99136EAC /* CuePlan-plan_separation-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CuePlan-plan_separation-zh-Hant.json"; sourceTree = "<group>"; };
+		126BE48D665C4CF941009901 /* CueDrill-drill_c075-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c075-zh-Hant.json"; sourceTree = "<group>"; };
+		13DE2C47232E2A852C874A01 /* CueDrill-drill_c018-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c018-zh-Hant.json"; sourceTree = "<group>"; };
+		16F9F4D7975DF19F20FE4D5C /* CueDrill-drill_c053-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c053-en.json"; sourceTree = "<group>"; };
+		180BD150EF9A8107D141173B /* CueDrill-drill_c081-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c081-en.json"; sourceTree = "<group>"; };
+		18ED197D9DD7969B3C5565B5 /* CueDrill-drill_c077-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c077-zh-Hant.json"; sourceTree = "<group>"; };
+		19586A240C763E9D3752AAD2 /* CueDrill-drill_c031-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c031-zh-Hant.json"; sourceTree = "<group>"; };
+		1BA5B0284A5A126FA9CF6F9F /* CueDrill-drill_c046-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c046-zh-Hant.json"; sourceTree = "<group>"; };
+		1C3C84295AEEC7CB3D559E14 /* CueDrill-drill_c064-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c064-zh-Hant.json"; sourceTree = "<group>"; };
+		1D7CEDDE84EA7F119022A5B6 /* CueDrill-drill_c052-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c052-en.json"; sourceTree = "<group>"; };
+		1E3FD2B6487626F5C944239F /* CueDrill-drill_c085-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c085-en.json"; sourceTree = "<group>"; };
+		1EC66B0F6856C434AD7D8E8E /* CueDrill-drill_c083-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c083-zh-Hant.json"; sourceTree = "<group>"; };
+		205670984739AA4403F2EC27 /* CueDrill-drill_c029-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c029-zh-Hant.json"; sourceTree = "<group>"; };
+		20936F312EDBF32BB3AF01B7 /* CueDrill-drill_c082-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c082-zh-Hant.json"; sourceTree = "<group>"; };
+		22358DFE86915EA0B0B34055 /* CueDrill-drill_c057-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c057-zh-Hant.json"; sourceTree = "<group>"; };
+		22509EEABF3A4E6FB5BE17EB /* CueDrill-drill_c012-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c012-en.json"; sourceTree = "<group>"; };
+		226F323271DD74F8EAF51BCB /* CueDrill-drill_c004-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c004-zh-Hant.json"; sourceTree = "<group>"; };
+		22AC058F0C242A8F7CCEBCE4 /* CueDrill-drill_c075-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c075-en.json"; sourceTree = "<group>"; };
+		232CF201CA8FDAAE23A7FAB5 /* CueDrill-drill_c055-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c055-zh-Hant.json"; sourceTree = "<group>"; };
+		2334A8A88581EA9F95E3EC83 /* CueDrill-drill_c073-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c073-zh-Hant.json"; sourceTree = "<group>"; };
+		23A9FD7F1FE239C58D7E6573 /* CueDrill-drill_c050-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c050-en.json"; sourceTree = "<group>"; };
+		241FB8C3ED9DC7744AA84621 /* CueDrill-drill_c084-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c084-zh-Hant.json"; sourceTree = "<group>"; };
+		24B00560ED91FF2ACEC122D0 /* CueDrill-drill_c065-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c065-zh-Hant.json"; sourceTree = "<group>"; };
+		27A16B3B455CD88CE48F30B6 /* CuePlan-plan_accuracy-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CuePlan-plan_accuracy-zh-Hant.json"; sourceTree = "<group>"; };
+		298A292EB3F8A95E0C731335 /* CueContentIndex.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = CueContentIndex.json; sourceTree = "<group>"; };
+		3A068D57A1A545E395153FB0 /* CueRecordText.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = CueRecordText.json; sourceTree = "<group>"; };
+		2A7A360CE76C0BFFE5E3ED87 /* CuePlan-plan_separation-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CuePlan-plan_separation-en.json"; sourceTree = "<group>"; };
+		2B8DEF1401B1A339F26B9C49 /* CueDrill-drill_c065-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c065-en.json"; sourceTree = "<group>"; };
+		2CC802E168204A3742A823B5 /* CueDrill-drill_c015-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c015-zh-Hant.json"; sourceTree = "<group>"; };
+		346B1CD2B1DDEF643B39B9A5 /* CueDrill-drill_c044-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c044-zh-Hant.json"; sourceTree = "<group>"; };
+		356F2ABACA5386B8F2710877 /* CueDrill-drill_c036-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c036-en.json"; sourceTree = "<group>"; };
+		35BDEEA4332470CD57FC9681 /* CueDrill-drill_c023-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c023-en.json"; sourceTree = "<group>"; };
+		361C32CD56F7F80753F6E7FD /* CueDrill-drill_c039-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c039-zh-Hant.json"; sourceTree = "<group>"; };
+		36D0A1BFE38BBD0C90E25B8B /* CueDrill-drill_c030-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c030-zh-Hant.json"; sourceTree = "<group>"; };
+		39740541BCE93BB043DE1EAE /* CueDrill-drill_c074-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c074-en.json"; sourceTree = "<group>"; };
+		3AF702C7BEEAD3C19BD0110D /* CueDrill-drill_c049-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c049-zh-Hant.json"; sourceTree = "<group>"; };
+		3B9680CE1A6E65FF3F06A956 /* CueDrill-drill_c024-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c024-en.json"; sourceTree = "<group>"; };
+		3D58C6D26A3141938959EDE3 /* CueDrill-drill_c032-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c032-en.json"; sourceTree = "<group>"; };
+		3D82093EF172C173D7F15296 /* CueDrill-drill_c069-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c069-zh-Hant.json"; sourceTree = "<group>"; };
+		3DC769D7484CA57245D16AAE /* CuePlan-plan_advanced-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CuePlan-plan_advanced-en.json"; sourceTree = "<group>"; };
+		3EC72DA46FECDD4BC76D55F2 /* CueDrill-drill_c016-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c016-en.json"; sourceTree = "<group>"; };
+		3EEBDC72CAFB73453F6E4BBF /* CueDrill-drill_c080-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c080-zh-Hant.json"; sourceTree = "<group>"; };
+		426FC28A26861B4DCFF1A729 /* CueDrill-drill_c025-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c025-en.json"; sourceTree = "<group>"; };
+		4309529E0B7B690DFCC080FA /* CueDrill-drill_c032-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c032-zh-Hant.json"; sourceTree = "<group>"; };
+		44AC50CAD1E628387DBEEC62 /* CueDrill-drill_c027-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c027-en.json"; sourceTree = "<group>"; };
+		46A10D13263F42728A0086DE /* CuePlan-plan_cueball-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CuePlan-plan_cueball-en.json"; sourceTree = "<group>"; };
+		48CBAE93AF3265E755A86004 /* CueDrill-drill_c027-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c027-zh-Hant.json"; sourceTree = "<group>"; };
+		4D9BF4FFF78B75978DB0A96A /* CueDrill-drill_c072-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c072-en.json"; sourceTree = "<group>"; };
+		4EFFEFC4C4E8B1C441F651EB /* CuePlan-plan_intermediate-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CuePlan-plan_intermediate-en.json"; sourceTree = "<group>"; };
+		5004D3D6448D6B26484844B1 /* CueDrill-drill_c079-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c079-zh-Hant.json"; sourceTree = "<group>"; };
+		54C83D195273A47FAFA7D44A /* CueDrill-drill_c069-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c069-en.json"; sourceTree = "<group>"; };
+		57701B6C1CEC278FEC63E8AD /* CueDrill-drill_c017-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c017-en.json"; sourceTree = "<group>"; };
+		57822D2FC979170A30E3DB1F /* CueDrill-drill_c035-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c035-zh-Hant.json"; sourceTree = "<group>"; };
+		59C01D8F46140B336A002DFC /* CueDrill-drill_c021-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c021-zh-Hant.json"; sourceTree = "<group>"; };
+		5A4373FFFFA1C5021C1D1C3C /* CueDrill-drill_c064-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c064-en.json"; sourceTree = "<group>"; };
+		5BD0330ECBBD4F785BBDFF71 /* CueDrill-drill_c071-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c071-en.json"; sourceTree = "<group>"; };
+		60AA25152A05A7D67C649904 /* CueDrill-drill_c072-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c072-zh-Hant.json"; sourceTree = "<group>"; };
+		62FEDEC7CF693FB5D356B934 /* CueDrill-drill_c037-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c037-zh-Hant.json"; sourceTree = "<group>"; };
+		638FCCE50F7213EA2E20EC2E /* CueDrill-drill_c034-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c034-en.json"; sourceTree = "<group>"; };
+		643626CCBB605498B4B4F972 /* CueDrill-drill_c049-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c049-en.json"; sourceTree = "<group>"; };
+		64C944C25F1979D83572D7B0 /* CueDrill-drill_c020-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c020-en.json"; sourceTree = "<group>"; };
+		65334F92231DF47875B657C3 /* CueDrill-drill_c017-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c017-zh-Hant.json"; sourceTree = "<group>"; };
+		66DF74C57729182EB5C5DC24 /* CueDrill-drill_c020-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c020-zh-Hant.json"; sourceTree = "<group>"; };
+		6AA3181CFF5F9B40E2D2B8F1 /* CueDrill-drill_c003-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c003-zh-Hant.json"; sourceTree = "<group>"; };
+		6AC6AF82785D96301BA1616A /* CueDrill-drill_c030-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c030-en.json"; sourceTree = "<group>"; };
+		6E8F9166BC5E4B1679B2D4AF /* CueDrill-drill_c042-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c042-zh-Hant.json"; sourceTree = "<group>"; };
+		728653DD13172AD7E24D8F28 /* CueDrill-drill_c012-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c012-zh-Hant.json"; sourceTree = "<group>"; };
+		74FE3003B4958C1C6DF36DEC /* CueDrill-drill_c070-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c070-zh-Hant.json"; sourceTree = "<group>"; };
+		7504567047F4F4007207371A /* CueDrill-drill_c018-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c018-en.json"; sourceTree = "<group>"; };
+		7557568456FE2A0C01C3DAE0 /* CueDrill-drill_c071-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c071-zh-Hant.json"; sourceTree = "<group>"; };
+		791D7EBE7D76FD5168468EC9 /* CueDrill-drill_c033-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c033-en.json"; sourceTree = "<group>"; };
+		7A313EE15BB413FFE5033F75 /* CueDrill-drill_c028-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c028-zh-Hant.json"; sourceTree = "<group>"; };
+		7C23F8AE3A7C3C68006FBF29 /* CuePlan-plan_accuracy3-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CuePlan-plan_accuracy3-en.json"; sourceTree = "<group>"; };
+		7EF3F4CE6F2A0A1CC1A60439 /* CueDrill-drill_c045-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c045-en.json"; sourceTree = "<group>"; };
+		83B62C46541F25B4DFA78F95 /* CueDrill-drill_c044-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c044-en.json"; sourceTree = "<group>"; };
+		83E86452B5BA1CC92B7A4514 /* CueDrill-drill_c048-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c048-en.json"; sourceTree = "<group>"; };
+		8757E866A59927847E400E51 /* CueDrill-drill_c038-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c038-zh-Hant.json"; sourceTree = "<group>"; };
+		8861ACC1FACCEB51C14E025A /* CueDrill-drill_c005-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c005-zh-Hant.json"; sourceTree = "<group>"; };
+		88F575C604D11E6B4C186B1B /* CueDrill-drill_c047-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c047-en.json"; sourceTree = "<group>"; };
+		8ADB86A26926CDC54A4E9986 /* CueDrill-drill_c060-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c060-zh-Hant.json"; sourceTree = "<group>"; };
+		8B9D3ECE72D0BE056593BA11 /* CueDrill-drill_c053-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c053-zh-Hant.json"; sourceTree = "<group>"; };
+		8BAC875FB7E16267430F69D1 /* CueDrill-drill_c051-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c051-en.json"; sourceTree = "<group>"; };
+		8BC454D60E155CD53B3A3475 /* CueDrill-drill_c045-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c045-zh-Hant.json"; sourceTree = "<group>"; };
+		8CD3F9F07257A7793BBB0E6C /* CueDrill-drill_c034-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c034-zh-Hant.json"; sourceTree = "<group>"; };
+		8D22CB497130DE1CEC00F867 /* CueDrill-drill_c083-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c083-en.json"; sourceTree = "<group>"; };
+		90207C51FBAD63F047B80008 /* CueDrill-drill_c082-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c082-en.json"; sourceTree = "<group>"; };
+		93C1D96C202DD6D91FE619F4 /* CueDrill-drill_c031-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c031-en.json"; sourceTree = "<group>"; };
+		95D952061E5B460F45A7F71F /* CueDrill-drill_c074-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c074-zh-Hant.json"; sourceTree = "<group>"; };
+		96A9F1B6E79965836396B602 /* CueDrill-drill_c022-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c022-zh-Hant.json"; sourceTree = "<group>"; };
+		96EFBFD52FE96CA823527668 /* CueDrill-drill_c033-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c033-zh-Hant.json"; sourceTree = "<group>"; };
+		97DA195264D40675078CD968 /* CueDrill-drill_c046-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c046-en.json"; sourceTree = "<group>"; };
+		98CA7384398CF7B452CD4F40 /* CueDrill-drill_c022-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c022-en.json"; sourceTree = "<group>"; };
+		98E55F345EB10404EC0ACE35 /* CueDrill-drill_c014-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c014-zh-Hant.json"; sourceTree = "<group>"; };
+		9B7A0839A6446B2C1B5ACEA3 /* CueDrill-drill_c081-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c081-zh-Hant.json"; sourceTree = "<group>"; };
+		9B8B5FBE0B850123A8597730 /* CueDrill-drill_c063-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c063-zh-Hant.json"; sourceTree = "<group>"; };
+		9D7446330E4A29B0D8473D91 /* CueDrill-drill_c085-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c085-zh-Hant.json"; sourceTree = "<group>"; };
+		9ECD3B5B81D10BDB06842E16 /* CueDrill-drill_c011-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c011-en.json"; sourceTree = "<group>"; };
+		9FCBD5C612B539CE91BA16D6 /* CuePlan-plan_positioning2-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CuePlan-plan_positioning2-en.json"; sourceTree = "<group>"; };
+		A01DB663D66F6069C576ACD0 /* CueDrill-drill_c051-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c051-zh-Hant.json"; sourceTree = "<group>"; };
+		A1C54CA92191545A825CC4A2 /* CueDrill-drill_c037-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c037-en.json"; sourceTree = "<group>"; };
+		A2D40DCB5DDD7F2062B2B312 /* CueDrill-drill_c054-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c054-zh-Hant.json"; sourceTree = "<group>"; };
+		A6B761F2F49A9BB99A670B11 /* CueDrill-drill_c058-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c058-en.json"; sourceTree = "<group>"; };
+		A76AFDAE168DB6ADE7AB2A47 /* CueDrill-drill_c060-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c060-en.json"; sourceTree = "<group>"; };
+		ACFA5D8289E0A9A37A397D20 /* CuePlan-plan_advanced-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CuePlan-plan_advanced-zh-Hant.json"; sourceTree = "<group>"; };
+		AF7815E23553DF590581991E /* CueDrill-drill_c005-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c005-en.json"; sourceTree = "<group>"; };
+		B03F56FD4A15D18CB99E6B39 /* CuePlan-plan_positioning-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CuePlan-plan_positioning-zh-Hant.json"; sourceTree = "<group>"; };
+		B20CB1324492FC05366F8338 /* CueDrill-drill_c056-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c056-zh-Hant.json"; sourceTree = "<group>"; };
+		B33850D7B76CCDA965CAF02F /* CuePlan-plan_force-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CuePlan-plan_force-zh-Hant.json"; sourceTree = "<group>"; };
+		B40C345B318A7EDA726A07A7 /* CueDrill-drill_c028-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c028-en.json"; sourceTree = "<group>"; };
+		B6AEBE2F9CE3FA67C68E5895 /* CuePlan-plan_force-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CuePlan-plan_force-en.json"; sourceTree = "<group>"; };
+		B85D0651CBFEE394CA718AF9 /* CueDrill-drill_c063-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c063-en.json"; sourceTree = "<group>"; };
+		BE8AF07EC4A2917E52A3736A /* CueDrill-drill_c013-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c013-zh-Hant.json"; sourceTree = "<group>"; };
+		BFEDF6470097C45FCF8BCDC5 /* CueDrill-drill_c026-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c026-en.json"; sourceTree = "<group>"; };
+		C0BE87F8FCB36A421F5296B8 /* CueDrill-drill_c025-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c025-zh-Hant.json"; sourceTree = "<group>"; };
+		C1B1139502504BB3845D30D5 /* CueDrill-drill_c009-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c009-en.json"; sourceTree = "<group>"; };
+		C99022E2A596534924F28E03 /* CueDrill-drill_c011-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c011-zh-Hant.json"; sourceTree = "<group>"; };
+		CA07CC27B5D31495FF8EF62C /* CueDrill-drill_c014-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c014-en.json"; sourceTree = "<group>"; };
+		CC3FB8865133CC763E11F56F /* CueDrill-drill_c058-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c058-zh-Hant.json"; sourceTree = "<group>"; };
+		CD60B72F57815A69448251D0 /* CueDrill-drill_c036-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c036-zh-Hant.json"; sourceTree = "<group>"; };
+		CE20F980396E70ADF92C49A5 /* CueDrill-drill_c004-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c004-en.json"; sourceTree = "<group>"; };
+		CE9F231BBE1E6FCA7F3A8A13 /* CueDrill-drill_c084-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c084-en.json"; sourceTree = "<group>"; };
+		CF385464E9567DE167B898C8 /* CueDrill-drill_c038-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c038-en.json"; sourceTree = "<group>"; };
+		CFBEA3098C09EF8AC29DD98F /* CuePlan-plan_accuracy-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CuePlan-plan_accuracy-en.json"; sourceTree = "<group>"; };
+		CFFCA2DE176336EE5EE52BBA /* CueDrill-drill_c041-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c041-zh-Hant.json"; sourceTree = "<group>"; };
+		D5EA147FB6DA7B536B7514BC /* CueDrill-drill_c041-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c041-en.json"; sourceTree = "<group>"; };
+		D707FE7EFF63AB2C8CC06694 /* CueDrill-drill_c003-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c003-en.json"; sourceTree = "<group>"; };
+		D73947A888EB773377EFB754 /* CueDrill-drill_c073-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c073-en.json"; sourceTree = "<group>"; };
+		D83FCCDD4810761028A5B62D /* CuePlan-plan_positioning2-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CuePlan-plan_positioning2-zh-Hant.json"; sourceTree = "<group>"; };
+		D889EB886DE74B3BF7B06477 /* CueDrill-drill_c068-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c068-zh-Hant.json"; sourceTree = "<group>"; };
+		DB07AA6217FD05DF9A1CABEB /* CuePlan-plan_english-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CuePlan-plan_english-en.json"; sourceTree = "<group>"; };
+		DB2EE58347322B8EE5FAC027 /* CueDrill-drill_c023-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c023-zh-Hant.json"; sourceTree = "<group>"; };
+		E08CABF7DB3689B6AB0D0A80 /* CueDrill-drill_c035-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c035-en.json"; sourceTree = "<group>"; };
+		E21F3FAD49872647FCFE033D /* CueDrill-drill_c029-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c029-en.json"; sourceTree = "<group>"; };
+		E32D0B90C7D1AA2DECF0947A /* CuePlan-plan_english-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CuePlan-plan_english-zh-Hant.json"; sourceTree = "<group>"; };
+		E4F38C7C49B30A31B44A6A64 /* CuePlan-plan_positioning-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CuePlan-plan_positioning-en.json"; sourceTree = "<group>"; };
+		E5963FDA73A240CB132B142C /* CuePlan-plan_intermediate-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CuePlan-plan_intermediate-zh-Hant.json"; sourceTree = "<group>"; };
+		E68A30270FE4D1C91613EFF9 /* CueDrill-drill_c056-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c056-en.json"; sourceTree = "<group>"; };
+		E962F810F6745DF6C2C1EAB5 /* CueDrill-drill_c078-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c078-en.json"; sourceTree = "<group>"; };
+		E99A5578D81A67C35CAEFF9A /* CueDrill-drill_c015-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c015-en.json"; sourceTree = "<group>"; };
+		EA7824EACF1F610D588C4EC6 /* CueDrill-drill_c040-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c040-en.json"; sourceTree = "<group>"; };
+		EE2A1B5D82E433E03628AEA4 /* CueDrill-drill_c048-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c048-zh-Hant.json"; sourceTree = "<group>"; };
+		EFA18CDC8CE8EE23AE7DB362 /* CueDrill-drill_c016-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c016-zh-Hant.json"; sourceTree = "<group>"; };
+		F0A505689643855FB9DBE9A0 /* CueDrill-drill_c068-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c068-en.json"; sourceTree = "<group>"; };
+		F2617CD96921579AC2C4A88C /* CueDrill-drill_c039-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c039-en.json"; sourceTree = "<group>"; };
+		F83CD802BAA158116F83F59F /* CueDrill-drill_c047-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c047-zh-Hant.json"; sourceTree = "<group>"; };
+		F8448029F08B16422F446E7F /* CueDrill-drill_c052-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c052-zh-Hant.json"; sourceTree = "<group>"; };
+		F8793A21A8A0B6F2614C93B7 /* CueDrill-drill_c055-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c055-en.json"; sourceTree = "<group>"; };
+		F87E66E3BB29863D26C4A5D2 /* CuePlan-plan_cueball-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CuePlan-plan_cueball-zh-Hant.json"; sourceTree = "<group>"; };
+		F96DDF4965CD529B66F38BA4 /* CueDrill-drill_c070-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c070-en.json"; sourceTree = "<group>"; };
+		F982788F8EC3A3396303FFEF /* CueDrill-drill_c077-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c077-en.json"; sourceTree = "<group>"; };
+		FDF064823A92F6023A8AE1E9 /* CuePlan-plan_fullskill-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CuePlan-plan_fullskill-en.json"; sourceTree = "<group>"; };
+		FE1A35E651005C1B4605E7D1 /* CueDrill-drill_c040-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c040-zh-Hant.json"; sourceTree = "<group>"; };
+		FEADB6D9C21D8BF87DCE96D9 /* CueDrill-drill_c042-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c042-en.json"; sourceTree = "<group>"; };
 		0049BC005E3B9C0F1A66A579 /* CueDrill-drill_c001-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c001-en.json"; sourceTree = "<group>"; };
 		008E643EE2C55CD19DC71E03 /* PositionPlaySolverTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PositionPlaySolverTests.swift; sourceTree = "<group>"; };
 		0097CE98159AC4D14FC5C9E0 /* AimingCameraConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AimingCameraConfig.swift; sourceTree = "<group>"; };
@@ -1350,6 +1707,9 @@
 		2904F764E43DDB49278BE108 /* BTDrillPreviewPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BTDrillPreviewPlayer.swift; sourceTree = "<group>"; };
 		29AD813C4068F0E96D072778 /* TrainingBankCartesianTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingBankCartesianTests.swift; sourceTree = "<group>"; };
 		29C33D780A315E06FEEC7C14 /* Room_eastern_perimeter.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = Room_eastern_perimeter.usdz; sourceTree = "<group>"; };
+		B7150FAF9030273FAB6B6036 /* Room_walnut_shell.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = Room_walnut_shell.usdz; sourceTree = "<group>"; };
+		5D6E2442F0242EAAC8BA010B /* Room_tournament_shell.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = Room_tournament_shell.usdz; sourceTree = "<group>"; };
+		42C674C380EF42267857826D /* Room_eastern_shell.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = Room_eastern_shell.usdz; sourceTree = "<group>"; };
 		2A1A345F3F151A931F1C0627 /* BankQuestionPreparer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BankQuestionPreparer.swift; sourceTree = "<group>"; };
 		2AA6A2C9ADFE55E64345B205 /* DailyClearanceRulesEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyClearanceRulesEngine.swift; sourceTree = "<group>"; };
 		2AD0889CACE63CDE01BE7B9A /* V49W4CopyContentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = V49W4CopyContentTests.swift; sourceTree = "<group>"; };
@@ -1357,6 +1717,7 @@
 		2B3B2365B501DE95D6932A83 /* V49W16CopyContentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = V49W16CopyContentTests.swift; sourceTree = "<group>"; };
 		2B8182396D40EDBCE5BA111B /* PlanThreeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanThreeView.swift; sourceTree = "<group>"; };
 		2B9AFEEBB964BA58E9953453 /* CustomFormationPracticeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomFormationPracticeView.swift; sourceTree = "<group>"; };
+		2BB8364F41E1247DEDD352EF /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		2C2411F7BEC44DB6656B5DA5 /* TheoryT02View.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TheoryT02View.swift; sourceTree = "<group>"; };
 		2C4FDC895729BD7F49786371 /* PositionPracticeRecoveryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PositionPracticeRecoveryTests.swift; sourceTree = "<group>"; };
 		2CA63F13C74815862164C85E /* Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Debug.xcconfig; sourceTree = "<group>"; };
@@ -1553,7 +1914,10 @@
 		5377CBBB21807F07797B72DF /* CushionEnglishAtlasViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CushionEnglishAtlasViewModel.swift; sourceTree = "<group>"; };
 		53941674022A1751EDC7F924 /* SpatialQuizSessionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpatialQuizSessionTests.swift; sourceTree = "<group>"; };
 		53B3869666FAC9F82CA123A8 /* TrainingStatisticsProjection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingStatisticsProjection.swift; sourceTree = "<group>"; };
+		F203649AC7104338925DE51BDE759595 /* StatisticsInsights.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatisticsInsights.swift; sourceTree = "<group>"; };
 		53C33BBB0764CA0FE07094E9 /* DefensePracticeUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefensePracticeUITests.swift; sourceTree = "<group>"; };
+		0369C0827175C95A86AE60DA /* ProOffer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProOffer.swift; sourceTree = "<group>"; };
+		B2142A8EC93E46F93749D368 /* BrandPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrandPresentation.swift; sourceTree = "<group>"; };
 		53FB5C4336FEDB7DFF8D054C /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		543A8BC99308EA388199B2F2 /* TrainingQuotaLedgerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingQuotaLedgerTests.swift; sourceTree = "<group>"; };
 		546F04C7C637E186AF9161A1 /* DiamondSystemCalculator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiamondSystemCalculator.swift; sourceTree = "<group>"; };
@@ -1659,6 +2023,7 @@
 		6CB2DB92FB5E4AB4A43EFCF5 /* V30W3TheoryPageUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = V30W3TheoryPageUITests.swift; sourceTree = "<group>"; };
 		6CB8D070F4369D2D48137487 /* TableStyleSelectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TableStyleSelectionView.swift; sourceTree = "<group>"; };
 		6D112CA178277C5411BBE38E /* PhotoPermissionInfoPlistTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoPermissionInfoPlistTests.swift; sourceTree = "<group>"; };
+		6D5FE3BE6C984D8AABF39C22 /* CueDrill-drill_c076-zh-Hant.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c076-zh-Hant.json"; sourceTree = "<group>"; };
 		6D909923C6CFEDB1634D116A /* TheoryT05View.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TheoryT05View.swift; sourceTree = "<group>"; };
 		6DA96AA5CDDEC5DAF4D0483F /* SceneAimingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneAimingView.swift; sourceTree = "<group>"; };
 		6DAE929017F8A31DC37843E8 /* SubscriptionStatusView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubscriptionStatusView.swift; sourceTree = "<group>"; };
@@ -1784,6 +2149,7 @@
 		8A72DBCCA2FCBB929869547E /* V49W10CopyContentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = V49W10CopyContentTests.swift; sourceTree = "<group>"; };
 		8AA6D24750281A9D46C58804 /* SyncRestoreService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncRestoreService.swift; sourceTree = "<group>"; };
 		8ACEA1A118D1CCF15A4969BC /* TheoryCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TheoryCatalog.swift; sourceTree = "<group>"; };
+		8AD1955D14EEF98723E1A2A8 /* CueDrill-drill_c076-en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "CueDrill-drill_c076-en.json"; sourceTree = "<group>"; };
 		8B0E3EEAC3AE6ABB38C743DA /* TrainingReadContractTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingReadContractTests.swift; sourceTree = "<group>"; };
 		8B3D75ABF3D83C19C655CA94 /* TrainingHelpView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingHelpView.swift; sourceTree = "<group>"; };
 		8BBF7395187EE1CB250BBEE7 /* UserNoticeUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserNoticeUITests.swift; sourceTree = "<group>"; };
@@ -1847,6 +2213,7 @@
 		96E1DE09AFA1DE1743EECF35 /* AdaptiveShotControlsUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdaptiveShotControlsUITests.swift; sourceTree = "<group>"; };
 		970DC8FF12BC5C1E9A84BA73 /* Theory */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Theory; path = CuePhys/Resources/Theory; sourceTree = SOURCE_ROOT; };
 		974D1AF0B03AC7F3D841624B /* DefensePipeTable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefensePipeTable.swift; sourceTree = "<group>"; };
+		CDBF205E110383FC5404D37B /* BrandFilms */ = {isa = PBXFileReference; lastKnownFileType = folder; name = BrandFilms; path = CuePhys/Resources/BrandFilms; sourceTree = SOURCE_ROOT; };
 		98073A46627312940E734913 /* DrillBoards */ = {isa = PBXFileReference; lastKnownFileType = folder; name = DrillBoards; path = CuePhys/Resources/DrillBoards; sourceTree = SOURCE_ROOT; };
 		986188721A7E04E6DCA80254 /* SpatialShotRendering.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpatialShotRendering.swift; sourceTree = "<group>"; };
 		9892C31197EE7E584E15717F /* BankShotViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BankShotViewModel.swift; sourceTree = "<group>"; };
@@ -1858,6 +2225,8 @@
 		99933D17B3AE66C794030979 /* X1_CameraAndAngleArcTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = X1_CameraAndAngleArcTests.swift; sourceTree = "<group>"; };
 		9998DBC6D00F94BB1B3983CA /* CameraSurfaceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraSurfaceTests.swift; sourceTree = "<group>"; };
 		9A39AD64335E10DD94A9055F /* StatisticsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatisticsView.swift; sourceTree = "<group>"; };
+		28BC57C74DF149AB9F2E275014059439 /* StatisticsDetails.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatisticsDetails.swift; sourceTree = "<group>"; };
+		FF3799A3D27642A7AAA6F8C65750B8B8 /* StatisticsDashboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatisticsDashboard.swift; sourceTree = "<group>"; };
 		9A3C7D3661BA4AED11171EE7 /* W8_TrajectoryScreenshotUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = W8_TrajectoryScreenshotUITests.swift; sourceTree = "<group>"; };
 		9A9D997B7BE369D54003322D /* V29W2bTrainingDataEditUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = V29W2bTrainingDataEditUITests.swift; sourceTree = "<group>"; };
 		9AAB59488069DB3D4320BACF /* DailyAdaptivePanelUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyAdaptivePanelUITests.swift; sourceTree = "<group>"; };
@@ -2111,6 +2480,7 @@
 		D0FA9680FECCBCB1E8F3093C /* AimProximityMathTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AimProximityMathTests.swift; sourceTree = "<group>"; };
 		D10A9DB8342D47CC085197A9 /* SpatialQuizBankTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpatialQuizBankTests.swift; sourceTree = "<group>"; };
 		D22B176E909227DE5F379DA5 /* CuePlanText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CuePlanText.swift; sourceTree = "<group>"; };
+		02312637535C463380CCAD00 /* CueRecordText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CueRecordText.swift; sourceTree = "<group>"; };
 		D25CFE3568DA4CBDE5179C42 /* AimLineGeometry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AimLineGeometry.swift; sourceTree = "<group>"; };
 		D28DF31A170856635BF36929 /* BankKickSolverOptimizationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BankKickSolverOptimizationTests.swift; sourceTree = "<group>"; };
 		D29DBD8B93D9A65638349B4E /* TheoryIndexNavigation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TheoryIndexNavigation.swift; sourceTree = "<group>"; };
@@ -2286,6 +2656,18 @@
 		FF97DB5D87CCE99AB1BF2359 /* V49W2CopyEvidenceUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = V49W2CopyEvidenceUITests.swift; sourceTree = "<group>"; };
 		FFAF6991AF9735432731FC17 /* AimingCorrectionViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AimingCorrectionViewModel.swift; sourceTree = "<group>"; };
 		FFC9FC2EBE37EF9666120C72 /* eastern_floor.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = eastern_floor.png; sourceTree = "<group>"; };
+		22DB3E5AF9A8FC84A40F5FC7 /* walnut_on_perimeter.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = walnut_on_perimeter.png; sourceTree = "<group>"; };
+		138B445DB1864C99083B7D62 /* walnut_on_floor.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = walnut_on_floor.png; sourceTree = "<group>"; };
+		4FA4B16C9DDC501A97A89F77 /* walnut_off_perimeter.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = walnut_off_perimeter.png; sourceTree = "<group>"; };
+		E80FB068DA5028FB0D92AA1F /* walnut_off_floor.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = walnut_off_floor.png; sourceTree = "<group>"; };
+		45FEC2ED8824CAEA948BE190 /* tournament_on_perimeter.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = tournament_on_perimeter.png; sourceTree = "<group>"; };
+		F63F44B9F52BE7D6FA8D8BDB /* tournament_on_floor.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = tournament_on_floor.png; sourceTree = "<group>"; };
+		B6AB725430E805D4727F9CCA /* tournament_off_perimeter.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = tournament_off_perimeter.png; sourceTree = "<group>"; };
+		9AD20CD83283CE4864F2A556 /* tournament_off_floor.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = tournament_off_floor.png; sourceTree = "<group>"; };
+		B432A8AC5ADCB118E117959D /* eastern_on_perimeter.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = eastern_on_perimeter.png; sourceTree = "<group>"; };
+		92E590A27B8DA33D6061BB42 /* eastern_on_floor.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = eastern_on_floor.png; sourceTree = "<group>"; };
+		F03634698BD7707ED8824FA9 /* eastern_off_perimeter.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = eastern_off_perimeter.png; sourceTree = "<group>"; };
+		C281661AB4AD8C15493E3B4B /* eastern_off_floor.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = eastern_off_floor.png; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -2368,6 +2750,8 @@
 				D35D5F8D70BECAB86E648704 /* HistoryCognitiveDetailView.swift */,
 				A6B48AA152E5D6FC4813FD82 /* HistorySummaryRow.swift */,
 				9A39AD64335E10DD94A9055F /* StatisticsView.swift */,
+				28BC57C74DF149AB9F2E275014059439 /* StatisticsDetails.swift */,
+				FF3799A3D27642A7AAA6F8C65750B8B8 /* StatisticsDashboard.swift */,
 				468BC685FFE1FF01B25AB118 /* TrainingDataEditorView.swift */,
 				41639C0E03D7E3CE404C83C9 /* TrainingDetailView.swift */,
 				73E7EEDC55BAE2B387941697 /* TrainingReadPreview.swift */,
@@ -2547,6 +2931,7 @@
 				FE686F2999CA0E39442A9065 /* ControlLayoutStore.swift */,
 				118D20BC93DE0CAFF47319A7 /* CueDrillText.swift */,
 				D22B176E909227DE5F379DA5 /* CuePlanText.swift */,
+				02312637535C463380CCAD00 /* CueRecordText.swift */,
 				2087590172FBF749BD297A21 /* CueStyle.swift */,
 				585C03D0AFD973A13B52409A /* CustomFormationStore.swift */,
 				0903264EE124870013791EB8 /* CustomFormationSyncService.swift */,
@@ -2591,6 +2976,7 @@
 				48797D4EB3BB27DA4B3923F2 /* TrainingReminderScheduler.swift */,
 				DE86BB1E30F38A0460DA8A86 /* TrainingSimulationReadInput.swift */,
 				53B3869666FAC9F82CA123A8 /* TrainingStatisticsProjection.swift */,
+				F203649AC7104338925DE51BDE759595 /* StatisticsInsights.swift */,
 				CFD70800A2166E3C23B6DFBC /* TrainingSummaryBuilder.swift */,
 				DB395F91E6F642A12962F08A /* TrainingTodayRead.swift */,
 				CA01BA8BE21498AA1B8E6F93 /* TrainingUtilityStore.swift */,
@@ -2620,6 +3006,7 @@
 				F47C57CBA4D70AD773CEE0C9 /* CueStyles */,
 				8E9DF1791F8707763577D1DC /* defense-free-bank.json.gz */,
 				F6261F9F30DF1308E93D25CB /* defense-trajectories.bank */,
+				CDBF205E110383FC5404D37B /* BrandFilms */,
 				98073A46627312940E734913 /* DrillBoards */,
 				458BDBBE987E925274834FC4 /* Drills */,
 				4BFE3B632EE6AA0AADD7F23C /* DrillThumbnails */,
@@ -2769,10 +3156,25 @@
 				95AFE7BDCEFAC37F25A61C4F /* Carpet_tournament.png */,
 				52A75415E7DC7D505416F181 /* Carpet_walnut.png */,
 				FFC9FC2EBE37EF9666120C72 /* eastern_floor.png */,
+				22DB3E5AF9A8FC84A40F5FC7 /* walnut_on_perimeter.png */,
+				138B445DB1864C99083B7D62 /* walnut_on_floor.png */,
+				4FA4B16C9DDC501A97A89F77 /* walnut_off_perimeter.png */,
+				E80FB068DA5028FB0D92AA1F /* walnut_off_floor.png */,
+				45FEC2ED8824CAEA948BE190 /* tournament_on_perimeter.png */,
+				F63F44B9F52BE7D6FA8D8BDB /* tournament_on_floor.png */,
+				B6AB725430E805D4727F9CCA /* tournament_off_perimeter.png */,
+				9AD20CD83283CE4864F2A556 /* tournament_off_floor.png */,
+				B432A8AC5ADCB118E117959D /* eastern_on_perimeter.png */,
+				92E590A27B8DA33D6061BB42 /* eastern_on_floor.png */,
+				F03634698BD7707ED8824FA9 /* eastern_off_perimeter.png */,
+				C281661AB4AD8C15493E3B4B /* eastern_off_floor.png */,
 				96C16959C5E279BC12504B6A /* eastern_perimeter.png */,
 				0E1F0273AFC3D9DDC7B3ECA7 /* README.md */,
 				98DB9EE019608F881710C14A /* Room_eastern_floor.usdz */,
 				29C33D780A315E06FEEC7C14 /* Room_eastern_perimeter.usdz */,
+				B7150FAF9030273FAB6B6036 /* Room_walnut_shell.usdz */,
+				5D6E2442F0242EAAC8BA010B /* Room_tournament_shell.usdz */,
+				42C674C380EF42267857826D /* Room_eastern_shell.usdz */,
 				9B39B27ED1E5F0D8216A34AD /* Room_tournament_floor.usdz */,
 				CC71730C0A94DAB358350690 /* Room_tournament_perimeter.usdz */,
 				C5A3A5DD484333B51E80DCE5 /* Room_walnut_floor.usdz */,
@@ -3190,13 +3592,182 @@
 		96A81C870E12AD811A78C09B /* LanguagePilot */ = {
 			isa = PBXGroup;
 			children = (
+				298A292EB3F8A95E0C731335 /* CueContentIndex.json */,
+				3A068D57A1A545E395153FB0 /* CueRecordText.json */,
+				D707FE7EFF63AB2C8CC06694 /* CueDrill-drill_c003-en.json */,
+				6AA3181CFF5F9B40E2D2B8F1 /* CueDrill-drill_c003-zh-Hant.json */,
+				CE20F980396E70ADF92C49A5 /* CueDrill-drill_c004-en.json */,
+				226F323271DD74F8EAF51BCB /* CueDrill-drill_c004-zh-Hant.json */,
+				AF7815E23553DF590581991E /* CueDrill-drill_c005-en.json */,
+				8861ACC1FACCEB51C14E025A /* CueDrill-drill_c005-zh-Hant.json */,
+				C1B1139502504BB3845D30D5 /* CueDrill-drill_c009-en.json */,
+				0596505C5DFB79BAFCCCD60A /* CueDrill-drill_c009-zh-Hant.json */,
+				9ECD3B5B81D10BDB06842E16 /* CueDrill-drill_c011-en.json */,
+				C99022E2A596534924F28E03 /* CueDrill-drill_c011-zh-Hant.json */,
+				22509EEABF3A4E6FB5BE17EB /* CueDrill-drill_c012-en.json */,
+				728653DD13172AD7E24D8F28 /* CueDrill-drill_c012-zh-Hant.json */,
+				076562C8B7F8BABB91B839D4 /* CueDrill-drill_c013-en.json */,
+				BE8AF07EC4A2917E52A3736A /* CueDrill-drill_c013-zh-Hant.json */,
+				CA07CC27B5D31495FF8EF62C /* CueDrill-drill_c014-en.json */,
+				98E55F345EB10404EC0ACE35 /* CueDrill-drill_c014-zh-Hant.json */,
+				E99A5578D81A67C35CAEFF9A /* CueDrill-drill_c015-en.json */,
+				2CC802E168204A3742A823B5 /* CueDrill-drill_c015-zh-Hant.json */,
+				3EC72DA46FECDD4BC76D55F2 /* CueDrill-drill_c016-en.json */,
+				EFA18CDC8CE8EE23AE7DB362 /* CueDrill-drill_c016-zh-Hant.json */,
+				57701B6C1CEC278FEC63E8AD /* CueDrill-drill_c017-en.json */,
+				65334F92231DF47875B657C3 /* CueDrill-drill_c017-zh-Hant.json */,
+				7504567047F4F4007207371A /* CueDrill-drill_c018-en.json */,
+				13DE2C47232E2A852C874A01 /* CueDrill-drill_c018-zh-Hant.json */,
+				64C944C25F1979D83572D7B0 /* CueDrill-drill_c020-en.json */,
+				66DF74C57729182EB5C5DC24 /* CueDrill-drill_c020-zh-Hant.json */,
+				00D1F3A51566D154A8BDC0C1 /* CueDrill-drill_c021-en.json */,
+				59C01D8F46140B336A002DFC /* CueDrill-drill_c021-zh-Hant.json */,
+				98CA7384398CF7B452CD4F40 /* CueDrill-drill_c022-en.json */,
+				96A9F1B6E79965836396B602 /* CueDrill-drill_c022-zh-Hant.json */,
+				35BDEEA4332470CD57FC9681 /* CueDrill-drill_c023-en.json */,
+				DB2EE58347322B8EE5FAC027 /* CueDrill-drill_c023-zh-Hant.json */,
+				3B9680CE1A6E65FF3F06A956 /* CueDrill-drill_c024-en.json */,
+				012F55337938F247A1C09002 /* CueDrill-drill_c024-zh-Hant.json */,
+				426FC28A26861B4DCFF1A729 /* CueDrill-drill_c025-en.json */,
+				C0BE87F8FCB36A421F5296B8 /* CueDrill-drill_c025-zh-Hant.json */,
+				BFEDF6470097C45FCF8BCDC5 /* CueDrill-drill_c026-en.json */,
+				06A1156B4A5058DD1716ACA8 /* CueDrill-drill_c026-zh-Hant.json */,
+				44AC50CAD1E628387DBEEC62 /* CueDrill-drill_c027-en.json */,
+				48CBAE93AF3265E755A86004 /* CueDrill-drill_c027-zh-Hant.json */,
+				B40C345B318A7EDA726A07A7 /* CueDrill-drill_c028-en.json */,
+				7A313EE15BB413FFE5033F75 /* CueDrill-drill_c028-zh-Hant.json */,
+				E21F3FAD49872647FCFE033D /* CueDrill-drill_c029-en.json */,
+				205670984739AA4403F2EC27 /* CueDrill-drill_c029-zh-Hant.json */,
+				6AC6AF82785D96301BA1616A /* CueDrill-drill_c030-en.json */,
+				36D0A1BFE38BBD0C90E25B8B /* CueDrill-drill_c030-zh-Hant.json */,
+				93C1D96C202DD6D91FE619F4 /* CueDrill-drill_c031-en.json */,
+				19586A240C763E9D3752AAD2 /* CueDrill-drill_c031-zh-Hant.json */,
+				3D58C6D26A3141938959EDE3 /* CueDrill-drill_c032-en.json */,
+				4309529E0B7B690DFCC080FA /* CueDrill-drill_c032-zh-Hant.json */,
+				791D7EBE7D76FD5168468EC9 /* CueDrill-drill_c033-en.json */,
+				96EFBFD52FE96CA823527668 /* CueDrill-drill_c033-zh-Hant.json */,
+				638FCCE50F7213EA2E20EC2E /* CueDrill-drill_c034-en.json */,
+				8CD3F9F07257A7793BBB0E6C /* CueDrill-drill_c034-zh-Hant.json */,
+				E08CABF7DB3689B6AB0D0A80 /* CueDrill-drill_c035-en.json */,
+				57822D2FC979170A30E3DB1F /* CueDrill-drill_c035-zh-Hant.json */,
+				356F2ABACA5386B8F2710877 /* CueDrill-drill_c036-en.json */,
+				CD60B72F57815A69448251D0 /* CueDrill-drill_c036-zh-Hant.json */,
+				A1C54CA92191545A825CC4A2 /* CueDrill-drill_c037-en.json */,
+				62FEDEC7CF693FB5D356B934 /* CueDrill-drill_c037-zh-Hant.json */,
+				CF385464E9567DE167B898C8 /* CueDrill-drill_c038-en.json */,
+				8757E866A59927847E400E51 /* CueDrill-drill_c038-zh-Hant.json */,
+				F2617CD96921579AC2C4A88C /* CueDrill-drill_c039-en.json */,
+				361C32CD56F7F80753F6E7FD /* CueDrill-drill_c039-zh-Hant.json */,
+				EA7824EACF1F610D588C4EC6 /* CueDrill-drill_c040-en.json */,
+				FE1A35E651005C1B4605E7D1 /* CueDrill-drill_c040-zh-Hant.json */,
+				D5EA147FB6DA7B536B7514BC /* CueDrill-drill_c041-en.json */,
+				CFFCA2DE176336EE5EE52BBA /* CueDrill-drill_c041-zh-Hant.json */,
+				FEADB6D9C21D8BF87DCE96D9 /* CueDrill-drill_c042-en.json */,
+				6E8F9166BC5E4B1679B2D4AF /* CueDrill-drill_c042-zh-Hant.json */,
+				83B62C46541F25B4DFA78F95 /* CueDrill-drill_c044-en.json */,
+				346B1CD2B1DDEF643B39B9A5 /* CueDrill-drill_c044-zh-Hant.json */,
+				7EF3F4CE6F2A0A1CC1A60439 /* CueDrill-drill_c045-en.json */,
+				8BC454D60E155CD53B3A3475 /* CueDrill-drill_c045-zh-Hant.json */,
+				97DA195264D40675078CD968 /* CueDrill-drill_c046-en.json */,
+				1BA5B0284A5A126FA9CF6F9F /* CueDrill-drill_c046-zh-Hant.json */,
+				88F575C604D11E6B4C186B1B /* CueDrill-drill_c047-en.json */,
+				F83CD802BAA158116F83F59F /* CueDrill-drill_c047-zh-Hant.json */,
+				83E86452B5BA1CC92B7A4514 /* CueDrill-drill_c048-en.json */,
+				EE2A1B5D82E433E03628AEA4 /* CueDrill-drill_c048-zh-Hant.json */,
+				643626CCBB605498B4B4F972 /* CueDrill-drill_c049-en.json */,
+				3AF702C7BEEAD3C19BD0110D /* CueDrill-drill_c049-zh-Hant.json */,
+				23A9FD7F1FE239C58D7E6573 /* CueDrill-drill_c050-en.json */,
+				0EE2C278370B57C84745E5FB /* CueDrill-drill_c050-zh-Hant.json */,
+				8BAC875FB7E16267430F69D1 /* CueDrill-drill_c051-en.json */,
+				A01DB663D66F6069C576ACD0 /* CueDrill-drill_c051-zh-Hant.json */,
+				1D7CEDDE84EA7F119022A5B6 /* CueDrill-drill_c052-en.json */,
+				F8448029F08B16422F446E7F /* CueDrill-drill_c052-zh-Hant.json */,
+				16F9F4D7975DF19F20FE4D5C /* CueDrill-drill_c053-en.json */,
+				8B9D3ECE72D0BE056593BA11 /* CueDrill-drill_c053-zh-Hant.json */,
+				0554D35A2547F5E2FB9F873A /* CueDrill-drill_c054-en.json */,
+				A2D40DCB5DDD7F2062B2B312 /* CueDrill-drill_c054-zh-Hant.json */,
+				F8793A21A8A0B6F2614C93B7 /* CueDrill-drill_c055-en.json */,
+				232CF201CA8FDAAE23A7FAB5 /* CueDrill-drill_c055-zh-Hant.json */,
+				E68A30270FE4D1C91613EFF9 /* CueDrill-drill_c056-en.json */,
+				B20CB1324492FC05366F8338 /* CueDrill-drill_c056-zh-Hant.json */,
+				0C1816D605EF6016B8B231AA /* CueDrill-drill_c057-en.json */,
+				22358DFE86915EA0B0B34055 /* CueDrill-drill_c057-zh-Hant.json */,
+				A6B761F2F49A9BB99A670B11 /* CueDrill-drill_c058-en.json */,
+				CC3FB8865133CC763E11F56F /* CueDrill-drill_c058-zh-Hant.json */,
+				A76AFDAE168DB6ADE7AB2A47 /* CueDrill-drill_c060-en.json */,
+				8ADB86A26926CDC54A4E9986 /* CueDrill-drill_c060-zh-Hant.json */,
+				B85D0651CBFEE394CA718AF9 /* CueDrill-drill_c063-en.json */,
+				9B8B5FBE0B850123A8597730 /* CueDrill-drill_c063-zh-Hant.json */,
+				5A4373FFFFA1C5021C1D1C3C /* CueDrill-drill_c064-en.json */,
+				1C3C84295AEEC7CB3D559E14 /* CueDrill-drill_c064-zh-Hant.json */,
+				2B8DEF1401B1A339F26B9C49 /* CueDrill-drill_c065-en.json */,
+				24B00560ED91FF2ACEC122D0 /* CueDrill-drill_c065-zh-Hant.json */,
+				F0A505689643855FB9DBE9A0 /* CueDrill-drill_c068-en.json */,
+				D889EB886DE74B3BF7B06477 /* CueDrill-drill_c068-zh-Hant.json */,
+				54C83D195273A47FAFA7D44A /* CueDrill-drill_c069-en.json */,
+				3D82093EF172C173D7F15296 /* CueDrill-drill_c069-zh-Hant.json */,
+				F96DDF4965CD529B66F38BA4 /* CueDrill-drill_c070-en.json */,
+				74FE3003B4958C1C6DF36DEC /* CueDrill-drill_c070-zh-Hant.json */,
+				5BD0330ECBBD4F785BBDFF71 /* CueDrill-drill_c071-en.json */,
+				7557568456FE2A0C01C3DAE0 /* CueDrill-drill_c071-zh-Hant.json */,
+				4D9BF4FFF78B75978DB0A96A /* CueDrill-drill_c072-en.json */,
+				60AA25152A05A7D67C649904 /* CueDrill-drill_c072-zh-Hant.json */,
+				D73947A888EB773377EFB754 /* CueDrill-drill_c073-en.json */,
+				2334A8A88581EA9F95E3EC83 /* CueDrill-drill_c073-zh-Hant.json */,
+				39740541BCE93BB043DE1EAE /* CueDrill-drill_c074-en.json */,
+				95D952061E5B460F45A7F71F /* CueDrill-drill_c074-zh-Hant.json */,
+				22AC058F0C242A8F7CCEBCE4 /* CueDrill-drill_c075-en.json */,
+				126BE48D665C4CF941009901 /* CueDrill-drill_c075-zh-Hant.json */,
+				F982788F8EC3A3396303FFEF /* CueDrill-drill_c077-en.json */,
+				18ED197D9DD7969B3C5565B5 /* CueDrill-drill_c077-zh-Hant.json */,
+				E962F810F6745DF6C2C1EAB5 /* CueDrill-drill_c078-en.json */,
+				0DAA5E605C9E1CDC0325EC42 /* CueDrill-drill_c078-zh-Hant.json */,
+				0935EE71AEAB32B74A41587F /* CueDrill-drill_c079-en.json */,
+				5004D3D6448D6B26484844B1 /* CueDrill-drill_c079-zh-Hant.json */,
+				06A608C5FF5F573E1C2FF9C3 /* CueDrill-drill_c080-en.json */,
+				3EEBDC72CAFB73453F6E4BBF /* CueDrill-drill_c080-zh-Hant.json */,
+				180BD150EF9A8107D141173B /* CueDrill-drill_c081-en.json */,
+				9B7A0839A6446B2C1B5ACEA3 /* CueDrill-drill_c081-zh-Hant.json */,
+				90207C51FBAD63F047B80008 /* CueDrill-drill_c082-en.json */,
+				20936F312EDBF32BB3AF01B7 /* CueDrill-drill_c082-zh-Hant.json */,
+				8D22CB497130DE1CEC00F867 /* CueDrill-drill_c083-en.json */,
+				1EC66B0F6856C434AD7D8E8E /* CueDrill-drill_c083-zh-Hant.json */,
+				CE9F231BBE1E6FCA7F3A8A13 /* CueDrill-drill_c084-en.json */,
+				241FB8C3ED9DC7744AA84621 /* CueDrill-drill_c084-zh-Hant.json */,
+				1E3FD2B6487626F5C944239F /* CueDrill-drill_c085-en.json */,
+				9D7446330E4A29B0D8473D91 /* CueDrill-drill_c085-zh-Hant.json */,
+				CFBEA3098C09EF8AC29DD98F /* CuePlan-plan_accuracy-en.json */,
+				27A16B3B455CD88CE48F30B6 /* CuePlan-plan_accuracy-zh-Hant.json */,
+				7C23F8AE3A7C3C68006FBF29 /* CuePlan-plan_accuracy3-en.json */,
+				030C8B46BC256C091A03DBC2 /* CuePlan-plan_accuracy3-zh-Hant.json */,
+				3DC769D7484CA57245D16AAE /* CuePlan-plan_advanced-en.json */,
+				ACFA5D8289E0A9A37A397D20 /* CuePlan-plan_advanced-zh-Hant.json */,
+				46A10D13263F42728A0086DE /* CuePlan-plan_cueball-en.json */,
+				F87E66E3BB29863D26C4A5D2 /* CuePlan-plan_cueball-zh-Hant.json */,
+				DB07AA6217FD05DF9A1CABEB /* CuePlan-plan_english-en.json */,
+				E32D0B90C7D1AA2DECF0947A /* CuePlan-plan_english-zh-Hant.json */,
+				B6AEBE2F9CE3FA67C68E5895 /* CuePlan-plan_force-en.json */,
+				B33850D7B76CCDA965CAF02F /* CuePlan-plan_force-zh-Hant.json */,
+				FDF064823A92F6023A8AE1E9 /* CuePlan-plan_fullskill-en.json */,
+				094D219B19C0A2CC17159B9B /* CuePlan-plan_fullskill-zh-Hant.json */,
+				4EFFEFC4C4E8B1C441F651EB /* CuePlan-plan_intermediate-en.json */,
+				E5963FDA73A240CB132B142C /* CuePlan-plan_intermediate-zh-Hant.json */,
+				E4F38C7C49B30A31B44A6A64 /* CuePlan-plan_positioning-en.json */,
+				B03F56FD4A15D18CB99E6B39 /* CuePlan-plan_positioning-zh-Hant.json */,
+				9FCBD5C612B539CE91BA16D6 /* CuePlan-plan_positioning2-en.json */,
+				D83FCCDD4810761028A5B62D /* CuePlan-plan_positioning2-zh-Hant.json */,
+				2A7A360CE76C0BFFE5E3ED87 /* CuePlan-plan_separation-en.json */,
+				0FA8A56A4F2AD46A99136EAC /* CuePlan-plan_separation-zh-Hant.json */,
 				0049BC005E3B9C0F1A66A579 /* CueDrill-drill_c001-en.json */,
 				891DB2CB0C4D0BED2D31F3FD /* CueDrill-drill_c001-zh-Hant.json */,
 				43A97424BE79EA31A8A2F11C /* CueDrill-drill_c010-en.json */,
 				D6635FC672F1693EDADA0770 /* CueDrill-drill_c010-zh-Hant.json */,
+				8AD1955D14EEF98723E1A2A8 /* CueDrill-drill_c076-en.json */,
+				6D5FE3BE6C984D8AABF39C22 /* CueDrill-drill_c076-zh-Hant.json */,
 				741F5CB35850B2EAD81C9F6D /* CuePlan-en.json */,
 				7EBDE0EA51F168411E8447B7 /* CuePlan-zh-Hant.json */,
 				B84D2D6F40E697A828734BC6 /* CueTutorialFigures.json */,
+				2BB8364F41E1247DEDD352EF /* InfoPlist.xcstrings */,
 			);
 			path = LanguagePilot;
 			sourceTree = "<group>";
@@ -3564,6 +4135,8 @@
 				A43A7650C75B4B230783FA8B /* IntroPresentation.swift */,
 				81E457A672D899844349CCFE /* LoginView.swift */,
 				96C824AD88A0016BEF94F27F /* OnboardingStyleLab.swift */,
+				0369C0827175C95A86AE60DA /* ProOffer.swift */,
+				B2142A8EC93E46F93749D368 /* BrandPresentation.swift */,
 				53FB5C4336FEDB7DFF8D054C /* OnboardingView.swift */,
 				B9ABEA775985970E9B1590CC /* PersonalInfoView.swift */,
 				392552F51F48A41FBD08E36B /* PhoneLoginView.swift */,
@@ -4208,7 +4781,9 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				Base,
+				en,
 				"zh-Hans",
+				"zh-Hant",
 			);
 			mainGroup = 60322B9833A0D0634A1A2B39;
 			minimizedProjectReferenceProxies = 1;
@@ -4248,18 +4823,188 @@
 				A212DDB478055CD9974195AF /* ClothPreview_tournamentBlue.png in Resources */,
 				B267A32868712DBEFF88A074 /* ClothSpecularLTC-v1.bin in Resources */,
 				0A1E450995F264615A36CF4E /* Contents.json in Resources */,
+				715A4D45CC7645DFB99AB2AD /* CueContentIndex.json in Resources */,
+				A817F411CECE47D4A61A34AB /* CueRecordText.json in Resources */,
+				2924D103DD683896C3F49B85 /* CueDrill-drill_c003-en.json in Resources */,
+				7A6D004084054828702CC360 /* CueDrill-drill_c003-zh-Hant.json in Resources */,
+				24435D769DFC37275F74E442 /* CueDrill-drill_c004-en.json in Resources */,
+				6F32E39DA396F3B0171D7ED9 /* CueDrill-drill_c004-zh-Hant.json in Resources */,
+				122AC7B4E871BD6693F1EA94 /* CueDrill-drill_c005-en.json in Resources */,
+				2AB1DC55F28AC1520B81B925 /* CueDrill-drill_c005-zh-Hant.json in Resources */,
+				8A566F70DAB5EFBB4476FDBB /* CueDrill-drill_c009-en.json in Resources */,
+				540936BFD33DA96808951976 /* CueDrill-drill_c009-zh-Hant.json in Resources */,
+				B3C7D719A5392BD7BA1D122E /* CueDrill-drill_c011-en.json in Resources */,
+				0D2F1E9A81C27744F35F3E8F /* CueDrill-drill_c011-zh-Hant.json in Resources */,
+				64D8F0F1136CD67B07872780 /* CueDrill-drill_c012-en.json in Resources */,
+				6A56D59AE05068D7D64B32F3 /* CueDrill-drill_c012-zh-Hant.json in Resources */,
+				D56575B0868C71AC0A0E4EE9 /* CueDrill-drill_c013-en.json in Resources */,
+				3CF4E50403934B8A689BAF57 /* CueDrill-drill_c013-zh-Hant.json in Resources */,
+				4F386895861401ED20E476C9 /* CueDrill-drill_c014-en.json in Resources */,
+				5E862FF055E97809ACB3542C /* CueDrill-drill_c014-zh-Hant.json in Resources */,
+				3A1045AF7ED2FB303A611B17 /* CueDrill-drill_c015-en.json in Resources */,
+				93957E066BA8FA9904840933 /* CueDrill-drill_c015-zh-Hant.json in Resources */,
+				F00B75286EBC74FB02D71479 /* CueDrill-drill_c016-en.json in Resources */,
+				7DB10F24C20FCB189F6F2C2D /* CueDrill-drill_c016-zh-Hant.json in Resources */,
+				67F1EB42846CB1D81670F4B8 /* CueDrill-drill_c017-en.json in Resources */,
+				432E27B7128A47E46C8FBF00 /* CueDrill-drill_c017-zh-Hant.json in Resources */,
+				EDF76122D3960A0C2E45DF97 /* CueDrill-drill_c018-en.json in Resources */,
+				396895B61BDF069EE6A4C0DA /* CueDrill-drill_c018-zh-Hant.json in Resources */,
+				01EE98423A108B9A2AB10ACB /* CueDrill-drill_c020-en.json in Resources */,
+				04BA5DBD13132ABC80CADC8A /* CueDrill-drill_c020-zh-Hant.json in Resources */,
+				E6CE0D97D12A4793232460B5 /* CueDrill-drill_c021-en.json in Resources */,
+				DA71786136DCDE960018FDC2 /* CueDrill-drill_c021-zh-Hant.json in Resources */,
+				CF109971C65C07313D395463 /* CueDrill-drill_c022-en.json in Resources */,
+				4627D1506B7FAF6670BB9ED4 /* CueDrill-drill_c022-zh-Hant.json in Resources */,
+				6FE1E90C01F0B5F52B2482BE /* CueDrill-drill_c023-en.json in Resources */,
+				4A2FB980F04C8BE0EF97F617 /* CueDrill-drill_c023-zh-Hant.json in Resources */,
+				1172400043B23823FDE8053C /* CueDrill-drill_c024-en.json in Resources */,
+				BCF81ABEF1E431E4D1B825B6 /* CueDrill-drill_c024-zh-Hant.json in Resources */,
+				6D7CD307EFBD322E826B652B /* CueDrill-drill_c025-en.json in Resources */,
+				E72AB08EC265F88846843DFA /* CueDrill-drill_c025-zh-Hant.json in Resources */,
+				EECAE2629E386FA59DF39094 /* CueDrill-drill_c026-en.json in Resources */,
+				E43E81FED07E9BC8ED04550F /* CueDrill-drill_c026-zh-Hant.json in Resources */,
+				881F0F24BBDD7AFBF22D0712 /* CueDrill-drill_c027-en.json in Resources */,
+				B845892785301597013248B7 /* CueDrill-drill_c027-zh-Hant.json in Resources */,
+				AA7327828182AA79C54EC4CA /* CueDrill-drill_c028-en.json in Resources */,
+				1E4EAACE759062B349204771 /* CueDrill-drill_c028-zh-Hant.json in Resources */,
+				6CEC6616AD5506F3BECE2CA1 /* CueDrill-drill_c029-en.json in Resources */,
+				C020B9CEDCA5BB0875DCF100 /* CueDrill-drill_c029-zh-Hant.json in Resources */,
+				0997023CCBB1409183D8DE8A /* CueDrill-drill_c030-en.json in Resources */,
+				F3CE5BA433030A06AB2C3FF4 /* CueDrill-drill_c030-zh-Hant.json in Resources */,
+				1716EB95938242D07AEBB2F3 /* CueDrill-drill_c031-en.json in Resources */,
+				7A896ACBEE73F14E97E68CB2 /* CueDrill-drill_c031-zh-Hant.json in Resources */,
+				8029D1C191B45EEE2825DFDE /* CueDrill-drill_c032-en.json in Resources */,
+				541FC6F61620209C26C5B4AE /* CueDrill-drill_c032-zh-Hant.json in Resources */,
+				6C6D012E4FBBA8C7D864C2A7 /* CueDrill-drill_c033-en.json in Resources */,
+				6AB0BADEBB1D094C5D9659E5 /* CueDrill-drill_c033-zh-Hant.json in Resources */,
+				E08DFBB9F66627ABEF440375 /* CueDrill-drill_c034-en.json in Resources */,
+				2667625833BF4E133E7EF0CF /* CueDrill-drill_c034-zh-Hant.json in Resources */,
+				0289B75FC5287421A1701BF4 /* CueDrill-drill_c035-en.json in Resources */,
+				42D9424F718199AFB80B6F50 /* CueDrill-drill_c035-zh-Hant.json in Resources */,
+				A51D10E9BCF38767CB344015 /* CueDrill-drill_c036-en.json in Resources */,
+				6F7F2356E079450ACCDA335D /* CueDrill-drill_c036-zh-Hant.json in Resources */,
+				B1EA06950749FE861D2DC1E2 /* CueDrill-drill_c037-en.json in Resources */,
+				5DB5FC450CAC4471DDC375C9 /* CueDrill-drill_c037-zh-Hant.json in Resources */,
+				936D7B2AF28B8AEEDA751C53 /* CueDrill-drill_c038-en.json in Resources */,
+				263C1648E4D0B60E1720DEEE /* CueDrill-drill_c038-zh-Hant.json in Resources */,
+				D70214AEB9384DB7C26328BC /* CueDrill-drill_c039-en.json in Resources */,
+				A92B04ED8FBCB17A792B3003 /* CueDrill-drill_c039-zh-Hant.json in Resources */,
+				32F55A9D8479D13828844709 /* CueDrill-drill_c040-en.json in Resources */,
+				2DB700A23D1B8A58BCCF832F /* CueDrill-drill_c040-zh-Hant.json in Resources */,
+				A0AD4443E2EE4EA474AAD3B7 /* CueDrill-drill_c041-en.json in Resources */,
+				352C5A845045E6778D601E5E /* CueDrill-drill_c041-zh-Hant.json in Resources */,
+				8840B4E9315E1B32C29BF3C3 /* CueDrill-drill_c042-en.json in Resources */,
+				6E0D64DFE110A774BF1B2AD6 /* CueDrill-drill_c042-zh-Hant.json in Resources */,
+				F9FA4FCDA07B903466B88EC0 /* CueDrill-drill_c044-en.json in Resources */,
+				920970534FF64DF11ABF5322 /* CueDrill-drill_c044-zh-Hant.json in Resources */,
+				6DF8E56320DCFFCC3D5C3784 /* CueDrill-drill_c045-en.json in Resources */,
+				BE37B96F61F176067D5CD730 /* CueDrill-drill_c045-zh-Hant.json in Resources */,
+				5A23FE5AECFF3E46CFD718DE /* CueDrill-drill_c046-en.json in Resources */,
+				57184BDD42B28063C4658A77 /* CueDrill-drill_c046-zh-Hant.json in Resources */,
+				81307B3E629177FB8637B33C /* CueDrill-drill_c047-en.json in Resources */,
+				DFD211F05A00F81DF3F940CE /* CueDrill-drill_c047-zh-Hant.json in Resources */,
+				69F1A9EEF657B59FEEC8C4E0 /* CueDrill-drill_c048-en.json in Resources */,
+				03C7F8187DC079199EFCA9CC /* CueDrill-drill_c048-zh-Hant.json in Resources */,
+				A46D37E5579D4CFD31A4611E /* CueDrill-drill_c049-en.json in Resources */,
+				0FDB124CC8FBB28EC04E6148 /* CueDrill-drill_c049-zh-Hant.json in Resources */,
+				D8960C5BBC42E31E99DEF8BB /* CueDrill-drill_c050-en.json in Resources */,
+				B869541A1FD5DB6A37385759 /* CueDrill-drill_c050-zh-Hant.json in Resources */,
+				80D17F2A217F85355E133818 /* CueDrill-drill_c051-en.json in Resources */,
+				DEF72CE55F695DDD2D6C2D1D /* CueDrill-drill_c051-zh-Hant.json in Resources */,
+				E2C79984A269F05D6B0D12AC /* CueDrill-drill_c052-en.json in Resources */,
+				57B4262FCCF9349BC944478C /* CueDrill-drill_c052-zh-Hant.json in Resources */,
+				28E489FB335F0B27626F6C66 /* CueDrill-drill_c053-en.json in Resources */,
+				DDF71FE91BF6B252FCE771C1 /* CueDrill-drill_c053-zh-Hant.json in Resources */,
+				34EA4E08DE5B73BA7D36088C /* CueDrill-drill_c054-en.json in Resources */,
+				50E559ED396EFF207AA80FCF /* CueDrill-drill_c054-zh-Hant.json in Resources */,
+				B633384EA069265E2B9D4633 /* CueDrill-drill_c055-en.json in Resources */,
+				C92AD64CB07D8B3E8E53A0F6 /* CueDrill-drill_c055-zh-Hant.json in Resources */,
+				A5797D5848C06AFBE144F66F /* CueDrill-drill_c056-en.json in Resources */,
+				8AF3E3B694C858E3050B3920 /* CueDrill-drill_c056-zh-Hant.json in Resources */,
+				8267E2A451C49DA0EE9315DC /* CueDrill-drill_c057-en.json in Resources */,
+				156EBA69B232FD1A08B41BFF /* CueDrill-drill_c057-zh-Hant.json in Resources */,
+				4821821CF45263920A1FC47C /* CueDrill-drill_c058-en.json in Resources */,
+				708BBBCD1F352E286647546B /* CueDrill-drill_c058-zh-Hant.json in Resources */,
+				F96C314C930E5E24E1876BC7 /* CueDrill-drill_c060-en.json in Resources */,
+				5A8408A36E164CE88BE19D67 /* CueDrill-drill_c060-zh-Hant.json in Resources */,
+				3D8CBB8FD1AC3EFEAC72644B /* CueDrill-drill_c063-en.json in Resources */,
+				8C88B76C379B880D0E7B626E /* CueDrill-drill_c063-zh-Hant.json in Resources */,
+				4830C98A13B5A1342BF5C616 /* CueDrill-drill_c064-en.json in Resources */,
+				13FC334F9DF07AEF95B36821 /* CueDrill-drill_c064-zh-Hant.json in Resources */,
+				92A15C88F61D46820CE10F5A /* CueDrill-drill_c065-en.json in Resources */,
+				D9641D4A3420DF958BFB3293 /* CueDrill-drill_c065-zh-Hant.json in Resources */,
+				B8F8CFA4C30153E81189A464 /* CueDrill-drill_c068-en.json in Resources */,
+				41951D1579B0BEF69D68A549 /* CueDrill-drill_c068-zh-Hant.json in Resources */,
+				525244079D24F449B87BD114 /* CueDrill-drill_c069-en.json in Resources */,
+				1F1D09C913EA266A5E011256 /* CueDrill-drill_c069-zh-Hant.json in Resources */,
+				57B8466CB2E1D390B1A94DCA /* CueDrill-drill_c070-en.json in Resources */,
+				1A81886E8E8464A20932FF2D /* CueDrill-drill_c070-zh-Hant.json in Resources */,
+				B14FD6DC7DF0B9F96A50BB27 /* CueDrill-drill_c071-en.json in Resources */,
+				062F9593369AD9A4B584C9D5 /* CueDrill-drill_c071-zh-Hant.json in Resources */,
+				8C39B98A24198045FF030987 /* CueDrill-drill_c072-en.json in Resources */,
+				FDBBFF93C831662E2AE5FB3B /* CueDrill-drill_c072-zh-Hant.json in Resources */,
+				04C8B963C15194E0E9EDC49E /* CueDrill-drill_c073-en.json in Resources */,
+				EA25B95D2B627133398E7118 /* CueDrill-drill_c073-zh-Hant.json in Resources */,
+				388AADA8909645A26E1C554C /* CueDrill-drill_c074-en.json in Resources */,
+				5396D40FA321BCF7BEEEAC83 /* CueDrill-drill_c074-zh-Hant.json in Resources */,
+				9ACD1C6569C8193EC44DC35B /* CueDrill-drill_c075-en.json in Resources */,
+				6C11C4E57D2ACE5BC07A966B /* CueDrill-drill_c075-zh-Hant.json in Resources */,
+				FC5A83B41326B9625C2C34C5 /* CueDrill-drill_c077-en.json in Resources */,
+				9875C191F50612DFD34FD133 /* CueDrill-drill_c077-zh-Hant.json in Resources */,
+				8BB2271001B9341BA582BDDF /* CueDrill-drill_c078-en.json in Resources */,
+				90C202E66D111DB5D7F47056 /* CueDrill-drill_c078-zh-Hant.json in Resources */,
+				E4A2A0A401D0BC9AB915067B /* CueDrill-drill_c079-en.json in Resources */,
+				4AB331323F1AFBE0E84048F6 /* CueDrill-drill_c079-zh-Hant.json in Resources */,
+				726604CA47AC9AA4211FA9FB /* CueDrill-drill_c080-en.json in Resources */,
+				1DBFA9855C7473DE0B773849 /* CueDrill-drill_c080-zh-Hant.json in Resources */,
+				239D05A9CD9EBEDCEB32591F /* CueDrill-drill_c081-en.json in Resources */,
+				F9F73509F0586F40B79E5DCF /* CueDrill-drill_c081-zh-Hant.json in Resources */,
+				78784A0F115D4FB9295299DC /* CueDrill-drill_c082-en.json in Resources */,
+				6F4EF56042BDB77B60FC7420 /* CueDrill-drill_c082-zh-Hant.json in Resources */,
+				242D186358FB21DB22DE4153 /* CueDrill-drill_c083-en.json in Resources */,
+				711848402DA1764A74D7F3B0 /* CueDrill-drill_c083-zh-Hant.json in Resources */,
+				F7F69EECD301856ED55F6DA2 /* CueDrill-drill_c084-en.json in Resources */,
+				16D3BDD46F0465CCE5B10409 /* CueDrill-drill_c084-zh-Hant.json in Resources */,
+				2EEF039108330B13926FB06A /* CueDrill-drill_c085-en.json in Resources */,
+				6CCD5CFF37753765AE8FEED3 /* CueDrill-drill_c085-zh-Hant.json in Resources */,
+				D18652B5E4231D09F32285B9 /* CuePlan-plan_accuracy-en.json in Resources */,
+				C4AD11F715CECF7704765FAE /* CuePlan-plan_accuracy-zh-Hant.json in Resources */,
+				CCDEB2670D6144267AF145E7 /* CuePlan-plan_accuracy3-en.json in Resources */,
+				CD046D86F2E2DE1BE6083591 /* CuePlan-plan_accuracy3-zh-Hant.json in Resources */,
+				6B4F280A3D92294D3B3A1B3A /* CuePlan-plan_advanced-en.json in Resources */,
+				4F0BDFBE380CEA58760A3231 /* CuePlan-plan_advanced-zh-Hant.json in Resources */,
+				85FA5B7F7EE2A3B6D1A1498B /* CuePlan-plan_cueball-en.json in Resources */,
+				96B1A4BD5C4B546AA28B943B /* CuePlan-plan_cueball-zh-Hant.json in Resources */,
+				1E11352BFAF2BEE1C71AAACD /* CuePlan-plan_english-en.json in Resources */,
+				0961FF874A57AA965691F054 /* CuePlan-plan_english-zh-Hant.json in Resources */,
+				614401293C5ED0B986CE3997 /* CuePlan-plan_force-en.json in Resources */,
+				25DEFDFB68E5B474445932CC /* CuePlan-plan_force-zh-Hant.json in Resources */,
+				930141A1A3CCD43AF646FEBB /* CuePlan-plan_fullskill-en.json in Resources */,
+				1E133758C1B0D17A1ACF3A5D /* CuePlan-plan_fullskill-zh-Hant.json in Resources */,
+				4F7D4979E7276057680F9550 /* CuePlan-plan_intermediate-en.json in Resources */,
+				8FC59DAF5F3A808A6C9FB72F /* CuePlan-plan_intermediate-zh-Hant.json in Resources */,
+				FB695F37A4006DA6855A8E06 /* CuePlan-plan_positioning-en.json in Resources */,
+				410BF2591453806265F92F05 /* CuePlan-plan_positioning-zh-Hant.json in Resources */,
+				6790E430FB317B5BCE2A79E4 /* CuePlan-plan_positioning2-en.json in Resources */,
+				85AE5B4EE6ADC50581F4B25F /* CuePlan-plan_positioning2-zh-Hant.json in Resources */,
+				DB6B790DAD620B4FF2C6E6A6 /* CuePlan-plan_separation-en.json in Resources */,
+				2A81FFCC4ACB3042EC00450E /* CuePlan-plan_separation-zh-Hant.json in Resources */,
 				706CDB7D6BC68BC45F71FB04 /* CueDrill-drill_c001-en.json in Resources */,
 				4C2D11958EC4A9DB97BD110A /* CueDrill-drill_c001-zh-Hant.json in Resources */,
 				F95F7FDE5CBA88617423226E /* CueDrill-drill_c010-en.json in Resources */,
 				3FE66B5958CE7F1C9E45980D /* CueDrill-drill_c010-zh-Hant.json in Resources */,
+				24548829D7F84E626E9F9017 /* CueDrill-drill_c076-en.json in Resources */,
+				452300DDD58510841EFD7054 /* CueDrill-drill_c076-zh-Hant.json in Resources */,
 				11CDE346D3AA76B74E04588B /* CueLanguagePilot.json in Resources */,
 				C0CAB0F5F4D3C97EEA2BD080 /* CuePlan-en.json in Resources */,
 				721E025125AB0CB7584DC7CD /* CuePlan-zh-Hant.json in Resources */,
 				EF8A0249EAE4B39EF0CDDF62 /* CueStyles in Resources */,
 				42DCF6EE4C642A32564A9B11 /* CueTutorialFigures.json in Resources */,
+				5A8281E1D502F00EEEF7B6CE /* BrandFilms in Resources */,
 				0F723450B52849B47CFA7756 /* DrillBoards in Resources */,
 				C4C71781C4EE57FD99B8B8DC /* DrillThumbnails in Resources */,
 				F5676CC47A93FB189B43D206 /* Drills in Resources */,
+				390952C2D30198BCACA84534 /* InfoPlist.xcstrings in Resources */,
 				96DD74E3AE599F2DF3EF7EE4 /* KBallBank in Resources */,
 				208E6F2E9EC98FD54DB7EF54 /* LeatherMicro_normal.png in Resources */,
 				6A4EB6A1A5FD18905164B1C7 /* LeatherMicro_roughness.png in Resources */,
@@ -4281,6 +5026,9 @@
 				8ED1B08AC2FC12B4C8DF3833 /* RoomStyle_walnut.jpg in Resources */,
 				39B41563F85CA3A2D46007A5 /* Room_eastern_floor.usdz in Resources */,
 				10DFE5C80732B35C0F52176E /* Room_eastern_perimeter.usdz in Resources */,
+				CF1457C414D2D2103C893039 /* Room_walnut_shell.usdz in Resources */,
+				19D82D5D1A6BF22F387F599A /* Room_tournament_shell.usdz in Resources */,
+				9942C45C1238675C1F30FFD4 /* Room_eastern_shell.usdz in Resources */,
 				21696C70837BDB69F0F60774 /* Room_tournament_floor.usdz in Resources */,
 				A43B2358BC6E8955CEBE50EE /* Room_tournament_perimeter.usdz in Resources */,
 				C824EEEE036CEEF8972DE210 /* Room_walnut_floor.usdz in Resources */,
@@ -4317,6 +5065,18 @@
 				989A9D508D795688BFA87FDC /* defense-free-bank.json.gz in Resources */,
 				FC3D3F6FB5FA0355ADF9E993 /* defense-trajectories.bank in Resources */,
 				DE545AA7DE2341E7DE9601F4 /* eastern_floor.png in Resources */,
+				3903C2F88301336D3D413214 /* walnut_on_perimeter.png in Resources */,
+				AD002D8BD864A20F0E930E9D /* walnut_on_floor.png in Resources */,
+				567B5DB8F01DA88C56E88350 /* walnut_off_perimeter.png in Resources */,
+				B3B2C885A177D83B20374EFD /* walnut_off_floor.png in Resources */,
+				B2923149E583CE970093E058 /* tournament_on_perimeter.png in Resources */,
+				4CD23CD4B8E487DB06752172 /* tournament_on_floor.png in Resources */,
+				EECC8E0F060837B3F3CE93A7 /* tournament_off_perimeter.png in Resources */,
+				6B47B2043108740993139DD6 /* tournament_off_floor.png in Resources */,
+				1F0971E3F752F139ACC1BDDB /* eastern_on_perimeter.png in Resources */,
+				922EFBCB06B14129FAA9DDFB /* eastern_on_floor.png in Resources */,
+				B303DB27B4707EAF8FCBFBC1 /* eastern_off_perimeter.png in Resources */,
+				1B1BFF520793EA7DDBD169A3 /* eastern_off_floor.png in Resources */,
 				F5BD0E0429C3CF6539BE198A /* eastern_perimeter.png in Resources */,
 				3BCA5FE2B515A36EE2974225 /* kick-practice-bank.json in Resources */,
 				D4CFCB82B6A55780F63CBB55 /* tournament_floor.png in Resources */,
@@ -4612,6 +5372,7 @@
 				6D88CED9340DED261EE5BBD6 /* CueLanguageEnvironment.swift in Sources */,
 				6A8538390993217F6F4B3CC3 /* CuePhysApp.swift in Sources */,
 				848AF9F52FD39D67DD0A4C51 /* CuePlanText.swift in Sources */,
+				48796553EAD64554BD3EADEA /* CueRecordText.swift in Sources */,
 				3E4410DE677AB95AF3F96321 /* CueStick.swift in Sources */,
 				225ECF77E07B986F0EA145FD /* CueStroke.swift in Sources */,
 				99CDE4252672D7449BED2018 /* CueStyle.swift in Sources */,
@@ -4746,6 +5507,8 @@
 				CABC0B055695470E9A4AC347 /* MultiBallPracticeView.swift in Sources */,
 				3AF2610419035EC7C66540AA /* NumericKeypadHUD.swift in Sources */,
 				DD9D89FD8FC8EA96A48E9125 /* OnboardingStyleLab.swift in Sources */,
+				E9B0FF41366A1C1548AEF62F /* ProOffer.swift in Sources */,
+				74D366B8F681B11D9E2C6067 /* BrandPresentation.swift in Sources */,
 				D8CA28AB255897244FB009BD /* OnboardingView.swift in Sources */,
 				228D2ED87262D47850351B13 /* OwnerIdentity.swift in Sources */,
 				8C2056E91B9E67558E486491 /* OwnerProfileStore.swift in Sources */,
@@ -4868,6 +5631,8 @@
 				80F893508B8248D0B1BF713C /* LiveTableLighting.swift in Sources */,
 				60A26F22ADE060440291C870 /* StaticClothIrradiance.swift in Sources */,
 				EACCB83ED42BC1DDFA311BB6 /* StatisticsView.swift in Sources */,
+				6861C1A890E74F95BE218F38B0DF55CC /* StatisticsDetails.swift in Sources */,
+				91DA8AC28ABA4F558BB0E9FCF2C4252E /* StatisticsDashboard.swift in Sources */,
 				AFCB4B04EAA0C10BC06A93A2 /* StatisticsViewModel.swift in Sources */,
 				E11965EAECB565E6057C7BCA /* StoreKitService.swift in Sources */,
 				6E03BEBECB6119C336B12481 /* SubscriptionManager.swift in Sources */,
@@ -4959,6 +5724,7 @@
 				3EFAED2E45D92CADB1E744C6 /* TrainingShareView.swift in Sources */,
 				AC40343651397FC9D2F5F982 /* TrainingSimulationReadInput.swift in Sources */,
 				6810F6C476183DEE7E89FD16 /* TrainingStatisticsProjection.swift in Sources */,
+				752F5B57BF1D45A68EA53E484727C84F /* StatisticsInsights.swift in Sources */,
 				06DD2D6347CF104BF90451C6 /* TrainingSummaryBuilder.swift in Sources */,
 				1F019FDB3EC473CAB861085F /* TrainingSummaryView.swift in Sources */,
 				63E34F81A6A28FC482640074 /* TrainingTodayRead.swift in Sources */,
@@ -5599,7 +6365,7 @@
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				EXCLUDED_SOURCE_FILE_NAMES = "$(inherited) CueLanguagePilot.json CuePlan-en.json CuePlan-zh-Hant.json CueDrill-*.json CueTutorialFigures.json";
+				EXCLUDED_SOURCE_FILE_NAMES = "$(inherited) CueLanguagePilot.json CuePlan-*.json CueContentIndex.json CueRecordText.json CueDrill-*.json CueTutorialFigures.json InfoPlist.xcstrings";
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;

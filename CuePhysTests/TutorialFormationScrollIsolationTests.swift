@@ -58,18 +58,18 @@ final class TutorialFormationScrollIsolationTests: XCTestCase {
         let root = try XCTUnwrap(Bundle.main.resourceURL)
         let data = try Data(contentsOf: root.appendingPathComponent("Drills/fundamentals/drill_c010.json"))
         let drill = try JSONDecoder().decode(DrillContent.self, from: data)
-        let original = TutorialReader.mediaItems(for: try XCTUnwrap(drill.tutorial?.sections))
+        let original = TutorialReader.mediaItems(for: try XCTUnwrap(drill.tutorial?.sections), artwork: .init(drill: drill))
         XCTAssertEqual(original.count, 8)
         let index = try XCTUnwrap(original.firstIndex { $0.id == "drill_c010_s05" })
         XCTAssertEqual(index, 5)
         for language in [CueLanguage.english, .traditional, .simplified] {
             let text = CueDrillText.resolve(drill: drill, language: language)
-            let pages = TutorialReader.mediaItems(for: try XCTUnwrap(text.sections))
+            let pages = TutorialReader.mediaItems(for: try XCTUnwrap(text.sections), artwork: .init(drill: drill))
             XCTAssertEqual(pages.map(\.id), original.map(\.id))
             let page = try XCTUnwrap(pages.indices.contains(index) ? pages[index] : nil)
             let caption: String? = switch language {
-            case .english: "Shot 5 · Aiming angle ≈ 0.3°"
-            case .traditional: "第 5 桿 · 瞄準角約 0.3°"
+            case .english: "Shot 5 · Cut angle ≈ 0.3°"
+            case .traditional: "第 5 桿 · 切角約 0.3°"
             case .simplified: original[index].caption
             }
             XCTAssertEqual(page.caption, caption)

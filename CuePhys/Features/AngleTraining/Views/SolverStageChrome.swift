@@ -19,6 +19,7 @@ protocol SolverStageHosting: TeachingTableHost {
     var statusText: String { get }
     var tableStatusText: String? { get }
     var tableStatusIsReadout: Bool { get }
+    var freeAimContact: AngleSceneCalculator.FreeAimContact? { get }
     var isPlaying: Bool { get }
     var currentIndex: Int { get }
     var cushionOptions: [Int] { get }
@@ -35,6 +36,7 @@ protocol SolverStageHosting: TeachingTableHost {
     var canStrike: Bool { get }
     var canSolve: Bool { get }
     var primaryActionTitle: String { get }
+    var primaryKind: TeachingPrimaryAction { get }
     func requestPrimaryAction()
     var canUndoSolve: Bool { get }
     var canReplaySolve: Bool { get }
@@ -168,12 +170,13 @@ extension DiamondSystemViewModel: SolverStageHosting {
 // MARK: - Principle info sheet template
 
 struct PrincipleBlock: Hashable {
-    let title: String
-    let body: String
+    let title: CueLanguage.Key
+    let body: CueLanguage.Key
 }
 
 /// Shared dark principle sheet for bank / kick solvers (replaces two isomorphic private sheets).
 struct PrincipleInfoSheet: View {
+    @Environment(\.cueLanguage) private var language
     let title: String
     let blocks: [PrincipleBlock]
 
@@ -185,8 +188,10 @@ struct PrincipleInfoSheet: View {
                 VStack(alignment: .leading, spacing: Spacing.lg) {
                     ForEach(blocks, id: \.self) { block in
                         VStack(alignment: .leading, spacing: Spacing.xs) {
-                            Text(block.title).font(.btHeadline).foregroundStyle(.btText)
-                            Text(block.body).font(.btSubheadline).foregroundStyle(.btTextSecondary)
+                            Text(language.text(block.title)).font(.btHeadline).foregroundStyle(.btText)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Text(language.text(block.body)).font(.btSubheadline).foregroundStyle(.btTextSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                     }
                 }
@@ -196,7 +201,8 @@ struct PrincipleInfoSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("完成") { dismiss() }
+                    Button(language.text(.layoutFinish)) { dismiss() }
+                        .accessibilityIdentifier("solver.info.done")
                 }
             }
         }
@@ -208,6 +214,7 @@ struct PrincipleInfoSheet: View {
 // MARK: - Shared daily-template shell
 
 struct SolverStageChrome<VM: SolverStageHosting>: View {
+    @Environment(\.cueLanguage) private var language
     @ObservedObject var vm: VM
     let title: String
     let coordinateSpaceName: String
@@ -228,7 +235,7 @@ struct SolverStageChrome<VM: SolverStageHosting>: View {
     var body: some View {
         BTTeachingTablePage(vm: vm, titleLabel: title, identifier: coordinateSpaceName, preferencePage: preferencePage,
             velocity: powerBinding, showsDisabledSpinEntry: true, planning: controls,
-            information: vm.tableStatusText.map { [.init(text: $0, kind: .readout, symbol: vm.tableStatusIsReadout ? nil : "info.circle", identifier: "solver.status")] } ?? [], usesStandardTitle: true,
+            information: vm.solverDisplay(in: language).map { [.init(text: $0, kind: .readout, symbol: vm.tableStatusIsReadout ? nil : "info.circle", identifier: "solver.status")] } ?? [], usesStandardTitle: true,
             pairedLeftContent: { AnyView(pairedControls($0)) },
             title: { EmptyView() },
             leftContent: { _ in EmptyView() }, status: { EmptyView() }, onPalettePlace: { vm.placeObstacle($0, atWorld: $1) })
@@ -256,7 +263,7 @@ struct SolverStageChrome<VM: SolverStageHosting>: View {
             isAnimating: vm.isPlaying || vm.isSolving || vm.isAimTableDragging, allowsObservationWhileAnimating: vm.isTeachingShotRolling,
             paletteEnabled: !vm.isPlaying,
             allowsPocketSelection: onPocketTapped != nil,
-            primaryTitle: free ? (vm.isPlaying ? "击球中" : "击球") : vm.primaryActionTitle,
+            primaryKind: free ? (vm.isPlaying ? .shooting : .shoot) : vm.primaryKind,
             primaryEnabled: free ? vm.canFreeStrike : vm.canStrike,
             onPrimary: { if free { vm.freeStrike() } else { vm.requestPrimaryAction() } },
             onPaletteTap: { key in
@@ -280,9 +287,9 @@ struct SolverStageChrome<VM: SolverStageHosting>: View {
             })
     }
     private var solverMenuItems: [DailyHUDMenuItem] {
-        var items: [DailyHUDMenuItem] = [.init(id: "solver.info", group: .help, title: "原理说明", disclosure: true, action: { showInfo = true })]
+        var items: [DailyHUDMenuItem] = [.init(id: "solver.info", group: .help, title: language.text(.tablePrinciple), disclosure: true, action: { showInfo = true })]
         if free {
-            items.append(.init(id: "solver.restore", group: .formation, title: "恢复球形", disabled: vm.isPlaying || !vm.canRestoreSnapshot,
+            items.append(.init(id: "solver.restore", group: .formation, title: language.text(.solverRestore), disabled: vm.isPlaying || !vm.canRestoreSnapshot,
                 action: { vm.restoreSolveSnapshot() }))
         }
         return items
@@ -292,22 +299,22 @@ struct SolverStageChrome<VM: SolverStageHosting>: View {
                                  enabled: Bool, perform: @escaping () -> Void) -> some View {
         BTHUDCompactAction(title: title, symbol: icon, size: size, action: perform)
             .disabled(!enabled)
-            .accessibilityLabel(title).accessibilityIdentifier(id)
-            .freeControlItem(id == "solver.undo" ? "shot.undo" : "shot.replay", name: title)
+            .accessibilityLabel(language.text(id == "solver.undo" ? .layoutRetryShot : .layoutReplay)).accessibilityIdentifier(id)
+            .freeControlItem(id == "solver.undo" ? "shot.undo" : "shot.replay", key: id == "solver.undo" ? .layoutRetryShot : .layoutReplay)
     }
 
     private func pairedControls(_ metrics: BTTeachingInstrumentLayout) -> some View {
         VStack(spacing: metrics.groupSpacing) {
-            BTTeachingInstrumentEntry(layout: metrics, label: free ? "自由" : "求解") {
+            BTTeachingInstrumentEntry(layout: metrics, label: language.text(free ? .composerFree : .tableSolve)) {
                 Button { vm.toggleMode() } label: {
                     Image(systemName: free ? "scope" : TeachingSolverSymbols.solve).font(.system(size: 22)).foregroundStyle(.white)
                         .frame(width: metrics.topDiameter, height: metrics.topDiameter)
                         .background { BTHUDControlBackground(shape: Circle()) }
-                }.buttonStyle(BTHUDPressStyle()).disabled(vm.isPlaying).opacity(vm.isPlaying ? 0.3 : 1).accessibilityLabel(free ? "切换求解" : "切换自由")
-                    .accessibilityIdentifier("solver.mode").accessibilityValue(free ? "自由" : "求解")
+                }.buttonStyle(BTHUDPressStyle()).disabled(vm.isPlaying).opacity(vm.isPlaying ? 0.3 : 1).accessibilityLabel(language.text(free ? .solverShowSolve : .solverShowFree))
+                    .accessibilityIdentifier("solver.mode").accessibilityValue(language.text(free ? .tableFreeMode : .tableSolve))
             }
             .frame(height: metrics.topDiameter + 14)
-            .freeControlItem("solver.mode", name: "求解或自由")
+            .freeControlItem("solver.mode", key: .layoutSolverMode)
             if free {
                 BTTeachingAimRuler(layout: metrics, enabled: !vm.isPlaying && !vm.temporaryTopDownActive,
                     onNudge: { vm.nudgeP01FreeAim(byDegrees: $0) }, degreesPerPoint: vm.aimWheelDegreesPerPoint,
@@ -320,7 +327,7 @@ struct SolverStageChrome<VM: SolverStageHosting>: View {
                         TeachingSolutionButton(count: vm.solutionCount, currentIndex: vm.currentIndex,
                             enabled: !vm.isPlaying && !vm.isSolving && !vm.isAimTableDragging && !vm.temporaryTopDownActive,
                             next: { vm.nextSolution() })
-                            .freeControlItem("planning.nextSolution", name: "下一解")
+                            .freeControlItem("planning.nextSolution", key: .layoutNextSolution)
                             .frame(width: metrics.horizontalActions ? metrics.auxiliarySize * 2 + metrics.groupSpacing : metrics.columnWidth, alignment: metrics.horizontalActions ? .leading : .center)
                             .frame(width: metrics.columnWidth, alignment: metrics.horizontalActions ? .trailing : .center)
                     }
@@ -329,11 +336,11 @@ struct SolverStageChrome<VM: SolverStageHosting>: View {
                 ? AnyLayout(HStackLayout(spacing: metrics.groupSpacing))
                 : AnyLayout(VStackLayout(spacing: metrics.groupSpacing))
             actions {
-                auxiliaryAction("重打", "arrow.uturn.backward", "solver.undo", size: metrics.auxiliarySize,
+                auxiliaryAction(language.text(.tableRetryShort), "arrow.uturn.backward", "solver.undo", size: metrics.auxiliarySize,
                     enabled: !vm.isPlaying && !vm.temporaryTopDownActive && (free ? vm.canUndoShot : vm.canUndoSolve)) {
                         if free { vm.undoLastShot() } else { vm.undoSolveShot() }
                     }
-                auxiliaryAction("回放", "play.rectangle", "solver.replay", size: metrics.auxiliarySize,
+                auxiliaryAction(language.text(.layoutReplay), "play.rectangle", "solver.replay", size: metrics.auxiliarySize,
                     enabled: !vm.isPlaying && !vm.temporaryTopDownActive && (free ? vm.canPlaybackShot : vm.canReplaySolve)) {
                         if free { vm.replayLastShot() } else { vm.replaySolveShot() }
                     }
@@ -345,21 +352,22 @@ struct SolverStageChrome<VM: SolverStageHosting>: View {
 
     private var cushionControl: some View {
         Menu {
-            BTChoiceMenuItem(title: "自动", selected: vm.selectedCushions == nil) { vm.selectCushions(nil) }
+            BTChoiceMenuItem(title: language.text(.solverAuto), selected: vm.selectedCushions == nil) { vm.selectCushions(nil) }
             ForEach(vm.cushionOptions, id: \.self) { n in
-                BTChoiceMenuItem(title: "\(n)库", selected: vm.selectedCushions == n) { vm.selectCushions(n) }
+                BTChoiceMenuItem(title: language.railCountLabel(n), selected: vm.selectedCushions == n) { vm.selectCushions(n) }
             }
         } label: {
-            Text(vm.selectedCushions.map { "\($0)库" } ?? "自动").font(.btCaption).foregroundStyle(.white)
+            Text(vm.selectedCushions.map(language.railCountLabel) ?? language.text(.solverAuto)).font(.btCaption).foregroundStyle(.white)
+                .lineLimit(1).minimumScaleFactor(0.75)
                 .frame(width: 44, height: 44)
                 .background { BTHUDControlBackground(shape: RoundedRectangle(cornerRadius: 12)) }
         }
         .buttonStyle(.plain).overlay(alignment: .topTrailing) { TeachingMenuIndicator() }
             .disabled(vm.isPlaying || vm.temporaryTopDownActive)
-            .accessibilityLabel("求解库数")
-            .accessibilityValue(vm.selectedCushions.map { "\($0)库" } ?? "自动，全部库数")
+            .accessibilityLabel(language.text(.solverRailCount))
+            .accessibilityValue(vm.selectedCushions.map(language.railCountLabel) ?? language.text(.solverAll))
             .accessibilityIdentifier("solver.cushions")
-            .freeControlItem("solver.cushions", name: "库数")
+            .freeControlItem("solver.cushions", key: .layoutRails)
     }
     private var powerBinding: Binding<Double> {
         Binding(get: { vm.reflectionPower }, set: {
@@ -381,6 +389,49 @@ struct SolverStageChrome<VM: SolverStageHosting>: View {
     }
 }
 
+extension SolverStageHosting {
+    /// Both solvers suppress the normal solve summary. Only the free-aim
+    /// readout is assembled from live input. Keep statusText for diagnostics.
+    func solverDisplay(in language: CueLanguage) -> String? {
+        guard language != .simplified else { return tableStatusText }
+        if tableStatusIsReadout, let contact = freeAimContact {
+            guard !isPlaying, !isDragging, !isSolving else { return nil }
+            if let text = language.solverContactText(contact) { return text }
+        }
+        return tableStatusText.map(language.solverNotice)
+    }
+}
+
+extension CueLanguage {
+
+    private static let solverNotices: [String: Key] = {
+        let keys: [Key] = [
+            .solverScratch, .solverBankMiss, .solverKickMiss,
+            .solverBankNearCount, .solverBankNear, .solverBankNoCount, .solverBankNoPocket,
+            .solverKickNoCount, .solverKickNoRoute, .solverMissWheel, .solverMissDrag,
+            .multiSimulationFailed, .planningChanged, .sceneBlocked
+        ]
+        return Dictionary(uniqueKeysWithValues: keys.map { (CueLanguage.simplified.text($0), $0) })
+    }()
+
+    fileprivate func solverNotice(_ raw: String) -> String {
+        guard self != .simplified, let key = Self.solverNotices[raw] else { return raw }
+        return text(key)
+    }
+
+    fileprivate func solverContactText(_ contact: AngleSceneCalculator.FreeAimContact) -> String? {
+        guard let number = PositionPlayBall.number(for: contact.targetKey),
+              contact.targetKey == "_\(number)" else { return nil }
+        // Classify at the original angle. Only the displayed degrees are rounded.
+        let thickness = AngleSceneCalculator.thicknessName(cutAngle: contact.cutAngleDeg)
+        let label = text(thickness == "—" ? .solverContact : .solverContactNamed)
+            .replacingOccurrences(of: "{ball}", with: tableBallName(contact.targetKey))
+            .replacingOccurrences(of: "{angle}", with: String(Int(contact.cutAngleDeg.rounded())))
+        return thickness == "—" ? label
+            : label.replacingOccurrences(of: "{thickness}", with: dynamicThickness(thickness))
+    }
+}
+
 /// The mark describes an actual menu/long-press capability, and never intercepts input.
 struct TeachingMenuIndicator: View {
     var body: some View {
@@ -395,27 +446,40 @@ enum TeachingSolverSymbols {
 }
 
 struct TeachingSolutionButton: View {
+    @Environment(\.cueLanguage) private var language
     let count: Int
     let currentIndex: Int
     let enabled: Bool
     let next: () -> Void
     var isModified = false
     private var available: Bool { enabled && count > 1 }
-    private var title: String { count > 0 ? "解\(currentIndex + 1)/\(count)" : "解" }
+    private func title(compact: Bool) -> String {
+        guard count > 0 else { return language.text(.planningSolution) }
+        return language.text(compact ? .planningIndexShort : .planningIndex)
+            .replacingOccurrences(of: "{index}", with: String(currentIndex + 1))
+            .replacingOccurrences(of: "{count}", with: String(count))
+    }
+
+    private var spokenValue: String {
+        guard count > 0 else { return language.text(.planningNoSolution) }
+        let label = title(compact: false)
+        return isModified ? language.text(.planningEditedTitle).replacingOccurrences(of: "{title}", with: label) : label
+    }
+
     var body: some View {
         Button(action: next) {
             VStack(spacing: 1) {
                 Image(systemName: "arrow.right").font(.system(size: 17))
-                Text(title).font(.system(size: 10)).monospacedDigit()
-                if isModified { Text("微调").font(.system(size: 9)) }
+                Text(title(compact: true)).font(.system(size: 10)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.8)
+                if isModified { Text(language.text(.planningModified)).font(.system(size: 9)).lineLimit(1).minimumScaleFactor(0.8) }
             }.frame(width: 44, height: 44)
                 .background { BTHUDControlBackground(shape: RoundedRectangle(cornerRadius: 12)) }
                 .overlay(RoundedRectangle(cornerRadius: 12).stroke(HUDStyle.hairline, lineWidth: HUDStyle.hairlineWidth))
         }.buttonStyle(BTHUDPressStyle()).disabled(!available)
             .opacity(enabled && count > 0 ? 1 : 0.4)
-            .accessibilityLabel(title)
-            .accessibilityHint(count > 1 ? "轻点切换下一解，末解后回到第一解" : "")
-            .accessibilityValue(count > 0 ? title + (isModified ? "，微调" : "") : "暂无可切换的解")
+            .accessibilityLabel(title(compact: false))
+            .accessibilityHint(count > 1 ? language.text(.planningCycle) : "")
+            .accessibilityValue(spokenValue)
             .accessibilityIdentifier("solver.nextSolution")
     }
 }
@@ -451,6 +515,7 @@ enum PlanningPanel: String, Identifiable {
 }
 
 struct PlanningInformationOverlay: View {
+    @Environment(\.cueLanguage) private var language
     let page: String
     let event: PlanningInformationEvent
     let prompt: String?
@@ -476,17 +541,17 @@ struct PlanningInformationOverlay: View {
     }
 
     private var message: (String, Bool, Bool)? {
-        if event.kind == .failure { return (event.text, true, false) }
+        if event.kind == .failure { return (language.planningMessage(event.text), true, false) }
         if busy { return nil }
-        if event.kind == .completion { return (event.text, true, false) }
-        let caution = PlanningSolutionDetails.cautions(solution)
+        if event.kind == .completion { return (language.planningMessage(event.text), true, false) }
+        let caution = PlanningSolutionDetails.cautions(solution, in: language)
         if !caution.isEmpty { return (caution, true, false) }
         // A completed action owns a brief feedback interval; selecting a tool/role
         // produces a new context event and immediately hands back to that step.
         if event.kind == .feedback, expiredNotice != noticeKey, !event.text.isEmpty {
-            return (event.text, false, true)
+            return (language.planningMessage(event.text), false, true)
         }
-        if let prompt, !prompt.isEmpty, expiredNotice != noticeKey { return (prompt, false, true) }
+        if let prompt, !prompt.isEmpty, expiredNotice != noticeKey { return (language.planningMessage(prompt), false, true) }
         if !learned && expiredNotice != noticeKey && !setupComplete { return (introduction, false, true) }
         return nil
     }
@@ -494,8 +559,8 @@ struct PlanningInformationOverlay: View {
     var body: some View {
         Group {
             if busy && event.kind == .busy {
-                Text(event.text).font(.caption).foregroundStyle(.clear).frame(width: 1, height: 1)
-                    .accessibilityLabel(event.text)
+                Text(language.planningMessage(event.text)).font(.caption).foregroundStyle(.clear).frame(width: 1, height: 1)
+                    .accessibilityLabel(language.planningMessage(event.text))
             }
             if let (text, persistent, _) = message {
                 BTTeachingInformationLayer(items: [.init(text: text, kind: persistent ? .readout : .notice,
@@ -516,19 +581,20 @@ struct PlanningInformationOverlay: View {
 }
 
 enum PlanningSolutionDetails {
-    static func cautions(_ solution: PositionPlaySolution?) -> String {
+    static func cautions(_ solution: PositionPlaySolution?, in language: CueLanguage = .simplified) -> String {
         guard let solution else { return "" }
         var tags: [String] = []
-        if solution.isBankFallback { tags.append("翻袋备选") }
-        if !solution.satisfiesConstraint { tags.append("未满足约束") }
-        if solution.beyondCushionBudget { tags.append("进阶") }
-        if solution.beyondSpinBudget { tags.append("需横塞") }
+        if solution.isBankFallback { tags.append(language.text(.planningBank)) }
+        if !solution.satisfiesConstraint { tags.append(language.text(.planningOutside)) }
+        if solution.beyondCushionBudget { tags.append(language.text(.planningAdvanced)) }
+        if solution.beyondSpinBudget { tags.append(language.text(.planningNeedsSpin)) }
         return tags.joined(separator: " · ")
     }
 
 }
 
 struct PlanningInformationSheet: View {
+    @Environment(\.cueLanguage) private var language
     @Environment(\.dismiss) private var dismiss
     let panel: PlanningPanel
     let sections: [(String, String)]
@@ -544,11 +610,38 @@ struct PlanningInformationSheet: View {
                     }
                 }.padding(Spacing.lg)
             }.accessibilityIdentifier("planning." + panel.rawValue)
-                .navigationTitle("操作说明")
+                .navigationTitle(language.text(.planningHelp))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar { ToolbarItem(placement: .confirmationAction) {
-                    Button("关闭") { dismiss() }.accessibilityIdentifier("planning.close")
+                    Button(language.text(.tutorialClose)) { dismiss() }.accessibilityIdentifier("planning.close")
                 } }
         }
+    }
+}
+
+extension CueLanguage {
+    // Project only the original, complete planning messages. Keep the event and prompt
+    // unchanged so changing languages cannot reactivate an expired notice.
+    private static let planningMessages: [String: Key] = {
+        let keys: [Key] = [
+            .planningLocked, .planningFirst, .planningNext, .planningUsedFirst, .planningUsedNext,
+            .planningUsedLater, .planningCue, .planningCannotShoot, .planningNoPlan,
+            .planningClearedLater, .planningCleared, .planningSolving, .planningNoFirstRoute,
+            .planningNoRoute, .planningNoBank, .planningPrediction, .planningReverted,
+            .planningReplay, .planningReplayDone, .planningReplayAfter, .planningShooting,
+            .planningFollow, .planningChanged, .planningScratch, .planningPlaceCue, .planningReady,
+            .planningDefaultArea, .planningLastBall, .planningNoArea, .planningFinishSetup,
+            .planningTarget, .planningPocket, .planningAuto, .planningRect, .planningCircle,
+            .planningEndHint, .planningViaHint, .planningSelectBall, .planningSelectPocket,
+            .planningDraw, .planningMarkEnd, .planningMarkVia,
+            .multiChooseFirst, .multiChooseFirstPocket, .multiChooseSecond, .multiChooseSecondPocket,
+            .multiChooseThird, .multiSimulationFailed, .sceneBlocked, .dailyRuleStroking
+        ]
+        return Dictionary(uniqueKeysWithValues: keys.map { (CueLanguage.simplified.text($0), $0) })
+    }()
+
+    func planningMessage(_ raw: String) -> String {
+        guard self != .simplified, let key = Self.planningMessages[raw] else { return raw }
+        return text(key)
     }
 }

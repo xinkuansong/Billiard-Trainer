@@ -17,6 +17,7 @@ struct BTSelectionIndicator: View {
 struct BTTogglePillGroup<T: Hashable>: View {
     let options: [T]
     @Binding var selected: T
+    var disabledOptions: Set<T> = []
     let label: (T) -> String
 
     private func fillColor(isActive: Bool) -> Color {
@@ -36,30 +37,41 @@ struct BTTogglePillGroup<T: Hashable>: View {
     }
 
     var body: some View {
-        HStack(spacing: Spacing.sm) {
-            ForEach(options, id: \.self) { option in
-                let isActive = option == selected
-                Button {
-                    withAnimation(BTMotion.easeInOutFast) {
-                        selected = option
-                    }
-                } label: {
-                    Text(label(option))
-                        .font(textFont(isActive: isActive))
-                        .foregroundStyle(textColor(isActive: isActive))
-                        .padding(.horizontal, Spacing.md)
-                        .frame(height: 36)
-                        .background(fillColor(isActive: isActive))
-                        .clipShape(Capsule())
-                        .overlay(
-                            Capsule()
-                                .stroke(borderColor(isActive: isActive), lineWidth: 1)
-                        )
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: Spacing.sm) { pills }
+                .fixedSize(horizontal: true, vertical: false)
+            VStack(alignment: .leading, spacing: Spacing.sm) { pills }
+        }
+    }
+
+    private var pills: some View {
+        ForEach(options, id: \.self) { option in
+            let isActive = option == selected
+            let isDisabled = disabledOptions.contains(option)
+            Button {
+                withAnimation(BTMotion.easeInOutFast) {
+                    selected = option
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel(label(option))
-                .accessibilityAddTraits(isActive ? .isSelected : [])
+            } label: {
+                Text(label(option))
+                    .font(textFont(isActive: isActive))
+                    .foregroundStyle(isDisabled ? Color.btTextTertiary : textColor(isActive: isActive))
+                    .padding(.horizontal, Spacing.md)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(minHeight: 36)
+                    .background(fillColor(isActive: isActive))
+                    .clipShape(Capsule())
+                    .overlay(
+                        Capsule()
+                            .stroke(borderColor(isActive: isActive), lineWidth: 1)
+                    )
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .disabled(isDisabled)
+            .accessibilityLabel(label(option))
+            .accessibilityAddTraits(isActive ? .isSelected : [])
         }
     }
 }

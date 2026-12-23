@@ -262,6 +262,17 @@ final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
 
     private var adjustmentDraft: PositionPlaySolution?
 
+    var permitsPocketPreview: Bool {
+        !isBreakMode && !isPlaying && !isComputing && !isAimTableDragging && !activitySuspended
+            && currentSolution?.isBankFallback != true && currentSolution?.prediction.hasCombinationRoute != true
+    }
+    var previewPocketAim: SCNVector3? {
+        guard let solution = currentSolution, solution.shot.targetKey == selectedTargetKey,
+              ShotIntent.pocketIndex(for: solution.shot.pocket) == selectedPocketIndex else { return nil }
+        let aim = solution.prediction.pocketAimPoint
+        return aim.x == 0 && aim.z == 0 ? nil : aim
+    }
+
     var currentSolution: PositionPlaySolution? {
         guard solutions.indices.contains(currentIndex) else { return nil }
         return adjustmentDraft ?? solutions[currentIndex]
@@ -1536,6 +1547,7 @@ final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
         scene.hideAllVisualization()   // 假想球等持久可视化节点不在 selectionNodes 内
         scene.hideCueStick()
         let runner = BreakFlowRunner(scene: scene, game: game, seed: seed)
+        runner.onInventoryChanged = { [weak self] in self?.refreshOnTableKeys() }
         runner.onBeforeShot = { [weak self] in self?.boardMemory.save() }
         runner.showsAimAssist = showsShotAssists
         // Deliver the settled layout directly, matching composer and PlanThree.
@@ -1549,7 +1561,6 @@ final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
         }
         breakRunner = runner
         runner.rackUp()
-        refreshOnTableKeys()
         if cameraMode == .perspective3D { requestPlayerView(.thirdPerson) }
     }
 
@@ -1561,7 +1572,6 @@ final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
         } else {
             startBreakFlow(game: game)
         }
-        refreshOnTableKeys()
     }
 
     /// 取消开球模式并恢复进场前桌面。

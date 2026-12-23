@@ -108,6 +108,14 @@ final class BTRuleNoticeCenter: ObservableObject {
     @Published private(set) var message: BTToastMessage?
     private var priority: Priority = .mode
     private var generation = UUID()
+    private let announce: (String) -> Void
+
+    init(announce: ((String) -> Void)? = nil) {
+        self.announce = announce ?? { text in
+            guard UIAccessibility.isVoiceOverRunning else { return }
+            UIAccessibility.post(notification: .announcement, argument: text)
+        }
+    }
 
     func clear() { generation = UUID(); message = nil; priority = .mode }
 
@@ -118,15 +126,16 @@ final class BTRuleNoticeCenter: ObservableObject {
     }
 
     func show(_ text: String, tone: BTToastTone, priority next: Priority,
-              duration: TimeInterval = 3) {
+              duration: TimeInterval = 3, localize: (String) -> String = { $0 }) {
         guard message == nil || next.rawValue >= priority.rawValue else { return }
         let repeated = message?.text == text
         priority = next
         let token = UUID()
         generation = token
-        if !repeated { message = BTToastMessage(text, tone: tone) }
-        if !repeated && UIAccessibility.isVoiceOverRunning {
-            UIAccessibility.post(notification: .announcement, argument: text)
+        if !repeated {
+            // Keep the stable event for priority, deduplication and live re-rendering.
+            message = BTToastMessage(text, tone: tone)
+            announce(localize(text))
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + duration) { [weak self] in
             guard let self, self.generation == token else { return }
@@ -140,6 +149,7 @@ struct BTNoticeContent: View {
     let message: BTToastMessage
     var compact = false
     var textOnly = false
+    var overlaysLightTrajectory = false
     private var symbol: String {
         switch message.tone {
         case .success: return "checkmark.circle"
@@ -148,7 +158,7 @@ struct BTNoticeContent: View {
         case .error: return "exclamationmark.triangle"
         }
     }
-    var body: some View {
+    private var label: some View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
             Image(systemName: symbol).foregroundStyle(textOnly ? Color.white : message.tone.color)
                 .accessibilityHidden(true)
@@ -156,6 +166,19 @@ struct BTNoticeContent: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .font(.btFootnote)
+    }
+
+    var body: some View {
+        Group {
+            if overlaysLightTrajectory {
+                // Match the edge contrast of BTTeachingTablePage over the dashed cue-ball path.
+                label.shadow(color: .black, radius: 0.5, y: -0.5)
+                    .shadow(color: .black, radius: 0.5, y: 0.5)
+                    .shadow(color: .black, radius: 0.7)
+            } else {
+                label
+            }
+        }
         .padding(.horizontal, Spacing.md).padding(.vertical, compact ? Spacing.xs : Spacing.sm)
         .background(textOnly ? Color.clear : HUDStyle.panelBackground, in: RoundedRectangle(cornerRadius: BTRadius.md))
         .overlay(RoundedRectangle(cornerRadius: BTRadius.md)
@@ -163,6 +186,8 @@ struct BTNoticeContent: View {
         .shadow(color: textOnly ? .black.opacity(0.85) : .clear, radius: 2, y: 1)
         .multilineTextAlignment(.center)
         .frame(maxWidth: 460)
+        // Present the message as one text element. SF Symbols can expose a system-language label.
+        .accessibilityRepresentation { Text(verbatim: message.text) }
         .allowsHitTesting(false)
     }
 }

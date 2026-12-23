@@ -389,3 +389,28 @@ final class HistoryViewModelTests: XCTestCase {
         return session
     }
 }
+
+extension HistoryViewModelTests {
+    func testNewYearMidnightFiltersLocalDayAndSelectsOneCell() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "Asia/Shanghai"))
+        let midnight = try XCTUnwrap(calendar.date(from: DateComponents(year: 2027, month: 1, day: 1)))
+        let previousYear = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 1, day: 1)))
+        let before = midnight.addingTimeInterval(-1)
+        let after = midnight.addingTimeInterval(1)
+        let model = HistoryViewModel(calendar: calendar, now: { after })
+        model.sessions = [makeSession(date: before), makeSession(date: midnight),
+                          makeSession(date: previousYear), makeSession(date: after)]
+
+        model.selectedDate = before
+        XCTAssertEqual(model.selectedDateItems.map(\.date), [before])
+        XCTAssertFalse(model.isSelected(midnight))
+        model.nextMonth()
+        XCTAssertEqual(model.selectedDate, midnight)
+        XCTAssertEqual(model.selectedDateItems.map(\.date), [after, midnight])
+        XCTAssertFalse(model.isSelected(previousYear))
+        let selected = model.weeksInMonth.flatMap { $0 }.filter { model.isSelected($0.date) }
+        XCTAssertEqual(selected.map(\.date), [midnight])
+        XCTAssertTrue(try XCTUnwrap(selected.first).isCurrentMonth)
+    }
+}

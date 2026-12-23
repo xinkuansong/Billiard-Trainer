@@ -36,11 +36,15 @@ struct TrainingDataDraft: Equatable, Sendable {
 
         // A current option is only a destination for an explicit correction.
         // Re-selecting the original token must retain this set's historical name.
-        func correctionOptions(_ options: [DrillFormationOption]) -> [DrillFormationOption] {
+        func correctionOptions(_ options: [DrillFormationOption], drillID: String? = nil,
+                               language: CueLanguage = .simplified) -> [DrillFormationOption] {
             options.compactMap { option in
                 guard option.token == recordedToken else { return option }
                 guard let recordedName, !recordedName.isEmpty else { return nil }
-                return DrillFormationOption(token: option.token, name: recordedName)
+                let label = CueRecordText.layout(recordedName, drillID: drillID, token: recordedToken,
+                                                 language: language)
+                return DrillFormationOption(token: option.token, name: recordedName,
+                                            displayName: label == recordedName ? nil : label)
             }
         }
     }
@@ -59,6 +63,35 @@ struct TrainingDataDraft: Equatable, Sendable {
 
     var entries: [EntryDraft]
 
+    // Compare the raw fields we overwrite, never translated labels or the ordering
+    // of SwiftData relationships. A draft can outlive a sync or another editor.
+    private struct OriginalScore: Equatable, Sendable {
+        let entryID: UUID
+        let number: Int
+        let made: Int
+        let target: Int
+        let seconds: Int?
+        let token: String?
+        let name: String?
+    }
+    private let originalScores: [UUID: OriginalScore]
+
+    private static func scores(in session: TrainingSession) -> [UUID: OriginalScore] {
+        var scores: [UUID: OriginalScore] = [:]
+        for entry in session.drillEntries {
+            for set in entry.sets {
+                scores[set.id] = OriginalScore(entryID: entry.id, number: set.setNumber,
+                    made: set.madeBalls, target: set.targetBalls, seconds: set.durationSeconds,
+                    token: set.formationToken, name: set.formationName)
+            }
+        }
+        return scores
+    }
+
+    func matchesOriginalScores(in session: TrainingSession) -> Bool {
+        originalScores == Self.scores(in: session)
+    }
+
     // MARK: Build
 
     /// 多球形 drill 的可选球形；单球形（或无序列）返回空数组，不出球形列。
@@ -76,6 +109,7 @@ struct TrainingDataDraft: Equatable, Sendable {
         session: TrainingSession,
         formationProvider: (String) -> [DrillFormationOption] = { Self.formationOptions(for: $0) }
     ) {
+        originalScores = Self.scores(in: session)
         entries = session.historyEntriesInTrainingOrder.map { entry in
             EntryDraft(
                 id: entry.id,
@@ -109,20 +143,21 @@ struct TrainingDataDraft: Equatable, Sendable {
 
     /// 单组的校验信息；nil 表示合法。
     static func error(for set: SetDraft, language: CueLanguage = .simplified) -> (field: Field, message: String)? {
-        guard let target = Int(set.targetText.trimmingCharacters(in: .whitespaces)), target > 0 else {
+        guard let target = TrainingIntegerInput.parse(set.targetText.trimmingCharacters(in: .whitespaces)), target > 0 else {
             return (.target, language.text(.historyTargetInvalid))
         }
+        let score = CueScoreText(language: language, includesNonBallScores: CueScoreText.isNonBall(set.unitLabel))
         let madeRaw = set.madeText.trimmingCharacters(in: .whitespaces)
-        let made = madeRaw.isEmpty ? 0 : Int(madeRaw)
+        let made = madeRaw.isEmpty ? 0 : TrainingIntegerInput.parse(madeRaw)
         guard let made, made >= 0 else {
-            return (.made, language.text(.historyMadeInvalid))
+            return (.made, score.invalid)
         }
         if made > target {
-            return (.made, language.historyNumber(.historyMadeTooHigh, target))
+            return (.made, score.tooHigh(target))
         }
         let durationRaw = set.durationText.trimmingCharacters(in: .whitespaces)
         if !durationRaw.isEmpty {
-            guard let seconds = Int(durationRaw), seconds >= 0 else {
+            guard let seconds = TrainingIntegerInput.parse(durationRaw), seconds >= 0 else {
                 return (.duration, language.text(.historySecondsInvalid))
             }
         }
@@ -142,7 +177,7 @@ struct TrainingDataDraft: Equatable, Sendable {
                 }
                 // All counts are nonnegative and made <= target. A representable session
                 // target also bounds each drill and success subtotal.
-                guard let target = Int(set.targetText.trimmingCharacters(in: .whitespaces)) else { continue }
+                guard let target = TrainingIntegerInput.parse(set.targetText.trimmingCharacters(in: .whitespaces)) else { continue }
                 let sum = total.addingReportingOverflow(target)
                 if sum.overflow {
                     result[set.id] = (.target, language.text(.historyTotalOverflow))
@@ -190,14 +225,14 @@ struct TrainingDataDraft: Equatable, Sendable {
         for entry in entries {
             for setDraft in entry.sets {
                 guard let model = setsById[setDraft.id] else { continue }
-                let target = Int(setDraft.targetText.trimmingCharacters(in: .whitespaces)) ?? model.targetBalls
+                let target = TrainingIntegerInput.parse(setDraft.targetText.trimmingCharacters(in: .whitespaces)) ?? model.targetBalls
                 let madeRaw = setDraft.madeText.trimmingCharacters(in: .whitespaces)
-                let made = madeRaw.isEmpty ? 0 : (Int(madeRaw) ?? model.madeBalls)
+                let made = madeRaw.isEmpty ? 0 : (TrainingIntegerInput.parse(madeRaw) ?? model.madeBalls)
                 model.targetBalls = target
                 model.madeBalls = made
 
                 let durationRaw = setDraft.durationText.trimmingCharacters(in: .whitespaces)
-                model.durationSeconds = durationRaw.isEmpty ? nil : Int(durationRaw)
+                model.durationSeconds = durationRaw.isEmpty ? nil : TrainingIntegerInput.parse(durationRaw)
 
                 model.formationToken = setDraft.formationToken
                 model.formationName = setDraft.formationName
@@ -231,11 +266,14 @@ struct TrainingDataEditorView: View {
 
     var body: some View {
         let issues = draft.issues(language: language)
+        let scores = CueScoreText(language: language, includesNonBallScores: draft.entries.contains {
+            $0.sets.contains { CueScoreText.isNonBall($0.unitLabel) }
+        })
         return NavigationStack {
             ScrollView {
                 VStack(spacing: Spacing.lg) {
                     ForEach($draft.entries) { $entry in
-                        entryCard($entry, issues: issues)
+                        entryCard($entry, scores: scores, issues: issues)
                     }
                 }
                 .padding(Spacing.lg)
@@ -270,17 +308,24 @@ struct TrainingDataEditorView: View {
 
     // MARK: Entry card
 
-    private func entryCard(_ entry: Binding<TrainingDataDraft.EntryDraft>, issues: [UUID: TrainingDataDraft.Issue]) -> some View {
-        VStack(alignment: .leading, spacing: Spacing.md) {
+    private func entryCard(_ entry: Binding<TrainingDataDraft.EntryDraft>, scores: CueScoreText,
+                           issues: [UUID: TrainingDataDraft.Issue]) -> some View {
+        let unit = scores.unitHeading(entry.wrappedValue.sets.map(\.unitLabel))
+        return VStack(alignment: .leading, spacing: Spacing.md) {
             HStack(spacing: Spacing.md) {
                 BTDrillListThumbnail(drillId: entry.wrappedValue.drillId)
                 VStack(alignment: .leading, spacing: 2) {
                     // 快照文本：只读展示，不随当前 drill 内容变化（契约 §6.5）。
-                    Text(entry.wrappedValue.drillNameZh)
+                    Text(CueRecordText.display(entry.wrappedValue.drillNameZh,
+                                               id: entry.wrappedValue.drillId, language: language))
                         .font(.btHeadline)
                         .foregroundStyle(.btText)
+                    if let unit {
+                        Text(unit).font(.btCaption).foregroundStyle(.btTextSecondary)
+                    }
                     if !entry.wrappedValue.criteriaText.isEmpty {
-                        Text(entry.wrappedValue.criteriaText)
+                        Text(CueRecordText.display(entry.wrappedValue.criteriaText,
+                                                   id: entry.wrappedValue.drillId + "/criteria", language: language))
                             .font(.btCaption)
                             .foregroundStyle(.btTextSecondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -289,10 +334,16 @@ struct TrainingDataEditorView: View {
                 Spacer()
             }
 
-            columnHeader(showFormation: !entry.wrappedValue.formationOptions.isEmpty)
+            columnHeader(showFormation: !entry.wrappedValue.formationOptions.isEmpty,
+                         includesNonBallScores: entry.wrappedValue.sets.contains { CueScoreText.isNonBall($0.unitLabel) })
 
             ForEach(entry.sets) { $set in
-                setEditorRow($set, options: set.correctionOptions(entry.wrappedValue.formationOptions),
+                if unit == nil, let rowUnit = scores.unitHeading([set.unitLabel]) {
+                    Text(rowUnit).font(.btCaption).foregroundStyle(.btTextSecondary)
+                }
+                setEditorRow($set, drillID: entry.wrappedValue.drillId,
+                             options: set.correctionOptions(entry.wrappedValue.formationOptions,
+                                                            drillID: entry.wrappedValue.drillId, language: language),
                              issue: issues[set.id])
                 if set.id != entry.wrappedValue.sets.last?.id {
                     Divider().foregroundStyle(.btSeparator)
@@ -304,10 +355,11 @@ struct TrainingDataEditorView: View {
         .clipShape(RoundedRectangle(cornerRadius: BTRadius.md))
     }
 
-    private func columnHeader(showFormation: Bool) -> some View {
-        HStack(spacing: Spacing.sm) {
+    private func columnHeader(showFormation: Bool, includesNonBallScores: Bool) -> some View {
+        let score = CueScoreText(language: language, includesNonBallScores: includesNonBallScores)
+        return HStack(spacing: Spacing.sm) {
             Text(language.text(.historySetColumn)).frame(width: 36, alignment: .leading)
-            Text(language.text(.historyMadeColumn)).frame(maxWidth: .infinity)
+            Text(score.heading).frame(maxWidth: .infinity)
             Text(language.text(.historyTotalColumn)).frame(maxWidth: .infinity)
             Text(language.text(.historyDurationColumn)).frame(maxWidth: .infinity)
             if showFormation {
@@ -322,13 +374,19 @@ struct TrainingDataEditorView: View {
 
     private func setEditorRow(
         _ set: Binding<TrainingDataDraft.SetDraft>,
+        drillID: String,
         options: [DrillFormationOption],
         issue: TrainingDataDraft.Issue?
     ) -> some View {
         let number = set.wrappedValue.setNumber
+        let stored = set.wrappedValue.formationName
+        let current = set.wrappedValue.formationToken
+        let layout = CueRecordText.layout(stored, drillID: drillID, token: current, language: language)
+        let selected = options.first { $0.token == current }
+        let score = CueScoreText(language: language, includesNonBallScores: CueScoreText.isNonBall(set.wrappedValue.unitLabel))
         return VStack(alignment: .leading, spacing: Spacing.xs) {
             HStack(spacing: Spacing.sm) {
-                // The column header already names the unit. Keep multi-digit ordinals together.
+                // Keep multi-digit ordinals together, separate from the scoring unit.
                 Text(String(number))
                     .accessibilityLabel(language.historyNumber(.historySetNumber, number))
                     .font(.btCaption)
@@ -340,7 +398,7 @@ struct TrainingDataEditorView: View {
                     placeholder: "0",
                     isInvalid: issue?.field == .made,
                     identifier: "editSetMade_\(number)",
-                    label: language.historyNumber(.historyMadeLabel, number)
+                    label: score.field(number)
                 )
                 numberField(
                     text: set.targetText,
@@ -363,14 +421,15 @@ struct TrainingDataEditorView: View {
                         token: set.formationToken,
                         name: set.formationName,
                         accessibilityText: language.historyNumber(.historyLayoutLabel, number)
-                            .replacingOccurrences(of: "{layout}", with: set.wrappedValue.formationName
-                                ?? language.text(.historyUnselected)),
-                        wrapsLabel: true
+                            .replacingOccurrences(of: "{layout}", with: selected?.displayName != nil
+                                ? selected?.displayLabel(in: language) ?? "" : layout ?? language.text(.historyUnselected)),
+                        wrapsLabel: true,
+                        recordedLabel: selected == nil && layout != stored ? layout : nil
                     )
                 }
             }
 
-            if options.isEmpty, let name = set.wrappedValue.formationName, !name.isEmpty {
+            if options.isEmpty, let name = layout, !name.isEmpty {
                 Text(name)
                     .font(.btCaption)
                     .foregroundStyle(.btTextSecondary)

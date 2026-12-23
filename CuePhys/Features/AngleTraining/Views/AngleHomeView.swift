@@ -79,6 +79,25 @@ enum AngleRoute: Hashable {
     }
 }
 
+extension TheoryPageID {
+    var practiceCardKeys: (title: CueLanguage.Key, subtitle: CueLanguage.Key) {
+        switch self {
+        case .t01: (.theoryNaturalAngle, .theoryNaturalAngleCard)
+        case .t02: (.theoryStun, .theoryStunCard)
+        case .t03: (.theoryTangent, .theoryTangentCard)
+        case .t04: (.theorySpeeds, .theorySpeedsCard)
+        case .t05: (.theoryBackward, .theoryBackwardCard)
+        case .t06: (.theoryKeyBall, .theoryKeyBallCard)
+        case .t07: (.theoryClusters, .theoryClustersCard)
+        case .t08: (.theoryRisk, .theoryRiskCard)
+        case .t09: (.theorySidespin, .theorySidespinCard)
+        case .t10: (.theorySafety, .theorySafetyCard)
+        case .flow: (.theoryFlow, .theoryFlowCard)
+        case .quickRef: (.theoryReference, .theoryReferenceCard)
+        }
+    }
+}
+
 // MARK: - Topic Filter Model
 
 /// 练习页主题筛选标签（与六组侧栏正交：侧栏按学习任务分区，主题按内容横切）。
@@ -90,6 +109,16 @@ private enum PracticeTopic: String, CaseIterable, Identifiable {
     case safety = "防守"
 
     var id: String { rawValue }
+
+    var titleKey: CueLanguage.Key {
+        switch self {
+        case .accuracy: .libraryAccuracy
+        case .english: .librarySpin
+        case .position: .libraryPosition
+        case .cushion: .practiceHomeCushion
+        case .safety: .practiceHomeSafety
+        }
+    }
 }
 
 // MARK: - Entry Model
@@ -100,6 +129,15 @@ private enum PracticeContentKind: String, CaseIterable {
     case quiz = "答题"
     case striking = "击球"
     case interactive = "交互"
+
+    var titleKey: CueLanguage.Key {
+        switch self {
+        case .reading: .practiceHomeRead
+        case .quiz: .practiceHomeQuiz
+        case .striking: .layoutShoot
+        case .interactive: .practiceHomeExplore
+        }
+    }
 
     static func theory(_ page: TheoryPageID) -> Self {
         switch page {
@@ -121,35 +159,60 @@ private enum PracticeLearningDifficulty {
         }
     }
 
-    var usageLabel: String? {
+    var usageKey: CueLanguage.Key? {
         switch self {
-        case .tool: "工具"
-        case .reference: "速查"
+        case .tool: .practiceHomeTool
+        case .reference: .practiceHomeLookup
         case .introductory, .applied, .integrated: nil
         }
     }
 
-    var accessibilityLabel: String {
+    var accessibilityKey: CueLanguage.Key {
         switch self {
-        case .introductory: "学习难度三星，入门"
-        case .applied: "学习难度四星，应用"
-        case .integrated: "学习难度五星，综合"
-        case .tool: "工具，不评级"
-        case .reference: "速查，不评级"
+        case .introductory: .practiceHomeIntro
+        case .applied: .practiceHomeApplied
+        case .integrated: .practiceHomeIntegrated
+        case .tool: .practiceHomeToolAX
+        case .reference: .practiceHomeLookupAX
         }
     }
 }
 
 private struct AngleEntry: Identifiable {
     var id: AngleRoute { route }
-    func accessibilityContext(isUnlocked: Bool) -> String {
-        guard isPremium else { return contentKind.rawValue }
-        return contentKind.rawValue + (isUnlocked ? "，Pro 内容已解锁" : "，Pro 内容未解锁")
-    }
-
     let route: AngleRoute
+    // Legacy identifiers and original search fields survive language changes.
     let title: String
     let subtitle: String
+    let keys: (title: CueLanguage.Key, subtitle: CueLanguage.Key)
+
+    func displayed(in language: CueLanguage) -> (title: String, subtitle: String) {
+        guard language != .simplified else { return (title, subtitle) }
+        return (language.text(keys.title), language.text(keys.subtitle))
+    }
+
+    func matches(_ query: String, in language: CueLanguage) -> Bool {
+        if title.localizedCaseInsensitiveContains(query) || subtitle.localizedCaseInsensitiveContains(query) { return true }
+        guard language != .simplified else { return false }
+        let copy = displayed(in: language)
+        return copy.title.localizedCaseInsensitiveContains(query) || copy.subtitle.localizedCaseInsensitiveContains(query)
+    }
+
+    func accessibilityTitle(in language: CueLanguage) -> String {
+        let copy = displayed(in: language)
+        return language.text(.practiceHomeCardLabel)
+            .replacingOccurrences(of: "{title}", with: copy.title)
+            .replacingOccurrences(of: "{difficulty}", with: language.text(difficulty.accessibilityKey))
+            .replacingOccurrences(of: "{subtitle}", with: copy.subtitle)
+    }
+
+    func accessibilityContext(in language: CueLanguage, isUnlocked: Bool) -> String {
+        let kind = language.text(contentKind.titleKey)
+        guard isPremium else { return kind }
+        return language.text(isUnlocked ? .practiceHomeUnlocked : .practiceHomeLocked)
+            .replacingOccurrences(of: "{kind}", with: kind)
+    }
+
     let contentKind: PracticeContentKind
     let difficulty: PracticeLearningDifficulty
     let palette: CoverPalette.Pair
@@ -161,6 +224,7 @@ private struct AngleEntry: Identifiable {
         route: AngleRoute,
         title: String,
         subtitle: String,
+        keys: (title: CueLanguage.Key, subtitle: CueLanguage.Key),
         contentKind: PracticeContentKind,
         difficulty: PracticeLearningDifficulty,
         topics: Set<PracticeTopic> = []
@@ -168,6 +232,7 @@ private struct AngleEntry: Identifiable {
         self.route = route
         self.title = title
         self.subtitle = subtitle
+        self.keys = keys
         self.contentKind = contentKind
         self.difficulty = difficulty
         self.palette = AtmosphereCatalog.cover(for: route).pair
@@ -198,14 +263,25 @@ private enum PracticeSection: String, CaseIterable, Identifiable {
         }
     }
 
-    var caption: String {
+    var titleKey: CueLanguage.Key {
         switch self {
-        case .basics: "理解瞄准、旋转与进球空间"
-        case .accuracy: "从判断角度到瞄准进球"
-        case .cueControl: "掌握母球碰撞、旋转与速度"
-        case .position: "规划落点，练习连续衔接"
-        case .advanced: "练习翻袋、解球、K球与防守"
-        case .strategy: "安排球序，权衡攻防与风险"
+        case .basics: .historyBasicsShort
+        case .accuracy: .libraryAccuracy
+        case .cueControl: .practiceHomeControl
+        case .position: .libraryPosition
+        case .advanced: .practiceHomeAdvanced
+        case .strategy: .practiceHomeStrategy
+        }
+    }
+
+    var captionKey: CueLanguage.Key {
+        switch self {
+        case .basics: .practiceHomeBasicsHint
+        case .accuracy: .practiceHomeAccuracyHint
+        case .cueControl: .practiceHomeControlHint
+        case .position: .practiceHomePositionHint
+        case .advanced: .practiceHomeAdvancedHint
+        case .strategy: .practiceHomeStrategyHint
         }
     }
 }
@@ -216,6 +292,7 @@ private enum PracticeSection: String, CaseIterable, Identifiable {
 /// 母题矮带 + 左侧图标分类侧栏（全部、基础、准度、控球、走位、进阶、策略）+ 右侧双列分组网格（钉住分组头），
 /// 卡片外壳保留 v28 `BTContentGridCard`，封面为 Bundle 静物 + 现网分类色罩。
 struct AngleHomeView: View {
+    @Environment(\.cueLanguage) private var language
     /// nil = 全部（默认，与动作库侧栏一致）。
     @State private var selectedSection: PracticeSection? = nil
     @State private var scrollToken = 0
@@ -227,33 +304,54 @@ struct AngleHomeView: View {
     @Environment(AppRouter.self) private var router
     @EnvironmentObject private var subscriptionManager: SubscriptionManager
 
-    private let gridColumns = [
-        GridItem(.flexible(), spacing: Spacing.md),
-        GridItem(.flexible(), spacing: Spacing.md),
-    ]
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var usesEnglishGrid: Bool {
+        language == .english && !typeSize.isAccessibilitySize
+    }
+
+    @Environment(\.horizontalSizeClass) private var widthClass
+
+    // Preserve room for the first result above the iPad keyboard suggestion bar.
+    private var compactEnglishSearch: Bool {
+        usesEnglishGrid && widthClass == .compact && UIDevice.current.userInterfaceIdiom == .pad
+            && !searchQuery.isEmpty
+    }
+
+    private var gridHorizontalPadding: CGFloat {
+        usesEnglishGrid ? Spacing.xs : Spacing.md
+    }
+
+    private var gridColumns: [GridItem] {
+        if typeSize.isAccessibilitySize { return [GridItem(.flexible())] }
+        if usesEnglishGrid {
+            return Array(repeating: GridItem(.flexible(), spacing: Spacing.sm, alignment: .top), count: 2)
+        }
+        return Array(repeating: GridItem(.flexible(), spacing: Spacing.md), count: 2)
+    }
 
     private let basicsEntries: [AngleEntry] = [
-        .init(route: .aimingPrinciple, title: "瞄准原理", subtitle: "理解切角、厚薄与瞄准点的关系", contentKind: .reading, difficulty: .introductory, topics: [.accuracy]),
-        .init(route: .aimingMethods, title: "瞄准方法", subtitle: "对比同一球形的三种瞄准方法", contentKind: .interactive, difficulty: .introductory, topics: [.accuracy]),
-        .init(route: .spinAndEnglish, title: "旋转与加塞", subtitle: "认识打点、旋转与母球走向", contentKind: .interactive, difficulty: .applied, topics: [.english, .position]),
-        .init(route: .aimingCorrection, title: "瞄准修正", subtitle: "观察力度与旋转造成的瞄准偏差", contentKind: .interactive, difficulty: .applied, topics: [.accuracy, .english]),
-        .init(route: .contactPointTable, title: "瞄准点对照表", subtitle: "按切角查瞄准点与接触点", contentKind: .interactive, difficulty: .introductory, topics: [.accuracy]),
-        .init(route: .ballFeel, title: "浅谈凭感觉瞄准", subtitle: "用参照和练习建立瞄准感觉", contentKind: .reading, difficulty: .introductory, topics: [.accuracy]),
-        .init(route: .pocketTolerance, title: "进球容错角", subtitle: "摆球查看可进袋的方向范围", contentKind: .interactive, difficulty: .introductory, topics: [.accuracy]),
+        .init(route: .aimingPrinciple, title: "瞄准原理", subtitle: "理解切角、厚薄与瞄准点的关系", keys: (.practiceHomeAiming, .practiceHomeAimingPrincipleCard), contentKind: .reading, difficulty: .introductory, topics: [.accuracy]),
+        .init(route: .aimingMethods, title: "瞄准方法", subtitle: "对比同一球形的三种瞄准方法", keys: (.practiceHomeMethods, .practiceHomeAimingMethodsCard), contentKind: .interactive, difficulty: .introductory, topics: [.accuracy]),
+        .init(route: .spinAndEnglish, title: "旋转与加塞", subtitle: "认识打点、旋转与母球走向", keys: (.practiceHomeSpin, .practiceHomeSpinAndEnglishCard), contentKind: .interactive, difficulty: .applied, topics: [.english, .position]),
+        .init(route: .aimingCorrection, title: "瞄准修正", subtitle: "观察力度与旋转造成的瞄准偏差", keys: (.practiceHomeCorrection, .practiceHomeAimingCorrectionCard), contentKind: .interactive, difficulty: .applied, topics: [.accuracy, .english]),
+        .init(route: .contactPointTable, title: "瞄准点对照表", subtitle: "按切角查瞄准点与接触点", keys: (.practiceHomeAimChart, .practiceHomeContactPointTableCard), contentKind: .interactive, difficulty: .introductory, topics: [.accuracy]),
+        .init(route: .ballFeel, title: "浅谈凭感觉瞄准", subtitle: "用参照和练习建立瞄准感觉", keys: (.practiceHomeFeel, .practiceHomeBallFeelCard), contentKind: .reading, difficulty: .introductory, topics: [.accuracy]),
+        .init(route: .pocketTolerance, title: "进球容错角", subtitle: "摆球查看可进袋的方向范围", keys: (.practiceHomeTolerance, .practiceHomePocketToleranceCard), contentKind: .interactive, difficulty: .introductory, topics: [.accuracy]),
     ]
 
     private let accuracyEntries: [AngleEntry] = [
-        .init(route: .angleDynamic, title: "角度与瞄准", subtitle: "拖动球形观察切角与瞄准方向", contentKind: .interactive, difficulty: .introductory, topics: [.accuracy]),
-        .init(route: .geometricQuiz, title: "角度预测", subtitle: "看简图估切角，对照答案与误差", contentKind: .quiz, difficulty: .introductory, topics: [.accuracy]),
-        .init(route: .sceneAiming2D, title: TrainingProject.angle.title, subtitle: "在球桌场景中练习切角判断", contentKind: .quiz, difficulty: .applied, topics: [.accuracy]),
-        .init(route: .aimPointTraining, title: "假想球练习", subtitle: "根据切角摆准假想球位置", contentKind: .quiz, difficulty: .introductory, topics: [.accuracy]),
-        .init(route: .aimPointScene2D, title: TrainingProject.aimPoint.title, subtitle: "在球桌上选准瞄准方向", contentKind: .quiz, difficulty: .applied, topics: [.accuracy]),
-        .init(route: .accuracy2D, title: TrainingProject.accuracy.title, subtitle: "调整瞄准与杆速，击球检验进袋", contentKind: .quiz, difficulty: .applied, topics: [.accuracy]),
+        .init(route: .angleDynamic, title: "角度与瞄准", subtitle: "拖动球形观察切角与瞄准方向", keys: (.practiceHomeAngles, .practiceHomeAngleDynamicCard), contentKind: .interactive, difficulty: .introductory, topics: [.accuracy]),
+        .init(route: .geometricQuiz, title: "角度预测", subtitle: "看简图估切角，对照答案与误差", keys: (.historyCognitivePrediction, .practiceHomeGeometricQuizCard), contentKind: .quiz, difficulty: .introductory, topics: [.accuracy]),
+        .init(route: .sceneAiming2D, title: TrainingProject.angle.title, subtitle: "在球桌场景中练习切角判断", keys: (.sceneAngle, .practiceHomeSceneAimingCard), contentKind: .quiz, difficulty: .applied, topics: [.accuracy]),
+        .init(route: .aimPointTraining, title: "假想球练习", subtitle: "根据切角摆准假想球位置", keys: (.historyGhostBall, .practiceHomeAimPointTrainingCard), contentKind: .quiz, difficulty: .introductory, topics: [.accuracy]),
+        .init(route: .aimPointScene2D, title: TrainingProject.aimPoint.title, subtitle: "在球桌上选准瞄准方向", keys: (.sceneAimPoint, .practiceHomeAimPointSceneCard), contentKind: .quiz, difficulty: .applied, topics: [.accuracy]),
+        .init(route: .accuracy2D, title: TrainingProject.accuracy.title, subtitle: "调整瞄准与杆速，击球检验进袋", keys: (.sceneAccuracy, .practiceHomeAccuracyCard), contentKind: .quiz, difficulty: .applied, topics: [.accuracy]),
     ]
 
     private let cueControlInteractiveEntries: [AngleEntry] = [
-        .init(route: .separationAngleAtlas, title: "分离角图谱", subtitle: "对比不同高低杆的母球路线", contentKind: .interactive, difficulty: .applied, topics: [.position]),
-        .init(route: .cushionEnglishAtlas, title: "加塞吃库图谱", subtitle: "对比不同左右塞的母球吃库路线", contentKind: .interactive, difficulty: .applied, topics: [.english, .cushion]),
+        .init(route: .separationAngleAtlas, title: "分离角图谱", subtitle: "对比不同高低杆的母球路线", keys: (.practiceHomeSeparationChart, .practiceHomeSeparationAngleAtlasCard), contentKind: .interactive, difficulty: .applied, topics: [.position]),
+        .init(route: .cushionEnglishAtlas, title: "加塞吃库图谱", subtitle: "对比不同左右塞的母球吃库路线", keys: (.practiceHomeRailChart, .practiceHomeCushionEnglishAtlasCard), contentKind: .interactive, difficulty: .applied, topics: [.english, .cushion]),
     ]
 
     private var cueControlEntries: [AngleEntry] {
@@ -261,26 +359,27 @@ struct AngleHomeView: View {
     }
 
     private let basePositionEntries: [AngleEntry] = [
-        .init(route: .positionPlayComposer, title: TablePreferencePage.composer.layoutTitle, subtitle: "自由摆球试打，观察母球走位", contentKind: .striking, difficulty: .applied, topics: [.position, .english]),
-        .init(route: .positionPlaySolver, title: TablePreferencePage.silu.layoutTitle, subtitle: "指定落位要求，求解击球方案", contentKind: .striking, difficulty: .applied, topics: [.position, .english]),
-        .init(route: .planThree, title: TablePreferencePage.planThree.layoutTitle, subtitle: "根据后两颗球倒推当前走位", contentKind: .striking, difficulty: .integrated, topics: [.position]),
-        .init(route: .separationPractice2D, title: TrainingProject.separation.title, subtitle: "调整打点与力度，复现母球路线", contentKind: .quiz, difficulty: .applied, topics: [.position, .english]),
-        .init(route: .twoBallPractice2D, title: "两球走位", subtitle: "打进第一球，为第二球留下位置", contentKind: .quiz, difficulty: .applied, topics: [.position, .english]),
-        .init(route: .threeBallPractice2D, title: "三球走位", subtitle: "提前选袋，完成两杆走位衔接", contentKind: .quiz, difficulty: .integrated, topics: [.position, .english]),
-        .init(route: .multiBallPractice, title: "多球走位", subtitle: "规划球序，练习残局连续走位", contentKind: .striking, difficulty: .integrated, topics: [.position]),
-        .init(route: .snakePractice, title: "蛇彩练习", subtitle: "按指定顺序连续进球与走位", contentKind: .striking, difficulty: .integrated, topics: [.position, .accuracy]),
-        .init(route: .customFormationPractice, title: "自定义球形", subtitle: "编辑保存球形，随时重复练习", contentKind: .striking, difficulty: .tool, topics: [.position, .accuracy]),
-        .init(route: .ballExtraction, title: "拍照建球形", subtitle: "从照片还原球形，校准后推演", contentKind: .interactive, difficulty: .tool),
+        .init(route: .positionPlayComposer, title: TablePreferencePage.composer.layoutTitle, subtitle: "自由摆球试打，观察母球走位", keys: (.practiceHomeComposer, .practiceHomePositionPlayComposerCard), contentKind: .striking, difficulty: .applied, topics: [.position, .english]),
+        .init(route: .positionPlaySolver, title: TablePreferencePage.silu.layoutTitle, subtitle: "指定落位要求，求解击球方案", keys: (.proBenefitSolver, .practiceHomePositionPlaySolverCard), contentKind: .striking, difficulty: .applied, topics: [.position, .english]),
+        .init(route: .planThree, title: TablePreferencePage.planThree.layoutTitle, subtitle: "根据后两颗球倒推当前走位", keys: (.proBenefitPlanThree, .practiceHomePlanThreeCard), contentKind: .striking, difficulty: .integrated, topics: [.position]),
+        .init(route: .separationPractice2D, title: TrainingProject.separation.title, subtitle: "调整打点与力度，复现母球路线", keys: (.sceneSeparation, .practiceHomeSeparationPracticeCard), contentKind: .quiz, difficulty: .applied, topics: [.position, .english]),
+        .init(route: .twoBallPractice2D, title: "两球走位", subtitle: "打进第一球，为第二球留下位置", keys: (.sceneTwoBall, .practiceHomeTwoBallPracticeCard), contentKind: .quiz, difficulty: .applied, topics: [.position, .english]),
+        .init(route: .threeBallPractice2D, title: "三球走位", subtitle: "提前选袋，完成两杆走位衔接", keys: (.sceneThreeBall, .practiceHomeThreeBallPracticeCard), contentKind: .quiz, difficulty: .integrated, topics: [.position, .english]),
+        .init(route: .multiBallPractice, title: "多球走位", subtitle: "规划球序，练习残局连续走位", keys: (.sceneMultiBall, .practiceHomeMultiBallPracticeCard), contentKind: .striking, difficulty: .integrated, topics: [.position]),
+        .init(route: .snakePractice, title: "蛇彩练习", subtitle: "按指定顺序连续进球与走位", keys: (.proBenefitSnake, .practiceHomeSnakePracticeCard), contentKind: .striking, difficulty: .integrated, topics: [.position, .accuracy]),
+        .init(route: .customFormationPractice, title: "自定义球形", subtitle: "编辑保存球形，随时重复练习", keys: (.practiceHomeCustom, .practiceHomeCustomFormationPracticeCard), contentKind: .striking, difficulty: .tool, topics: [.position, .accuracy]),
+        .init(route: .ballExtraction, title: "拍照建球形", subtitle: "从照片还原球形，校准后推演", keys: (.proBenefitPhoto, .practiceHomeBallExtractionCard), contentKind: .interactive, difficulty: .tool),
     ]
 
     private var positionEntries: [AngleEntry] {
         var entries = basePositionEntries
         #if targetEnvironment(simulator)
-        // Internal production tool; excluded from the 43 public cards.
+        // Internal production tool; excluded from public cards.
         entries.append(.init(
             route: .batchDrillStudio,
             title: "批量出片台",
             subtitle: "drill 截图 → 序列 → 素材",
+            keys: (.practiceHomeBatch, .practiceHomeBatchDrillStudioCard),
             contentKind: .interactive,
             difficulty: .tool
         ))
@@ -289,15 +388,15 @@ struct AngleHomeView: View {
     }
 
     private let advancedEntries: [AngleEntry] = [
-        .init(route: .bankShot, title: "翻袋", subtitle: "摆球求解目标球翻库入袋", contentKind: .striking, difficulty: .applied, topics: [.cushion, .accuracy]),
-        .init(route: .diamondSystem, title: "颗星解球", subtitle: "摆球求解母球绕库碰球", contentKind: .striking, difficulty: .applied, topics: [.cushion]),
-        .init(route: .masseJump, title: "扎杆与跳球", subtitle: "自由摆球，探索弧线、腾空与落台", contentKind: .striking, difficulty: .integrated, topics: [.position, .english]),
-        .init(route: .bankPractice2D, title: "翻袋练习", subtitle: "按指定库序将目标球翻进袋", contentKind: .quiz, difficulty: .integrated, topics: [.accuracy, .english, .cushion]),
-        .init(route: .kickPractice2D, title: "解球练习", subtitle: "按指定库序让母球解到目标球", contentKind: .quiz, difficulty: .integrated, topics: [.position, .english, .cushion]),
-        .init(route: .massePractice, title: "扎杆练习", subtitle: "绕过黑八，碰到目标后进球或吃库", contentKind: .quiz, difficulty: .integrated, topics: [.position, .english]),
-        .init(route: .jumpPractice, title: "跳球练习", subtitle: "越过黑八，碰到目标后进球或吃库", contentKind: .quiz, difficulty: .integrated, topics: [.position, .english]),
-        .init(route: .kBallPractice2D, title: "K球练习", subtitle: "进球同时让母球碰到第二球", contentKind: .quiz, difficulty: .integrated, topics: [.position, .english, .cushion]),
-        .init(route: .defensePractice2D, title: "防守练习", subtitle: "控制双方球位，限制对手进攻", contentKind: .quiz, difficulty: .integrated, topics: [.accuracy, .english, .cushion]),
+        .init(route: .bankShot, title: "翻袋", subtitle: "摆球求解目标球翻库入袋", keys: (.proBenefitBankTool, .practiceHomeBankShotCard), contentKind: .striking, difficulty: .applied, topics: [.cushion, .accuracy]),
+        .init(route: .diamondSystem, title: "颗星解球", subtitle: "摆球求解母球绕库碰球", keys: (.proBenefitDiamondTool, .practiceHomeDiamondSystemCard), contentKind: .striking, difficulty: .applied, topics: [.cushion]),
+        .init(route: .masseJump, title: "扎杆与跳球", subtitle: "自由摆球，探索弧线、腾空与落台", keys: (.practiceHomeMasseJump, .practiceHomeMasseJumpCard), contentKind: .striking, difficulty: .integrated, topics: [.position, .english]),
+        .init(route: .bankPractice2D, title: "翻袋练习", subtitle: "按指定库序将目标球翻进袋", keys: (.sceneBank, .practiceHomeBankPracticeCard), contentKind: .quiz, difficulty: .integrated, topics: [.accuracy, .english, .cushion]),
+        .init(route: .kickPractice2D, title: "解球练习", subtitle: "按指定库序让母球解到目标球", keys: (.sceneKick, .practiceHomeKickPracticeCard), contentKind: .quiz, difficulty: .integrated, topics: [.position, .english, .cushion]),
+        .init(route: .massePractice, title: "扎杆练习", subtitle: "绕过黑八，碰到目标后进球或吃库", keys: (.sceneMasse, .practiceHomeMassePracticeCard), contentKind: .quiz, difficulty: .integrated, topics: [.position, .english]),
+        .init(route: .jumpPractice, title: "跳球练习", subtitle: "越过黑八，碰到目标后进球或吃库", keys: (.sceneJump, .practiceHomeJumpPracticeCard), contentKind: .quiz, difficulty: .integrated, topics: [.position, .english]),
+        .init(route: .kBallPractice2D, title: "K球练习", subtitle: "进球同时让母球碰到第二球", keys: (.sceneTargetContact, .practiceHomeKBallPracticeCard), contentKind: .quiz, difficulty: .integrated, topics: [.position, .english, .cushion]),
+        .init(route: .defensePractice2D, title: "防守练习", subtitle: "控制双方球位，限制对手进攻", keys: (.sceneDefense, .practiceHomeDefensePracticeCard), contentKind: .quiz, difficulty: .integrated, topics: [.accuracy, .english, .cushion]),
     ]
 
     private var strategyEntries: [AngleEntry] {
@@ -317,6 +416,7 @@ struct AngleHomeView: View {
                 route: .theoryPage(entry.id),
                 title: entry.title,
                 subtitle: entry.cardSubtitle,
+                keys: entry.id.practiceCardKeys,
                 contentKind: .theory(entry.id),
                 difficulty: Self.theoryDifficulty(for: entry.id),
                 topics: Self.theoryTopics(for: entry.id)
@@ -364,17 +464,22 @@ struct AngleHomeView: View {
         }
     }
 
+    private var searchQuery: String {
+        let query = searchText.trimmingCharacters(in: .whitespaces)
+        guard language == .english else { return query }
+        // The Pinyin keyboard inserts six-per-em spaces between marked syllables.
+        // Keep the field and ordinary word spaces intact while matching.
+        return query.replacingOccurrences(of: "\u{2006}", with: "")
+    }
+
     private func filteredEntries(for section: PracticeSection) -> [AngleEntry] {
         var all = entries(for: section)
         if let topic = selectedTopic {
             all = all.filter { $0.topics.contains(topic) }
         }
-        let query = searchText.trimmingCharacters(in: .whitespaces)
+        let query = searchQuery
         guard !query.isEmpty else { return all }
-        return all.filter {
-            $0.title.localizedCaseInsensitiveContains(query)
-                || $0.subtitle.localizedCaseInsensitiveContains(query)
-        }
+        return all.filter { $0.matches(query, in: language) }
     }
 
     /// 搜索时只保留有命中的分组；分组头保留以标示命中所属分类。
@@ -388,9 +493,10 @@ struct AngleHomeView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            BTLibrarySearchBar(placeholder: "搜索练习", text: $searchText) {
+            BTLibrarySearchBar(placeholder: language.text(.practiceHomeSearch), text: $searchText) {
                 topicFilterMenu
             }
+            .modifier(EnglishLibrarySearchInsets())
             mainContent
         }
         .background { BTBlueprintBackground(style: .practice).ignoresSafeArea() }
@@ -408,14 +514,14 @@ struct AngleHomeView: View {
 
     /// 主题筛选 Menu（v34：与动作库 `libraryFilterMenu` 同视觉——44pt 图标 + 激活徽标）。
     private var topicFilterMenu: some View {
-        BTCompactMenu {
-            BTCompactMenuSection("主题") {
+        BTCompactMenu(scrollsAtAccessibilitySizes: true) {
+            BTCompactMenuSection(language.text(.practiceHomeTopic)) {
                 BTCompactMenuAction {
                     withAnimation(BTMotion.easeFast) {
                         selectedTopic = nil
                     }
                 } label: {
-                    BTCompactMenuChoiceLabel(title: "全部", isSelected: selectedTopic == nil)
+                    BTCompactMenuChoiceLabel(title: language.text(.homeAllLevels), isSelected: selectedTopic == nil)
                 }
                 ForEach(PracticeTopic.allCases) { topic in
                     BTCompactMenuAction {
@@ -423,7 +529,7 @@ struct AngleHomeView: View {
                             selectedTopic = topic
                         }
                     } label: {
-                        BTCompactMenuChoiceLabel(title: topic.rawValue, isSelected: selectedTopic == topic)
+                        BTCompactMenuChoiceLabel(title: language.text(topic.titleKey), isSelected: selectedTopic == topic)
                     }
                     .accessibilityIdentifier("practiceTopicMenu_\(topic.rawValue)")
                 }
@@ -454,17 +560,69 @@ struct AngleHomeView: View {
         .buttonStyle(.plain)
         .accessibilityIdentifier("practiceTopicFilterMenu")
         .accessibilityLabel(
-            selectedTopic.map { "筛选主题，已选 \($0.rawValue)" } ?? "筛选主题"
+            selectedTopic.map { language.text(.practiceHomeSelectedTopic)
+                .replacingOccurrences(of: "{topic}", with: language.text($0.titleKey)) } ?? language.text(.practiceHomeSelectTopic)
         )
     }
 
     // MARK: - Main Content (Sidebar + Grid)
 
+    @ViewBuilder
     private var mainContent: some View {
+        if usesEnglishGrid {
+            GeometryReader { bounds in
+                if bounds.size.width < 375 {
+                    VStack(spacing: 0) {
+                        compactSectionBar
+                        entryGrid(columns: gridColumns)
+                    }
+                } else {
+                    sidebarContent
+                }
+            }
+        } else {
+            sidebarContent
+        }
+    }
+
+    private var sidebarContent: some View {
         HStack(alignment: .top, spacing: 0) {
             sectionSidebar
             entryGrid(columns: gridColumns)
         }
+    }
+
+    private var compactSectionBar: some View {
+        ScrollViewReader { proxy in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 0) {
+                    compactSectionButton(nil)
+                    ForEach(PracticeSection.allCases) { section in
+                        compactSectionButton(section)
+                    }
+                }
+            }
+            .frame(height: 60)
+            .background(Color.btBGSecondary)
+            .onChange(of: scrollToken, initial: true) { _, _ in
+                proxy.scrollTo(selectedSection?.rawValue ?? "全部", anchor: .center)
+            }
+        }
+    }
+
+    private func compactSectionButton(_ section: PracticeSection?) -> some View {
+        let stableTitle = section?.rawValue ?? "全部"
+        return sidebarItem(
+            label: language.text(section?.titleKey ?? .homeAllLevels),
+            stableTitle: stableTitle,
+            icon: section?.icon ?? .all,
+            isSelected: selectedSection == section
+        ) {
+            selectedSection = section
+            scrollToken &+= 1
+        }
+        .frame(width: 92)
+        .id(stableTitle)
     }
 
     // MARK: - Section Sidebar
@@ -473,7 +631,7 @@ struct AngleHomeView: View {
         ScrollView(.vertical, showsIndicators: false) {
             VStack(spacing: 0) {
                 sidebarItem(
-                    label: "全部",
+                    label: language.text(.homeAllLevels), stableTitle: "全部",
                     icon: .all,
                     isSelected: selectedSection == nil
                 ) {
@@ -483,7 +641,7 @@ struct AngleHomeView: View {
 
                 ForEach(PracticeSection.allCases) { section in
                     sidebarItem(
-                        label: section.rawValue,
+                        label: language.text(section.titleKey), stableTitle: section.rawValue,
                         icon: section.icon,
                         isSelected: selectedSection == section
                     ) {
@@ -493,12 +651,12 @@ struct AngleHomeView: View {
                 }
             }
         }
-        .frame(width: 76)
+        .frame(width: language == .english && typeSize.isAccessibilitySize ? 96 : 76)
         .background(Color.btBGSecondary)
     }
 
     private func sidebarItem(
-        label: String,
+        label: String, stableTitle: String,
         icon: BTLibraryCategorySymbol,
         isSelected: Bool,
         action: @escaping () -> Void
@@ -507,14 +665,19 @@ struct AngleHomeView: View {
             VStack(spacing: Spacing.xs) {
                 BTLibraryCategoryIcon(symbol: icon, isSelected: isSelected)
 
-                Text(label)
+                let title = Text(label)
                     .font(isSelected ? .btCaption.weight(.semibold) : .btCaption)
-                    .foregroundStyle(isSelected ? .btPrimary : .btTextSecondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .foregroundStyle(isSelected ? .btPrimary : .btTextAnnotation)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                if usesEnglishGrid {
+                    title.padding(.horizontal, Spacing.xs)
+                } else {
+                    title
+                }
             }
             .frame(maxWidth: .infinity)
-            .frame(height: 60)
+            .frame(minHeight: 60)
             .background(isSelected ? Color.btBG : .clear)
             .overlay(alignment: .leading) {
                 if isSelected {
@@ -530,7 +693,7 @@ struct AngleHomeView: View {
         .frame(minHeight: 60)
         .contentShape(Rectangle())
         // 沿用 P18 B1 的分段定位标识，UI 测试（P5 / ScreenshotTour）无需改选择器。
-        .accessibilityIdentifier("angleHomeTab_\(label)")
+        .accessibilityIdentifier("angleHomeTab_\(stableTitle)")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
@@ -539,12 +702,18 @@ struct AngleHomeView: View {
     @ViewBuilder
     private func entryGrid(columns: [GridItem]) -> some View {
         if visibleGroups.isEmpty {
-            searchEmptyState
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            GeometryReader { bounds in
+                ScrollView {
+                    searchEmptyState
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(minHeight: bounds.size.height)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+            }
         } else {
             ScrollViewReader { proxy in
                 ScrollView {
-                    LazyVStack(spacing: Spacing.xl, pinnedViews: [.sectionHeaders]) {
+                    LazyVStack(spacing: compactEnglishSearch ? 0 : Spacing.xl, pinnedViews: [.sectionHeaders]) {
                         ForEach(visibleGroups, id: \.section) { group in
                             Section {
                                 LazyVGrid(columns: columns, spacing: Spacing.md) {
@@ -557,11 +726,11 @@ struct AngleHomeView: View {
                                         .buttonStyle(BTPressableStyle.row)
                                         // 卡片按钮会合并子元素 AX 标签，UI 测试需用 identifier 精确定位。
                                         .accessibilityIdentifier(entry.title)
-                                        .accessibilityLabel("\(entry.title)，\(entry.difficulty.accessibilityLabel)，\(entry.subtitle)")
-                                        .accessibilityValue(entry.accessibilityContext(isUnlocked: subscriptionManager.isPremium))
+                                        .accessibilityLabel(entry.accessibilityTitle(in: language))
+                                        .accessibilityValue(entry.accessibilityContext(in: language, isUnlocked: subscriptionManager.isPremium))
                                     }
                                 }
-                                .padding(.horizontal, Spacing.md)
+                                .padding(.horizontal, gridHorizontalPadding)
                             } header: {
                                 sectionHeader(group.section)
                                     .id(group.section)
@@ -590,15 +759,15 @@ struct AngleHomeView: View {
             showSubscription = true
             return
         }
-        router.anglePath.append(entry.route)
+        router.openPractice(entry.route)
     }
 
     private var searchEmptyState: some View {
         BTEmptyState(
-            icon: searchText.isEmpty ? "line.3.horizontal.decrease" : "magnifyingglass",
-            title: "没有找到相关练习",
-            subtitle: searchText.isEmpty ? "试试其他主题或浏览分类" : "试试其他关键词或浏览分类",
-            actionTitle: "浏览全部练习",
+            icon: searchQuery.isEmpty ? "line.3.horizontal.decrease" : "magnifyingglass",
+            title: language.text(.practiceHomeNoMatch),
+            subtitle: language.text(searchQuery.isEmpty ? .practiceHomeTopicHint : .practiceHomeSearchHint),
+            actionTitle: language.text(.practiceHomeBrowse),
             action: {
                 searchText = ""
                 selectedTopic = nil
@@ -609,8 +778,9 @@ struct AngleHomeView: View {
 
     private func sectionHeader(_ section: PracticeSection) -> some View {
         BTLibrarySectionHeader(
-            title: section.rawValue,
-            caption: section.caption
+            title: language.text(section.titleKey),
+            caption: language.text(section.captionKey),
+            stableTitle: section.rawValue, wrapsCaption: true
         ) {
             BTLibraryCategoryIcon(symbol: section.icon)
         }
@@ -620,15 +790,17 @@ struct AngleHomeView: View {
 // MARK: - Grid Card（v28 shared shell + v45 atmosphere + existing palette wash）
 
 private struct AngleGridCard: View {
+    @Environment(\.cueLanguage) private var language
     let entry: AngleEntry
     let sequenceNumber: Int
     let isUnlocked: Bool
 
     var body: some View {
+        let copy = entry.displayed(in: language)
         BTContentGridCard(
-            title: entry.title,
+            title: copy.title,
             coverAspectRatio: 4.0 / 3.0,
-            titleLineLimit: 2
+            titleLineLimit: language == .english ? 4 : 3
         ) {
             coverArea
         } meta: {
@@ -640,23 +812,25 @@ private struct AngleGridCard: View {
                         if count < 5 {
                             Text(String(repeating: "☆", count: 5 - count))
                         }
-                    } else if let label = entry.difficulty.usageLabel {
-                        Text(label)
+                    } else if let key = entry.difficulty.usageKey {
+                        Text(language.text(key))
                     }
                 }
                 .fixedSize()
                 .font(.btCaption2)
-                .foregroundStyle(Color.btTextSecondary)
+                .foregroundStyle(Color.btTextAnnotation)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(entry.difficulty.accessibilityLabel)
+                .accessibilityLabel(language.text(entry.difficulty.accessibilityKey))
 
-                Text(entry.subtitle)
+                Text(copy.subtitle)
                     .font(.btCaption)
-                    .foregroundStyle(Color.btTextSecondary)
-                    .lineLimit(2, reservesSpace: true)
+                    .foregroundStyle(Color.btTextAnnotation)
+                    .lineLimit(2...)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
+        // Let the taller title determine its row height even beside a one-line card.
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private var coverArea: some View {
@@ -702,6 +876,7 @@ private struct AngleGridCard: View {
 
 /// DR-387: the approved compact, non-interactive cover badge.
 private struct PracticeContentBadge: View {
+    @Environment(\.cueLanguage) private var language
     let kind: PracticeContentKind
 
     var body: some View {
@@ -713,7 +888,7 @@ private struct PracticeContentBadge: View {
                     .stroke(style: StrokeStyle(lineWidth: 1.05, lineCap: .round, lineJoin: .round))
                     .frame(width: 14, height: 14)
             }
-            Text(kind.rawValue)
+            Text(language.text(kind.titleKey))
                 .font(.btCaption.weight(.medium))
                 .lineLimit(1)
         }
@@ -724,7 +899,7 @@ private struct PracticeContentBadge: View {
         .fixedSize()
         .allowsHitTesting(false)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(kind.rawValue)
+        .accessibilityLabel(language.text(kind.titleKey))
     }
 }
 
@@ -805,7 +980,7 @@ struct PracticeCTA: View {
                         .foregroundStyle(.btText)
                     Text(destination)
                         .font(.btCaption)
-                        .foregroundStyle(.btTextSecondary)
+                        .foregroundStyle(.btTextAnnotation)
                 }
                 Spacer()
                 Image(systemName: BTIcon.chevronRight)

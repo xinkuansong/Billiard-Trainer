@@ -13,14 +13,16 @@ import SwiftUI
 /// - 2026-10-16 核查：撤下缺少实证的分级概率阈值，改为比较方案的条件。
 ///   依据与上游差异见 `docs/research/20261016-理文章重写与理论核查.md`。
 struct TheoryT08View: View {
+    @Environment(\.cueLanguage) private var language
     var body: some View {
         ScrollView {
             VStack(spacing: Spacing.xxl) {
                 TheoryPageHeader(
                     pageID: .t08,
-                    headline: "不只看能不能进，也看打完会怎样",
-                    detail: "进球有多大把握，进了能走到哪里，没进会留下什么局面？把这三件事放在一起，再比较进攻、防守和其他路线。",
-                    caption: "三问用来帮助选择，不是任一项拿不准就自动判防守。防守本身也有成功率和失败代价。"
+                    usesSimplifiedArticle: false,
+                    headline: language.text(.theoryT08Lead),
+                    detail: language.text(.theoryT08Detail),
+                    caption: language.text(.theoryT08Caption)
                 )
 
                 whyItWorks
@@ -29,43 +31,43 @@ struct TheoryT08View: View {
                 costOfMissing
                 whenToLoosen
 
-                TheoryMistakeCard(mistakes: Self.mistakes)
+                TheoryMistakeCard(mistakes: mistakes)
 
                 footerLinks
             }
             .padding(.horizontal, Spacing.lg)
             .padding(.bottom, Spacing.xxxxl)
         }
-        .theoryPageChrome(title: "风险报酬决策矩阵")
+        .theoryPageChrome(title: language.text(.theoryRisk))
         .accessibilityIdentifier("theoryPage_t08")
     }
 
     // MARK: - 为什么这三问管用（T08 §2 直觉）+ 分区图
 
     private var whyItWorks: some View {
-        LearnDocSectionCard(title: "为什么这三问管用") {
-            LearnDocText.body("看到一颗能进的球，很容易把注意力全放在袋口上。但这一杆的价值，还包括进球后的衔接，以及失误后留给对手的机会。同样难度的球，打丢后的局面不同，选择也可能不同。")
+        LearnDocSectionCard(title: language.text(.theoryT08Why)) {
+            LearnDocText.body(language.text(.theoryT08Pocket))
 
             RiskRewardZoneFigure()
                 .frame(height: 210)
                 .clipShape(RoundedRectangle(cornerRadius: BTRadius.md))
                 .accessibilityIdentifier("theoryT08.zoneFigure")
 
-            LearnDocText.footnote("图中是相对比较：把握较高、失败代价较小，通常更有利于进攻；其他区域提醒你多比较方案。虚线不是概率及格线，图里也没有包含清台收益和防守质量，不能单凭所在区域决定打法。")
+            LearnDocText.footnote(language.text(.theoryT08ZoneNote))
 
-            LearnDocText.body("熟悉以后，这三问可以成为上台时的短检查。遇到球团、收尾或复杂防守，再多花一点时间，把可能的结果想完整。")
-            LearnDocText.body("判断的目标不是永远避开风险，而是在现有选择里，找到更有机会赢下这局、又能按自己的能力执行的一杆。")
+            LearnDocText.body(language.text(.theoryT08Checklist))
+            LearnDocText.body(language.text(.theoryT08Goal))
         }
     }
 
     // MARK: - 三问清单（T08 §5 固定解）+ 流程图
 
     private var threeQuestions: some View {
-        LearnDocSectionCard(title: "开打前的三问") {
+        LearnDocSectionCard(title: language.text(.theoryT08Questions)) {
             TheoryNumberedList(steps: [
-                .init("进得了吗？", detail: "用自己练过的同类球作参照，考虑距离、角度、杆法和当前状态，不只凭这一眼的信心。"),
-                .init("走得到位吗？", detail: "进球后能否进入可用区域？走过或走不到时，是否还有下一杆？最后一颗则重点看母球落袋等风险。"),
-                .init("打不进的代价多大？", detail: "看母球和目标球可能留下的位置，对手是否有直接进攻、清台或轻松反防的机会。"),
+                .init(language.text(.theoryT08PotQ), detail: language.text(.theoryT08PotA)),
+                .init(language.text(.theoryT08ShapeQ), detail: language.text(.theoryT08ShapeA)),
+                .init(language.text(.theoryT08CostQ), detail: language.text(.theoryT08CostA)),
             ])
 
             ThreeQuestionFlowFigure()
@@ -73,29 +75,29 @@ struct TheoryT08View: View {
                 .clipShape(RoundedRectangle(cornerRadius: BTRadius.md))
                 .accessibilityIdentifier("theoryT08.flowFigure")
 
-            LearnDocFormulaNest(title: "别漏掉被挡住的风险") {
-                LearnDocText.footnote("进球后看不到下一颗，会明显影响衔接，应尽量避开。但这仍是比较方案的一部分；能否接受，要看替代路线和整局后果，不能独立当成无例外的禁令。")
+            LearnDocFormulaNest(title: language.text(.theoryT08Hooked)) {
+                LearnDocText.footnote(language.text(.theoryT08HookedNote))
             }
-            LearnDocText.body("最后再问一句：有没有收益接近、但更容易完成的选择？同时也检查防守是否真的能做成，别把想象中的好防守与真实的进攻风险作比较。")
+            LearnDocText.body(language.text(.theoryT08Compare))
         }
     }
 
     // MARK: - 把握与代价的比较
 
     private var thresholds: some View {
-        LearnDocSectionCard(title: "把握从哪里来") {
+        LearnDocSectionCard(title: language.text(.theoryT08Evidence)) {
             TheoryMatrixTable(
-                columnTitles: ["看什么", "怎么校准", "怎样使用"],
+                columnTitles: [language.text(.theoryT08Watch), language.text(.theoryT08Measure), language.text(.theoryT08Use)],
                 rows: [
-                    .init("进球", ["同类球表现", "重复练习并记录", "别只记成功的一杆"]),
-                    .init("走位", ["进球后的落位", "记录可用区域", "把两项一起评估"]),
-                    .init("失败代价", ["对手接手局面", "回看实际球位", "考虑对手能力"]),
-                    .init("替代方案", ["其他进攻与防守", "同样检查后果", "比较整杆价值"]),
+                    .init(language.text(.theoryT08Pot), [language.text(.theoryT08Similar), language.text(.theoryT08Record), language.text(.theoryT08All)]),
+                    .init(language.text(.theoryT08Position), [language.text(.theoryT08Leave), language.text(.theoryT08Area), language.text(.theoryT08Both)]),
+                    .init(language.text(.theoryT08Cost), [language.text(.theoryT08Opponent), language.text(.theoryT08Replay), language.text(.theoryT08Ability)]),
+                    .init(language.text(.theoryT08Other), [language.text(.theoryT08Alternatives), language.text(.theoryT08Outcomes), language.text(.theoryT08Value)]),
                 ]
-            )
-            LearnDocText.footnote("没有适用于所有水平、球形和规则的统一进攻百分比。记录是帮助认识自己，不是把少量练习结果当成精确预测。")
-            LearnDocFormulaNest(title: "收尾时多看后果") {
-                LearnDocText.footnote("剩球少时，一次失误可能留下直接收尾机会。检查母球落袋、失位和对手接手路线，比机械抬高一个概率门槛更有用。")
+            ).routineTableWidth(308)
+            LearnDocText.footnote(language.text(.theoryT08Threshold))
+            LearnDocFormulaNest(title: language.text(.theoryT08End)) {
+                LearnDocText.footnote(language.text(.theoryT08EndNote))
             }
         }
     }
@@ -103,62 +105,62 @@ struct TheoryT08View: View {
     // MARK: - 打不进的代价有多大（T08 §4 Tom Ross 量化）
 
     private var costOfMissing: some View {
-        LearnDocSectionCard(title: "打不进的代价有多大") {
-            LearnDocText.body("失败代价要落到具体球位上：打丢后目标球会不会停在袋口，母球会留在开阔处还是被挡住，对手最容易从哪颗开始？")
-            LearnDocFormulaNest(title: "最后一颗 8 号球") {
-                LearnDocText.footnote("打丢黑 8 后，对手可能获得很好的机会，也可能仍被球团限制。要看剩余球的分布和母球位置，不能把某个球数比例当成输局概率。")
+        LearnDocSectionCard(title: language.text(.theoryT08CostTitle)) {
+            LearnDocText.body(language.text(.theoryT08CostBody))
+            LearnDocFormulaNest(title: language.text(.theoryT08Eight)) {
+                LearnDocText.footnote(language.text(.theoryT08EightNote))
             }
-            LearnDocText.body("本方球逐渐减少，能用于遮挡和衔接的资源也会变化。防守应提前比较，而不是等进攻线路已经断了才临时寻找。")
+            LearnDocText.body(language.text(.theoryT08Resources))
         }
     }
 
     // MARK: - 什么时候可以松一点（T08 §4 球类调整 + 球数优势）
 
     private var whenToLoosen: some View {
-        LearnDocSectionCard(title: "哪些因素会改变选择") {
-            LearnDocText.body("打法要随局面变化。进攻成功后能否清台，防守能否限制对手，以及失误后是否还有机会，都可能改变选择。")
-            LearnDocText.body("八球与九球的合法目标和击球顺序不同，打丢后留给对手的选择也不同。两种球都要判断具体结果，不能假定九球打丢就会自然变成防守。")
-            LearnDocText.body("球数只是线索。对手球多可能选择更多，也可能问题球更多；自己球少可能接近收尾，也可能缺少防守资源。不能只按球数倍数降低进攻门槛。")
+        LearnDocSectionCard(title: language.text(.theoryT08Factors)) {
+            LearnDocText.body(language.text(.theoryT08FactorsBody))
+            LearnDocText.body(language.text(.theoryT08Games))
+            LearnDocText.body(language.text(.theoryT08Numbers))
         }
     }
 
     // MARK: - 常见误区（contracts T08.common_errors 三条展开）
 
-    private static let mistakes: [TheoryMistakeCard.Mistake] = [
+    private var mistakes: [TheoryMistakeCard.Mistake] { [
         .init(
-            wrong: "决胜局只问「能不能进」，跳过失败代价",
-            right: "紧张时可以先停一下，把走位和失手后的局面也想完，再决定这一杆。"
+            wrong: language.text(.theoryT08WrongFinal),
+            right: language.text(.theoryT08RightFinal)
         ),
         .init(
-            wrong: "为了完美走位去冒险",
-            right: "比较宽一些的可用落位区，别只盯一个完美点。但一般位置是否还能继续，也要事先看清。"
+            wrong: language.text(.theoryT08WrongPerfect),
+            right: language.text(.theoryT08RightPerfect)
         ),
         .init(
-            wrong: "永远只问第三问，能防就防",
-            right: "防守也可能失误或让对手反制。训练时可以专门练不熟悉的进攻，扩大能力；比赛时再按真实把握比较方案。"
+            wrong: language.text(.theoryT08WrongSafe),
+            right: language.text(.theoryT08RightSafe)
         ),
-    ]
+    ] }
 
     // MARK: - 页尾互链（组件规范 §六：「相关页面」.btTitle + PracticeCTA ≤2 + 文字链）
 
     private var footerLinks: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
-            Text("相关页面")
+            Text(language.text(.theoryRelatedPages))
                 .font(.btTitle)
                 .foregroundStyle(.btText)
 
 
             LearnDocTextLink(
-                title: "安全球三维度模型",
-                subtitle: "从距离、库位和障碍比较防守方案",
+                title: language.text(.theorySafety),
+                subtitle: language.text(.theoryLinkSafetyFactors),
                 route: .theoryPage(.t10)
             )
             LearnDocTextLink(
-                title: "关键球原理",
-                subtitle: "哪一颗球值得为它冒风险",
+                title: language.text(.theoryKeyBall),
+                subtitle: language.text(.theoryLinkWorthRisk),
                 route: .theoryPage(.t06)
             )
-            LearnDocText.footnote("复盘一杆球时，分别记录当时的判断、实际结果和可选方案。判断合理仍可能失误，偶然打进也不代表原来的选择最好。")
+            LearnDocText.footnote(language.text(.theoryT08PracticeNote))
         }
     }
 }
@@ -170,18 +172,20 @@ struct TheoryT08View: View {
 /// 只画「依次考虑三问，并与其他方案比较」的决策顺序，
 /// ⛔ 不引入任何球位、坐标、概率数字。布局按 `GeometryReader` 比例算，色只取设计 token。
 private struct ThreeQuestionFlowFigure: View {
-    private static let questions = ["① 进得了吗？", "② 走得到位吗？", "③ 代价扛得住吗？"]
+    @Environment(\.cueLanguage) private var language
+    private var questions: [String] { [language.text(.theoryT08Q1), language.text(.theoryT08Q2), language.text(.theoryT08Q3)] }
 
     var body: some View {
         GeometryReader { geo in
             let w = geo.size.width
             let h = geo.size.height
             let nodeW = w * 0.44
-            let nodeH = h * 0.15
+            let nodeH = h * 0.16
             let nodeX = w * 0.30
             let ys = [h * 0.12, h * 0.38, h * 0.64]
             let busX = w * 0.62
             let safetyX = w * 0.82
+            let safetyWidth = w * 0.31
             let safetyY = h * 0.38
             let outcomeY = h * 0.90
 
@@ -198,7 +202,7 @@ private struct ThreeQuestionFlowFigure: View {
                     let from = CGPoint(x: nodeX, y: ys[i] + nodeH / 2)
                     let to = CGPoint(x: nodeX, y: (i < 2 ? ys[i + 1] : outcomeY) - nodeH / 2)
                     FlowArrow(from: from, to: to, color: .btPrimary)
-                    Text("继续")
+                    Text(language.text(.theoryT08Next))
                         .font(.btCaption2)
                         .foregroundStyle(.btPrimary)
                         .position(x: nodeX - 14, y: (from.y + to.y) / 2)
@@ -209,7 +213,7 @@ private struct ThreeQuestionFlowFigure: View {
                     let from = CGPoint(x: nodeX + nodeW / 2, y: ys[i])
                     FlowArrow(from: from, to: CGPoint(x: busX, y: ys[i]),
                               color: .btWarning, showsHead: false)
-                    Text("再看")
+                    Text(language.text(.theoryT08Review))
                         .font(.btCaption2)
                         .foregroundStyle(.btWarning)
                         .position(x: (from.x + busX) / 2, y: ys[i] - 11)
@@ -220,21 +224,21 @@ private struct ThreeQuestionFlowFigure: View {
                 }
                 .stroke(Color.btWarning, lineWidth: 1.5)
                 FlowArrow(from: CGPoint(x: busX, y: safetyY),
-                          to: CGPoint(x: safetyX - w * 0.08, y: safetyY),
+                          to: CGPoint(x: safetyX - safetyWidth / 2 - 1, y: safetyY),
                           color: .btWarning)
 
-                ForEach(Array(Self.questions.enumerated()), id: \.offset) { i, text in
+                ForEach(Array(questions.enumerated()), id: \.offset) { i, text in
                     FlowNode(text: text, tint: .btPrimary)
                         .frame(width: nodeW, height: nodeH)
                         .position(x: nodeX, y: ys[i])
                 }
 
-                FlowNode(text: "选进攻", tint: .btPrimary, emphasized: true)
+                FlowNode(text: language.text(.theoryT08Attack), tint: .btPrimary, emphasized: true)
                     .frame(width: nodeW * 0.62, height: nodeH)
                     .position(x: nodeX, y: outcomeY)
 
-                FlowNode(text: "比较\n其他方案", tint: .btWarning, emphasized: true)
-                    .frame(width: w * 0.28, height: h * 0.24)
+                FlowNode(text: language.text(.theoryT08CompareNode), tint: .btWarning, emphasized: true)
+                    .frame(width: safetyWidth, height: h * 0.24)
                     .position(x: safetyX, y: safetyY)
 
                 // 硬性项：无条件直连安全球（虚线，不进三问顺序）。
@@ -244,15 +248,16 @@ private struct ThreeQuestionFlowFigure: View {
                 }
                 .stroke(Color.btWarning.opacity(0.7),
                         style: StrokeStyle(lineWidth: 1.2, dash: [4, 3]))
-                Text("含被挡风险")
+                Text(language.text(.theoryT08Blocked))
                     .font(.btCaption2)
                     .foregroundStyle(.btTextSecondary)
                     .multilineTextAlignment(.center)
+                    .frame(width: w * 0.34)
                     .position(x: safetyX, y: h * 0.82)
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("依次考虑进球、走位和失败代价；有疑问时比较其他进攻或防守，也要考虑被挡风险。完成比较后选择打法。")
+        .accessibilityLabel(language.text(.theoryT08FlowAX))
     }
 }
 
@@ -317,9 +322,10 @@ private struct FlowArrow: View {
 /// 只表达正文原有断言：把握够高 **且** 代价够小 → 开打；其余 → 安全球；
 /// 分界线位置 = 及格线，因人而异。⛔ 两轴不标数字（正文没有给连续标度）。
 private struct RiskRewardZoneFigure: View {
+    @Environment(\.cueLanguage) private var language
     var body: some View {
         GeometryReader { geo in
-            let padL = geo.size.width * 0.13
+            let padL = max(language == .english ? 72 : 42, geo.size.width * 0.13)
             let padB = geo.size.height * 0.16
             let padT = geo.size.height * 0.08
             let padR = geo.size.width * 0.05
@@ -361,33 +367,33 @@ private struct RiskRewardZoneFigure: View {
                 }
                 .stroke(Color.btSeparator, lineWidth: 1.5)
 
-                Text("较有利")
+                Text(language.text(.theoryT08Good))
                     .font(.btCaption.weight(.semibold))
                     .foregroundStyle(.btPrimary)
                     .position(x: (plot.minX + midX) / 2, y: (plot.minY + midY) / 2)
 
-                Text("再比方案")
+                Text(language.text(.theoryT08More))
                     .font(.btCaption.weight(.semibold))
                     .foregroundStyle(.btWarning)
                     .position(x: (midX + plot.maxX) / 2, y: (midY + plot.maxY) / 2)
 
-                Text("把握\n高")
+                Text(language.text(.theoryT08High))
                     .font(.btCaption2)
                     .foregroundStyle(.btTextSecondary)
                     .multilineTextAlignment(.trailing)
                     .position(x: plot.minX - padL * 0.52, y: plot.minY + plot.height * 0.14)
-                Text("低")
+                Text(language.text(.theoryT08Low))
                     .font(.btCaption2)
                     .foregroundStyle(.btTextSecondary)
                     .position(x: plot.minX - padL * 0.52, y: plot.maxY - plot.height * 0.06)
-                Text("打不进的代价 →")
+                Text(language.text(.theoryT08Axis))
                     .font(.btCaption2)
                     .foregroundStyle(.btTextSecondary)
                     .position(x: plot.midX, y: plot.maxY + padB * 0.5)
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("风险与把握的相对比较：把握高、失败代价小通常较有利；其余区域需进一步比较方案。虚线不是概率及格线。")
+        .accessibilityLabel(language.text(.theoryT08ZoneAX))
     }
 }
 

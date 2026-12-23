@@ -2,6 +2,7 @@ import SwiftUI
 import SwiftData
 
 struct KBallPracticeView: View {
+    @Environment(\.cueLanguage) private var language
     @StateObject private var vm: KBallPracticeViewModel
     @ObservedObject private var tablePreferences = TablePreferencesStore.shared
     @ObservedObject private var owner = CurrentOwnerContext.shared
@@ -25,7 +26,7 @@ struct KBallPracticeView: View {
         Group {
             switch vm.phase {
             case .loading:
-                ProgressView("正在读取练习…")
+                ProgressView(language.text(.positionLoading))
             case .settings:
                 KBallPracticeSettings(configuration: vm.record?.configuration ?? .init(), restarting: vm.record != nil,
                     recoveryIssue: vm.recoveryIssue, onRetryRecovery: vm.retryRecovery,
@@ -37,7 +38,7 @@ struct KBallPracticeView: View {
                     if vm.phase == .summary {
                     Button { vm.reviewLastQuestion() } label: {
                         Color.black.opacity(0.45).ignoresSafeArea()
-                    }.buttonStyle(.plain).accessibilityLabel("返回最后一题")
+                    }.buttonStyle(.plain).accessibilityLabel(language.text(.positionReviewLast))
                         .accessibilityIdentifier("kBall.reviewLast")
                     if let record = vm.record {
                         TrainingFinishContent(metrics: record.finishMetrics,
@@ -60,7 +61,8 @@ struct KBallPracticeView: View {
         }
         .onChange(of: vm.notice) { _, event in
             guard let event else { operationNotices.clear(); return }
-            operationNotices.show(event.text, tone: .info, priority: .ruling)
+            operationNotices.show(event.text, tone: .info, priority: .ruling,
+                                  localize: language.positionMessage)
         }
         .onDisappear { questionNotices.clear(); resultNotices.clear(); operationNotices.clear() }
         .overlay(alignment: .topLeading) {
@@ -73,12 +75,16 @@ struct KBallPracticeView: View {
             #endif
         }
         .sheet(isPresented: $vm.needsSubscription, onDismiss: { vm.subscriptionDismissed() }) { SubscriptionView() }
-        .alert("练习提示", isPresented: Binding(get: { vm.message != nil }, set: { if !$0 { vm.message = nil } })) {
-            Button("知道了") { vm.message = nil }
-        } message: { Text(vm.message ?? "") }
+        .alert(language.text(.positionPracticeAlert), isPresented: Binding(get: { vm.message != nil }, set: { if !$0 { vm.message = nil } })) {
+            Button(language.text(.summaryDismiss)) { vm.message = nil }
+        } message: { Text(language.positionMessage(vm.message ?? "")) }
     }
     private var questionPrompt: String {
-        (vm.record?.current?.requirementText ?? "") + " · ①进\(PocketDisplay.name(index: vm.selectedPocketIndex, orientation: pocketOrientation)) · 母球K到②"
+        let rail = vm.record?.current.map { language.contactRail($0.source.rail, required: true) } ?? ""
+        let pocket = PocketDisplay.name(index: vm.selectedPocketIndex, orientation: pocketOrientation, language: language)
+        return language.text(.contactPrompt)
+            .replacingOccurrences(of: "{rail}", with: rail)
+            .replacingOccurrences(of: "{pocket}", with: pocket)
     }
     private var resultNoticeID: String? {
         guard (vm.phase == .result || vm.phase == .aiming || vm.phase == .saveFailed),
@@ -87,12 +93,13 @@ struct KBallPracticeView: View {
     }
     private var resultNoticeText: String {
         guard let shot = vm.record?.latestShot else { return "" }
-        return (vm.record?.showingResult == false ? "上杆：" : "本杆：") + shot.resultText
+        return language.contactOutcome(previous: vm.record?.showingResult == false,
+                                       failure: shot.failure, observedRail: shot.observedRail)
     }
     private var information: [BTTeachingInformation] {
         var result: [BTTeachingInformation] = []
         if let notice = operationNotices.message {
-            return [.init(text: notice.text, kind: .notice, symbol: "info.circle", identifier: "kBall.notice")]
+            return [.init(text: language.positionMessage(notice.text), kind: .notice, symbol: "info.circle", identifier: "kBall.notice")]
         }
         if questionNotices.message != nil {
             result.append(.init(text: questionPrompt, kind: .notice, symbol: "info.circle", identifier: "kBall.question"))
@@ -112,7 +119,7 @@ struct KBallPracticeView: View {
             assessmentMode: true, allowsAssessmentSpinEditing: true,
             defersStrikeAccessUntilSubmission: false,
             locksSceneInteraction: vm.isBusy, isAnimating: vm.isBusy, allowsObservationWhileAnimating: vm.isTeachingShotRolling, paletteEnabled: false,
-            allowsPocketSelection: false, primaryTitle: vm.primaryTitle,
+            allowsPocketSelection: false, primaryKind: vm.primaryKind,
             primaryEnabled: (vm.isReplaying || !vm.isBusy || vm.phase == .saveFailed)
                 && !vm.cameraTransitionBusy && !vm.temporaryTopDownActive,
             onPrimary: {
@@ -122,9 +129,9 @@ struct KBallPracticeView: View {
                 else { vm.strike() }
             }, onPaletteTap: { _ in },
             menuItems: [
-                .init(id: "kBall.trainingSettings", group: .practice, title: "训练设置", disclosure: true, disabled: vm.isBusy,
+                .init(id: "kBall.trainingSettings", group: .practice, title: language.text(.templateSettings), disclosure: true, disabled: vm.isBusy,
                       action: { vm.openSettings() }),
-                .init(id: "kBall.finish", group: .practice, title: "结束练习", disabled: vm.isBusy, action: { vm.finish() })
+                .init(id: "kBall.finish", group: .practice, title: language.text(.positionFinish), disabled: vm.isBusy, action: { vm.finish() })
             ], refreshTrajectory: {}, onLayoutEditingChanged: vm.layoutEditingChanged,
             layoutEditingBlocked: vm.isBusy,
             onSpinChange: { vm.setSpin($0, $1) }, paletteKeys: vm.record?.current.map { ["_\($0.ballNumber)", "_\($0.secondBallNumber)"] } ?? [], maximumPaletteCount: 2, paletteRoles: vm.paletteRoles, showsPaletteRoleNumbers: true,
@@ -132,9 +139,10 @@ struct KBallPracticeView: View {
                 ? { diameter in AnyView(PracticeRailSequence(segments: vm.record?.current?.railHintSegments ?? [], cueDiameter: diameter, identifier: "kBall.railSequence", lastRailOptional: true)) } : nil)
     }
     private var tablePage: some View {
-        BTTeachingTablePage(vm: vm, titleLabel: vm.title, identifier: "kBall", preferencePage: vm.preferencePage,
+        BTTeachingTablePage(vm: vm, titleLabel: language.text(.sceneTargetContact), identifier: "kBall", preferencePage: vm.preferencePage,
             onTrainingViewChange: { vm.switchTrainingView(to: $0) }, velocity: Binding(get: { Double(vm.instrumentInput.velocity) }, set: { vm.velocity = $0 }),
-            planning: controls, information: information, usesStandardTitle: true, fitsLongTitle: true, showsPalette: true,
+            planning: controls, information: information, avoidsNoticeBallOverlap: true, projectsNoticeInStage: true,
+            usesStandardTitle: true, fitsLongTitle: true, showsPalette: true,
             onPocketOrientationChange: { pocketOrientation = $0 },
             pairedLeftContent: { layout in
                 AnyView(VStack(spacing: layout.groupSpacing) {
@@ -155,10 +163,10 @@ struct KBallPracticeView: View {
                         ? AnyLayout(HStackLayout(spacing: layout.groupSpacing))
                         : AnyLayout(VStackLayout(spacing: layout.groupSpacing))
                     actions {
-                        BTHUDCompactAction(title: vm.playsStroke ? "重打" : "重试", symbol: "arrow.uturn.backward", size: layout.auxiliarySize) { vm.retry() }
+                        BTHUDCompactAction(title: vm.playsStroke ? language.text(.layoutRetryShot) : language.text(.positionRetryShort), symbol: "arrow.uturn.backward", size: layout.auxiliarySize) { vm.retry() }
                             .disabled(!vm.canRetry)
                             .accessibilityIdentifier("kBall.retry")
-                            .freeControlItem("shot.undo", name: vm.playsStroke ? "重打" : "重试")
+                            .freeControlItem("shot.undo", key: vm.playsStroke ? .layoutRetryShot : .layoutRetry)
                         if vm.canReplayReference || vm.demonstrationInput != nil {
                             BTPracticeDemonstrationButton(enabled: vm.canReplayReference, size: layout.auxiliarySize,
                                 identifier: "kBall.referenceReplay", action: vm.replayReference)
@@ -167,12 +175,12 @@ struct KBallPracticeView: View {
                                 enabled: vm.canAdjust && !vm.cameraTransitionBusy,
                                 size: layout.auxiliarySize, identifier: "kBall.geometry",
                                 prepare: { vm.prepareGeometryReference() })
-                                .freeControlItem("shot.replay", name: "测量")
+                                .freeControlItem("shot.replay", key: .layoutMeasure)
                         }
                     }
                 }.frame(width: layout.columnWidth))
             },
-            title: { Text(vm.title) }, leftContent: { _ in EmptyView() }, status: { EmptyView() })
+            title: { Text(language.text(.sceneTargetContact)) }, leftContent: { _ in EmptyView() }, status: { EmptyView() })
             .task(id: vm.record?.current?.id) {
                 // Start the notice lifetime after the table mounts, not during settings/loading.
                 await Task.yield()
@@ -184,32 +192,32 @@ struct KBallPracticeView: View {
 
     private var sidebarInformation: some View {
         KBallSidebarLayout {
-            sidebarMetric("题目", value: (vm.record?.configuration.freePractice == true || !subscriptionManager.isPremium)
+            sidebarMetric(language.text(.positionQuestion), value: (vm.record?.configuration.freePractice == true || !subscriptionManager.isPremium)
                 ? "\(vm.record?.questionNumber ?? 1)" : "\(vm.record?.questionNumber ?? 1)/15",
                 identifier: "kBall.questionInfo", compact: false)
-            sidebarMetric("成功率", value: hidesPendingScore ? "—" : vm.record?.successRate ?? "—",
+            sidebarMetric(language.text(.historySuccessRate), value: hidesPendingScore ? "—" : vm.record?.successRate ?? "—",
                           identifier: "kBall.successRate", compact: false)
             VStack(spacing: Spacing.xs) {
                 if let question = vm.record?.current {
-                    Text(question.requirementText)
-                        .font(.btCaption2).lineLimit(1).minimumScaleFactor(0.85)
+                    Text(language.contactRail(question.source.rail, required: true))
+                        .font(.btCaption2).lineLimit(2).minimumScaleFactor(0.85)
                         .accessibilityIdentifier("kBall.requirement")
                 }
-                Text(vm.cutAngleDegrees.map { "切角 \(Int($0.rounded()))°" } ?? "切角 —").font(.btCaption2)
+                Text(language.positionCutAngle(vm.cutAngleDegrees.map { Int($0.rounded()) })).font(.btCaption2)
                 ThicknessOverlapIcon(cutAngle: vm.cutAngleDegrees ?? 0).accessibilityHidden(true)
             }.foregroundStyle(HUDStyle.valueMeasured)
             VStack(spacing: Spacing.xs) {
                 if vm.shouldShowReference {
-                    routeLegend("参考", color: Color(SeparationRouteStyle.reference), dash: SeparationRouteStyle.legendDash)
+                    routeLegend(language.text(.positionReference), color: Color(SeparationRouteStyle.reference), dash: SeparationRouteStyle.legendDash)
                         .accessibilityIdentifier("kBall.referenceLegend")
-                        .accessibilityValue("中杆中力，无高低杆、无左右塞，杆速2.0")
+                        .accessibilityValue(language.text(.positionReferenceHint))
                 }
                 if vm.record?.latestShot != nil {
-                    routeLegend("实际", color: Color(vm.actualRoutePresentation.color(SeparationRouteStyle.actual)), dash: SeparationRouteStyle.legendDash)
+                    routeLegend(language.text(.positionActual), color: Color(vm.actualRoutePresentation.color(SeparationRouteStyle.actual)), dash: SeparationRouteStyle.legendDash)
                 }
             }
-            sidebarMetric(vm.record?.latestShot != nil && vm.record?.showingResult == false ? "上杆结果" : "本杆结果",
-                          value: hidesPendingScore || vm.record?.latestShot == nil ? "—" : (vm.record?.latestShot?.failure == nil ? "成功" : "未成功"),
+            sidebarMetric(vm.record?.latestShot != nil && vm.record?.showingResult == false ? language.text(.contactPreviousResult) : language.text(.contactCurrentResult),
+                          value: hidesPendingScore || vm.record?.latestShot == nil ? "—" : (vm.record?.latestShot?.failure == nil ? language.text(.contactWon) : language.text(.contactLost)),
                           identifier: "kBall.resultValue", compact: false)
         }
     }
@@ -218,6 +226,7 @@ struct KBallPracticeView: View {
     private func sidebarMetric(_ title: String, value: String, identifier: String, compact: Bool) -> some View {
         VStack(spacing: compact ? 0 : 2) {
             Text(title).font(.btCaption2).foregroundStyle(HUDStyle.labelColor)
+                .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             Text(value).font(.btCaption.weight(.semibold)).monospacedDigit().foregroundStyle(.white).lineLimit(1)
         }
         .accessibilityElement(children: .combine)
@@ -225,11 +234,16 @@ struct KBallPracticeView: View {
     }
 
     private func routeLegend(_ label: String, color: Color, dash: [CGFloat]) -> some View {
-        HStack(spacing: Spacing.xs) {
-            Path { path in path.move(to: .init(x: 0, y: 1)); path.addLine(to: .init(x: 14, y: 1)) }
-                .stroke(color, style: StrokeStyle(lineWidth: 1.5, dash: dash))
-                .frame(width: 14, height: 2).accessibilityHidden(true)
-            Text(label).font(.btCaption2).foregroundStyle(.white)
+        let swatch = Path { path in path.move(to: .init(x: 0, y: 1)); path.addLine(to: .init(x: 14, y: 1)) }
+            .stroke(color, style: StrokeStyle(lineWidth: 1.5, dash: dash))
+            .frame(width: 14, height: 2).accessibilityHidden(true)
+        let name = Text(label).font(.btCaption2).foregroundStyle(.white)
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: Spacing.xs) { swatch; name }.fixedSize()
+            VStack(spacing: 2) {
+                swatch
+                name.multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+            }
         }.accessibilityElement(children: .combine)
     }
 }
@@ -256,5 +270,43 @@ private struct KBallSidebarLayout: Layout {
                        proposal: .init(width: bounds.width, height: sizes[index].height))
             y += sizes[index].height+gap
         }
+    }
+}
+
+extension CueLanguage {
+    /// The selected cushion is counted even when the cue ball meets the second ball
+    /// on the way in. Do not derive this label from the number of completed bounces.
+    func contactRail(_ number: Int, required: Bool) -> String {
+        switch number {
+        case 1: text(required ? .contactRequiredOne : .contactRailOne)
+        case 2: text(required ? .contactRequiredTwo : .contactRailTwo)
+        case 3: text(required ? .contactRequiredThree : .contactRailThree)
+        default: self == .simplified && required ? "要求：—" : "—"
+        }
+    }
+
+    func contactOutcome(previous: Bool, failure: KBallJudgement.Failure?, observedRail: Int?) -> String {
+        let result: String
+        if let failure {
+            let reason: String
+            switch failure {
+            case .firstContact: reason = text(.positionWrongFirst)
+            case .pocket: reason = text(.positionFirstMiss)
+            case .missingK: reason = text(.contactMissed)
+            case .incomplete: reason = text(.contactIncomplete)
+            case .railOrder: reason = text(.contactWrongOrder)
+            case .railFacts: reason = text(.contactUnknownRail)
+            case .rail:
+                // Zero is the judge's sentinel for a nonmatching wall, not a count.
+                if let observedRail {
+                    reason = observedRail == 0 ? text(.contactOtherRail) : text(.contactWrongRailCount)
+                        .replacingOccurrences(of: "{count}", with: String(observedRail))
+                } else { reason = text(.contactWrongRail) }
+            }
+            result = text(.contactFailure).replacingOccurrences(of: "{reason}", with: reason)
+        } else { result = text(.contactSuccess) }
+        return text(.contactOutcome)
+            .replacingOccurrences(of: "{shot}", with: text(previous ? .positionPrevious : .positionCurrent))
+            .replacingOccurrences(of: "{result}", with: result)
     }
 }

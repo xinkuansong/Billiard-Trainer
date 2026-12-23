@@ -53,7 +53,190 @@ final class TwoBallPracticeUITests: XCTestCase {
         let toggle = app.switches["separation.playsStroke"];ready(toggle)
         if (toggle.value as? String == "1") != animated { toggle.coordinate(withNormalizedOffset: .init(dx: 1, dy: 0.5)).withOffset(.init(dx: -30, dy: 0)).tap() }
         capture("twoBall-settings-\(is3D)-\(free)")
-        app.buttons["twoBall.start"].tap();ready(app.buttons["twoBall.strike"],timeout:180);waitPhase("aiming"); app.selectTrainingView(requestedView)
+        app.buttons["twoBall.start"].tap()
+        waitPhase("aiming", timeout: 180)
+        app.waitForTrainingControlFrame(app.buttons["twoBall.strike"])
+        ready(app.buttons["twoBall.strike"])
+        app.selectTrainingView(requestedView)
+    }
+
+    @MainActor func testFixedTrajectoryInAllLanguages() throws { try fixedShotInAllLanguages(free: false) }
+    @MainActor func testFixedPositionInAllLanguages() throws { try fixedShotInAllLanguages(free: true) }
+
+    @MainActor
+    private func fixedShotInAllLanguages(free: Bool) throws {
+        XCUIDevice.shared.orientation = .portrait
+        for (code, start, path, position, reference, average, current, previous, parts) in [
+            ("zh-Hans", "开始训练", "轨迹走位", "自由走位", "参考", free ? "本题均分" : "轨迹均分",
+             "本杆得分", "上杆得分", ["评分详情", "角度分", "球距分", "出杆空间分", "得分"]),
+            ("zh-Hant", "開始訓練", "比對路線", "自由走位", "參考", free ? "本題平均" : "路線平均",
+             "本桿得分", "上桿得分", ["評分明細", "角度分數", "球距分數", "出桿空間分數", "得分"]),
+            ("en", "Start training", "Match path", "Play position", "Reference", free ? "Question avg." : "Path avg.",
+             "Shot score", "Last score", ["Score details", "Cut angle", "Ball distance", "Cueing room", "Score"])
+        ] {
+            let mode = free ? "free" : "trajectory"
+            let name = "language-twoBall-\(mode)-\(code)-"
+            func evidence(_ stage: String) {
+                capture(name + stage)
+                let tree = XCTAttachment(string: app.debugDescription)
+                tree.name = name + stage + "-tree"
+                tree.lifetime = .keepAlways
+                add(tree)
+            }
+            @MainActor func checkScoreClearance(_ stage: String) throws {
+                guard free else { return }
+                try assertNoticeClearsBalls(app, id: "twoBall.result", name: name + stage,
+                                            expectedBallKeys: ["cueBall", "_4", "_8"], isButton: true)
+                let viewport = app.scrollViews["teaching.informationViewport"].firstMatch.frame
+                let button = app.buttons["twoBall.result"].firstMatch
+                XCTAssertGreaterThanOrEqual(viewport.height, 44)
+                XCTAssertTrue(viewport.contains(button.frame), "Score outside viewport: \(button.frame) in \(viewport)")
+                XCTAssertTrue(button.isHittable)
+            }
+            app = .launchClean(extraArgs: [
+                "-v50.inMemoryStore", "-auth.deviceGuestID", UUID().uuidString,
+                "-trainingQuota.testNamespace=" + UUID().uuidString, "-freeLayout.ephemeral", "-forcePremium",
+                "-twoBall.probe", "-twoBall.fixedSeed", "-pro.route=mergeTwo", "-app.language.v1", code
+            ] + (free ? ["-3dDrag.probe"] : []))
+            let begin = app.buttons["twoBall.start"]
+            ready(begin)
+            XCTAssertEqual(begin.label, start)
+            let options = app.segmentedControls["twoBall.mode"].buttons
+            let selected = options.element(boundBy: free ? 1 : 0)
+            ready(selected)
+            XCTAssertEqual(options.element(boundBy: 0).label, path)
+            XCTAssertEqual(options.element(boundBy: 1).label, position)
+            selected.tap()
+            XCTAssertTrue(selected.isSelected)
+            evidence("settings")
+            let playback = app.switches["separation.playsStroke"]
+            ready(playback)
+            if playback.value as? String == "1" {
+                playback.coordinate(withNormalizedOffset: .init(dx: 1, dy: 0.5)).withOffset(.init(dx: -30, dy: 0)).tap()
+            }
+            XCTAssertEqual(playback.value as? String, "0")
+            ready(begin)
+            begin.tap()
+            let strike = app.buttons["twoBall.strike"]
+            waitPhase("aiming", timeout: 180)
+            app.waitForTrainingControlFrame(strike)
+            ready(strike, timeout: 180)
+            let first = try probe()
+            XCTAssertEqual(first["mode"] as? String, mode)
+            XCTAssertEqual(first["playsStroke"] as? Bool, false)
+            XCTAssertEqual(first["targetVisible"] as? Bool, !free)
+            XCTAssertEqual(first["secondBallNumber"] as? Int, 8)
+            let question = try XCTUnwrap(first["question"] as? String)
+            XCTAssertFalse(question.isEmpty)
+            let legend = node("twoBall.referenceLegend")
+            XCTAssertEqual(legend.label, reference)
+            XCTAssertTrue((legend.value as? String ?? "").contains("2.0"))
+            if free {
+                XCTAssertFalse(node("twoBall.routeInfo").exists)
+            } else {
+                let prefix = code == "en" ? "Path " : (code == "zh-Hant" ? "路線 " : "轨迹: ")
+                let count = try XCTUnwrap(first["routeCount"] as? Int)
+                XCTAssertGreaterThan(count, 0)
+                XCTAssertEqual(node("twoBall.routeInfo").label, prefix + "1/\(count)")
+            }
+            evidence("aiming")
+
+            strike.tap()
+            waitPhase("result")
+            try checkScoreClearance("result")
+            evidence("result")
+            let result = try probe()
+            XCTAssertEqual(result["question"] as? String, question)
+            XCTAssertEqual(result["attempts"] as? Int, 1)
+            let score = try XCTUnwrap(result["routeAverageScore"] as? Double)
+            XCTAssertTrue((0...100).contains(score))
+            let number = String(format: "%.1f", score)
+            let mean = node("twoBall.routeAverageScore")
+            let latest = node("twoBall.latestScore")
+            let retry = app.buttons["twoBall.retry"]
+            ready(retry)
+            XCTAssertTrue(mean.label.contains(average) && mean.label.contains(number), mean.label)
+            XCTAssertTrue(latest.label.contains(current) && latest.label.contains(number), latest.label)
+            XCTAssertLessThan(mean.frame.maxY, latest.frame.minY)
+            XCTAssertLessThanOrEqual(latest.frame.maxY, retry.frame.minY)
+            XCTAssertTrue(node("twoBall.result").waitForNonExistence(timeout: 5))
+            if free {
+                XCTAssertEqual(try XCTUnwrap(result["comfortScore"] as? Double), score, accuracy: 0.001)
+                ready(latest)
+                latest.tap()
+                let panel = node("scoreDetails.panel")
+                XCTAssertTrue(panel.waitForExistence(timeout: 5))
+                evidence("details")
+                let labels = panel.staticTexts.allElementsBoundByIndex.map(\.label).joined(separator: "\n")
+                var cursor = labels.startIndex
+                for key in parts {
+                    let range = try XCTUnwrap(labels.range(of: key, range: cursor..<labels.endIndex), labels)
+                    cursor = range.upperBound
+                }
+                XCTAssertTrue(labels[cursor...].contains(number), labels)
+                let window = app.windows.firstMatch
+                window.coordinate(withNormalizedOffset: .zero)
+                    .withOffset(.init(dx: panel.frame.minX - 16 - window.frame.minX,
+                                      dy: panel.frame.midY - window.frame.minY)).tap()
+                XCTAssertTrue(panel.waitForNonExistence(timeout: 3))
+                waitPhase("result")
+            }
+            retry.tap()
+            waitPhase("aiming")
+            try checkScoreClearance("retry")
+            evidence("retry")
+            let replay = try probe()
+            XCTAssertEqual(replay["question"] as? String, question)
+            XCTAssertEqual(replay["attempts"] as? Int, 1)
+            XCTAssertEqual(replay["routeAverageScore"] as? Double, score)
+            XCTAssertTrue(latest.label.contains(previous) && latest.label.contains(number), latest.label)
+            XCTAssertFalse(legend.exists)
+            XCTAssertLessThanOrEqual(latest.frame.maxY, retry.frame.minY)
+            if free {
+                let actions = code == "en" ? ("Submit", "Try again", "Next question")
+                    : (code == "zh-Hant" ? ("送出", "再試一次", "下一題") : ("提交", "重试", "下一题"))
+                let window = app.windows.firstMatch.frame
+                if UIDevice.current.userInterfaceIdiom == .phone {
+                    XCTAssertGreaterThan(window.width, window.height)
+                }
+                ready(strike)
+                XCTAssertTrue(window.contains(strike.frame))
+                XCTAssertEqual(strike.label, actions.0)
+                XCTAssertEqual(retry.label, actions.1)
+                XCTAssertFalse(retry.isEnabled)
+                strike.tap()
+                waitPhase("result")
+                try checkScoreClearance("resubmitted")
+                evidence("resubmitted")
+                // Tap inside the lower padding of the 44 pt score button while it is still visible.
+                let scoreFrame = app.buttons["twoBall.result"].firstMatch.frame
+                let root = app.windows.firstMatch
+                root.coordinate(withNormalizedOffset: .zero)
+                    .withOffset(.init(dx: scoreFrame.midX - window.minX,
+                                      dy: scoreFrame.midY + 20 - window.minY)).tap()
+                let details = node("scoreDetails.panel")
+                XCTAssertTrue(details.waitForExistence(timeout: 4))
+                XCTAssertTrue(details.staticTexts[parts[0]].exists)
+                root.coordinate(withNormalizedOffset: .zero)
+                    .withOffset(.init(dx: details.frame.minX - 16 - window.minX,
+                                      dy: details.frame.midY - window.minY)).tap()
+                XCTAssertTrue(details.waitForNonExistence(timeout: 3))
+                ready(retry)
+                let repeated = try probe()
+                XCTAssertEqual(repeated["question"] as? String, question)
+                XCTAssertEqual(repeated["ballNumber"] as? Int, first["ballNumber"] as? Int)
+                XCTAssertEqual(repeated["secondPocket"] as? Int, first["secondPocket"] as? Int)
+                XCTAssertEqual(repeated["attempts"] as? Int, 1, "Retry must not create a second first attempt")
+                XCTAssertEqual(strike.label, actions.2)
+                XCTAssertEqual(retry.label, actions.1)
+                let repeatedScore = try XCTUnwrap(repeated["comfortScore"] as? Double)
+                XCTAssertTrue((0...100).contains(repeatedScore))
+                XCTAssertTrue(latest.label.contains(current))
+                XCTAssertTrue(latest.label.contains(String(format: "%.1f", repeatedScore)))
+                XCTAssertLessThanOrEqual(latest.frame.maxY, retry.frame.minY)
+            }
+            app.terminate()
+        }
     }
 
     func testV79FirstPersonOrdinaryShotReturnsThirdPerson() throws {
@@ -662,17 +845,37 @@ final class TwoBallPracticeUITests: XCTestCase {
         app.terminate()
     }
     func testLightLargeTextSettingsAndResult() throws {
+        func tapInMenu(_ id: String, scrollID: String) {
+            let scroll = app.scrollViews[scrollID].firstMatch
+            XCTAssertTrue(scroll.waitForExistence(timeout: 8))
+            let item = app.buttons[id].firstMatch
+            for _ in 0..<15 {
+                let viewport = scroll.frame.intersection(app.windows.firstMatch.frame).insetBy(dx: 1, dy: 8)
+                let rect = item.exists ? item.frame : CGRect.null
+                // Avoid a full swipe past an accessibility-sized row. Query
+                // hittability only after its centre is back inside the menu.
+                if !rect.isNull, rect.height > 0, viewport.contains(CGPoint(x: rect.midX, y: rect.midY)),
+                   item.isHittable, item.isEnabled {
+                    item.tap()
+                    return
+                }
+                let up = rect.isNull || rect.midY > viewport.midY
+                let start = scroll.coordinate(withNormalizedOffset: .init(dx: 0.48, dy: up ? 0.72 : 0.38))
+                let end = scroll.coordinate(withNormalizedOffset: .init(dx: 0.48, dy: up ? 0.38 : 0.72))
+                start.press(forDuration: 0.07, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.25)
+            }
+            XCTFail("Could not reveal \(id) inside \(scrollID)")
+        }
         for is3D in [false,true] {
             open(is3D:is3D,free:true,animated:false,largeText:true)
             capture("large-text-initial-\(is3D)")
             app.buttons["twoBall.more"].tap()
-            let item=app.buttons["twoBall.transparency"]
-            for _ in 0..<5 where !item.isHittable { app.scrollViews["dailyClearance.menuScroll"].swipeUp() }
-            ready(item);item.tap()
+            tapInMenu("twoBall.transparency", scrollID: "dailyClearance.menuScroll")
             capture("large-text-expanded-\(is3D)")
-            let done=app.buttons["dailyClearance.spinTransparencyDone"]
-            for _ in 0..<5 where !done.isHittable { app.scrollViews["dailyClearance.spinTransparencyScroll"].swipeUp() }
-            ready(done);done.tap()
+            // Done stays above the scrollable content when it is tall.
+            let done = app.buttons["dailyClearance.spinTransparencyDone"].firstMatch
+            ready(done, timeout: 10)
+            done.tap()
             app.coordinate(withNormalizedOffset:.init(dx:0.25,dy:0.5)).tap()
             ready(app.buttons["twoBall.strike"]);app.buttons["twoBall.strike"].tap();waitPhase("result")
             capture("large-text-result-\(is3D)")

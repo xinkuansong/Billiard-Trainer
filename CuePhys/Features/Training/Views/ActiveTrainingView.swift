@@ -4,13 +4,6 @@ import SwiftData
 struct ActiveTrainingView: View {
     @Environment(\.cueLanguage) private var language
 
-    private var planText: CuePlanText {
-        guard case .scheduled(let block) = viewModel.mode,
-              block.sourceKind == TodayScheduleSourceKind.officialLesson,
-              let id = block.planID else { return .resolve(planID: "", language: language) }
-        return .resolve(planID: id, language: language)
-    }
-
     @StateObject var viewModel: ActiveTrainingViewModel
     @Environment(AppRouter.self) private var router
     @Environment(\.dismiss) private var dismiss
@@ -49,7 +42,7 @@ struct ActiveTrainingView: View {
                         overallSuccessRate: viewModel.overallSuccessRate,
                         drillSummaries: viewModel.drillSummaries,
                         trainingNote: viewModel.trainingNote,
-                        planText: planText,
+                        currentDrillName: { viewModel.currentDrillName(id: $0, language: $1) },
                         onSave: {
                             // F-TS-02: Summary owns success toast + dismiss; return persistence result.
                             await viewModel.saveTrainingAwaitingAdmission(context: modelContext)
@@ -60,18 +53,14 @@ struct ActiveTrainingView: View {
                             showShareView = true
                         },
                         onViewHistory: {
+                            viewModel.opensHistoryOnDismiss = true
                             dismiss()
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                                router.switchTab(.history)
-                            }
                         }
                     )
                 }
 
                 if viewModel.shouldShowRestOverlay && !isKeyboardVisible && !viewModel.isEditingTrainingNote && viewModel.trainingPhase == .active {
-                    // F-CL-04: keep W2-6 rest overlay chrome (dual rings, end state,
-                    // numericText, card shell). Shared `BTRestTimer` lacks those;
-                    // swapping would regress W2-6 — document instead of hard-replace.
+                    // Keep the session overlay and actions independent of the dial artwork.
                     restCountdownOverlay
                         .transition(.opacity)
                 }
@@ -133,17 +122,25 @@ struct ActiveTrainingView: View {
                 }
             }
             .alert(language.text(viewModel.hasStartedTraining ? .askEndTraining : .askExitTraining), isPresented: $viewModel.showEndConfirm) {
-                Button(language.text(.continueTraining), role: .cancel) {}
-                Button(language.text(viewModel.hasStartedTraining ? .end : .exit), role: .destructive) {
-                    if viewModel.hasStartedTraining {
-                        viewModel.endTraining()
-                    } else {
-                        viewModel.exitUnstartedTraining()
-                        dismiss()
+                if viewModel.hasStartedTraining && viewModel.invalidScoreCount > 0 {
+                    Button(language.text(.continueTraining), role: .cancel) { viewModel.focusInvalidScore() }
+                } else {
+                    Button(language.text(.continueTraining), role: .cancel) {}
+                    Button(language.text(viewModel.hasStartedTraining ? .end : .exit), role: .destructive) {
+                        if viewModel.hasStartedTraining {
+                            viewModel.endTraining()
+                        } else {
+                            viewModel.exitUnstartedTraining()
+                            dismiss()
+                        }
                     }
                 }
             } message: {
-                Text(language.text(viewModel.hasStartedTraining ? .endTrainingMessage : .exitTrainingMessage))
+                if viewModel.hasStartedTraining && viewModel.invalidScoreCount > 0 {
+                    Text(ActiveTrainingViewModel.SaveFailure.invalidScores(viewModel.invalidScoreCount).text(in: language))
+                } else {
+                    Text(language.text(viewModel.hasStartedTraining ? .endTrainingMessage : .exitTrainingMessage))
+                }
             }
             .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
                 isKeyboardVisible = true
@@ -205,7 +202,19 @@ struct ActiveTrainingView: View {
     private var phaseTitle: String {
         switch viewModel.trainingPhase {
         case .active:
-            return planText.text("nameZh", fallback: viewModel.trainingTitle)
+            switch viewModel.mode {
+            case .free:
+                return language.text(.homeFree)
+            case .scheduled(let block) where block.sourceKind == TodayScheduleSourceKind.libraryDrill:
+                return language.text(.homeFree)
+            case .scheduledSequence(let blocks):
+                return language.countText(blocks.count == 1 ? .trainingSequenceOne : .trainingSequenceMany, blocks.count)
+            case .plan(_, nil) where language != .simplified:
+                return language.text(.homePlanTraining)
+            case .scheduled, .plan:
+                let recorded = CueRecordText.display(viewModel.trainingTitle, id: viewModel.mode.planId, language: language)
+                return viewModel.currentPlanText(language: language).text("nameZh", fallback: recorded)
+            }
         case .note:
             return language.text(.trainingNotes)
         case .summary:
@@ -213,15 +222,15 @@ struct ActiveTrainingView: View {
         }
     }
 
+    private func displayName(for drill: ActiveDrill) -> String {
+        viewModel.currentDrillName(id: drill.id, language: language)
+            ?? CueRecordText.display(drill.nameZh, id: drill.drillId, language: language)
+    }
+
     private func buildShareSession() -> TrainingSessionSummary {
-        let planName: String
-        if viewModel.isPlanMode {
-            planName = "训练记录"
-        } else {
-            planName = "自由训练"
-        }
+        let planName = language.text(viewModel.isPlanMode ? .historyRecord : .homeFree)
         return TrainingSessionSummary(
-            date: Date(),
+            date: viewModel.savedSessionDate ?? Date(),
             planName: planName,
             durationMinutes: viewModel.elapsedSeconds / 60,
             completedDrills: viewModel.drills.count,
@@ -229,17 +238,20 @@ struct ActiveTrainingView: View {
             overallSuccessRate: viewModel.overallSuccessRate,
             drills: viewModel.drillSummaries.map {
                 .init(
-                    name: $0.nameZh,
+                    name: viewModel.currentDrillName(id: $0.id, language: language)
+                        ?? CueRecordText.display($0.nameZh, id: $0.drillId, language: language),
                     setsCount: $0.sets.count,
                     madeBalls: $0.totalBallsMade,
                     targetBalls: $0.totalBallsPossible,
                     drillId: $0.drillId,
                     sets: $0.sets.map { set in
-                        .init(id: set.id, madeBalls: set.madeBalls, targetBalls: set.targetBalls)
+                        .init(id: set.id, madeBalls: set.madeBalls, targetBalls: set.targetBalls,
+                              unitLabel: set.unitLabel)
                     }
                 )
             },
-            note: viewModel.trainingNote
+            note: viewModel.trainingNote,
+            includesNonBallScores: viewModel.includesNonBallScores
         )
     }
 
@@ -274,12 +286,13 @@ struct ActiveTrainingView: View {
                     ForEach(Array(viewModel.drills.enumerated()), id: \.element.id) { index, drill in
                         let sets = index < viewModel.drillSetsData.count ? viewModel.drillSetsData[index] : []
                         BTExerciseRow(
-                            drillName: planText.drillName(id: drill.drillId, original: drill.nameZh, language: language),
+                            drillName: displayName(for: drill),
                             drillId: drill.drillId,
                             totalSets: sets.count,
                             completedSets: sets.filter(\.isCompleted).count,
                             madeBalls: sets.reduce(0) { $0 + $1.madeBalls },
                             targetBalls: sets.reduce(0) { $0 + $1.targetBalls },
+                            unitLabel: drill.unitLabel,
                             onTap: {
                                 viewModel.currentDrillIndex = index
                                 withAnimation(BTMotion.springPanel) {
@@ -671,24 +684,29 @@ struct ActiveTrainingView: View {
             TabView(selection: $viewModel.currentDrillIndex) {
                 ForEach(Array(viewModel.drills.enumerated()), id: \.element.id) { index, drill in
                     ProAccessGate(requiresPremium: !viewModel.hasStartedDrill(at: index) && viewModel.drillRequiresPremium(at: index)) {
-                    DrillRecordView(
-                        drill: drill,
-                        displayName: planText.drillName(id: drill.drillId, original: drill.nameZh, language: language),
-                        sessionHeader: typeSize.isAccessibilitySize
-                            ? TrainingSessionHeading(title: phaseTitle, index: index, count: viewModel.drills.count)
-                            : nil,
-                        setsData: viewModel.setsBinding(for: index),
-                        note: viewModel.noteBinding(for: index),
-                        onAddSet: { viewModel.addSet(drillIndex: index) },
-                        onCompleteSet: { setIndex in viewModel.completeSet(drillIndex: index, setIndex: setIndex) },
-                        onDeleteSet: { setIndex in viewModel.deleteSet(drillIndex: index, setIndex: setIndex) },
-                        restDuration: $viewModel.restDuration,
-                        formationOptions: viewModel.formationOptions(at: index),
-                        addSetChoices: viewModel.addSetChoices(at: index),
-                        onAddSetChoice: { choice, shotIndex in
-                            viewModel.addSet(drillIndex: index, choice: choice, shotIndex: shotIndex)
+                        let options = viewModel.recordOptions(for: drill)
+                        DrillRecordView(
+                            drill: drill,
+                            options: options,
+                            displayName: displayName(for: drill),
+                            sessionHeader: typeSize.isAccessibilitySize
+                                ? TrainingSessionHeading(title: phaseTitle, index: index, count: viewModel.drills.count)
+                                : nil,
+                            setsData: viewModel.setsBinding(for: index),
+                            note: viewModel.noteBinding(for: index),
+                            onAddSet: { viewModel.addSet(drillIndex: index) },
+                            onCompleteSet: { setIndex in viewModel.completeSet(drillIndex: index, setIndex: setIndex) },
+                            onDeleteSet: { setIndex in viewModel.deleteSet(drillIndex: index, setIndex: setIndex) },
+                            restDuration: $viewModel.restDuration,
+                            formationOptions: viewModel.formationOptions(at: index),
+                            addSetChoices: viewModel.addSetChoices(at: index),
+                            onAddSetChoice: { choice, shotIndex in
+                                viewModel.addSet(drillIndex: index, choice: choice, shotIndex: shotIndex)
+                            }
+                        )
+                        .onDisappear {
+                            options.disappear(minimized: router.minimizedTrainingVM === viewModel)
                         }
-                    )
                     }
                     .tag(index)
                 }
@@ -920,51 +938,13 @@ struct ActiveTrainingView: View {
     }
 
     private var restDial: some View {
-        ZStack {
-            Circle()
-                .stroke(Color.btSeparator.opacity(0.3), lineWidth: 12)
-
-            Circle()
-                .trim(from: 0, to: restProgress)
-                .stroke(
-                    Color.btPrimary,
-                    style: StrokeStyle(lineWidth: 12, lineCap: .round)
-                )
-                .rotationEffect(.degrees(-90))
-                .animation(.linear(duration: 1), value: viewModel.restSecondsRemaining)
-
-            Circle()
-                .stroke(Color.btSeparator.opacity(0.15), lineWidth: 10 / 0.75)
-                .scaleEffect(0.75)
-
-            Circle()
-                .trim(from: 0, to: restProgress)
-                .stroke(
-                    Color.btWarning,
-                    style: StrokeStyle(lineWidth: 10 / 0.75, lineCap: .round)
-                )
-                .scaleEffect(0.75)
-                .rotationEffect(.degrees(-90))
-                .animation(.linear(duration: 1), value: viewModel.restSecondsRemaining)
-            VStack(spacing: Spacing.xs) {
-                Text(restTimeFormatted)
-                    .font(.system(size: restNumberSize, weight: .bold, design: .rounded))
-                    .monospacedDigit()
-                    .foregroundStyle(.btText)
-                    .contentTransition(.numericText())
-                    .animation(.default, value: viewModel.restSecondsRemaining)
-                // The heading already gives the status at accessibility sizes.
-                if !typeSize.isAccessibilitySize {
-                    Text(language.text(viewModel.restSecondsRemaining > 0 ? .restBetweenSets : .restEnded))
-                        .font(.footnote)
-                        .foregroundStyle(.btTextSecondary)
-                        .multilineTextAlignment(.center)
-                }
-            }
-        }
-        .aspectRatio(1, contentMode: .fit)
-        // Reserve space for both actions on short screens when the heading wraps.
-        // Only the decorative rings are capped. The time still scales with Dynamic Type.
+        TrainingRestDial(
+            time: restTimeFormatted,
+            remaining: viewModel.restSecondsRemaining,
+            fraction: restProgress,
+            numberSize: restNumberSize * 2,
+            endLabel: language.text(.restEnded)
+        )
         .frame(maxWidth: min(ringDiameter, 232))
     }
 
@@ -1057,6 +1037,200 @@ struct ActiveTrainingView: View {
     }
 }
 
+// MARK: - Rest Dial
+
+private struct TrainingRestDial: View {
+    let time: String
+    let remaining: Int
+    let fraction: CGFloat
+    let numberSize: CGFloat
+    let endLabel: String
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
+    private var progress: CGFloat { min(1, max(0, fraction)) }
+
+    private var tint: Color {
+        (1...RestCompletionReminder.countdownSeconds).contains(remaining) ? .btAccent : .btPrimary
+    }
+
+    private var steel: AngularGradient {
+        let shade = Color.btText
+        return AngularGradient(
+            colors: [0.24, 0.07, 0.46, 0.16, 0.52, 0.12, 0.24, 0.08, 0.55, 0.14, 0.44, 0.07, 0.24]
+                .map { shade.opacity($0) },
+            center: .center
+        )
+    }
+
+    private var bevel: LinearGradient {
+        LinearGradient(colors: [.white.opacity(0.55), .clear, .black.opacity(0.48)],
+                       startPoint: .top, endPoint: .bottom)
+    }
+
+    var body: some View {
+        // Keep all markings on the same scale as the dial, independently
+        // of the surrounding buttons and their Dynamic Type sizes.
+        let diameter: CGFloat = typeSize.isAccessibilitySize ? 240 : 272
+        GeometryReader { bounds in
+            face
+                .frame(width: diameter, height: diameter)
+                .scaleEffect(bounds.size.width / diameter, anchor: .topLeading)
+        }
+        .aspectRatio(1, contentMode: .fit)
+        .frame(maxWidth: diameter)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(remaining == 0 ? endLabel : time)
+    }
+
+    private var face: some View {
+        ZStack {
+            bezel
+            track
+        }
+        .aspectRatio(1, contentMode: .fit)
+        .overlay {
+            Text(time)
+                .font(.system(size: numberSize, weight: .medium, design: .rounded))
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.35)
+                .foregroundStyle(.btText)
+                .contentTransition(reduceMotion ? .identity : .numericText(countsDown: true))
+                .animation(reduceMotion ? nil : BTMotion.easeFast, value: remaining)
+                .padding(.horizontal, typeSize.isAccessibilitySize ? Spacing.lg : Spacing.xxxl)
+        }
+        .padding(Spacing.md)
+    }
+
+    // The progress arc follows the layout radius. The 12 pt margin holds
+    // the recessed channel, 6 pt steel rim and the cue ball at every angle.
+    private var bezel: some View {
+        ZStack {
+            Circle()
+                .fill(Color.btBGSecondary)
+                .overlay(Circle().fill(steel))
+                .overlay(knurling)
+                .overlay(Circle().strokeBorder(bevel, lineWidth: 1))
+                .shadow(color: .black.opacity(0.23), radius: 5, y: 3)
+                .padding(-Spacing.md)
+            Circle()
+                .fill(Color.btBG)
+                .overlay(Circle().strokeBorder(bevel, lineWidth: 1).rotationEffect(.degrees(180)))
+                .padding(-6)
+            Circle()
+                .fill(Color.btBGSecondary)
+                .overlay(Circle().fill(LinearGradient(colors: [.black.opacity(0.14), .clear, .black.opacity(0.08)],
+                                                       startPoint: .topLeading, endPoint: .bottomTrailing)))
+                .padding(4)
+            if !typeSize.isAccessibilitySize {
+                ticks
+                dialFace
+                    .padding(Spacing.xxl)
+            }
+        }
+    }
+
+    private var dialFace: some View {
+        ZStack {
+            Circle().fill(Color.btBGSecondary)
+            Circle().fill(AngularGradient(
+                colors: [.clear, .black.opacity(0.08), .clear, .white.opacity(0.07), .clear,
+                         .black.opacity(0.09), .clear, .white.opacity(0.07), .clear],
+                center: .center
+            ))
+            Circle().strokeBorder(steel, lineWidth: 0.75)
+            Circle().inset(by: 2).strokeBorder(Color.btText.opacity(0.09), lineWidth: 0.5)
+            if typeSize <= .xLarge || remaining == 0 {
+                VStack {
+                    Text(verbatim: AppMetadata.displayName)
+                        .font(.system(.caption, design: .rounded, weight: .semibold))
+                        .tracking(1)
+                        .lineLimit(1)
+                        .foregroundStyle(Color.btText.opacity(0.58))
+                    Spacer()
+                    if remaining == 0 {
+                        Text(endLabel)
+                            .font(.footnote)
+                            .foregroundStyle(.btTextSecondary)
+                    } else {
+                        diamonds
+                    }
+                }
+                .padding(.vertical, Spacing.xxxl)
+            }
+        }
+    }
+
+    private var diamonds: some View {
+        HStack(spacing: Spacing.xs) {
+            ForEach(0..<3) { index in
+                Rectangle()
+                    .fill(index == 1 ? tint : Color.btText.opacity(0.28))
+                    .frame(width: 5, height: 5)
+                    .rotationEffect(.degrees(45))
+            }
+        }
+    }
+
+    private var track: some View {
+        ZStack {
+            Circle()
+                .trim(from: 0, to: progress)
+                .stroke(tint, style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+            Color.clear
+                .overlay(alignment: .top) {
+                    Circle()
+                        .fill(Color.btBallCue)
+                        .overlay {
+                            Circle().fill(RadialGradient(colors: [.white, .clear, .black.opacity(0.44)],
+                                                         center: UnitPoint(x: 0.35, y: 0.28),
+                                                         startRadius: 1, endRadius: 10))
+                        }
+                        .overlay(Circle().strokeBorder(tint, lineWidth: 1))
+                        .frame(width: 15, height: 15)
+                        .shadow(color: .black.opacity(0.55), radius: 1.5, y: 1)
+                        .rotationEffect(.degrees(-360 * Double(progress)))
+                        .alignmentGuide(.top) { $0[VerticalAlignment.center] }
+                }
+                .rotationEffect(.degrees(360 * Double(progress)))
+                .opacity(remaining > 0 ? 1 : 0)
+        }
+        .animation(reduceMotion || remaining == 0 ? nil : BTMotion.easeChrome, value: remaining)
+    }
+
+    private var knurling: some View {
+        Canvas { context, size in
+            let radius = min(size.width, size.height) / 2
+            context.translateBy(x: size.width / 2, y: size.height / 2)
+            for _ in 0..<120 {
+                let groove = CGRect(x: -0.75, y: -radius + 1, width: 1.5, height: 4)
+                context.fill(Path(groove), with: .color(.black.opacity(0.24)))
+                context.fill(Path(groove.offsetBy(dx: 1.5, dy: 0)), with: .color(.white.opacity(0.16)))
+                context.rotate(by: .degrees(3))
+            }
+        }
+    }
+
+    private var ticks: some View {
+        Canvas { context, size in
+            let radius = min(size.width, size.height) / 2
+            context.translateBy(x: size.width / 2, y: size.height / 2)
+            for index in 0..<60 {
+                let major = index.isMultiple(of: 5)
+                let width: CGFloat = index.isMultiple(of: 15) ? 4 : (major ? 2.5 : 1)
+                let height: CGFloat = major ? 11 : 5
+                let top = -radius + 8
+                let mark = Path(roundedRect: CGRect(x: -width / 2, y: top, width: width, height: height),
+                                cornerRadius: width / 4)
+                context.fill(mark, with: .color(Color.btText.opacity(major ? 0.78 : 0.38)))
+                context.rotate(by: .degrees(6))
+            }
+        }
+    }
+}
+
 // MARK: - Scrollable Session Heading
 
 struct TrainingSessionHeading: View {
@@ -1109,7 +1283,17 @@ struct DrillPickerSheet: View {
     @EnvironmentObject private var subscriptionManager: SubscriptionManager
     @State private var showSubscription = false
     @Environment(\.dismiss) private var dismiss
-    @State private var drills: [DrillContent] = []
+    @Environment(\.cueLanguage) private var language
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    // Index aliases once per load. Selection always passes the original drill to the caller.
+    private struct Entry: Identifiable {
+        let drill: DrillContent
+        let names: [String]
+        var id: String { drill.id }
+    }
+
+    @State private var drills: [Entry] = []
     @State private var searchText = ""
     @State private var isLoading = true
     /// Selected drill ids — toggle add/remove on each tap.
@@ -1128,102 +1312,153 @@ struct DrillPickerSheet: View {
         self.onDeselect = onDeselect
     }
 
-    private var filteredDrills: [DrillContent] {
-        if searchText.isEmpty { return drills }
-        return drills.filter {
-            $0.nameZh.localizedCaseInsensitiveContains(searchText) ||
-            $0.nameEn.localizedCaseInsensitiveContains(searchText)
-        }
+    private var filteredDrills: [Entry] {
+        guard !searchText.isEmpty else { return drills }
+        let query = DrillNameQuery(searchText)
+        return drills.filter { query.matches($0.names) }
     }
 
     var body: some View {
+        let matches = filteredDrills
         NavigationStack {
-            List(filteredDrills) { drill in
-                let isSelected = selectedDrillIds.contains(drill.id)
-                Button {
-                    guard isSelected || subscriptionManager.accessDecision(requiresPremium: drill.isPremium) == .allowed else {
-                        showSubscription = true
-                        return
-                    }
-                    withAnimation(BTMotion.easeFast) {
-                        if isSelected {
-                            selectedDrillIds.remove(drill.id)
-                            onDeselect(drill)
-                        } else {
-                            selectedDrillIds.insert(drill.id)
-                            onSelect(drill)
-                        }
-                    }
-                } label: {
-                    HStack(spacing: Spacing.md) {
-                        BTDrillListThumbnail(drillId: drill.id)
-
-                        VStack(alignment: .leading, spacing: Spacing.xs) {
-                            Text(drill.nameZh)
-                                .font(.btHeadline)
-                                .foregroundStyle(.btText)
-
-                            HStack(spacing: Spacing.sm) {
-                                Text(DrillCategory(rawValue: drill.category)?.nameZh ?? drill.category)
-                                    .font(.btCaption)
-                                    .foregroundStyle(.btTextSecondary)
-
-                                Text("·")
-                                    .foregroundStyle(.btTextTertiary)
-
-                                Text(TrainingDoseResolver.resolve(content: drill).volumeText(
-                                    unitLabel: DrillUnitLabel.label(category: drill.category,
-                                                                    subcategory: drill.subcategory)
-                                ))
-                                    .font(.btCaption)
-                                    .foregroundStyle(.btTextTertiary)
-                            }
-                        }
-
-                        Spacer()
-
-                        if drill.isPremium { BTProBadge(isUnlocked: subscriptionManager.isPremium) }
-
-                        Image(systemName: isSelected ? BTIcon.checkmarkCircle : BTIcon.plusCircle)
-                            .foregroundStyle(isSelected ? Color.btSuccess : Color.btPrimary)
-                    }
-                    .padding(.vertical, Spacing.xs)
-                    .padding(.horizontal, Spacing.xs)
-                    .background(isSelected ? Color.btSuccess.opacity(0.08) : Color.clear)
-                    .clipShape(RoundedRectangle(cornerRadius: BTRadius.sm))
-                    // Plain buttons otherwise ignore the transparent Spacer on wide rows.
-                    .contentShape(Rectangle())
-                }
-                // List rows need .plain for reliable hit-testing; toggle feedback is the
-                // plus→checkmark + row tint (press scale via BTPressableStyle breaks List taps).
-                .buttonStyle(.plain)
-                .accessibilityLabel(isSelected ? "取消选择\(drill.nameZh)" : "添加\(drill.nameZh)")
+            List(matches) { entry in
+                drillRow(entry.drill)
             }
             .listStyle(.plain)
-            .searchable(text: $searchText, prompt: "搜索训练动作")
-            .navigationTitle("选择训练动作")
+            .searchable(text: $searchText, prompt: language.text(.pickerSearch))
+            .navigationTitle(language.text(.pickerTitle))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     let count = selectedDrillIds.count
-                    Button("完成\(count > 0 ? "(\(count))" : "")") {
+                    Button(count > 0 ? language.countText(.pickerDoneCount, count) : language.text(.summaryDone)) {
                         dismiss()
                     }
                     .fontWeight(.semibold)
+                    .accessibilityIdentifier("drillPicker.done")
                 }
             }
             .overlay {
                 if isLoading {
                     ProgressView()
+                        .accessibilityLabel(language.text(.pickerLoading))
+                } else if matches.isEmpty {
+                    Text(language.text(.libraryEmpty))
+                        .font(typeSize.isAccessibilitySize ? .body : .btBody)
+                        .foregroundStyle(.btTextSecondary)
+                        .multilineTextAlignment(.center)
+                        .padding(Spacing.md)
+                        .accessibilityIdentifier("drillPicker.empty")
                 }
             }
         }
         .task {
             isLoading = true
-            drills = await DrillContentService.shared.loadFallbackDrills()
+            let loaded = await DrillContentService.shared.loadFallbackDrills()
+            drills = loaded.map { Entry(drill: $0, names: DrillListViewModel.searchableNames($0)) }
             isLoading = false
         }
         .sheet(isPresented: $showSubscription) { SubscriptionView() }
+    }
+
+    private func drillRow(_ drill: DrillContent) -> some View {
+        let isSelected = selectedDrillIds.contains(drill.id)
+        let display = CueDrillText.resolve(drill: drill, language: language)
+        let category = DrillCategory(rawValue: drill.category).map { language.libraryCategory($0) } ?? drill.category
+        let unit = DrillUnitLabel.label(category: drill.category, subcategory: drill.subcategory)
+        let volume = TrainingDoseResolver.resolve(content: drill).volumeText(unitLabel: unit, language: language)
+        let original = language != .simplified && !display.isLocalized ? language.text(.planDetailOriginal) : nil
+        let status = drill.isPremium ? language.text(subscriptionManager.isPremium ? .proUnlocked : .proLocked) : nil
+        let label = language.text(isSelected ? .pickerDeselect : .pickerAdd)
+            .replacingOccurrences(of: "{name}", with: display.name)
+        let value = [original, category, volume, status].compactMap { $0 }.filter { !$0.isEmpty }
+            .joined(separator: ", ")
+        let description = rowDescription(name: display.name, original: original, category: category, volume: volume)
+        let indicator = Image(systemName: isSelected ? BTIcon.checkmarkCircle : BTIcon.plusCircle)
+            .foregroundStyle(isSelected ? Color.btSuccess : Color.btPrimary)
+
+        return Button {
+            guard isSelected || subscriptionManager.accessDecision(requiresPremium: drill.isPremium) == .allowed else {
+                showSubscription = true
+                return
+            }
+            withAnimation(BTMotion.easeFast) {
+                if isSelected {
+                    selectedDrillIds.remove(drill.id)
+                    onDeselect(drill)
+                } else {
+                    selectedDrillIds.insert(drill.id)
+                    onSelect(drill)
+                }
+            }
+        } label: {
+            Group {
+                if typeSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: Spacing.sm) {
+                        HStack(spacing: Spacing.sm) {
+                            BTDrillListThumbnail(drillId: drill.id)
+                            Spacer(minLength: 0)
+                            if drill.isPremium { BTProBadge(isUnlocked: subscriptionManager.isPremium) }
+                            indicator
+                        }
+                        description
+                    }
+                } else {
+                    HStack(spacing: Spacing.md) {
+                        BTDrillListThumbnail(drillId: drill.id)
+                        description
+                        VStack(spacing: Spacing.xs) {
+                            if drill.isPremium { BTProBadge(isUnlocked: subscriptionManager.isPremium) }
+                            indicator
+                        }
+                        .fixedSize()
+                    }
+                }
+            }
+            .padding(Spacing.xs)
+            .background(isSelected ? Color.btSuccess.opacity(0.08) : Color.clear)
+            .clipShape(RoundedRectangle(cornerRadius: BTRadius.sm))
+            .contentShape(Rectangle())
+        }
+        // Keep List taps reliable, including the space between the thumbnail and the indicator.
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("drillPicker.row.\(drill.id)")
+        .accessibilityLabel(label)
+        .accessibilityValue(value)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    private func rowDescription(name: String, original: String?, category: String, volume: String) -> some View {
+        let accessible = typeSize.isAccessibilitySize
+        return VStack(alignment: .leading, spacing: Spacing.xs) {
+            Text(name)
+                .font(accessible ? .headline : .btHeadline)
+                .foregroundStyle(.btText)
+            if let original {
+                Text(original)
+            }
+            if volume.isEmpty {
+                Text(category)
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: Spacing.sm) {
+                        Text(category)
+                        Text("·")
+                        Text(volume)
+                    }
+                    .fixedSize()
+                    VStack(alignment: .leading, spacing: Spacing.xs) {
+                        Text(category)
+                        Text(volume)
+                    }
+                }
+            }
+        }
+        .foregroundStyle(.btTextAnnotation)
+        .font(accessible ? .caption : .btCaption)
+        .lineLimit(nil)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

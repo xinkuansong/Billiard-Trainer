@@ -117,3 +117,11 @@ final class TrainingQuotaLedger {
         try write(value)
     }
 }
+
+extension TrainingQuotaLedger.Failure {
+    func displayMessage(in language: CueLanguage) -> String {
+        switch self {
+        case .unreadable: language.text(.sceneQuotaUnavailable)
+        }
+    }
+}

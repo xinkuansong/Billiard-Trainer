@@ -142,3 +142,31 @@ struct TrainingShotPresentation: Codable {
         self.view = view; self.observed = observed.union([view]); wasPremium = premium
     }
 }
+
+// Presentation only. Do not use localized strings for saved history, quota keys or routing.
+extension TrainingProject {
+    func displayTitle(language: CueLanguage) -> String {
+        switch self {
+        case .masse: language.text(.sceneMasse)
+        case .jump: language.text(.sceneJump)
+        case .angle: language.text(.sceneAngle)
+        case .aimPoint: language.text(.sceneAimPoint)
+        case .accuracy: language.text(.sceneAccuracy)
+        case .separation: language.text(.sceneSeparation)
+        case .kick: language.text(.sceneKick)
+        case .defense: language.text(.sceneDefense)
+        case .bank: language.text(.sceneBank)
+        case .kBall: language.text(.sceneTargetContact)
+        case .twoBall: language.text(.sceneTwoBall)
+        case .threeBall: language.text(.sceneThreeBall)
+        case .multiBall: language.text(.sceneMultiBall)
+        }
+    }
+
+    func quantity(_ count: Int, language: CueLanguage) -> String {
+        let key: CueLanguage.Key = self == .multiBall
+            ? (count == 1 ? .sceneRackOne : .sceneRackMany)
+            : (count == 1 ? .sceneQuestionOne : .sceneQuestionMany)
+        return language.text(key).replacingOccurrences(of: "{count}", with: String(count))
+    }
+}

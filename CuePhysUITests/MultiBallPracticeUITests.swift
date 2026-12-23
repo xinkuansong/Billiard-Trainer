@@ -386,6 +386,98 @@ final class MultiBallPracticeUITests: XCTestCase {
         try capture("35-layout-cancelled")
     }
 
+    private func captureLanguageState(_ name: String) throws {
+        try capture(name)
+        let tree = XCTAttachment(string: app.debugDescription)
+        tree.name = name + "-tree"
+        tree.lifetime = .keepAlways
+        add(tree)
+    }
+
+    func testSettingsCopyInAllLanguages() throws {
+        for (lang, startTitle, eight, rotation, planned, independent, selected, restored) in [
+            ("zh-Hans", "开始练习", "中八残局", "追分", "规划走位", "自主走位", "已选", "已恢复默认设置"),
+            ("zh-Hant", "開始練習", "中式八號球殘局", "追分", "規劃走位", "自主走位", "已選取", "已回復預設值"),
+            ("en", "Start", "Chinese 8-Ball", "Zhuifen", "Plan ahead", "Shot by shot", "Selected", "Defaults restored")
+        ] {
+            app = .launchClean(extraArgs: ["-forcePremium", "-v54.forceLight", "-v50.inMemoryStore",
+                "-freeLayout.ephemeral", "-multiBall.fixedSeed", "-pro.route=multiBall", "-app.language.v1", lang])
+            let action = app.buttons["multiBall.start"]
+            ready(action)
+            XCTAssertEqual(action.label, startTitle)
+            let game = app.segmentedControls["multiBall.game"]
+            let mode = app.segmentedControls["multiBall.positionMode"]
+            revealInSettings(game)
+            XCTAssertEqual(game.buttons.element(boundBy: 0).label, eight)
+            XCTAssertEqual(game.buttons.element(boundBy: 1).label, rotation)
+            game.buttons[eight].tap()
+            revealInSettings(mode)
+            mode.buttons[planned].tap()
+            XCTAssertTrue(mode.buttons[planned].isSelected)
+            let note = app.descendants(matching: .any).matching(identifier: "multiBall.instructions").firstMatch
+            XCTAssertTrue(note.waitForExistence(timeout: 5))
+            let score = lang == "en" ? "position score" : (lang == "zh-Hant" ? "走位分數" : "走位得分")
+            XCTAssertTrue(note.label.contains(score))
+            XCTAssertTrue(note.label.contains(lang == "en" ? "solids or stripes" : "全色球或花色球"))
+            try captureLanguageState("language-multi-settings-plan-" + lang)
+            mode.buttons[independent].tap()
+            XCTAssertTrue(mode.buttons[independent].isSelected)
+            XCTAssertFalse(note.label.contains(score))
+            XCTAssertTrue(note.label.contains(lang == "en" ? "one shot at a time" : (lang == "zh-Hant" ? "不用事先" : "不用提前")))
+            let own = app.buttons["multiBall.ownCount.8"]
+            revealInSettings(own)
+            XCTAssertEqual(own.label, lang == "en" ? "8 balls" : (lang == "zh-Hant" ? "8 顆" : "8 颗"))
+            own.tap()
+            XCTAssertEqual(own.value as? String, selected)
+            let random = app.buttons["multiBall.opponents.random"]
+            revealInSettings(random)
+            random.tap()
+            XCTAssertEqual(random.value as? String, selected)
+            try captureLanguageState("language-multi-settings-count-" + lang)
+            let reset = app.buttons["training.resetDefaults"]
+            revealInSettings(reset)
+            reset.tap()
+            XCTAssertTrue(app.staticTexts[restored].waitForExistence(timeout: 5))
+            revealInSettings(game, down: false)
+            XCTAssertTrue(game.buttons[rotation].isSelected)
+            XCTAssertTrue(mode.buttons[planned].isSelected)
+            XCTAssertTrue(note.label.contains(lang == "en" ? "sets the order" : (lang == "zh-Hant" ? "自動排好球序" : "自动安排球序")))
+            app.terminate()
+        }
+    }
+
+    func testDailyVolumeInAllLanguages() throws {
+        let quotaDomain = "-trainingQuota.testNamespace=" + UUID().uuidString
+        for (language, daily, remaining, unlock) in [
+            ("zh-Hans", "每日 1 局", "今日剩余 1 局，2D与3D及所有多球玩法共用", "解锁 Pro"),
+            ("zh-Hant", "每天 1 局", "今天剩餘 1 局，2D、3D 和所有多球玩法共用。", "解鎖 Pro"),
+            ("en", "1 rack per day", "1 rack left today across all 2D and 3D multi-ball modes.", "Unlock Pro")
+        ] {
+            app = .launchClean(extraArgs: [quotaDomain, "-forceNonPremium", "-v54.forceLight",
+                "-v50.inMemoryStore", "-freeLayout.ephemeral", "-w7.forceDailyLimitNear",
+                "-3dDrag.probe", "-pro.route=multiBall", "-app.language.v1", language])
+            ready(app.buttons["multiBall.start"])
+            let note = app.staticTexts["multiBall.remaining"]
+            revealInSettings(note)
+            XCTAssertEqual(note.label, remaining)
+            let picker = app.otherElements["multiBall.length"]
+            revealInSettings(picker)
+            XCTAssertTrue(app.staticTexts[daily].exists)
+            let button = picker.buttons[unlock]
+            XCTAssertTrue(button.isHittable)
+            XCTAssertFalse(button.frame.intersects(app.staticTexts[daily].frame))
+            let name = "language-volume-" + language
+            try captureLanguageState(name)
+            button.tap()
+            let close = app.buttons["subscription.close"]
+            ready(close)
+            close.tap()
+            XCTAssertTrue(note.waitForExistence(timeout: 5))
+            XCTAssertEqual(note.label, remaining)
+            app.terminate()
+        }
+    }
+
     func testNonProQuotaAndFreeTrainingGate() throws {
         let quotaDomain = "-trainingQuota.testNamespace=" + UUID().uuidString
         app = .launchClean(extraArgs: [quotaDomain, "-forceNonPremium", "-v54.forceLight", "-v50.inMemoryStore", "-freeLayout.ephemeral", "-w7.forceDailyLimitNear", "-3dDrag.probe", "-pro.route=multiBall"])
@@ -814,5 +906,157 @@ extension MultiBallPracticeUITests {
         start()
         menu()
         XCTAssertFalse(app.buttons["table.automaticRecommendation"].exists)
+    }
+}
+
+// MARK: - B6 actual ball selection, plan edits and new-rack boundaries
+extension MultiBallPracticeUITests {
+    func testMultiPaletteEdgesAndUndoHans() throws { try exerciseMultiEdges("zh-Hans") }
+    func testMultiPaletteEdgesAndUndoHant() throws { try exerciseMultiEdges("zh-Hant") }
+    func testMultiPaletteEdgesAndUndoEnglish() throws { try exerciseMultiEdges("en") }
+
+    private struct PaletteCopy {
+        let code: String
+        func text(_ hans: String, _ hant: String, _ english: String) -> String {
+            code == "en" ? english : code == "zh-Hant" ? hant : hans
+        }
+        var own: String { text("己方球", "自己的球", "Your ball") }
+        var current: String { text("当前球", "目前要打的球", "Current ball") }
+        var next: String { text("下一球", "下一顆目標球", "Next object ball") }
+    }
+
+    private func edgeSetup(_ copy: PaletteCopy) {
+        app = .launchClean(extraArgs: [
+            "-forcePremium", "-v50.inMemoryStore", "-auth.deviceGuestID", UUID().uuidString,
+            "-trainingQuota.testNamespace=" + UUID().uuidString, "-freeLayout.ephemeral",
+            "-multiBall.fixedSeed", "-pocketSelection.probe", "-v54.forceLight",
+            "-pro.route=multiBall", "-app.language.v1", copy.code
+        ])
+        ready(app.buttons["multiBall.start"])
+        for (picker, title) in [
+            ("multiBall.game", copy.text("中八残局", "中式八號球殘局", "Chinese 8-Ball")),
+            ("multiBall.positionMode", copy.text("规划走位", "規劃走位", "Plan ahead"))
+        ] {
+            let control = app.segmentedControls[picker]
+            revealInSettings(control)
+            control.buttons[title].tap()
+            XCTAssertTrue(control.buttons[title].isSelected)
+        }
+        for id in ["multiBall.ownCount.4", "multiBall.opponents.zero"] {
+            let option = app.buttons[id]
+            revealInSettings(option)
+            option.tap()
+            XCTAssertEqual(option.value as? String, copy.text("已选", "已選取", "Selected"))
+        }
+        start()
+        ready(app.buttons["paletteBall__8"])
+        XCTAssertEqual(state.label, copy.text("多球走位状态", "多球走位狀態", "Multi-ball practice status"))
+    }
+
+    private func verifyRole(_ ball: XCUIElement, _ expected: String) {
+        let observed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", expected), object: ball)
+        XCTAssertEqual(XCTWaiter.wait(for: [observed], timeout: 5), .completed,
+                       "\(ball.identifier) expected \(expected), got \(ball.value ?? "nil")")
+    }
+
+    private func tapMultiEdge(_ ball: XCUIElement, right: Bool) {
+        ready(ball)
+        let frame = ball.frame
+        let window = app.windows.firstMatch
+        XCTAssertTrue(window.frame.contains(frame))
+        XCTAssertGreaterThan(frame.width, 4)
+        let point = CGPoint(x: right ? frame.maxX - 2 : frame.minX + 2, y: frame.midY)
+        print("MULTI_EDGE", ball.identifier, frame, point)
+        window.coordinate(withNormalizedOffset: .zero)
+            .withOffset(.init(dx: point.x - window.frame.minX, dy: point.y - window.frame.minY)).tap()
+    }
+
+    private func exerciseMultiEdges(_ code: String) throws {
+        #if targetEnvironment(simulator)
+        let copy = PaletteCopy(code: code)
+        edgeSetup(copy)
+        let initial = try positions()
+        XCTAssertEqual(initial.count, 5)
+        let owned = initial.keys.filter { $0 != "cueBall" && $0 != "_8" }
+            .map { app.buttons["paletteBall_" + $0] }.sorted { $0.frame.midX < $1.frame.midX }
+        guard owned.count == 3 else { return XCTFail("Expected three colored balls and the 8") }
+        for b in owned { verifyRole(b, copy.own) }
+        let a = owned[0], b = owned[1], c = owned[2]
+        for (left, right) in [(a, b), (b, c)] {
+            XCTAssertEqual(left.frame.midY, right.frame.midY, accuracy: 1)
+            XCTAssertLessThanOrEqual(left.frame.maxX, right.frame.minX + 0.5)
+        }
+        // The 8 is ineligible until the three colored balls have gone.
+        let black = app.buttons["paletteBall__8"]
+        let originalBlackValue = try XCTUnwrap(black.value as? String)
+        XCTAssertEqual(originalBlackValue, copy.text("黑八，己方球清完后击打", "8 號球，打完自己的球再打", "8 ball, play after clearing your group"))
+        let count = try XCTUnwrap(try selectionFeedback()["balls"])
+        let blocked = copy.text("请选择当前顺序中可用的己方球", "請依目前順序選擇可打的己方球",
+                                "Choose one of your balls that’s eligible at this step")
+        let message = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", blocked)).firstMatch
+        tapMultiEdge(black, right: true)
+        XCTAssertTrue(message.waitForExistence(timeout: 3))
+        XCTAssertEqual(black.value as? String, originalBlackValue)
+        XCTAssertEqual(try selectionFeedback()["balls"], count)
+        for ball in owned { verifyRole(ball, copy.own) }
+        tapMultiEdge(a, right: true)
+        verifyRole(a, copy.current)
+        tapMultiEdge(b, right: false)
+        verifyRole(b, copy.current)
+        verifyRole(a, copy.own)
+        _ = try tapVisiblePlanningPocket()
+        let prior = try XCTUnwrap(try selectionFeedback()["balls"])
+        tapMultiEdge(c, right: false)
+        verifyRole(c, copy.next)
+        XCTAssertEqual(try selectionFeedback()["balls"], prior + 1)
+        try same(initial)
+        try captureLanguageState("language-multi-edges-" + code)
+        let back = app.buttons["dailyClearance.undo"]
+        ready(back)
+        XCTAssertEqual(back.label, copy.text("上一步", "上一步", "Previous step"))
+        back.tap() // pocket 2 -> ball 2: the proposed next ball is still editable.
+        verifyRole(c, copy.next)
+        tapMultiEdge(a, right: true)
+        verifyRole(a, copy.next)
+        verifyRole(c, copy.own)
+        verifyRole(b, copy.current)
+        XCTAssertEqual(try selectionFeedback()["balls"], prior + 2)
+        ready(back)
+        back.tap()
+        ready(back)
+        back.tap() // ball 2 -> pocket 1: drop the next ball, preserve the current one.
+        verifyRole(a, copy.own)
+        verifyRole(b, copy.current)
+        verifyRole(c, copy.own)
+        try same(initial)
+        try captureLanguageState("language-multi-undone-" + code)
+        // Select a former continuation as the new current ball.
+        tapMultiEdge(c, right: false)
+        verifyRole(c, copy.current)
+        verifyRole(b, copy.own)
+        try same(initial)
+        menu()
+        let scroll = app.scrollViews["dailyClearance.menuScroll"]
+        let next = revealTableMenuItem("multiBall.next", in: app) { state in
+            try? captureLanguageState("language-multi-\(code)-\(state)")
+        }
+        ready(next)
+        XCTAssertEqual(next.label, copy.text("换一局", "換一局", "Next rack"))
+        next.tap()
+        ready(app.buttons["freeplay.moreMenu"])
+        XCTAssertTrue(scroll.waitForNonExistence(timeout: 6))
+        let fresh = try positions()
+        XCTAssertNotEqual(initial, fresh)
+        XCTAssertEqual(fresh.count, 5)
+        XCTAssertNotNil(fresh["cueBall"])
+        XCTAssertNotNil(fresh["_8"])
+        XCTAssertFalse(back.isEnabled)
+        for key in fresh.keys where key != "cueBall" && key != "_8" {
+            verifyRole(app.buttons["paletteBall_" + key], copy.own)
+        }
+        try captureLanguageState("language-multi-newRack-" + code)
+        #else
+        throw XCTSkip("Requires an isolated simulator and the debug pocket probe.")
+        #endif
     }
 }

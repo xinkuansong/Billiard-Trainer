@@ -3,7 +3,7 @@ import Foundation
 extension TrainingReadProjection {
     static func cognitive(_ answers: [TrainingCognitiveAnswer], ownerKey: String,
                           start: Date?, quizType: String?, cohort: String?,
-                          hasResults: Bool? = nil) -> TrainingCognitiveReadSummary {
+                          hasResults: Bool? = nil, trendSampleLimit: Int? = nil) -> TrainingCognitiveReadSummary {
         typealias Summary = TrainingCognitiveReadSummary
         let eligible = answers.filter {
             $0.key.ownerKey == ownerKey && $0.firstAnswer
@@ -16,9 +16,12 @@ extension TrainingReadProjection {
         let measured = values.compactMap(\.measurementError)
         let trendValues = values.filter { $0.measurementError != nil }.sorted { $0.date < $1.date }
         func trend(_ list: [TrainingCognitiveAnswer]) -> [Summary.TrendPoint] {
-            stride(from: 0, to: list.count, by: 5).map { index in
+            // Restrict the samples before batching so a partial group at the
+            // end cannot displace the oldest measurements in a 50-answer window.
+            let lower = list.count - min(list.count, max(0, trendSampleLimit ?? list.count))
+            return stride(from: lower, to: list.count, by: 5).map { index in
                 let batch = list[index..<min(index + 5, list.count)]
-                return .init(groupIndex: index / 5 + 1,
+                return .init(groupIndex: (index - lower) / 5 + 1,
                              averageError: batch.compactMap(\.measurementError).reduce(0, +) / Double(batch.count))
             }
         }

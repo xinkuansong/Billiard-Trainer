@@ -56,7 +56,7 @@ enum TheoryFigureEvidence {
     ///
     /// 每滚一小步就复核「图是否完整落在可视区内」——这正是 W2/W3 缺的那一步：
     /// 它们只滚到 `isHittable`（图刚露头或已滑过），从不校验完整可见性。
-    /// 图高恒小于可视区高（本仓说明图 ≤ 300pt），所以可行区间很宽，不会来回摆动。
+    /// 小屏配大字时，慢扫也可能跨过可完整显示的区间。越过中心后按实际距离微调。
     @discardableResult
     static func scrollFullyIntoView(
         _ figure: XCUIElement,
@@ -75,11 +75,12 @@ enum TheoryFigureEvidence {
 
         var stuckCount = 0
         var previousMinY = CGFloat.greatestFiniteMagnitude
+        var previousDelta: CGFloat?
         for _ in 0..<maxAttempts {
             let box = viewport(of: app, navigationTitle: navigationTitle)
             let frame = figure.frame
             guard frame.height > 0, frame.height + 2 * margin <= box.height else {
-                // 图比可视区还高——本仓所有说明图都 ≤ 300pt，出现即是布局异常。
+                // 比可视区高的图无法在同一帧完整取证。
                 return false
             }
             if contained() { return true }
@@ -89,7 +90,20 @@ enum TheoryFigureEvidence {
             if stuckCount >= 2 { break }
             previousMinY = frame.minY
 
-            scrollStep(app, down: frame.midY > box.midY)
+            let delta = frame.midY - box.midY
+            if let last = previousDelta, delta * last < 0, stuckCount == 0 {
+                // Stop before lifting the finger to avoid another inertial overshoot.
+                let dy = min(abs(delta), box.height * 0.62)
+                let start = app.windows.firstMatch.coordinate(withNormalizedOffset: .zero)
+                    .withOffset(.init(dx: box.width * 0.06,
+                                      dy: box.midY - app.windows.firstMatch.frame.minY + (delta > 0 ? dy : -dy) / 2))
+                start.press(forDuration: 0.08,
+                            thenDragTo: start.withOffset(.init(dx: 0, dy: delta > 0 ? -dy : dy)),
+                            withVelocity: .slow, thenHoldForDuration: 0.25)
+            } else {
+                scrollStep(app, down: delta > 0)
+            }
+            previousDelta = delta
             usleep(500_000)
         }
         return contained()

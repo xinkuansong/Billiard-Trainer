@@ -17,6 +17,15 @@ extension Font {
     static let btLoginButton = Font.headline
     static let btLoginSecondary = Font.callout
     static let btLoginLegal = Font.caption
+    // Settings preserve the default 17/15/12 pt hierarchy at standard text size.
+    static let btSettingsTitle = Font.body
+    static let btSettingsSection = Font.subheadline.weight(.medium)
+    static let btSettingsDetail = Font.caption
+    static let btSettingsFootnote = Font.footnote
+    static let btSettingsHeading = Font.headline
+    static let btSettingsGroup = Font.system(.title3, design: .rounded).bold()
+    static let btSettingsValue = Font.subheadline
+    static let btSettingsAction = Font.callout
     // Membership editorial surfaces scale with the user's text size.
     static let btProTitle = Font.system(.title, design: .rounded).bold()
     static let btProSection = Font.system(.title3, design: .rounded).bold()

@@ -1132,3 +1132,132 @@ final class MultiBallPracticeTests: XCTestCase {
     }
 
 }
+
+#if DEBUG
+extension MultiBallPracticeTests {
+    func testMultiBallLiveLanguagesKeepRackOrderScoresAndAllowance() throws {
+        let usage = limiter()
+        let controller = MultiBallPracticeController(defaults: defaults, limiter: usage)
+        controller.start(.init())
+        let initial = try XCTUnwrap(controller.rack)
+        XCTAssertEqual(controller.remaining, ["_1", "_2", "_3", "_9"])
+        let score = MultiBallPositionScore.Result(value: 6.25, reason: nil,
+            comfort: .init(distance: 9, space: 8.5, angle: 7, total: 7.8125),
+            direction: .init(coefficient: 0.8, cutAngle: 30, reverseDepth: 0.3, thirdSideArea: 0.4, cueDistance: 1))
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        let saved = try encoder.encode(score)
+        for language in [CueLanguage.simplified, .traditional, .english, .simplified] {
+            let original = controller.progressTitle + "母球自由球上手 · " + controller.groupTitle
+            let title = controller.ballInHand(in: language)
+            let quota = language.multiAmount(.multiDailyLimit, count: TrainingProject.multiBall.freeDailyLimit)
+            let played = language.multiAmount(.multiSessionPlayed, count: TrainingProject.multiBall.roundCount)
+            let details = score.multiDetails(in: language)
+            XCTAssertTrue(details.contains("　×0.80\n得分　"))
+            let old = MultiBallPositionScore.Result(value: 7, reason: nil)
+            XCTAssertTrue(old.multiDetails(in: language).contains("　—"))
+            switch language {
+            case .english:
+                XCTAssertEqual(title, "Rack 1 · Ball in hand · Pocket the balls in order")
+                XCTAssertEqual(quota, "You get 1 rack free per day across all multi-ball modes.")
+                XCTAssertEqual(played, "You played 5 racks.")
+                XCTAssertTrue(details.hasPrefix("Cut angle　7.0\nBall distance　9.0\nCueing room　8.5"))
+                XCTAssertEqual(language.multiMessage("母球落袋"), "Scratch")
+            case .traditional:
+                XCTAssertEqual(title, "第 1 局 · 可自由擺放母球 · 依號碼順序清檯")
+                XCTAssertEqual(quota, "所有多球走位玩法每天合計可免費練習 1 局。")
+                XCTAssertEqual(played, "已練習 5 局。")
+                XCTAssertTrue(details.contains("分離方向係數"))
+            case .simplified:
+                XCTAssertEqual(title, original)
+                XCTAssertEqual(played, "已练习5局。")
+                XCTAssertEqual(details, score.details)
+            }
+            XCTAssertEqual(language.multiMessage("自订 · 母球落袋"), "自订 · 母球落袋")
+            XCTAssertEqual(try encoder.encode(score), saved)
+            XCTAssertEqual(controller.legalKeys, ["_1"])
+            XCTAssertEqual(controller.rack?.sourceID, initial.sourceID)
+            XCTAssertEqual(controller.rack?.ownKeys, initial.ownKeys)
+            XCTAssertEqual(usage.questionsUsedToday, 1)
+        }
+        controller.restart()
+        XCTAssertEqual(controller.rack?.sourceID, initial.sourceID)
+        XCTAssertEqual(controller.legalKeys, ["_1"])
+        controller.nextRack()
+        XCTAssertTrue(controller.showDailyLimit)
+        XCTAssertEqual(usage.questionsUsedToday, 1)
+        XCTAssertEqual(controller.rack?.sourceID, initial.sourceID)
+    }
+}
+#endif
+
+#if DEBUG
+extension MultiBallPracticeTests {
+    func testMultiBallFailureDetailsOnlyForThisStrokeAndNeverLastBall() throws {
+        let usage = limiter()
+        let controller = MultiBallPracticeController(configuration: .init(), defaults: defaults, limiter: usage)
+        controller.start(.init())
+        let rack = try XCTUnwrap(controller.rack)
+        try chooseOpening(controller)
+        for (index, ball) in ["_1", "_2", "_3", "_9"].enumerated() {
+            if index < 3 {
+                controller.beginPlanning()
+                XCTAssertTrue(controller.selectContinuationPocket(4))
+            } else {
+                XCTAssertFalse(controller.needsContinuation)
+                controller.selectPlanningPocket(2)
+            }
+            let frozen = controller.scores
+            func settle(pocketed: [String]) {
+                controller.prepareShot()
+                var prediction = ShotPrediction()
+                prediction.termination = .settled
+                prediction.events = [.init(time: 0, kind: .ballBall(ballA: ShotInput.cueBallName, ballB: ShotInput.targetBallName))]
+                prediction.pocketedBalls = pocketed
+                prediction.finalPositions = [ShotInput.cueBallName: SCNVector3(0.013719136, 0, 0.32729938)]
+                if let plan = controller.plan {
+                    prediction.finalPositions[plan.next] = SCNVector3(0.070555556, 0, -0.30966049)
+                    if let third = plan.third { prediction.finalPositions[third] = SCNVector3(-1.13280864, 0, 0.2841821) }
+                }
+                controller.settle(.init(before: rack.board, shot: .init(targetKey: ball, pocket: "topLeft", velocity: 2),
+                                        prediction: prediction))
+            }
+            if index == 0 || index == 3 {
+                settle(pocketed: [ShotInput.cueBallName])
+                XCTAssertEqual(controller.failure, "母球落袋")
+                XCTAssertTrue(controller.showFailureChoice)
+                if index == 0 {
+                    let failed = try XCTUnwrap(controller.failedShotScore)
+                    XCTAssertEqual(failed.value, 0)
+                    XCTAssertTrue(failed.multiDetails(in: .english).contains("Scratch. This shot scores zero."))
+                    XCTAssertEqual(controller.noticeText(in: .traditional), "這一桿的走位 0 分 · 母球落袋")
+                } else {
+                    XCTAssertNil(controller.failedShotScore)
+                    XCTAssertEqual(controller.noticeText(in: .english), "Scratch")
+                    XCTAssertEqual(controller.scores, frozen)
+                    XCTAssertEqual(controller.scores.count, 3)
+                }
+                controller.undo()
+                XCTAssertNil(controller.failedShotScore)
+                XCTAssertNil(controller.failure)
+                XCTAssertEqual(controller.scores, frozen)
+                XCTAssertEqual(controller.currentTarget, ball)
+            }
+            settle(pocketed: [ShotInput.targetBallName])
+            XCTAssertNil(controller.failure)
+            XCTAssertEqual(controller.scores.count, min(index + 1, 3))
+            if index == 3 { XCTAssertEqual(controller.scores, frozen) }
+        }
+        XCTAssertTrue(controller.isComplete)
+        XCTAssertEqual(controller.completionText(in: .simplified), controller.completionSummary)
+        XCTAssertTrue(controller.completionText(in: .english).hasPrefix("Table cleared · Average position score "))
+        XCTAssertTrue(controller.completionText(in: .traditional).hasPrefix("已清檯 · 平均走位 "))
+        controller.restart()
+        XCTAssertTrue(controller.scores.isEmpty)
+        XCTAssertFalse(controller.isComplete)
+        XCTAssertEqual(controller.legalKeys, ["_1"])
+        XCTAssertEqual(controller.rack?.sourceID, rack.sourceID)
+        XCTAssertEqual(usage.questionsUsedToday, 1)
+    }
+}
+#endif

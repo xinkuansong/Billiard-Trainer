@@ -153,11 +153,12 @@ def verify_routes() -> int:
 
 def current_write_surface_files() -> list[str]:
     results: list[str] = []
+    video_export = re.compile(r"\bSequenceVideoExporter\s*\.\s*exportVideo\s*\(")
     patterns = (".write(", "FileManager.default.createDirectory", "pngRepresentation")
     for base in (ROOT / "CuePhysTests", ROOT / "CuePhysUITests"):
         for path in base.rglob("*.swift"):
             text = path.read_text(encoding="utf-8")
-            if any(pattern in text for pattern in patterns):
+            if any(pattern in text for pattern in patterns) or video_export.search(text):
                 results.append(str(path.relative_to(ROOT)))
     return sorted(results)
 

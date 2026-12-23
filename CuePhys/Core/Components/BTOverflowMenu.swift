@@ -22,6 +22,8 @@ struct BTIntrinsicMenuLayout: Layout {
 /// Short action menus keep their original Button callbacks and dismissal
 /// semantics, while allowing a content-sized native anchored popover.
 struct BTCompactMenu<Content: View, Trigger: View>: View {
+    var scrollsAtAccessibilitySizes = false
+    @Environment(\.dynamicTypeSize) private var typeSize
     @ViewBuilder let content: () -> Content
     @ViewBuilder let label: () -> Trigger
     @State private var expanded = false
@@ -31,8 +33,18 @@ struct BTCompactMenu<Content: View, Trigger: View>: View {
         Button { expanded = true } label: { label() }
             .popover(isPresented: $expanded) {
                 BTIntrinsicMenuLayout {
-                    VStack(alignment: .leading, spacing: 0) { content() }
-                        .padding(.vertical, 8)
+                    // An oversized unscrollable popover centers its contents and clips both ends.
+                    if scrollsAtAccessibilitySizes && typeSize.isAccessibilitySize {
+                        ScrollView {
+                            VStack(alignment: .leading, spacing: 0) { content() }
+                                .padding(.vertical, 8)
+                        }
+                        .scrollBounceBehavior(.basedOnSize)
+                        .frame(maxHeight: 420)
+                    } else {
+                        VStack(alignment: .leading, spacing: 0) { content() }
+                            .padding(.vertical, 8)
+                    }
                 }
                 .font(.body)
                 .foregroundStyle(Color.btText)
@@ -88,7 +100,9 @@ struct BTCompactMenuChoiceLabel: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: isSelected ? BTIcon.checkmarkSquare : BTIcon.square).frame(width: 22)
+            Image(systemName: isSelected ? BTIcon.checkmarkSquare : BTIcon.square)
+                .font(.btBody)
+                .frame(width: 22)
                 .foregroundStyle(isSelected ? Color.btPrimary : Color.btTextSecondary)
                 .accessibilityHidden(true)
             Text(title)
@@ -169,6 +183,7 @@ struct BTMenuItem: Identifiable {
 // MARK: - BTOverflowMenu
 
 struct BTOverflowMenu: View {
+    @Environment(\.cueLanguage) private var language
     let items: [BTMenuItem]
     @State private var isPresented = false
 
@@ -184,7 +199,7 @@ struct BTOverflowMenu: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("更多操作")
+        .accessibilityLabel(language.text(.tableMoreActions))
         .confirmationDialog("", isPresented: $isPresented, titleVisibility: .hidden) {
             ForEach(items) { item in
                 Button(item.label, role: item.isDestructive ? .destructive : nil) {

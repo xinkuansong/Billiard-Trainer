@@ -16,6 +16,10 @@ import SwiftUI
 struct AngleSessionDetailView: View {
     let session: CognitiveSessionItem
 
+    @Environment(\.cueLanguage) private var language
+    private var recordTitle: String {
+        language.practiceRecordTitle(session.displayNameZh, kind: .cognitive, quiz: session.quizType)
+    }
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
@@ -29,19 +33,17 @@ struct AngleSessionDetailView: View {
             VStack(alignment: .leading, spacing: Spacing.xxl) {
                 header
                 if session.results.contains(where: { $0.trainingMetadata != nil }) {
-                    SceneTrainingSummary(samples: session.firstResults.map { result in
-                        SceneTrainingSample(angle: result.trainingMetadata?.angle ?? result.actualAngle,
-                            error: result.measurementError, signedError: result.trainingMetadata?.unit == "mm" ? (result.trainingMetadata?.score?.straight == true ? nil : result.trainingMetadata?.score?.millimetres) : result.userAngle - result.actualAngle,
-                            assisted: !(result.trainingMetadata?.independent ?? false))
-                    }, unit: session.quizType.hasPrefix("aimPoint") ? "mm" : "°", onClose: nil)
-                } else { statsGrid }
+                    scoredSummary
+                } else {
+                    statsGrid
+                }
                 questionsSection
             }
             .padding(Spacing.lg)
             .padding(.bottom, Spacing.xxxxl)
         }
         .background(.btBG)
-        .navigationTitle(session.displayNameZh)
+        .navigationTitle(recordTitle)
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -51,18 +53,20 @@ struct AngleSessionDetailView: View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             HStack(spacing: Spacing.sm) {
                 Image(systemName: AngleQuizType(rawValue: session.quizType).iconSystemName)
-                    .font(.system(size: 18, weight: .medium))
+                    .font(.btTitle2)
                     .foregroundStyle(.btPrimary)
                     .frame(width: 36, height: 36)
                     .background(Color.btPrimary.opacity(colorScheme == .dark ? 0.15 : 0.12))
                     .clipShape(Circle())
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(session.displayNameZh)
-                        .font(.btHeadline)
+                    Text(recordTitle)
+                        .font(.btSettingsHeading)
+                        .fixedSize(horizontal: false, vertical: true)
                         .foregroundStyle(.btText)
                     Text(headerSubtitle)
-                        .font(.btCaption)
+                        .font(.btSettingsDetail)
+                        .fixedSize(horizontal: false, vertical: true)
                         .foregroundStyle(.btTextSecondary)
                 }
             }
@@ -70,50 +74,106 @@ struct AngleSessionDetailView: View {
     }
 
     private var headerSubtitle: String {
-        let dateFmt = DateFormatter()
-        dateFmt.locale = Locale(identifier: "zh_CN")
-        dateFmt.dateFormat = "yyyy年M月d日"
+        let day: String
+        if language == .english {
+            day = session.startDate.formatted(.dateTime.year().month(.abbreviated).day().locale(language.historyLocale))
+        } else {
+            let dateFmt = DateFormatter()
+            dateFmt.locale = language == .simplified ? Locale(identifier: "zh_CN") : language.historyLocale
+            dateFmt.dateFormat = "yyyy年M月d日"
+            day = dateFmt.string(from: session.startDate)
+        }
         let timeFmt = DateFormatter()
-        timeFmt.locale = Locale(identifier: "zh_CN")
+        timeFmt.locale = language == .simplified ? Locale(identifier: "zh_CN") : language.historyLocale
         timeFmt.dateFormat = "HH:mm"
-        let day = dateFmt.string(from: session.startDate)
         let start = timeFmt.string(from: session.startDate)
         let end   = timeFmt.string(from: session.endDate)
         let range = start == end ? start : "\(start)-\(end)"
-        return "\(day) · \(range) · \(session.durationMinutes) 分钟"
+        let duration = language.historyNumber(.historyMinutes, session.durationMinutes)
+        return "\(day) · \(range) · \(duration)"
     }
 
     // MARK: - Stats grid
 
-    private var statsGrid: some View {
-        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())],
-                  spacing: Spacing.lg) {
-            statCard(icon: "number", iconColor: .btPrimary,
-                     label: "总题数", value: "\(session.questionCount)")
-            statCard(icon: "arrow.left.arrow.right", iconColor: .btDataSecondary,
-                     label: "平均误差", value: String(format: "%.1f%@", session.averageError, session.quizType.hasPrefix("aimPoint") ? "mm" : "°"))
-            statCard(icon: "trophy.fill", iconColor: .btPrimary,
-                     label: "最佳成绩", value: String(format: "%.1f%@", session.bestError, session.quizType.hasPrefix("aimPoint") ? "mm" : "°"))
-            statCard(icon: "checkmark.circle.fill", iconColor: .btPrimary,
-                     label: "正确率", value: String(format: "%.0f%%", session.accurateRate * 100))
+    private var unit: String { session.quizType.hasPrefix("aimPoint") ? "mm" : "°" }
+
+    // Keep the live summary's first-answer rules and precision, even on mixed legacy records.
+    private var scoredSummary: some View {
+        let samples = session.firstResults.map { result in
+            let metadata = result.trainingMetadata
+            return SceneTrainingSample(
+                angle: metadata?.angle ?? result.actualAngle,
+                error: result.measurementError,
+                signedError: metadata?.unit == "mm"
+                    ? (metadata?.score?.straight == true ? nil : metadata?.score?.millimetres)
+                    : result.userAngle - result.actualAngle,
+                assisted: !(metadata?.independent ?? false)
+            )
         }
+        let metrics = SceneTrainingMetrics(samples: samples, unit: unit)
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: Spacing.md) { scoredCards(metrics) }
+            VStack(spacing: Spacing.md) { scoredCards(metrics) }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("training.summary")
+    }
+
+    @ViewBuilder
+    private func scoredCards(_ metrics: SceneTrainingMetrics) -> some View {
+        statCard(icon: "number", iconColor: .btPrimary,
+                 label: language.text(.historyQuestionsShort), value: String(metrics.samples.count))
+        statCard(icon: "checkmark.circle.fill", iconColor: .btPrimary,
+                 label: language.text(.historyCorrectRate), value: metrics.rate)
+        statCard(icon: "arrow.left.arrow.right", iconColor: .btDataSecondary,
+                 label: language.text(.historyMeanShort), value: metrics.mean)
+    }
+
+    private var statsGrid: some View {
+        VStack(spacing: Spacing.lg) {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Spacing.lg) { countAndAverage }
+                VStack(spacing: Spacing.lg) { countAndAverage }
+            }
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Spacing.lg) { bestAndRate }
+                VStack(spacing: Spacing.lg) { bestAndRate }
+            }
+        }
+    }
+
+    @ViewBuilder private var countAndAverage: some View {
+        statCard(icon: "number", iconColor: .btPrimary,
+                 label: language.text(.historyTotalQuestions), value: String(session.questionCount))
+        statCard(icon: "arrow.left.arrow.right", iconColor: .btDataSecondary,
+                 label: language.text(.historyMeanError), value: String(format: "%.1f%@", session.averageError, unit))
+    }
+
+    @ViewBuilder private var bestAndRate: some View {
+        statCard(icon: "trophy.fill", iconColor: .btPrimary,
+                 label: language.text(.historySmallestError), value: String(format: "%.1f%@", session.bestError, unit))
+        statCard(icon: "checkmark.circle.fill", iconColor: .btPrimary,
+                 label: language.text(.historyCorrectRate), value: String(format: "%.0f%%", session.accurateRate * 100))
     }
 
     private func statCard(icon: String, iconColor: Color, label: String, value: String) -> some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             HStack(spacing: Spacing.xs) {
                 Image(systemName: icon)
-                    .font(.btCallout)
+                    .font(.btSettingsAction)
                     .foregroundStyle(iconColor)
                 Text(label)
-                    .font(.btCaption2)
+                    .font(.btSettingsDetail)
                     .foregroundStyle(.btTextSecondary)
-                    .textCase(.uppercase)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Text(value)
-                .font(.btStatNumber)
+                .font(.btSettingsGroup)
+                .monospacedDigit()
+                .fixedSize(horizontal: false, vertical: true)
                 .foregroundStyle(.btText)
         }
+        .accessibilityElement(children: .combine)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(Spacing.lg)
         .background(.btBGSecondary)
@@ -126,17 +186,20 @@ struct AngleSessionDetailView: View {
 
     private var questionsSection: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
-            HStack {
-                Text("题目明细")
-                    .font(.btHeadline)
-                    .foregroundStyle(.btPrimary)
-                Spacer()
-                Text("\(session.results.count) 题")
-                    .font(.btCaption)
-                    .foregroundStyle(.btTextSecondary)
+            ViewThatFits(in: .horizontal) {
+                HStack {
+                    questionsTitle
+                    Spacer()
+                    resultCount
+                }
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    questionsTitle
+                    resultCount
+                }
             }
+            .fixedSize(horizontal: false, vertical: true)
 
-            VStack(spacing: Spacing.sm) {
+            LazyVStack(alignment: .leading, spacing: Spacing.sm) {
                 ForEach(Array(questionsSortedByTime.enumerated()), id: \.element.id) { idx, result in
                     questionRow(index: idx + 1, result: result)
                 }
@@ -153,48 +216,87 @@ struct AngleSessionDetailView: View {
         session.results.sorted { $0.date < $1.date }
     }
 
+    private var questionsTitle: some View {
+        Text(language.text(.historyAnswersTitle)).font(.btSettingsHeading).foregroundStyle(.btPrimary)
+    }
+
+    // All stored answers are listed, including repeats. The summary above counts first answers.
+    private var resultCount: some View {
+        let count = session.results.count
+        return Text(language.historyNumber(count == 1 ? .historyQuestionOne : .historyQuestionMany, count))
+            .font(.btSettingsDetail)
+            .foregroundStyle(.btTextSecondary)
+    }
+
     private func questionRow(index: Int, result: AngleTestResult) -> some View {
-        HStack(spacing: Spacing.md) {
-            Text("#\(index)")
-                .font(.btCaption)
-                .fontWeight(.medium)
-                .foregroundStyle(.btTextTertiary)
-                .frame(width: 32, alignment: .leading)
-
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: Spacing.md) {
-                    if result.measurementUnit == "mm" {
-                        Text(result.trainingMetadata?.score?.label ?? "旧版毫米误差")
-                    } else {
-                        valueLabel("实际", value: String(format: "%.0f°", result.actualAngle))
-                        valueLabel("你答", value: String(format: "%.0f°", result.userAngle))
-                    }
-                }
-                Text(pocketLabel(for: result) + " · " + (result.trainingMetadata.map { $0.firstAttempt ? ($0.independent ? "独立" : "辅助") : "复练" } ?? "辅助状态未知"))
-                    .font(.btCaption2)
-                    .foregroundStyle(.btTextTertiary)
+        let metadata = result.trainingMetadata
+        let label = pocketLabel(for: result) + " · " + assistanceLabel(metadata)
+        let ordinal = Text("#\(index)").font(.btSettingsDetail).fontWeight(.medium)
+            .foregroundStyle(.btTextTertiary)
+        let context = Text(label).font(.btSettingsDetail).foregroundStyle(.btTextTertiary)
+        let error = measurement(result.measurementError, unit: result.measurementUnit,
+                                threshold: result.measurementThreshold)
+        let answer = answerValues(result, metadata: metadata)
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: Spacing.md) {
+                ordinal.fixedSize()
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    HStack(spacing: Spacing.md) { answer }
+                    context
+                }.fixedSize()
+                Spacer(minLength: 0)
+                error.fixedSize()
             }
-
-            Spacer()
-
-            if let error = result.measurementError {
-                Text(String(format: "%.1f%@", error, result.measurementUnit)).font(.btCaption)
-                    .foregroundStyle(error <= result.measurementThreshold ? Color.btSuccess : .btDestructive)
-            } else { Text("未达标").font(.btCaption).foregroundStyle(.btDestructive) }
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                ordinal
+                context
+                answer
+                error
+            }
+            .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.vertical, Spacing.xs)
+        .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder
+    private func answerValues(_ result: AngleTestResult, metadata: SceneTrainingMetadata?) -> some View {
+        if result.measurementUnit == "mm" {
+            Text(language.text(metadata?.score?.historyLabel ?? .historyLegacyMM))
+                .font(.btSettingsValue)
+        } else {
+            valueLabel(language.text(.historyActualAngle), value: String(format: "%.0f°", result.actualAngle))
+            valueLabel(language.text(.historyYourAngle), value: String(format: "%.0f°", result.userAngle))
+        }
+    }
+
+    @ViewBuilder
+    private func measurement(_ error: Double?, unit: String, threshold: Double) -> some View {
+        if let error {
+            Text(String(format: "%.1f%@", error, unit)).font(.btSettingsDetail)
+                .foregroundStyle(error <= threshold ? Color.btSuccess : .btDestructive)
+        } else {
+            Text(language.text(.historyMissedThreshold)).font(.btSettingsDetail).foregroundStyle(.btDestructive)
+        }
     }
 
     private func valueLabel(_ label: String, value: String) -> some View {
-        HStack(spacing: 2) {
+        HStack(spacing: Spacing.xs) {
             Text(label)
-                .font(.btCaption2)
+                .font(.btSettingsDetail)
                 .foregroundStyle(.btTextTertiary)
             Text(value)
-                .font(.btCaption)
+                .font(.btSettingsDetail)
                 .fontWeight(.medium)
                 .foregroundStyle(.btText)
+                .fixedSize()
         }
+    }
+
+    private func assistanceLabel(_ metadata: SceneTrainingMetadata?) -> String {
+        guard let metadata else { return language.text(.historyAidUnknown) }
+        guard metadata.firstAttempt else { return language.text(.historyPracticeAgain) }
+        return language.text(metadata.independent ? .historyIndependent : .historyAssisted)
     }
 
     private func errorBadge(_ error: Double) -> some View {
@@ -215,10 +317,26 @@ struct AngleSessionDetailView: View {
 
     private func pocketLabel(for result: AngleTestResult) -> String {
         switch result.pocketType {
-        case "corner": return "角袋"
-        case "side":   return "中袋"
-        case "geometric": return "几何"
+        case "corner": return language.text(.historyCornerPocket)
+        case "side":   return language.text(.historySidePocket)
+        case "geometric": return language.text(.historyGeometry)
         default:       return result.pocketType
+        }
+    }
+}
+
+private extension SceneAimScore {
+    // Mirror SceneAimScore.label without using its display string as an identifier.
+    var historyLabel: CueLanguage.Key {
+        switch status {
+        case .backwards: return .historyAimBackwards
+        case .wrongSide: return .historyAimWrongSide
+        case .missesTarget: return .historyAimMiss
+        case .valid:
+            guard let mm = millimetres else { return .historyAimMiss }
+            if abs(mm) < 0.05 { return .historyAimAligned }
+            if straight { return mm > 0 ? .historyAimLeft : .historyAimRight }
+            return mm > 0 ? .historyAimThin : .historyAimThick
         }
     }
 }

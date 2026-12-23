@@ -54,9 +54,14 @@ struct ProfileView: View {
                             monthlyOverviewCard
                             if case .offlineAccount = authState.phase {
                                 VStack(spacing: Spacing.sm) {
-                                    Text("当前离线，可使用本机记录与有效的 Apple 购买权益")
+                                    Text(language.text(.profileOffline))
                                         .font(.btCaption).foregroundStyle(.btTextSecondary)
-                                    Button("重新连接账号") { Task { await authState.retryBootstrap() } }
+                                    Button {
+                                        Task { await authState.retryBootstrap() }
+                                    } label: {
+                                        Text(language.text(.profileReconnect))
+                                            .frame(minHeight: 44).contentShape(Rectangle())
+                                    }
                                         .buttonStyle(.plain)
                                         .foregroundStyle(.tint)
                                         .font(.btCallout)
@@ -71,13 +76,11 @@ struct ProfileView: View {
                         primaryMenuGroup
                         secondaryMenuGroup
 
-                        if authState.hasLocalAccount {
+                        if authState.hasLocalAccount || authState.canExitGuestMode {
                             logoutButton
-                        } else {
-                            guestBottomActions
                         }
 
-                        Text(AppMetadata.versionDisplay)
+                        Text(AppMetadata.versionDisplay(in: language))
                             .font(.btCaption)
                             .foregroundStyle(.btTextTertiary)
                             .padding(.top, Spacing.sm)
@@ -94,20 +97,28 @@ struct ProfileView: View {
                 switch destination {
                 case "favorites":
                     FavoriteDrillsView(ownerKey: ownerKey)
+                        .cueBackFromUntitledTab(language)
                 case "personalInfo":
                     PersonalInfoView(ownerKey: ownerKey, profile: profile)
+                        .cueBackFromUntitledTab(language)
                 case "trainingGoal":
                     TrainingGoalView(ownerKey: ownerKey, profile: profile)
+                        .cueBackFromUntitledTab(language)
                 case "subscriptionStatus":
                     SubscriptionStatusView()
+                        .cueBackFromUntitledTab(language)
                 case "settings":
                     SettingsView()
+                        .cueBackFromUntitledTab(language)
                 case "dataManagement":
                     SettingsView(page: .data)
+                        .cueBackFromUntitledTab(language)
                 case "accountSecurity":
                     SettingsView(page: .account)
+                        .cueBackFromUntitledTab(language)
                 case "about":
                     AboutView()
+                        .cueBackFromUntitledTab(language)
                 default:
                     DrillDetailView(drillId: destination, ownerKey: ownerKey)
                 }
@@ -121,9 +132,7 @@ struct ProfileView: View {
         }) {
             LoginView(onAuthenticated: { pendingLoginUser = $0 })
         }
-        .sheet(isPresented: $showSubscription) {
-            SubscriptionView()
-        }
+        .modifier(MembershipPresentation(isPresented: $showSubscription))
         .task(id:readKey) {
             guard readIsActive, let month = readScope.calendar.dateInterval(of:.month,for:readScope.now) else { return }
             _ = await reads.load(service:readService, request:.init(scope:readScope,
@@ -141,13 +150,14 @@ struct ProfileView: View {
     // MARK: - Logged In Header
 
     private var loggedInHeader: some View {
-        NavigationLink(value: "personalInfo") {
+        let name = profile.presentedName(for: authState.currentUser, in: language)
+        return NavigationLink(value: "personalInfo") {
             VStack(alignment: .leading, spacing: Spacing.md) {
                 HStack(spacing: Spacing.md) {
                     ProfileAvatarView(size: 56, gender: profile.gender)
 
                     VStack(alignment: .leading, spacing: Spacing.xs) {
-                        Text(profile.displayName)
+                        Text(name)
                             .font(.btHeadline)
                             .foregroundStyle(.btText)
                             .lineLimit(1)
@@ -167,19 +177,19 @@ struct ProfileView: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("profile.accountHeader")
-        .accessibilityLabel("个人信息，\(profile.displayName)")
-        .accessibilityValue(subscriptionManager.isPremium ? "Pro 已解锁" : "普通用户")
+        .accessibilityLabel(language.text(.profileOpenInfo).replacingOccurrences(of: "{name}", with: name))
+        .accessibilityValue(subscriptionManager.isPremium ? language.text(.profilePro) : language.text(.profileFree))
     }
 
     private var accountID: some View {
-        Text("ID: \(String(authState.currentUser?.id.prefix(7) ?? "—"))")
+        Text("ID: \(OwnerProfileStore.shortID(authState.currentUser))")
             .font(.btCaption).foregroundStyle(.btTextTertiary).fixedSize()
             .accessibilityIdentifier("profile.accountID")
     }
 
     private var editProfileLabel: some View {
         HStack(spacing: Spacing.xs) {
-            Text("修改信息").font(.btCaption)
+            Text(language.text(.profileEditInfo)).font(.btCaption)
             Image(systemName: BTIcon.chevronRight).font(.btMicro)
         }
         .foregroundStyle(.btTextSecondary).fixedSize()
@@ -206,17 +216,21 @@ struct ProfileView: View {
     // MARK: - Guest Header
 
     private var guestHeader: some View {
-        Button { showLoginSheet = true } label: {
+        let nickname = profile.nickname(for: authState.currentUser)
+        let title = nickname ?? language.text(.profileLocalGuest)
+        let detail = language.text(authState.localTrainingOnly ? .profileLocalDetails : .loginTap)
+        return Button { showLoginSheet = true } label: {
             HStack(spacing: Spacing.md) {
                 ProfileAvatarView(size: 56, gender: profile.gender)
 
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(profile.displayName == AppMetadata.defaultUserName ? language.text(.loginTap) : profile.displayName)
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    Text(title)
                         .font(.btHeadline)
                         .foregroundStyle(.btText)
-                    Text(language.text(.loginGuestMode))
-                        .font(.btCaption)
-                        .foregroundStyle(.btTextSecondary)
+                    Text(detail)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.btPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
 
                 Spacer(minLength: Spacing.sm)
@@ -232,7 +246,7 @@ struct ProfileView: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("profile.login")
-        .accessibilityLabel("\(profile.displayName), \(language.text(.loginGuestMode))")
+        .accessibilityLabel("\(title), \(detail)")
     }
 
     private var guestWarning: some View {
@@ -241,7 +255,7 @@ struct ProfileView: View {
                 .font(.btHeadline)
                 .foregroundStyle(.btWarning)
 
-            Text("游客记录保存在本机。登录后可自行选择是否开启云同步。")
+            Text(language.text(authState.guestSyncRestriction ?? .profileGuestWarning))
                 .font(.btFootnote)
                 .foregroundStyle(.btText)
                 .fixedSize(horizontal: false, vertical: true)
@@ -256,17 +270,19 @@ struct ProfileView: View {
     }
 
     private var proPromotionCard: some View {
-        Button(action: { showSubscription = true }) {
+        let restricted = authState.localTrainingOnly
+        return Button(action: { showSubscription = true }) {
             HStack {
                 VStack(alignment: .leading, spacing: Spacing.sm) {
-                    Text("解锁 \(AppMetadata.displayName) Pro")
+                    Text(restricted ? language.text(.profileBenefits) :
+                         language.text(.profileUnlock).replacingOccurrences(of: "{app}", with: AppMetadata.displayName))
                         .font(.btHeadline).fontWeight(.bold)
                         .foregroundStyle(.white)
-                    Text("让你的训练更高效")
+                    Text(language.text(.profilePromo))
                         .font(.btCaption)
                         .foregroundStyle(proCardSubtitle)
                     HStack(spacing: Spacing.xs) {
-                        Text("了解更多")
+                        Text(language.text(.profileMore))
                             .font(.btFootnote).fontWeight(.medium)
                             .foregroundStyle(.btPremiumOnDark)
                         Image(systemName: BTIcon.chevronRight)
@@ -301,7 +317,7 @@ struct ProfileView: View {
                 ProfileMenuRow(
                     icon: BTIcon.heartFilled,
                     foregroundColor: .btFavorite,
-                    title: "收藏"
+                    title: language.text(.profileFavorites)
                 )
             }
             .buttonStyle(.plain)
@@ -312,8 +328,8 @@ struct ProfileView: View {
                 ProfileMenuRow(
                     icon: BTIcon.personOutline,
                     foregroundColor: .btProfileInformation,
-                    title: "个人信息",
-                    detail: profile.personalInfoSummary
+                    title: language.text(.profileTitle),
+                    detail: profile.personalInfoSummary(in: language)
                 )
             }
             .buttonStyle(.plain)
@@ -324,8 +340,8 @@ struct ProfileView: View {
                 ProfileMenuRow(
                     icon: BTIcon.target,
                     foregroundColor: .btPrimary,
-                    title: "训练目标",
-                    detail: profile.goalSummary
+                    title: language.text(.profileGoals),
+                    detail: language.countText(profile.weeklyGoalDays == 1 ? .profileWeeklyOne : .profileWeeklyMany, profile.weeklyGoalDays)
                 )
             }
             .buttonStyle(.plain)
@@ -346,8 +362,8 @@ struct ProfileView: View {
                     icon: BTIcon.crownOutline,
                     foregroundColor: .btPremiumForeground,
                     title: subscriptionManager.purchasedProductIDs.contains(StoreKitService.lifetimeID)
-                        ? "Pro 权益" : "订阅管理",
-                    detail: subscriptionManager.entitlementStatusLabel,
+                        ? language.text(.profileBenefits) : language.text(.profileManage),
+                    detail: subscriptionManager.entitlementStatusLabel(in: language),
                     detailColor: .btTextSecondary
                 )
             }
@@ -358,14 +374,22 @@ struct ProfileView: View {
                 ProfileMenuRow(
                     icon: BTIcon.crownOutline,
                     foregroundColor: .btPremiumForeground,
-                    title: "永久会员",
-                    detail: "升级 Pro",
+                    title: language.text(.profileLifetime),
+                    detail: language.text(membershipAction),
                     detailColor: .btPremiumForeground
                 )
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("profile.subscription")
         }
+    }
+
+    private var membershipAction: CueLanguage.Key {
+        if authState.guestSyncRestriction == .loginAgeLocal { return .profileMore }
+        if subscriptionManager.needsLifetimeRecovery { return .proRestore }
+        if subscriptionManager.ownershipKey != nil { return .proCheckAccount }
+        if authState.hasLocalAccount && !subscriptionManager.hasResolvedEntitlements { return .gateChecking }
+        return .profileUpgrade
     }
 
     // MARK: - Secondary Menu Group
@@ -384,7 +408,7 @@ struct ProfileView: View {
             Divider().padding(.leading, 56)
 
             NavigationLink(value: "dataManagement") {
-                ProfileMenuRow(icon: BTIcon.externalDrive, foregroundColor: .btProfileInformation, title: "数据管理")
+                ProfileMenuRow(icon: BTIcon.externalDrive, foregroundColor: .btProfileInformation, title: language.text(.syncDataManagement))
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("profile.dataManagement")
@@ -404,7 +428,7 @@ struct ProfileView: View {
                 ProfileMenuRow(
                     icon: BTIcon.infoPlain,
                     foregroundColor: .btProfileAbout,
-                    title: "关于与反馈"
+                    title: language.text(.profileAbout)
                 )
             }
             .buttonStyle(.plain)
@@ -416,30 +440,31 @@ struct ProfileView: View {
     // MARK: - Logout
 
     private var logoutButton: some View {
-        Button {
-            Task { await authState.logout() }
+        let account = authState.hasLocalAccount
+        return Button {
+            if account {
+                Task { await authState.logout() }
+            } else {
+                authState.exitGuestMode()
+            }
         } label: {
-            Text("退出登录")
-                .font(.btHeadline)
-                .foregroundStyle(.btDestructive)
+            Text(language.text(account ? .profileSignOut : .guestExit))
+                .font(account ? .btHeadline : .headline)
+                .foregroundStyle(account ? Color.btDestructive : Color.btPrimary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, Spacing.md)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-    }
-
-    // MARK: - Guest Bottom Actions
-
-    private var guestBottomActions: some View {
-        Text("当前已是游客模式，训练记录仅保存在本机")
-            .font(.btCaption)
-            .foregroundStyle(.btTextTertiary)
-            .frame(maxWidth: .infinity)
-            .accessibilityLabel("游客模式，训练记录仅保存在本机")
+        .accessibilityIdentifier(account ? "profile.logout" : "profile.exitGuest")
     }
 }
 
 struct ProfileMonthlyOverviewCard: View {
+    @Environment(\.cueLanguage) private var language
     let trainingDays: Int
     let durationMinutes: Int
     let longestStreak: Int
@@ -448,22 +473,34 @@ struct ProfileMonthlyOverviewCard: View {
     private var durationValue: Text {
         let hours = max(0, durationMinutes) / 60
         let minutes = max(0, durationMinutes) % 60
-        if hours == 0 { return number(minutes) + unit(" 分") }
-        if minutes == 0 { return number(hours) + unit(" 小时") }
-        return number(hours) + unit(" 小时 ") + number(minutes) + unit(" 分")
+        let hr = unit(" " + language.text(.profileHourUnit))
+        let min = unit(" " + language.text(.profileMinuteUnit))
+        if hours == 0 { return number(minutes) + min }
+        if minutes == 0 { return number(hours) + hr }
+        return number(hours) + hr + unit(" ") + number(minutes) + min
     }
 
-    private var durationLabel: String {
-        let hours = max(0, durationMinutes) / 60
-        let minutes = max(0, durationMinutes) % 60
-        if hours == 0 { return "\(minutes)分钟" }
-        if minutes == 0 { return "\(hours)小时" }
-        return "\(hours)小时\(minutes)分钟"
+    private func days(_ count: Int) -> Text {
+        number(count) + unit(" " + language.text(count == 1 ? .profileDayUnit : .profileDaysUnit))
+    }
+
+    private func spokenDays(_ count: Int) -> String {
+        language.homeDays(count).replacingOccurrences(of: " ", with: language == .english ? " " : "")
+    }
+
+    static func spokenDuration(_ total: Int, in language: CueLanguage) -> String {
+        let hours = max(0, total) / 60
+        let minutes = max(0, total) % 60
+        let h = language.countText(hours == 1 ? .profileHourOne : .profileHourMany, hours)
+        let m = language.countText(minutes == 1 ? .profileMinuteOne : .profileMinuteMany, minutes)
+        if hours == 0 { return m }
+        if minutes == 0 { return h }
+        return h + (language == .english ? " " : "") + m
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
-            Label("本月概览", systemImage: BTIcon.calendar)
+            Label(language.text(.profileMonth), systemImage: BTIcon.calendar)
                 .font(.btFootnote.weight(.semibold))
                 .foregroundStyle(.btTextSecondary)
 
@@ -471,7 +508,7 @@ struct ProfileMonthlyOverviewCard: View {
                 HStack(spacing: Spacing.sm) { metrics(compact: false) }
                 VStack(spacing: Spacing.sm) { metrics(compact: true) }
             }
-            Text("含球台训练、认知练习、模拟练习与工具使用")
+            Text(language.text(.profileIncludes))
                 .font(.btCaption2)
                 .foregroundStyle(.btTextSecondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -482,12 +519,12 @@ struct ProfileMonthlyOverviewCard: View {
     }
 
     @ViewBuilder private func metrics(compact: Bool) -> some View {
-        statColumn(value: number(trainingDays) + unit(" 天"), label: "练习天数",
-                   spokenValue: "\(trainingDays)天", identifier: "trainingDays", color: .btOverviewDays, compact: compact)
-        statColumn(value: durationValue, label: "练习总时长", spokenValue: durationLabel,
+        statColumn(value: days(trainingDays), label: language.text(.profileDays),
+                   spokenValue: spokenDays(trainingDays), identifier: "trainingDays", color: .btOverviewDays, compact: compact)
+        statColumn(value: durationValue, label: language.text(.profileDuration), spokenValue: Self.spokenDuration(durationMinutes, in: language),
                    identifier: "duration", color: .btOverviewDuration, compact: compact)
-        statColumn(value: number(longestStreak) + unit(" 天"), label: "连续练习",
-                   spokenValue: "本月最长连续\(longestStreak)天", identifier: "longestStreak",
+        statColumn(value: days(longestStreak), label: language.text(.profileStreak),
+                   spokenValue: language.text(.profileLongest).replacingOccurrences(of: "{days}", with: spokenDays(longestStreak)), identifier: "longestStreak",
                    color: .btOverviewStreak, compact: compact)
     }
 
@@ -504,7 +541,7 @@ struct ProfileMonthlyOverviewCard: View {
         Group {
             if compact {
                 HStack(spacing: Spacing.md) {
-                    Text(label).font(.btCaption).fixedSize()
+                    Text(label).font(.btCaption).fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: Spacing.sm)
                     value.fixedSize(horizontal: true, vertical: false)
                 }
@@ -523,7 +560,7 @@ struct ProfileMonthlyOverviewCard: View {
                     in: RoundedRectangle(cornerRadius: BTRadius.sm))
         .accessibilityElement(children: .ignore)
         .accessibilityIdentifier("profile.monthlyOverview.\(identifier)")
-        .accessibilityLabel("\(label)，\(spokenValue)")
+        .accessibilityLabel(label + (language == .english ? ", " : "，") + spokenValue)
     }
 }
 
@@ -537,6 +574,10 @@ private struct ProfileMenuRow: View {
     var detail: String? = nil
     var detailColor: Color = .btTextSecondary
 
+    private var rowTitle: some View {
+        Text(title).font(.btCallout).foregroundStyle(.btText)
+    }
+
     var body: some View {
         HStack(spacing: Spacing.md) {
             BTIconBadge(
@@ -549,16 +590,23 @@ private struct ProfileMenuRow: View {
             .frame(width: 40)
             .accessibilityHidden(true)
 
-            Text(title)
-                .font(.btCallout)
-                .foregroundStyle(.btText)
-
-            Spacer()
-
             if let detail {
-                Text(detail)
-                    .font(.btCaption)
-                    .foregroundStyle(detailColor)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: Spacing.sm) {
+                        rowTitle.fixedSize()
+                        Spacer(minLength: 0)
+                        Text(detail).font(.btCaption).foregroundStyle(detailColor).fixedSize()
+                    }
+                    VStack(alignment: .leading, spacing: Spacing.xs) {
+                        rowTitle
+                        Text(detail).font(.btCaption).foregroundStyle(detailColor)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            } else {
+                rowTitle.fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
             }
 
             Image(systemName: BTIcon.chevronRight)

@@ -58,6 +58,7 @@ final class ThreeBallPracticeUITests: XCTestCase {
         XCTAssertFalse(app.switches["separation.showsReference"].exists)
         capture("threeBall-settings-\(is3D)")
         app.buttons["threeBall.start"].tap(); phase("aiming")
+        app.waitForTrainingControlFrame(app.buttons["threeBall.strike"])
         ready(app.buttons["threeBall.strike"])
         app.selectTrainingView(requestedView)
         XCTAssertFalse(node("threeBall.question").exists)
@@ -80,7 +81,8 @@ final class ThreeBallPracticeUITests: XCTestCase {
             node("threeBall.dismissMenu").tap()
         }
         XCTAssertEqual(try probe()["view"] as? String, expectedView)
-        if is3D && !cameraAudit { ready(app.buttons["dailyClearance.observeTable"]); app.buttons["dailyClearance.observeTable"].tap() }
+        // TP17 uses the shared temporary overhead control inside selectPocket.
+        if is3D { ready(app.buttons["shotCamera.temporaryTopDown"]) }
         capture("threeBall-await-pocket-\(is3D)")
     }
     private func selectPocket(_ index: Int) throws {
@@ -101,6 +103,9 @@ final class ThreeBallPracticeUITests: XCTestCase {
             XCTAssertFalse(app.buttons["threeBall.strike"].isEnabled)
             capture("threeBall-temporary-pocket-\(index)")
             overview.tap()
+            XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                (try? self.probe()["cameraBusy"] as? Bool) == false
+            }, object: nil)], timeout: 20), .completed)
         }
     }
     func testV79FirstPersonOrdinaryShotReturnsThirdPerson() throws {
@@ -271,7 +276,6 @@ final class ThreeBallPracticeUITests: XCTestCase {
         XCTAssertEqual(try probe()["onTableKeys"] as? [String], originalKeys)
         XCTAssertEqual(try probe()["plannedPocket"] as? Int, 5)
 
-        if is3D { app.buttons["dailyClearance.observeTable"].tap() }
         try selectPocket(4); XCTAssertEqual(try probe()["plannedPocket"] as? Int, 4)
         try selectPocket(5)
         app.buttons["threeBall.strike"].tap(); phase("aiming")
@@ -283,7 +287,6 @@ final class ThreeBallPracticeUITests: XCTestCase {
         app.buttons["threeBall.strike"].tap()
         XCTAssertTrue(node("threeBall.question").waitForExistence(timeout: 2))
         XCTAssertEqual(try probe()["attempts"] as? Int, 1)
-        if is3D { app.buttons["dailyClearance.observeTable"].tap() }
         try selectPocket(1)
         XCTAssertFalse(app.buttons["threeBall.playback"].exists)
         XCTAssertTrue(app.buttons["threeBall.geometry"].exists)
@@ -319,7 +322,6 @@ final class ThreeBallPracticeUITests: XCTestCase {
         XCTAssertEqual(scoreDetails("threeBall.firstScore", name: "threeBall-first-frozen-\(is3D)"), firstDetail)
         app.buttons["threeBall.retry"].tap(); phase("aiming")
         XCTAssertEqual(try probe()["stage"] as? Int, 1)
-        if is3D { app.buttons["dailyClearance.observeTable"].tap() }
         try selectPocket(2); XCTAssertEqual(try probe()["plannedPocket"] as? Int, 2)
         app.buttons["threeBall.strike"].tap(); phase("result")
         XCTAssertEqual(try probe()["attempts"] as? Int, 2)
@@ -433,5 +435,217 @@ extension ThreeBallPracticeUITests {
     func testW14B05() throws {
         try open(true, animated: true, cameraAudit: true); try selectPocket(1)
         try verifyW14Observation(app, "B05")
+    }
+}
+
+extension ThreeBallPracticeUITests {
+    func testThreeBallLanguageHans() throws { try languageFlow("zh-Hans") }
+    func testThreeBallLanguageHant() throws { try languageFlow("zh-Hant") }
+    func testThreeBallLanguageEnglish() throws { try languageFlow("en") }
+
+    private struct LanguageCase {
+        let code: String
+
+        func text(_ simplified: String, _ traditional: String, _ english: String) -> String {
+            code == "en" ? english : code == "zh-Hant" ? traditional : simplified
+        }
+    }
+
+    private func languageEvidence(_ stage: String, _ copy: LanguageCase) {
+        let name = "language-three-" + stage + "-" + copy.code
+        capture(name)
+        let tree = XCTAttachment(string: app.debugDescription)
+        tree.name = name + "-tree"
+        tree.lifetime = .keepAlways
+        add(tree)
+    }
+
+    private func languageFlow(_ code: String) throws {
+        let copy = LanguageCase(code: code)
+        XCUIDevice.shared.orientation = .portrait
+        app = XCUIApplication.launchClean(extraArgs: [
+            "-v50.inMemoryStore", "-freeLayout.ephemeral", "-forcePremium",
+            "-auth.deviceGuestID", UUID().uuidString, "-pro.route=mergeThree",
+            "-threeBall.fixedSeed", "-threeBall.probe", "-3dDrag.probe",
+            "-AppleInterfaceStyle", "Light", "-app.language.v1", code
+        ])
+        defer { app.terminate() }
+        app.maximizeTrainingTestWindow()
+        let start = app.buttons["threeBall.start"]
+        ready(start)
+        XCTAssertEqual(start.label, copy.text("开始训练", "開始訓練", "Start training"))
+        XCTAssertFalse(app.segmentedControls["twoBall.mode"].exists)
+        languageEvidence("settings", copy)
+        // Restore the form's own defaults so the fixed bank row is independent of a previous run.
+        let reset = app.buttons["training.resetDefaults"]
+        for _ in 0..<8 where !reset.isHittable { app.swipeUp() }
+        ready(reset)
+        XCTAssertFalse(app.switches["training.verticalSpin"].exists)
+        XCTAssertFalse(app.switches["separation.playsStroke"].exists)
+        reset.tap()
+        ready(start)
+        start.tap()
+        phase("aiming")
+        app.waitForTrainingControlFrame(app.buttons["threeBall.strike"])
+        // The helper resolves this internal route name to stable control identifiers.
+        if try probe()["view"] as? String != "2D" { app.selectTrainingView("2D三球走位") }
+        let strike = app.buttons["threeBall.strike"]
+        ready(strike)
+        let initial = try probe()
+        XCTAssertEqual(initial["view"] as? String, "2D")
+        XCTAssertEqual(initial["bankCount"] as? Int, 111025)
+        let question = try XCTUnwrap(initial["question"] as? String)
+        let first = try XCTUnwrap(initial["ballNumber"] as? Int)
+        let next = try XCTUnwrap(initial["nextBallNumber"] as? Int)
+        XCTAssertFalse(question.isEmpty)
+        XCTAssertNotEqual(first, next)
+        XCTAssertTrue((1...7).contains(first) || (9...15).contains(first))
+        XCTAssertTrue((1...7).contains(next) || (9...15).contains(next))
+        XCTAssertEqual(first > 8, next > 8)
+        XCTAssertEqual(initial["thirdBallNumber"] as? Int, 8)
+        XCTAssertEqual(node("threeBall.questionInfo").label, copy.text("题目", "題目", "Question"))
+        XCTAssertEqual(node("threeBall.questionInfo").value as? String, "1/15")
+        assertLanguageStage(copy, stage: 1, current: first, next: next)
+        languageEvidence("ready", copy)
+        try checkLanguagePrompt(copy, number: next)
+        try selectPocket(5)
+        XCTAssertEqual(try probe()["plannedPocket"] as? Int, 5)
+        ready(strike)
+        strike.tap()
+        waitForThreeBallStage(1, phase: "aiming")
+        let advanced = try probe()
+        XCTAssertEqual(advanced["question"] as? String, question)
+        XCTAssertEqual(advanced["currentPocket"] as? Int, 5)
+        XCTAssertEqual(advanced["attempts"] as? Int, 1)
+        XCTAssertEqual(advanced["ballNumber"] as? Int, next)
+        XCTAssertEqual(advanced["nextBallNumber"] as? Int, 8)
+        let score = try XCTUnwrap(advanced["firstScore"] as? Double)
+        XCTAssertGreaterThanOrEqual(score, 0)
+        assertLanguageStage(copy, stage: 2, current: next, next: 8)
+        languageEvidence("second", copy)
+        let frozen = try languageScoreDetails(copy, first: true, captureAs: "first-score")
+        try checkLanguagePrompt(copy, number: 8)
+        try selectPocket(1)
+        XCTAssertEqual(try probe()["plannedPocket"] as? Int, 1)
+        ready(strike)
+        strike.tap()
+        waitForThreeBallStage(1, phase: "result")
+        try checkLanguageResult(copy, question: question, firstScore: score, quota: advanced["quota"] as? Int,
+                                firstDetails: frozen)
+    }
+
+    private func waitForThreeBallStage(_ stage: Int, phase expected: String) {
+        let condition = NSPredicate { _, _ in
+            guard let state = try? self.probe() else { return false }
+            return state["phase"] as? String == expected && state["stage"] as? Int == stage
+                && state["cameraBusy"] as? Bool == false
+        }
+        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: condition, object: nil)],
+                                      timeout: 45), .completed)
+    }
+
+    private func assertLanguageStage(_ copy: LanguageCase, stage: Int, current: Int, next: Int) {
+        XCTAssertEqual(node("threeBall.stage").label, copy.text("第\(stage)/2杆", "第 \(stage)/2 桿", "Shot \(stage)/2"))
+        XCTAssertEqual(node("paletteBall__\(current)").value as? String, copy.text("当前击打球", "目前要打的球", "Current ball"))
+        XCTAssertEqual(node("paletteBall__\(next)").value as? String, copy.text("下一颗目标球", "下一顆目標球", "Next object ball"))
+        XCTAssertEqual(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "paletteBall_")).count, 3)
+    }
+
+    private func checkLanguagePrompt(_ copy: LanguageCase, number: Int) throws {
+        let strike = app.buttons["threeBall.strike"]
+        ready(strike)
+        let before = try probe()
+        XCTAssertEqual(before["plannedPocket"] as? Int, -1)
+        strike.tap()
+        let notice = node("threeBall.question")
+        XCTAssertTrue(notice.waitForExistence(timeout: 2))
+        XCTAssertEqual(notice.label, copy.text("请先选择下一球（\(number)号）的目标袋口",
+            "請先為下一顆球（\(number) 號球）選擇袋口", "Choose a pocket for the next ball (No. \(number)) before you shoot."))
+        languageEvidence(number == 8 ? "choose-eight" : "choose-next", copy)
+        let after = try probe()
+        XCTAssertEqual(after["attempts"] as? Int, before["attempts"] as? Int)
+        XCTAssertEqual(after["quota"] as? Int, before["quota"] as? Int)
+        XCTAssertEqual(after["phase"] as? String, "aiming")
+    }
+
+    private func languageScoreDetails(_ copy: LanguageCase, first: Bool, captureAs scene: String?) throws -> String {
+        let button = app.buttons[first ? "threeBall.firstScore" : "threeBall.latestScore"]
+        ready(button)
+        XCTAssertGreaterThanOrEqual(button.frame.width, 44)
+        XCTAssertGreaterThanOrEqual(button.frame.height, 44)
+        // Probe both sides of the gap. The score details must belong to the intended shot.
+        button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: first ? 0.08 : 0.92)).tap()
+        let panel = node("scoreDetails.panel")
+        XCTAssertTrue(panel.waitForExistence(timeout: 5))
+        let text = panel.staticTexts.allElementsBoundByIndex.map(\.label).joined(separator: "\n")
+        for label in [copy.text("角度分", "角度分數", "Cut angle"), copy.text("球距分", "球距分數", "Ball distance"),
+                      copy.text("出杆空间分", "出桿空間分數", "Cueing room"), copy.text("得分", "得分", "Score")] {
+            XCTAssertTrue(text.contains(label), text)
+        }
+        XCTAssertEqual(text.contains(copy.text("分离方向系数", "分離方向係數", "Separation direction factor")), first, text)
+        if copy.code == "en" { XCTAssertNil(text.range(of: "[一-鿿]", options: .regularExpression), text) }
+        if let scene { languageEvidence(scene, copy) }
+        let window = app.windows.firstMatch
+        window.coordinate(withNormalizedOffset: .zero)
+            .withOffset(.init(dx: panel.frame.minX - 16 - window.frame.minX, dy: panel.frame.midY - window.frame.minY)).tap()
+        XCTAssertTrue(panel.waitForNonExistence(timeout: 3))
+        return text
+    }
+
+    private func checkLanguageResult(_ copy: LanguageCase, question: String, firstScore: Double,
+                                     quota: Int?, firstDetails: String) throws {
+        let result = try probe()
+        XCTAssertEqual(result["question"] as? String, question)
+        XCTAssertEqual(result["attempts"] as? Int, 2)
+        XCTAssertEqual(result["quota"] as? Int, quota)
+        let second = try XCTUnwrap(result["score"] as? Double)
+        let mean = try XCTUnwrap(result["average"] as? Double)
+        XCTAssertEqual(mean, (firstScore + second) / 2, accuracy: 0.0001)
+        let viewport = app.scrollViews["threeBall.sidebarScroll"].frame
+        let latest = app.buttons["threeBall.latestScore"]
+        let first = app.buttons["threeBall.firstScore"]
+        XCTAssertTrue(viewport.contains(node("threeBall.questionInfo").frame))
+        XCTAssertTrue(viewport.contains(latest.frame))
+        languageEvidence("result", copy)
+        XCTAssertTrue(viewport.contains(first.frame), "Shot 1 \(first.frame), latest \(latest.frame), viewport \(viewport)")
+        XCTAssertFalse(latest.frame.intersects(first.frame))
+        XCTAssertTrue(node("threeBall.questionAverage").label.contains(copy.text("本题均分", "本題平均", "Question avg.")))
+        XCTAssertTrue(first.label.contains(copy.text("首杆", "第一桿", "Shot 1")))
+        XCTAssertTrue(latest.label.contains(copy.text("本杆得分", "本桿得分", "Shot score")))
+        _ = try languageScoreDetails(copy, first: false, captureAs: "second-score")
+        XCTAssertEqual(try languageScoreDetails(copy, first: true, captureAs: nil), firstDetails)
+        let retry = app.buttons["threeBall.retry"]
+        ready(retry)
+        retry.tap()
+        waitForThreeBallStage(1, phase: "aiming")
+        try selectPocket(2)
+        XCTAssertEqual(try probe()["plannedPocket"] as? Int, 2)
+        let strike = app.buttons["threeBall.strike"]
+        ready(strike)
+        strike.tap()
+        waitForThreeBallStage(1, phase: "result")
+        let retried = try probe()
+        XCTAssertEqual(retried["attempts"] as? Int, 2)
+        XCTAssertEqual(retried["quota"] as? Int, quota)
+        XCTAssertEqual(retried["question"] as? String, question)
+        XCTAssertEqual(retried["firstScore"] as? Double, firstScore)
+        XCTAssertTrue(node("threeBall.averageScore").label.contains(String(format: "%.1f", mean)))
+        let menu = app.buttons["threeBall.more"]
+        ready(menu)
+        menu.tap()
+        let finish = app.buttons["threeBall.finish"]
+        for _ in 0..<5 where !finish.isHittable { app.scrollViews["dailyClearance.menuScroll"].swipeUp() }
+        ready(finish)
+        XCTAssertTrue(finish.label.contains(copy.text("结束练习", "結束練習", "End practice")))
+        finish.tap()
+        phase("summary")
+        let done = app.buttons["training.complete"]
+        ready(done)
+        XCTAssertEqual(done.label, copy.text("完成", "完成", "Done"))
+        XCTAssertTrue(app.staticTexts[copy.text("已练题数", "已練題數", "Questions practiced")].exists)
+        XCTAssertTrue(app.staticTexts[copy.text("首答均分", "首次作答平均分", "First attempt average")].exists)
+        XCTAssertEqual(app.buttons["threeBall.reviewLast"].label,
+                       copy.text("返回最后一题", "回到最後一題", "Back to the last question"))
+        languageEvidence("summary", copy)
     }
 }

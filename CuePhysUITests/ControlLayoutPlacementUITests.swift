@@ -41,6 +41,427 @@ final class ControlLayoutPlacementUITests: XCTestCase {
         try capture("formation-relocated-nudge")
     }
 
+    #if targetEnvironment(simulator)
+    // A single process owns both the template and the live language preference.
+    // Do not set -app.language.v1 for this path, or the argument domain would mask the menu.
+    private func assertLayoutTarget(_ button: XCUIElement) {
+        let frame = button.frame
+        XCTAssertGreaterThanOrEqual(frame.width, 44, button.identifier)
+        XCTAssertGreaterThanOrEqual(frame.height, 44, button.identifier)
+    }
+
+    private func tapHeaderEdge(_ button: XCUIElement, offset: CGFloat) {
+        assertLayoutTarget(button)
+        button.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5))
+            .withOffset(.init(dx: offset, dy: 0)).tap()
+    }
+
+    func testLayoutLanguageRoundTrip() throws {
+        launchLanguageLayout(legacy: false)
+        defer { XCUIDevice.shared.orientation = .portrait }
+        var original: String?
+        var templateID: String?
+        var savedFrames: [String: CGRect] = [:]
+        func editorFrames() throws -> [String: CGRect] {
+            let controls = try layoutControls()
+            return try Dictionary(uniqueKeysWithValues: ["aim", "power", "replay", "spin", "strike", "undo"].map { id in
+                (id, try XCTUnwrap(controls["freeLayout.select.shot." + id], id).frame)
+            })
+        }
+        func checkFrame(_ frame: CGRect, _ expected: CGRect, _ id: String) {
+            XCTAssertEqual(frame.midX, expected.midX, accuracy: 1, id)
+            XCTAssertEqual(frame.midY, expected.midY, accuracy: 1, id)
+            XCTAssertEqual(frame.width, expected.width, accuracy: 1, id)
+            XCTAssertEqual(frame.height, expected.height, accuracy: 1, id)
+        }
+        for code in ["zh-Hans", "en", "zh-Hant"] {
+            let previous = try changeLayoutLanguage(to: code)
+            if original == nil { original = previous }
+            if code == "zh-Hans", ProcessInfo.processInfo.operatingSystemVersion.majorVersion == 17 {
+                // Handle the first-use keyboard outside the modal. Tapping the keyboard
+                // tutorial behind an alert makes XCTest cancel the alert as an interruption.
+                let library = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "动作库")).firstMatch
+                XCTAssertTrue(library.waitForExistence(timeout: 5))
+                library.tap()
+                let search = ready("librarySearchField")
+                search.tap()
+                let intro = app.buttons.matching(NSPredicate(format: "label IN %@", ["Continue", "继续", "繼續"])).firstMatch
+                if intro.waitForExistence(timeout: 2), intro.isHittable {
+                    intro.tap()
+                    XCTAssertTrue(intro.waitForNonExistence(timeout: 5))
+                }
+                search.typeText("\n")
+                app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "训练")).firstMatch.tap()
+                _ = ready("trainingHome.dailyClearance")
+            }
+            enterDailyLayout(code)
+            let state = try businessSnapshot(includeCamera: false)
+            try openLanguageEditor(code)
+            let undo = ready("freeLayout.select.shot.undo")
+            if templateID == nil {
+                let before = undo.frame.width
+                XCTAssertEqual(ready("freeLayout.exactScale").label, "100%")
+                ready("freeLayout.larger").tap()
+                waitUntil("enlarged control") { undo.frame.width > before }
+                XCTAssertEqual(ready("freeLayout.exactScale").label, "105%")
+                let prior = try editorFrames()
+                let origin = undo.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5))
+                origin.press(forDuration: 0.1, thenDragTo: origin.withOffset(.init(dx: 55, dy: -25)))
+                savedFrames = try editorFrames()
+                let start = try XCTUnwrap(prior["undo"])
+                XCTAssertGreaterThan(undo.frame.midX, start.midX + 35)
+                XCTAssertLessThan(undo.frame.midY, start.midY - 10)
+                for (id, frame) in prior where id != "undo" {
+                    checkFrame(try XCTUnwrap(savedFrames[id]), frame, id)
+                }
+                layoutEvidence("moved", code)
+                ready("freeLayout.save").tap()
+                let field = app.alerts.textFields.firstMatch
+                XCTAssertTrue(field.waitForExistence(timeout: 5))
+                XCTAssertTrue(app.alerts.staticTexts["保存为新模板 · 2D"].exists)
+                field.tap()
+                field.typeText("54A")
+                let confirm = app.alerts.buttons["保存"]
+                waitUntil("template name committed") { field.value as? String == "54A" && confirm.isEnabled }
+                layoutEvidence("save", code)
+                confirm.tap()
+                waitUntil("saved layout") { !self.element("freeLayout.editor").exists }
+                XCTAssertEqual(try businessSnapshot(includeCamera: false), state)
+                try openLanguageEditor(code)
+            }
+            XCTAssertEqual(ready("freeLayout.exactScale").label, "105%")
+            for (id, frame) in try editorFrames() {
+                checkFrame(frame, try XCTUnwrap(savedFrames[id]), code + " " + id)
+            }
+            layoutEvidence("selected", code)
+            for key in ["templates", "smaller", "larger", "exactScale", "collapse"] {
+                assertLayoutTarget(ready("freeLayout." + key))
+            }
+            ready("freeLayout.templates").tap()
+            let close = ready("freeLayout.closeTemplates")
+            let firstRow = ready("freeLayout.default")
+            waitUntil("layout menu ready") { firstRow.isHittable && close.isHittable }
+            tapHeaderEdge(close, offset: 16)
+            XCTAssertTrue(element("freeLayout.dropdown").waitForNonExistence(timeout: 5))
+            XCTAssertTrue(element("freeLayout.editor").exists)
+            let actions = personalLayoutMenu(code)
+            if let templateID { XCTAssertEqual(actions.identifier, templateID) }
+            else { templateID = actions.identifier }
+            actions.tap()
+            let apply = code == "en" ? "Apply" : (code == "zh-Hant" ? "套用" : "使用")
+            XCTAssertEqual(ready("freeLayout.useTemplate").label, apply)
+            let edit = ready("freeLayout.editTemplate")
+            XCTAssertEqual(edit.label, code == "en" ? "Edit" : "修改")
+            layoutEvidence("personal", code)
+            edit.tap()
+            XCTAssertTrue(element("freeLayout.dropdown").waitForNonExistence(timeout: 5))
+            XCTAssertEqual(ready("freeLayout.templates").label, "54A · 2D")
+            ready("freeLayout.cancel").tap()
+            waitUntil("editor closed") { !self.element("freeLayout.editor").exists }
+            checkFrame(ready("dailyClearance.undo").frame, try XCTUnwrap(savedFrames["undo"]), code + " applied")
+            layoutEvidence("applied", code)
+            XCTAssertEqual(try businessSnapshot(includeCamera: false), state)
+            ready("dailyClearance.back").tap()
+            XCUIDevice.shared.orientation = .portrait
+            XCTAssertTrue(element("trainingHome.dailyClearance").waitForExistence(timeout: 15))
+        }
+        _ = try changeLayoutLanguage(to: XCTUnwrap(original))
+    }
+
+    func testLayoutLegacyRecoveryLanguage() throws {
+        launchLanguageLayout(legacy: true)
+        defer { XCUIDevice.shared.orientation = .portrait }
+        enterDailyLayout("en")
+        let state = try businessSnapshot(includeCamera: false)
+        layoutEvidence("legacy-live-before", "en")
+        try openLanguageEditor("en")
+        let ids = ["break.entry", "shot.aim", "shot.power", "shot.spin", "shot.strike", "shot.undo", "shot.replay"]
+        let baseline = Dictionary(uniqueKeysWithValues: ids.map { ($0, ready("freeLayout.select." + $0).frame) })
+        // The v1 replay group moves both keys. Measure the other five in their
+        // own slots so the same test can run at either landscape phone width.
+        func verifyLayout(_ stage: String, editing: Bool, offset: CGFloat = -3) {
+            let live = ["shot.undo": "dailyClearance.undo", "shot.replay": "dailyClearance.playback",
+                        "shot.strike": "dailyClearance.strike", "shot.spin": "shotStage.spinEntry",
+                        "shot.power": "shotStage.powerShell"]
+            func mismatch() -> String? {
+                if self.element("freeLayout.dropdown").exists { return "Older templates menu still open" }
+                if self.app.alerts.firstMatch.exists { return "Unexpected alert" }
+                if self.element("freeLayout.editor").exists != editing { return "Expected editing=\(editing)" }
+                for id in ids {
+                    let identifier: String
+                    if editing { identifier = "freeLayout.select." + id }
+                    else if let action = live[id] { identifier = action }
+                    else { continue }
+                    guard let actual = try? self.element(identifier).snapshot().frame,
+                          let before = baseline[id], !before.isEmpty else {
+                        return "Missing control or baseline for \(identifier)"
+                    }
+                    let dy = (id == "shot.undo" || id == "shot.replay") ? offset : 0
+                    let target = before.offsetBy(dx: 0, dy: dy)
+                    guard abs(actual.midX - target.midX) <= 1, abs(actual.midY - target.midY) <= 1,
+                          abs(actual.width - target.width) <= 1, abs(actual.height - target.height) <= 1 else {
+                        return "\(identifier) expected \(target) within 1 pt, got \(actual)"
+                    }
+                }
+                return nil
+            }
+            let settled = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in mismatch() == nil }, object: nil)
+            let result = XCTWaiter.wait(for: [settled], timeout: 10)
+            layoutEvidence(stage, "en")
+            if result != .completed {
+                let detail = mismatch()
+                let alert = app.alerts.firstMatch
+                let message = alert.exists ? alert.staticTexts.allElementsBoundByIndex.map(\.label).joined(separator: " / ") : ""
+                XCTFail("\(stage) — \(detail ?? "Layout did not settle in time"). \(message) Window \(app.windows.firstMatch.frame)")
+            }
+        }
+        verifyLayout("legacy-before", editing: true, offset: 0)
+        ready("freeLayout.templates").tap()
+        let personal = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "freeLayout.templateActions."))
+        XCTAssertTrue(ready("freeLayout.default").exists)
+        XCTAssertEqual(personal.count, 0, "No implicit migration")
+        let old = legacyLayoutEntry()
+        let originalID = old.identifier
+        layoutEvidence("legacy", "en")
+        let back = app.buttons["Back to this page’s templates"].firstMatch
+        XCTAssertTrue(back.waitForExistence(timeout: 5))
+        if !back.isHittable { ready("freeLayout.dropdown").swipeDown() }
+        XCTAssertTrue(back.isHittable)
+        back.tap()
+        XCTAssertTrue(ready("freeLayout.default").exists)
+        XCTAssertFalse(old.exists)
+        let source = legacyLayoutEntry()
+        XCTAssertEqual(source.identifier, originalID)
+        source.tap()
+        verifyLayout("legacy-draft", editing: true)
+        XCTAssertTrue(element("freeLayout.dropdown").waitForNonExistence(timeout: 5))
+        ready("freeLayout.save").tap()
+        let field = app.alerts.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        XCTAssertEqual(field.value as? String, "旧版 A")
+        XCTAssertTrue(app.alerts.staticTexts["Save as new template · 2D"].exists)
+        layoutEvidence("legacy-save", "en")
+        app.alerts.buttons["Save"].tap()
+        verifyLayout("legacy-applied", editing: false)
+        waitUntil("saved a new copy") { !self.element("freeLayout.editor").exists }
+        XCTAssertEqual(try businessSnapshot(includeCamera: false), state)
+        try openLanguageEditor("en")
+        verifyLayout("legacy-reopened", editing: true)
+        ready("freeLayout.templates").tap()
+        XCTAssertTrue(personal.firstMatch.waitForExistence(timeout: 5))
+        XCTAssertEqual(personal.count, 1)
+        XCTAssertEqual(personal.firstMatch.label, "旧版 A · 2D, settings")
+        XCTAssertNotEqual(personal.firstMatch.identifier.split(separator: ".").last, originalID.split(separator: ".").last)
+        layoutEvidence("legacy-copy", "en")
+        let retained = legacyLayoutEntry()
+        XCTAssertEqual(retained.identifier, originalID)
+        ready("freeLayout.closeTemplates").tap()
+        ready("freeLayout.cancel").tap()
+        verifyLayout("legacy-retained", editing: false)
+        waitUntil("legacy editor closed") { !self.element("freeLayout.editor").exists }
+        XCTAssertEqual(try businessSnapshot(includeCamera: false), state)
+    }
+
+    private func launchLanguageLayout(legacy: Bool) {
+        useExactLayoutIdentifiers = true
+        XCUIDevice.shared.orientation = .portrait
+        var args = ["-v50.inMemoryStore", "-v53.authenticatedProfileFixture", "-profile.fixtureOffline",
+                    "-auth.deviceGuestID", UUID().uuidString, "-forcePremium", "-freeLayout.ephemeral",
+                    "-dailyLayout.probe", "-3dDrag.probe", "-dailyClearance.fixture=selection",
+                    "-dailyClearance.fixtureSettled", "-v54.todayState=freeCompleted"]
+        if legacy { args += ["-freeLayout.legacyFixture", "-app.language.v1", "en"] }
+        app = XCUIApplication.launchClean(extraArgs: args,
+            environment: ["CUEPHYS_ACCOUNT_FIXTURE_ID": "layout-" + UUID().uuidString])
+        _ = ready("trainingHome.dailyClearance")
+    }
+
+    private func changeLayoutLanguage(to code: String) throws -> String {
+        func labeled(_ labels: [String]) -> XCUIElement {
+            app.descendants(matching: .any).matching(NSPredicate(format: "label IN %@", labels)).firstMatch
+        }
+        func reveal(_ target: XCUIElement) {
+            for _ in 0..<5 {
+                if target.waitForExistence(timeout: 1), target.isHittable { target.tap(); return }
+                app.swipeUp()
+            }
+            XCTFail("Cannot reach \(target)")
+        }
+        reveal(labeled(["我的", "Profile"]))
+        reveal(labeled(["通用设置", "一般設定", "General"]))
+        reveal(element("settings.language"))
+        _ = ready("settings.language.system")
+        let original = try XCTUnwrap(["system", "zh-Hans", "zh-Hant", "en"].first {
+            element("settings.language." + $0).isSelected
+        })
+        let choice = ready("settings.language." + code)
+        reveal(choice)
+        let title = code == "en" ? "Language" : (code == "zh-Hant" ? "語言" : "语言")
+        let general = code == "en" ? "General" : (code == "zh-Hant" ? "一般設定" : "通用设置")
+        XCTAssertTrue(app.navigationBars[title].waitForExistence(timeout: 5))
+        XCTAssertTrue(choice.isSelected)
+        app.navigationBars[title].buttons.firstMatch.tap()
+        XCTAssertTrue(app.navigationBars[general].waitForExistence(timeout: 5))
+        app.navigationBars[general].buttons.firstMatch.tap()
+        reveal(labeled(["训练", "訓練", "Training"]))
+        _ = ready("trainingHome.dailyClearance")
+        return original
+    }
+
+    private func enterDailyLayout(_ code: String) {
+        let entry = ready("trainingHome.dailyClearance")
+        XCTAssertTrue(entry.isHittable)
+        entry.tap()
+        _ = ready("freeplay.moreMenu")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        waitUntil("landscape daily table") {
+            let frame = self.app.windows.firstMatch.frame
+            return frame.width > frame.height && self.element("freeplay.moreMenu").isHittable
+        }
+        let more = ready("freeplay.moreMenu")
+        XCTAssertEqual(more.label, code == "en" ? "More" : "更多")
+        more.tap()
+        let camera = ready("freeplay.cameraMode")
+        if camera.value as? String != "2D" { camera.tap() }
+        XCTAssertEqual(camera.value as? String, "2D")
+        let english = code == "en"
+        let traditional = code == "zh-Hant"
+        let scoring = ready("dailyClearance.scoringMode")
+        let enabled = english ? "Yes" : "是"
+        let disabled = english ? "No" : "否"
+        XCTAssertEqual(scoring.label, english ? "Scoring mode" : (traditional ? "評分模式" : "评分模式"))
+        if scoring.value as? String == disabled { scoring.tap() }
+        XCTAssertEqual(scoring.value as? String, enabled)
+        layoutEvidence("more", code)
+        let aim = ready("dailyClearance.aimModeMenu")
+        XCTAssertTrue(aim.label.hasPrefix(english ? "Aiming mode" : (traditional ? "瞄準模式" : "瞄准模式")))
+        aim.tap()
+        XCTAssertEqual(ready("dailyClearance.aim.free").label, english ? "Free aim" : (traditional ? "自由瞄準" : "自由"))
+        let back = ready("dailyClearance.menuBack")
+        XCTAssertEqual(back.label, english ? "Back to More" : (traditional ? "返回更多選單" : "返回更多菜单"))
+        layoutEvidence("aids", code)
+        tapHeaderEdge(back, offset: -16)
+        XCTAssertTrue(back.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(aim.waitForExistence(timeout: 5))
+        XCTAssertEqual(camera.value as? String, "2D")
+        XCTAssertEqual(scoring.value as? String, enabled)
+        // Close the submenu by tapping outside the glyph, then revisit the root menu.
+        ready("dailyClearance.aimModeMenu").tap()
+        let closeMenu = ready("dailyClearance.menuClose")
+        tapHeaderEdge(closeMenu, offset: 16)
+        XCTAssertTrue(closeMenu.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(aim.waitForNonExistence(timeout: 5))
+        ready(more.identifier).tap()
+        XCTAssertTrue(aim.waitForExistence(timeout: 5))
+        // The root menu has no subpage header or close icon.
+        let dismiss = app.buttons[english ? "Close menu" : (traditional ? "關閉選單" : "关闭菜单")].firstMatch
+        XCTAssertTrue(dismiss.waitForExistence(timeout: 5))
+        dismiss.coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.5)).tap()
+        XCTAssertTrue(aim.waitForNonExistence(timeout: 5))
+        waitUntil("daily shot controls", timeout: 45) {
+            self.element("dailyClearance.undo").exists && self.element("dailyClearance.strike").exists
+        }
+    }
+
+    // Read one coherent tree for the inactive labels and frames. Repeated
+    // descendant queries can overflow iOS 17 XCTest logging on the live table.
+    private func layoutControls() throws -> [String: XCUIElementSnapshot] {
+        var result: [String: XCUIElementSnapshot] = [:]
+        func collect(_ node: XCUIElementSnapshot) {
+            if node.identifier.hasPrefix("freeLayout.") { result[node.identifier] = node }
+            for child in node.children { collect(child) }
+        }
+        collect(try app.snapshot())
+        return result
+    }
+
+    private func openLanguageEditor(_ code: String) throws {
+        let en = code == "en", hant = code == "zh-Hant"
+        openFreeEditor(localizedTitle: en ? "Button layout" : (hant ? "按鍵配置" : "操作布局"))
+        _ = ready("freeLayout.save")
+        let controls = try layoutControls()
+        XCTAssertEqual(controls["freeLayout.save"]?.label, en ? "Save template" : (hant ? "儲存範本" : "保存模板"))
+        XCTAssertEqual(controls["freeLayout.selectedName"]?.label, en ? "No selection" : (hant ? "尚未選取" : "未选中"))
+        for (id, label) in [
+            ("spin", en ? "Tip position" : (hant ? "擊球點" : "击球点")),
+            ("power", en ? "Cue speed" : (hant ? "球桿速度" : "杆速")),
+            ("aim", en ? "Aim" : (hant ? "瞄準方向" : "方向")),
+            ("replay", en ? "Replay" : (hant ? "重播" : "回放")),
+            ("strike", en ? "Shoot" : (hant ? "擊球" : "击球")),
+            ("undo", en ? "Previous step" : "上一步")
+        ] {
+            XCTAssertEqual(controls["freeLayout.select.shot." + id]?.label, label, id)
+        }
+        // The menu cover can still be dismissing when the editor's labels
+        // first appear. Wait for the hit target to settle before the one tap.
+        let undo = ready("freeLayout.select.shot.undo")
+        var lastFrame: CGRect?
+        waitUntil("menu dismissed and undo hit target stable", timeout: 6) {
+            guard !self.element("dailyClearance.menuPanel").exists, undo.isHittable else {
+                lastFrame = nil
+                return false
+            }
+            let frame = undo.frame
+            defer { lastFrame = frame }
+            return !frame.isEmpty && lastFrame == frame
+        }
+        undo.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5)).tap()
+        let selectedName = ready("freeLayout.selectedName")
+        waitUntil("undo selected", timeout: 5) { selectedName.label == (en ? "Previous step" : "上一步") }
+        XCTAssertEqual(ready("freeLayout.larger").label, en ? "Make button larger" : (hant ? "放大按鍵" : "放大按键"))
+    }
+
+    private func personalLayoutMenu(_ code: String) -> XCUIElement {
+        let en = code == "en", hant = code == "zh-Hant"
+        ready("freeLayout.templates").tap()
+        let dots = ready("freeLayout.defaultActions")
+        XCTAssertEqual(dots.label, en ? "Page default layout, settings" : (hant ? "本頁預設配置，設定" : "本页默认布局，设置"))
+        dots.tap()
+        XCTAssertEqual(ready("freeLayout.useDefault").label, en ? "Apply" : (hant ? "套用" : "使用"))
+        XCTAssertFalse(element("freeLayout.deleteTemplate").exists)
+        dots.tap()
+        XCTAssertTrue(element("freeLayout.templateSubmenu").waitForNonExistence(timeout: 5))
+        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "freeLayout.templateActions."))
+        XCTAssertEqual(row.count, 1)
+        let actions = row.firstMatch
+        XCTAssertEqual(actions.label, "54A · 2D" + (en ? ", settings" : (hant ? "，設定" : "，设置")))
+        revealTemplateAction(actions)
+        return actions
+    }
+
+    private func legacyLayoutEntry() -> XCUIElement {
+        let button = ready("freeLayout.legacyRecovery")
+        XCTAssertTrue(button.label.contains("Restore older templates"))
+        revealTemplateAction(button)
+        button.tap()
+        let item = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "freeLayout.recoverLegacy.")).firstMatch
+        XCTAssertTrue(item.waitForExistence(timeout: 5))
+        XCTAssertEqual(item.label, "旧版 A")
+        revealTemplateAction(item)
+        return item
+    }
+
+    private func revealTemplateAction(_ item: XCUIElement) {
+        let panel = ready("freeLayout.dropdown")
+        for _ in 0..<4 {
+            if item.isHittable { return }
+            panel.swipeUp()
+        }
+        XCTAssertTrue(item.isHittable, item.identifier)
+    }
+
+    private func layoutEvidence(_ state: String, _ code: String) {
+        let name = "language-layout-" + state + "-" + code
+        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        shot.name = name
+        shot.lifetime = .keepAlways
+        add(shot)
+        let tree = XCTAttachment(string: app.debugDescription)
+        tree.name = name + "-tree"
+        tree.lifetime = .keepAlways
+        add(tree)
+    }
+    #endif
+
     func testRetiredGlobalEntryAndEmptyMode() throws {
         app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(zh-Hans)", "-hasCompletedOnboarding", "YES",
@@ -823,12 +1244,13 @@ final class ControlLayoutPlacementUITests: XCTestCase {
         try capture("07-real-hit", probing: ["dailyClearance.undo", "dailyClearance.playback", "dailyLayout.controlsProbe"])
     }
 
-    private func openFreeEditor() {
+    private func openFreeEditor(localizedTitle: String? = nil) {
         let more = ["freeplay.moreMenu", "silu.more", "planthree.more", "bankshot.more", "reflection.more", "angleDynamic.more", "separationAngleAtlas.more", "cushionEnglishAtlas.more", "angleTraining.settings", "aimPointTraining.settings"]
             .first { element($0).exists } ?? "freeplay.moreMenu"
         ready(more).coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5)).tap()
         let entry = ready("controlLayout.open")
-        for _ in 0..<4 where !entry.isHittable {
+        for _ in 0..<4 {
+            if entry.isHittable { break }
             // fullScreenCover's AX ScrollView can report an empty visible frame
             // despite a visible menu. Send the real gesture inside its measured
             // viewport; entry visibility and the complete editor flow still assert.
@@ -843,6 +1265,7 @@ final class ControlLayoutPlacementUITests: XCTestCase {
                     dy: viewport.minY + viewport.height * 0.25 - window.frame.minY)))
         }
         waitUntil("free layout entry enabled", timeout: 90) { entry.isEnabled }
+        if let localizedTitle { XCTAssertEqual(entry.label, localizedTitle) }
         entry.tap(); _ = ready("freeLayout.editor")
     }
 
@@ -1042,6 +1465,7 @@ final class ControlLayoutPlacementUITests: XCTestCase {
         else { app.coordinate(withNormalizedOffset: .init(dx: 0.1, dy: 0.5)).tap() }
     }
 
+    private var useExactLayoutIdentifiers = false
     private var app: XCUIApplication!
     private var output: URL!
     private var rows = [[String: String]]()
@@ -1073,7 +1497,12 @@ final class ControlLayoutPlacementUITests: XCTestCase {
         }
     }
     private func element(_ id: String) -> XCUIElement {
-        let named = app.descendants(matching: .any).matching(identifier: id).firstMatch
+        // These are explicit AX identifiers. Matching by name also reads the value of every
+        // scene probe, which can overwhelm XCTest's logging callback on iOS 17.
+        let nodes = app.descendants(matching: .any)
+        let named = useExactLayoutIdentifiers
+            ? nodes.matching(NSPredicate(format: "identifier == %@", id)).firstMatch
+            : nodes.matching(identifier: id).firstMatch
         // ProAccessGate's identifier can propagate onto root diagnostic elements.
         // Keep real navigation and read the same probe by its semantic content.
         if id == "table.scene", !named.exists {
@@ -2785,7 +3214,10 @@ final class ControlLayoutPlacementUITests: XCTestCase {
         kept["parameters"] = tokens.filter { token in
             ["velocity=", "spinX=", "spinY=", "phase=", "dailyShotCount=", "sequenceMode=", "recording=", "sequenceID=", "sequenceCount=", "sequencePhase=", "sequenceStep=", "snakeCanStrike=", "snakeRecords=", "snakeActive="].contains { token.hasPrefix($0) }
         }.map(String.init)
-        for prefix in ["planthree", "bankshot", "reflection", "silu", "angleDynamic", "separationAngleAtlas", "cushionEnglishAtlas", "angleTraining", "aimPointTraining"] {
+        // Both localized cases are Daily Runout. Only other training pages
+        // have the additional layoutState probes below.
+        let otherPages = ["planthree", "bankshot", "reflection", "silu", "angleDynamic", "separationAngleAtlas", "cushionEnglishAtlas", "angleTraining", "aimPointTraining"]
+        for prefix in otherPages where !useExactLayoutIdentifiers {
             let state = element(prefix + ".layoutState")
             if state.exists { kept[prefix] = state.value as? String }
         }

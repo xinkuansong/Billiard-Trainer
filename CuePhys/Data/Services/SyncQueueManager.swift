@@ -94,6 +94,7 @@ final class SyncQueueManager: ObservableObject {
     /// retry after a server/client fix; dropping them silently loses backup work.
     private enum ItemOutcome {
         case succeeded
+        case localContention
         case permanentFailure(String)
         case retryLater(String)
     }
@@ -141,6 +142,9 @@ final class SyncQueueManager: ObservableObject {
             switch outcome {
             case .succeeded:
                 completedIDs.insert(item.id)
+            case .localContention:
+                // No request was sent. Leave the item for the coordinator's pending-work pass.
+                continue
             case .permanentFailure(let reason):
                 summary.failedItems += 1
                 print("[SyncQueue] 请求被拒绝，保留队列项 entityType=\(item.entityType) " +
@@ -219,12 +223,12 @@ final class SyncQueueManager: ObservableObject {
         // 直接出队；服务端副本由随后那条（createdAt 更晚的）delete 项负责清理，
         // 而删除端点对「服务端本就没有」也返回 2xx，故两种顺序都收敛到正确结果。
         let stamp = TrainingReadCommit.readStamp(in: context.container)
-        guard !stamp.writing else { return .retryLater("Local transaction in progress") }
+        guard !stamp.writing else { return .localContention }
         do {
             let reader = ModelContext(context.container); reader.autosaveEnabled = false
             let value = try reader.fetch(descriptor).first.map { TrainingSessionDTO(from: $0) }
             guard TrainingReadCommit.readStamp(in: context.container) == stamp else {
-                return .retryLater("Local revision changed while preparing upload")
+                return .localContention
             }
             guard let dto = value else { return .succeeded }
             try await backend.uploadSession(dto, accountID: accountID)
@@ -243,12 +247,12 @@ final class SyncQueueManager: ObservableObject {
         descriptor.fetchLimit = 1
         // 同 `uploadTrainingSession`：本地已删除 ⇒ 无内容可传，出队。
         let stamp = TrainingReadCommit.readStamp(in: context.container)
-        guard !stamp.writing else { return .retryLater("Local transaction in progress") }
+        guard !stamp.writing else { return .localContention }
         do {
             let reader = ModelContext(context.container); reader.autosaveEnabled = false
             let value = try reader.fetch(descriptor).first.map { AngleTestDTO(from: $0) }
             guard TrainingReadCommit.readStamp(in: context.container) == stamp else {
-                return .retryLater("Local revision changed while preparing upload")
+                return .localContention
             }
             guard let dto = value else { return .succeeded }
             try await backend.uploadAngleTest(dto, accountID: accountID)
@@ -273,11 +277,18 @@ final class SyncQueueManager: ObservableObject {
     ///   例外 401 / 408 / 429：分别是 token 过期、超时、限流，都会随时间/重新登录恢复 ⇒ 保留。
     /// - 5xx / 网络错误 / 解码失败：服务端或链路问题，可能自愈 ⇒ 保留重试。
     private func classify(_ error: Error) -> ItemOutcome {
-        if case AppError.serverError(let statusCode, let message) = error,
+        if case AppError.serverError(let statusCode, _) = error,
            Self.isPermanentStatus(statusCode) {
-            return .permanentFailure("status=\(statusCode) body=\(message.prefix(200))")
+            return .permanentFailure(Self.failureDiagnostic(error))
         }
-        return .retryLater("error=\(error)")
+        return .retryLater(Self.failureDiagnostic(error))
+    }
+
+    /// Server bodies and localized error descriptions can contain private user input.
+    static func failureDiagnostic(_ error: Error) -> String {
+        if case AppError.serverError(let status, _) = error { return "status=\(status)" }
+        if let transport = error as? URLError { return "urlError=\(transport.code.rawValue)" }
+        return "errorType=\(String(describing: type(of: error)))"
     }
 
     private static func isPermanentStatus(_ statusCode: Int) -> Bool {

@@ -315,3 +315,60 @@ final class DrillCopyDisplayTests: XCTestCase {
         XCTAssertFalse(goal.contains("各杆"))
     }
 }
+
+#if DEBUG
+extension DrillCopyDisplayTests {
+    func testBriefLanguagesUseTheEnrolledLessonAndCurrentFormation() async throws {
+        let loaded = await DrillContentService.shared.loadDrillFromBundle(id: "drill_c076")
+        let drill = try XCTUnwrap(loaded)
+        let formations = DrillTryoutBoardStore.formations(for: drill.id)
+        let original = drill.coachingPoints
+        for (token, portrait, landscape) in [("manual01", "left side pocket", "top side pocket"),
+                                             ("manual02", "bottom left corner pocket", "top left corner pocket")] {
+            let formation = try XCTUnwrap(formations.first { $0.token == token })
+            let originalTitle = formation.title
+            XCTAssertEqual(formation.stepCount, 14)
+            for orientation in PocketDisplay.Orientation.allCases {
+                let en = DrillTryoutBrief.lines(for: drill, formation: formation, orientation: orientation, language: .english)
+                let tw = DrillTryoutBrief.lines(for: drill, formation: formation, orientation: orientation, language: .traditional)
+                XCTAssertEqual(en.map(\.label), ["Goal", "Focus", "Setup"])
+                XCTAssertEqual(tw.map(\.label), ["球形目標", "練習重點", "參考打法"])
+                let goal = try XCTUnwrap(en.first?.text)
+                XCTAssertTrue(goal.contains(orientation == .portrait ? portrait : landscape))
+                XCTAssertTrue(goal.contains("each of the 14 shots"))
+                XCTAssertTrue(try XCTUnwrap(tw.first?.text).contains("共示範 14 桿"))
+                XCTAssertEqual(en.last?.text, "Soft · Left sidespin")
+                XCTAssertEqual(tw.last?.text, "輕 · 左塞")
+                for language in [CueLanguage.traditional, .english] {
+                    let expected = try XCTUnwrap(CueDrillText.resolve(drill: drill, language: language)
+                        .details(for: orientation)?.coachingPoints.first)
+                    let lines = language == .english ? en : tw
+                    XCTAssertEqual(lines.first(where: { $0.label == language.text(.tryoutFocus) })?.text, expected)
+                }
+                XCTAssertEqual(formation.title, originalTitle)
+            }
+        }
+        XCTAssertEqual(drill.coachingPoints, original)
+    }
+
+    func testBriefLanguagesKeepFreeAimDoseAndUnregisteredText() async throws {
+        let loaded = await DrillContentService.shared.loadDrillFromBundle(id: "drill_c012")
+        let drill = try XCTUnwrap(loaded)
+        let formation = try XCTUnwrap(DrillTryoutBoardStore.formations(for: drill.id).first)
+        let lines = DrillTryoutBrief.lines(for: drill, formation: formation, orientation: .portrait, language: .english)
+        XCTAssertEqual(lines.first?.text, "Set up each of the 8 shots as shown")
+        XCTAssertFalse(lines.contains { $0.label == "Setup" })
+        if !CueDrillText.resolve(drill: drill, language: .english).isLocalized {
+            XCTAssertEqual(lines.first(where: { $0.label == "Focus" })?.text, drill.coachingPoints.first)
+        }
+        XCTAssertEqual(DrillTryoutBrief.goalText(forFormation: formation, orientation: .portrait, language: .english),
+                       "8 shots shown")
+        XCTAssertEqual(DrillTryoutBrief.goalText(forFormation: formation, orientation: .portrait,
+                                                mode: .sequence, language: .traditional), "共 8 桿，照順序接著打")
+        XCTAssertEqual(DrillTryoutBrief.spinPhrase(x: 0.05, y: -0.05, language: .english), "Center")
+        XCTAssertEqual(DrillTryoutBrief.spinPhrase(x: -0.051, y: 0.051, language: .english), "High right")
+        XCTAssertEqual([1.19, 1.2, 2.2, 3.6, 4.8].map { DrillTryoutBrief.powerPhrase($0, language: .english) },
+                       ["Very soft", "Soft", "Medium", "Firm", "Hard"])
+    }
+}
+#endif

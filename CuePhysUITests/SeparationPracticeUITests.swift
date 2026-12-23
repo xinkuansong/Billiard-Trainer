@@ -845,3 +845,277 @@ extension SeparationPracticeUITests {
         try verifyW14Observation(app, "B03")
     }
 }
+
+extension SeparationPracticeUITests {
+    private func waitForStrikeAfterRotation() -> XCUIElement {
+        let strike = app.buttons["separation.strike"]
+        // During the settings dismissal the button can exist with no activation point.
+        // Wait for the landscape table and a valid frame before querying hittability.
+        let table = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            let frame = self.app.windows.firstMatch.frame
+            guard frame.width > frame.height, !self.app.buttons["separation.start"].exists,
+                  strike.exists, !strike.frame.isEmpty, frame.contains(strike.frame) else { return false }
+            return self.node("separation.probe").exists && strike.isEnabled
+        }, object: app)
+        XCTAssertEqual(XCTWaiter.wait(for: [table], timeout: 180), .completed)
+        waitPhase("aiming")
+        ready(strike)
+        return strike
+    }
+
+    func testSeparationLanguagesKeepCutAndStoredGradeOnRetry() throws {
+        var fixedCut: Double?
+        var fixedGrade: Double?
+        for (code, title, cut, current, previous) in [
+            ("zh-Hans", "分离角练习", "切角", "本杆得分", "上杆得分"),
+            ("zh-Hant", "分離角練習", "切角", "本桿得分", "上桿得分"),
+            ("en", "Separation angle practice", "Cut", "Shot score", "Last score")
+        ] {
+            app = XCUIApplication.launchClean(extraArgs: [
+                "-forcePremium", "-v50.inMemoryStore", "-freeLayout.ephemeral", "-app.language.v1", code,
+                "-separation.probe", "-separation.fixedSeed", "-pro.route=mergeSeparation"
+            ])
+            defer { app.terminate() }
+            func evidence(_ stage: String) {
+                let name = "language-separation-" + code + "-" + stage
+                capture(name)
+                let tree = XCTAttachment(string: app.debugDescription)
+                tree.name = name + "-tree"
+                tree.lifetime = .keepAlways
+                add(tree)
+            }
+            let start = app.buttons["separation.start"]
+            ready(start)
+            evidence("settings")
+            let toggle = app.switches["separation.playsStroke"]
+            ready(toggle)
+            if toggle.value as? String == "1" {
+                toggle.coordinate(withNormalizedOffset: .init(dx: 1, dy: 0.5)).withOffset(.init(dx: -25, dy: 0)).tap()
+            }
+            XCTAssertEqual(toggle.value as? String, "0")
+            start.tap()
+            let strike = waitForStrikeAfterRotation()
+            let initial = try probe()
+            let question = try XCTUnwrap(initial["question"] as? String)
+            let degrees = try XCTUnwrap(initial["cutAngle"] as? Double)
+            XCTAssertTrue((0...90).contains(degrees))
+            if let fixedCut { XCTAssertEqual(degrees, fixedCut, accuracy: 0.0001) } else { fixedCut = degrees }
+            let page = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", title)).firstMatch
+            XCTAssertTrue(page.waitForExistence(timeout: 8))
+            XCTAssertTrue(node("separation.cutAngle").label.contains("\(cut) \(Int(degrees.rounded()))°"))
+            evidence("aiming")
+            strike.tap()
+            waitPhase("result")
+            let answer = try probe()
+            XCTAssertEqual(answer["attempts"] as? Int, 1)
+            let grade = try XCTUnwrap(answer["latestScore"] as? Double)
+            XCTAssertTrue((0...100).contains(grade))
+            if let fixedGrade { XCTAssertEqual(grade, fixedGrade, accuracy: 0.0001) } else { fixedGrade = grade }
+            let score = node("separation.latestScore")
+            if code == "en" {
+                XCTAssertTrue(node("separation.averageScore").label.contains("First shot average"))
+                XCTAssertTrue(node("separation.questionAverageScore").label.contains("Average for this question"))
+            }
+            XCTAssertTrue(score.label.contains(current))
+            XCTAssertTrue(score.label.contains(String(format: "%.1f", grade)))
+            evidence("result")
+            let retry = app.buttons["separation.retry"]
+            ready(retry)
+            retry.tap()
+            waitPhase("aiming")
+            let again = try probe()
+            XCTAssertTrue(score.label.contains(previous))
+            XCTAssertTrue(score.label.contains(String(format: "%.1f", grade)))
+            XCTAssertEqual(again["question"] as? String, question)
+            XCTAssertEqual(again["attempts"] as? Int, 1)
+            XCTAssertEqual(again["quota"] as? Int, answer["quota"] as? Int)
+            XCTAssertEqual(again["averageScore"] as? Double, answer["averageScore"] as? Double)
+            evidence("retry")
+        }
+    }
+}
+
+extension SeparationPracticeUITests {
+    func testSavedFirstShotHistoryFollowsLanguageInPlace() throws {
+        XCUIDevice.shared.orientation = .portrait
+        app = .launchClean(extraArgs: [
+            "-forcePremium", "-v50.inMemoryStore", "-freeLayout.ephemeral",
+            "-separation.probe", "-separation.fixedSeed", "-pro.route=mergeSeparation"
+        ])
+        defer { app.terminate() }
+        try verifySavedFirstShotHistory()
+    }
+
+    #if DEBUG && targetEnvironment(simulator)
+    func testSavedFirstShotHistorySurvivesAccountRelaunch() throws {
+        XCUIDevice.shared.orientation = .portrait
+        let run = UUID().uuidString
+        let account = "h-" + UUID().uuidString
+        app = XCUIApplication()
+        // Keep the identity-only fixture and local backends on BOTH launches.
+        // No in-memory override, authentication flow, language override or history seed.
+        app.launchEnvironment["CUEPHYS_LANGUAGE_TEST_STORE"] = run
+        app.launchEnvironment["CUEPHYS_ACCOUNT_FIXTURE_ID"] = account
+        app.launchArguments = [
+            "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN",
+            "-firstRun.fixture=" + run, "-firstRun.profileFlow.v1", "completed",
+            "-hasCompletedOnboarding", "YES", "-auth.deviceGuestID", run,
+            "-accountData.uiFixture", "-v53.authenticatedProfileFixture",
+            "-forcePremium", "-freeLayout.ephemeral",
+            "-separation.probe", "-separation.fixedSeed", "-pro.route=mergeSeparation"
+        ]
+        app.launch()
+        defer { app.terminate() }
+        try verifySavedFirstShotHistory(relaunchAccount: account)
+    }
+    #endif
+
+    private func verifySavedFirstShotHistory(relaunchAccount: String? = nil) throws {
+        func tapID(_ id: String) {
+            let target = app.buttons[id].firstMatch
+            ready(target)
+            target.tap()
+        }
+        func tapLabel(_ labels: [String]) {
+            let candidates = app.descendants(matching: .any).matching(NSPredicate(format: "label IN %@", labels))
+            for index in 0..<4 {
+                if candidates.firstMatch.waitForExistence(timeout: 4) {
+                    for item in candidates.allElementsBoundByIndex where item.isHittable {
+                        item.tap()
+                        return
+                    }
+                }
+                if index < 3 { app.swipeUp() }
+            }
+            XCTFail("Could not reach \(labels)")
+        }
+        func evidence(_ suffix: String) {
+            let name = (relaunchAccount == nil ? "language-history-facts-" : "language-history-disk-") + suffix
+            capture(name)
+            let tree = XCTAttachment(string: app.debugDescription)
+            tree.name = name + "-tree"
+            tree.lifetime = .keepAlways
+            add(tree)
+        }
+
+        tapID("separation.start")
+        let strike = waitForStrikeAfterRotation()
+        strike.tap()
+        waitPhase("result")
+        let submitted = try probe()
+        XCTAssertEqual(submitted["attempts"] as? Int, 1)
+        let grade = try XCTUnwrap(submitted["latestScore"] as? Double)
+        XCTAssertTrue((0...100).contains(grade))
+        XCTAssertEqual(try XCTUnwrap(submitted["averageScore"] as? Double), grade, accuracy: 0.0001)
+        let score = String(format: "%.1f", grade)
+        XCTAssertTrue(node("separation.latestScore").label.contains(score))
+        evidence("result")
+        tapID("separation.more")
+        let finish = revealTableMenuItem("separation.finish", in: app, capture: evidence)
+        ready(finish)
+        finish.tap()
+        tapID("training.complete")
+
+        let languages = ["zh-Hans", "zh-Hant", "en"]
+        let history = ["记录", "紀錄", "History"]
+        let general = ["通用设置", "一般設定", "General"]
+        let titles = ["语言", "語言", "Language"]
+        let expected = [
+            "已练 1 题 · 首杆均分 " + score,
+            "已練習 1 題 · 第一桿平均得分 " + score,
+            "1 question · Avg. first-shot score " + score
+        ]
+        func confirmFixtureAccount() {
+            guard let account = relaunchAccount else { return }
+            let identifier = app.staticTexts["profile.accountID"]
+            XCTAssertTrue(identifier.waitForExistence(timeout: 12))
+            XCTAssertEqual(identifier.label, "ID: " + String(account.prefix(7)))
+            XCTAssertFalse(app.buttons["profile.login"].exists)
+        }
+        func openLanguagePicker() {
+            tapLabel(["我的", "Profile"])
+            confirmFixtureAccount()
+            tapLabel(general)
+            let link = node("settings.language")
+            for _ in 0..<3 {
+                if link.waitForExistence(timeout: 3), link.isHittable { break }
+                app.swipeUp()
+            }
+            ready(link)
+            link.tap()
+            XCTAssertTrue(node("settings.language.system").waitForExistence(timeout: 8))
+        }
+        openLanguagePicker()
+        let original = try XCTUnwrap((["system"] + languages).first {
+            let option = node("settings.language." + $0)
+            return option.exists && option.isSelected
+        })
+        func historyLabel(_ index: Int, captureID: String) throws -> String {
+            tapLabel([history[index]])
+            XCTAssertTrue(node("history.monthReady").waitForExistence(timeout: 30))
+            XCTAssertTrue(node("history.dayReady").waitForExistence(timeout: 30))
+            let marker = ["分离角", "分離角", "Separation"][index]
+            let day = app.buttons.matching(NSPredicate(format: "label ENDSWITH %@", marker)).firstMatch
+            XCTAssertTrue(day.waitForExistence(timeout: 8))
+            XCTAssertTrue(day.label.first?.isNumber == true, day.label)
+            // Single-word marker or icon fits the regular 54 pt day row. The old
+            // split "Separat / ion" was 64 pt even though AX exposed the whole word.
+            if languages[index] == "en" {
+                XCTAssertLessThanOrEqual(day.frame.height, 55, day.label)
+            }
+            let rows = app.descendants(matching: .any).matching(identifier: "history.separation")
+            let row = rows.firstMatch
+            for _ in 0..<4 {
+                if row.waitForExistence(timeout: 3), row.isHittable { break }
+                app.swipeUp()
+            }
+            try revealHistoryCard(row, in: app)
+            XCTAssertTrue(row.exists && row.isHittable)
+            XCTAssertEqual(rows.count, 1)
+            evidence(captureID)
+            XCTAssertTrue(row.label.contains(expected[index]), row.label)
+            for other in languages.indices where other != index {
+                XCTAssertFalse(row.label.contains(expected[other]), row.label)
+            }
+            let project = ["分离角练习", "分離角練習", "Separation angle practice"][index]
+            XCTAssertTrue(row.label.hasPrefix(project + " · "), row.label)
+            if relaunchAccount != nil {
+                let view = try XCTUnwrap(submitted["view"] as? String)
+                XCTAssertTrue(["2D", "3D"].contains(view))
+                XCTAssertTrue(row.label.hasPrefix(project + " · " + view), row.label)
+            }
+            return row.label
+        }
+        // Both tests fix the system language to Simplified Chinese.
+        let initial = original == "system" ? 0 : try XCTUnwrap(languages.firstIndex(of: original))
+        let order = languages.indices.filter { $0 != initial } + [initial]
+        for (pass, index) in order.enumerated() {
+            if pass != 0 { openLanguagePicker() }
+            let code = index == initial ? original : languages[index]
+            let choice = node("settings.language." + code)
+            ready(choice)
+            choice.tap()
+            let bar = app.navigationBars[titles[index]]
+            XCTAssertTrue(bar.waitForExistence(timeout: 8))
+            XCTAssertTrue(choice.isSelected)
+            let back = bar.buttons.firstMatch
+            ready(back)
+            back.tap()
+            let previous = app.navigationBars[general[index]].buttons.firstMatch
+            ready(previous)
+            previous.tap()
+            let before = try historyLabel(index, captureID: languages[index])
+            if relaunchAccount != nil, languages[index] == "en" {
+                app.terminate()
+                app.launchArguments.removeAll {
+                    ["-separation.probe", "-separation.fixedSeed", "-pro.route=mergeSeparation"].contains($0)
+                }
+                app.launch()
+                tapLabel(["Profile"])
+                confirmFixtureAccount()
+                let reopened = try historyLabel(index, captureID: "en-reopened")
+                XCTAssertEqual(reopened, before)
+            }
+        }
+    }
+}

@@ -53,10 +53,25 @@ struct HistoryCalendarView: View {
         return vm.currentMonth.formatted(.dateTime.year().month(.wide).locale(language.historyLocale))
     }
 
-    private func markerTitle(_ marker: HistoryDayMarker) -> String {
-        if marker.isToolActivity { return marker.label }
-        if marker.label == "补记" { return language.text(.historyManualTag) }
-        return language.historyShortCategory(marker.label)
+    private func markerTitle(_ marker: TrainingHistoryMarker) -> String {
+        guard language != .simplified else { return marker.label }
+        switch marker.kind {
+        case .drill:
+            return marker.label == "补记" ? language.text(.historyManualTag) : language.historyShortCategory(marker.label)
+        case .cognitive: return language.text(.markerAngle)
+        case .kBallPractice: return language.text(.markerContact)
+        case .kickPractice: return language.text(.markerKick)
+        case .massePractice: return language.text(.markerMasse)
+        case .jumpPractice: return language.text(.markerJump)
+        case .bankPractice: return language.text(.markerBank)
+        case .defensePractice: return language.text(.markerSafety)
+        case .twoBallPractice: return language.text(.markerTwo)
+        case .threeBallPractice: return language.text(.markerThree)
+        case .separationPractice: return language.text(.markerSeparation)
+        case .simulatedAccuracy: return language.text(.markerSimulation)
+        case .tool: return language.text(.markerTool)
+        case nil: return marker.label
+        }
     }
 
     init(ownerKey: String = DeviceGuestIdentity.ownerKey()) {
@@ -99,6 +114,15 @@ struct HistoryCalendarView: View {
         }
         .task(id: "\(readKey)|\(vm.selectedDate)|\(vm.readPageIndex)") {
             if historyIsActive { await vm.loadReadDay(service: readService, scope: readScope) }
+        }
+        .onChange(of: router.savedHistoryRequest, initial: true) { _, request in
+            guard let request else { return }
+            router.savedHistoryRequest = nil
+            guard request.ownerKey == ownerKey else { return }
+            activeTab = .history
+            readClock = Date()
+            if let date = request.sessionDate { vm.focusSavedTraining(at: date) }
+            readRefresh += 1
         }
         .onChange(of: activeTab) { _, value in if value == .statistics { hasVisitedStatistics = true } }
         .onChange(of: scenePhase) { _, value in if value == .active { readClock = Date() } }
@@ -250,12 +274,44 @@ struct HistoryCalendarView: View {
         }
     }
 
+    private func markerIcon(_ marker: TrainingHistoryMarker) -> String {
+        switch marker.kind {
+        case .drill:
+            if marker.label == "补记" { return BTIcon.editPad }
+            return DrillCategory.allCases.first { $0.shortNameZh == marker.label }?.icon ?? BTIcon.calendar
+        case .separationPractice: return DrillCategory.separation.icon
+        case .cognitive: return BTIcon.angle
+        case .tool: return BTIcon.hammer
+        case nil: return BTIcon.calendar
+        default: return BTIcon.scope
+        }
+    }
+
+    @ViewBuilder
+    private func markerContent(_ marker: TrainingHistoryMarker) -> some View {
+        let title = markerTitle(marker)
+        if language == .english {
+            // Measure intact words at the existing type size, inside the badge padding.
+            ViewThatFits(in: .horizontal) {
+                Text(verbatim: title).fixedSize()
+                if let split = title.lastIndex(of: " ") {
+                    Text(verbatim: title.replacingCharacters(in: split..<title.index(after: split), with: "\n"))
+                        .fixedSize()
+                        .accessibilityLabel(Text(verbatim: title))
+                }
+                Image(systemName: markerIcon(marker))
+                    .accessibilityLabel(Text(verbatim: title))
+            }
+        } else {
+            Text(title).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
     private func dayCell(_ day: CalendarDay) -> some View {
         let dayNum = Calendar.current.component(.day, from: day.date)
-        let hasSession = day.isCurrentMonth && (usableMonth?.days[Calendar.current.startOfDay(for: day.date)] != nil)
+        let marker = day.isCurrentMonth ? usableMonth?.days[Calendar.current.startOfDay(for: day.date)] : nil
         let selected = day.isCurrentMonth && vm.isSelected(day.date)
         let today = day.isCurrentMonth && vm.isToday(day.date)
-        let marker = hasSession ? vm.marker(for: day.date) : nil
 
         return Button {
             if day.isCurrentMonth && !vm.isSelected(day.date) {
@@ -291,7 +347,8 @@ struct HistoryCalendarView: View {
                 if let marker {
                     // v29 W6：tool 活跃用淡色标记与训练标记区分——工具使用不是训练量、
                     // 不进任何成绩聚合（契约 §5.3）。
-                    Text(markerTitle(marker))
+                    markerContent(marker)
+                        .multilineTextAlignment(.center)
                         .font(.btMicro)
                         .fontWeight(.medium)
                         .foregroundStyle(marker.isToolActivity ? Color.btTextSecondary : .white)
@@ -306,6 +363,7 @@ struct HistoryCalendarView: View {
                 }
             }
             .frame(maxWidth: .infinity, minHeight: 54)
+            .contentShape(Rectangle())
         }
         // F-HI-02：日格按压；FL-004 保持 plain 基底语义（BTPressableStyle 无 tint）。
         .buttonStyle(BTPressableStyle.row)

@@ -47,6 +47,7 @@ enum AimCloseupWorkCounts {
 /// Magnification = larger meters→points scale inside the circle, not a bitmap
 /// crop. Layers are optional — pages only fill what the main scene already shows.
 struct BTAimCloseupHUD: View {
+    @Environment(\.cueLanguage) private var language
     static let defaultDiameter: CGFloat = 128
     let snapshot: AimCloseupSnapshot
     var diameter: CGFloat = BTAimCloseupHUD.defaultDiameter
@@ -128,7 +129,7 @@ struct BTAimCloseupHUD: View {
             .clipShape(Circle())
 
             if snapshot.showMissCaption {
-                Text("打空")
+                Text(language.text(.tableMiss))
                     .font(.system(size: 11, weight: .semibold, design: .rounded))
                     .foregroundStyle(.white.opacity(0.9))
                     .padding(.horizontal, 8)
@@ -138,7 +139,7 @@ struct BTAimCloseupHUD: View {
         }
         .frame(width: diameter, height: diameter)
         .shadow(color: .black.opacity(0.16), radius: 3, y: 1)
-        .accessibilityLabel(snapshot.showMissCaption ? "瞄准特写，打空" : "瞄准特写")
+        .accessibilityLabel(snapshot.showMissCaption ? language.text(.tableCloseupMiss) : language.text(.settingsCloseup))
     }
 
     @ViewBuilder
@@ -217,6 +218,7 @@ struct BTAimCloseupHUD: View {
 /// Size the overlay to the **scene area** (same rect the `ShotStageProxy` uses),
 /// since placement is expressed in scene points.
 struct BTAimCloseupOverlay: View {
+    @Environment(\.cueLanguage) private var language
     let snapshot: AimCloseupSnapshot?
     let sceneSize: CGSize
     var scene: AngleTrainingScene? = nil
@@ -297,10 +299,10 @@ struct BTAimCloseupOverlay: View {
         }
         // Prepare on preference changes, before the first aiming gesture.
         // No extra live SCNView or independent display loop is retained.
-        .task(id: "\(closeupEnabled)-\(prefs.clothColor.rawValue)-\(prefs.roomStyle.rawValue)") {
-            guard closeupEnabled, !Task.isCancelled else { return }
+        .task(id: "\(scenePhase == .active)-\(closeupEnabled)-\(prefs.clothColor.rawValue)-\(prefs.roomStyle.rawValue)") {
+            guard scenePhase == .active, closeupEnabled, !Task.isCancelled else { return }
             let cloth = prefs.clothColor, room = prefs.roomStyle
-            let image = TableFigureRenderer.closeupFelt(clothColor: cloth, roomStyle: room)
+            let image = await TableFigureRenderer.prepareCloseupFelt(clothColor: cloth, roomStyle: room)
             guard !Task.isCancelled else { return }
             feltFrame = image.map { AimCloseupFeltFrame(clothColor: cloth, roomStyle: room, image: $0) }
         }
@@ -337,7 +339,7 @@ struct BTAimCloseupOverlay: View {
                     if let placement = dailyPlacement(snap) {
                         BTAimCloseupHUD(snapshot: snap, diameter: placement.diameter, feltImage: feltImage)
                             .accessibilityElement(children: .ignore)
-                            .accessibilityLabel(snap.standardAimLine == nil ? "瞄准特写" : "瞄准特写，白线为实际方向，橙线为目标方向，两线从母球中心出发")
+                            .accessibilityLabel(snap.standardAimLine == nil ? language.text(.settingsCloseup) : language.text(.tableCloseupLines))
                             .accessibilityIdentifier("aimCloseup.hud")
                             .position(placement.center)
                             .onAppear { protectedPlacement = placement }

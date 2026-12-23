@@ -2,6 +2,31 @@ import Foundation
 import SwiftData
 import Network
 
+enum AccountSyncStatus: Equatable {
+    case message(CueLanguage.Key)
+    case added(sessions: Int, scores: Int)
+
+    func text(in language: CueLanguage) -> String {
+        switch self {
+        case .message(let key):
+            return language.text(key)
+        case let .added(sessions, scores):
+            let sessionKey: CueLanguage.Key = sessions == 1 ? .syncSessionOne : .syncSessionMany
+            let scoreKey: CueLanguage.Key = scores == 1 ? .syncScoreOne : .syncScoreMany
+            #if DEBUG
+            let display = language.presentationLanguage(requiring: [.syncAdded, sessionKey, scoreKey])
+            #else
+            let display = language
+            #endif
+            let sessionCount = display.countText(sessionKey, sessions)
+            let scoreCount = display.countText(scoreKey, scores)
+            return display.text(.syncAdded)
+                .replacingOccurrences(of: "{sessions}", with: sessionCount)
+                .replacingOccurrences(of: "{scores}", with: scoreCount)
+        }
+    }
+}
+
 /// 认证身份与本地 owner 数据之间的唯一编排入口。
 ///
 /// 登录后先检查 guest 数据；在用户明确选择之前不触碰 guest owner，也不发上传请求。
@@ -18,7 +43,18 @@ final class AccountDataCoordinator: ObservableObject {
     // SwiftData contexts do not retain their container on every supported runtime.
     private var retainedContainer: ModelContainer?
     private var generation: UInt = 0
-    private var offeredMigrationUserId: String?
+    enum SyncTrigger { case automatic, syncNow }
+    private struct MigrationOffer {
+        let userID: String
+        let session: UInt
+        let choice: UInt
+        let trigger: SyncTrigger
+
+        @MainActor func matches(_ userID: String, _ auth: AuthState) -> Bool {
+            self.userID == userID && session == auth.sessionGeneration && choice == auth.syncChoiceRevision
+        }
+    }
+    private var migrationOffer: MigrationOffer?
     private var retryTask: Task<Void, Never>?
     private var retryDelay: UInt64 = 5
     private var needsAnotherSync = false
@@ -27,7 +63,9 @@ final class AccountDataCoordinator: ObservableObject {
     private let networkMonitor = NWPathMonitor()
     @Published private(set) var syncingOwnerKey: String?
     @Published private(set) var statusOwnerKey: String?
-    @Published private(set) var statusMessage: String?
+    @Published private(set) var syncStatus: AccountSyncStatus?
+    // Preserve the existing simplified diagnostics independently of the app display language.
+    var statusMessage: String? { syncStatus?.text(in: .simplified) }
 
     init(ownerContext: CurrentOwnerContext? = nil, defaults: UserDefaults = .standard,
          formationService: CustomFormationSyncService? = nil, formationDirectory: URL? = nil, monitorNetwork: Bool = true) {
@@ -117,7 +155,8 @@ final class AccountDataCoordinator: ObservableObject {
         }
     }
 
-    func handleCompletedLogin(userId: String, authState: AuthState, offerGuestMigration: Bool = true) async {
+    func handleCompletedLogin(userId: String, authState: AuthState, offerGuestMigration: Bool = true,
+                              trigger: SyncTrigger = .automatic) async {
         // Duplicate identity/foreground events must not restart an in-flight full traversal.
         if authState.cloudSyncEnabled, isSameSync(userId: userId, authState: authState) { return }
         // Ignore delayed notifications for another identity before revoking any
@@ -126,62 +165,70 @@ final class AccountDataCoordinator: ObservableObject {
         guard isAuthenticated(userId: userId, authState: authState), let context else { return }
         let operation = beginOperation()
         guard authState.cloudSyncEnabled else { return }
+        if trigger == .syncNow, authState.accountNotice?.title == .syncFailureTitle {
+            authState.accountNotice = nil
+        }
         let guestOwner = ownerContext.guestOwnerKey
         do {
             let hasGuestRecords = try OwnerTransferService(context: context).hasOwnedData(ownerKey: guestOwner)
             let hasGuestFormations = try !formationRepository(guestOwner).load().templates.isEmpty
             if offerGuestMigration && authState.canImportGuestData && (hasGuestRecords || hasGuestFormations) {
                 // 硬门禁：这里只展示确认；0 次 transfer，0 次 guest upload。
-                offeredMigrationUserId = userId
+                migrationOffer = MigrationOffer(userID: userId, session: authState.sessionGeneration,
+                                                choice: authState.syncChoiceRevision, trigger: trigger)
                 statusOwnerKey = OwnerKey.account(userId)
-                statusMessage = "请选择是否合并游客记录，再继续同步"
+                syncStatus = .message(.syncAwaitingMerge)
                 authState.offerMigration()
                 return
             }
         } catch {
             authState.pendingMigration = false
-            authState.errorMessage = "无法检查本机训练数据，请稍后重试"
+            statusOwnerKey = OwnerKey.account(userId)
+            syncStatus = .message(.syncInspectionFailed)
+            if trigger == .syncNow { authState.accountNotice = .inspectionFailed }
             return
         }
 
         authState.pendingMigration = false
         await pushThenPull(userId: userId, mode: .full,
-                           operation: operation, authState: authState)
+                           operation: operation, authState: authState, trigger: trigger)
     }
 
     func confirmGuestMigration(userId: String, authState: AuthState) async {
-        guard authState.canImportGuestData, authState.cloudSyncEnabled, offeredMigrationUserId == userId,
+        guard authState.canImportGuestData, authState.cloudSyncEnabled,
+              let offer = migrationOffer, offer.matches(userId, authState),
               isAuthenticated(userId: userId, authState: authState), let context else { return }
         let operation = beginOperation()
         let guestOwner = ownerContext.guestOwnerKey
         let accountOwner = OwnerKey.account(userId)
         do {
             try await TrainingWriteAdmission.perform(in: context.container) {
-                guard authState.canImportGuestData, authState.cloudSyncEnabled,
+                guard authState.canImportGuestData, authState.cloudSyncEnabled, offer.matches(userId, authState),
                       isCurrent(userId: userId, operation: operation, authState: authState) else { throw CancellationError() }
                 _ = try OwnerTransferService(context: ModelContext(context.container), publishingTo: context)
                     .transfer(from: guestOwner, to: accountOwner)
                 try CustomFormationRepository.transfer(from: formationRepository(guestOwner), to: formationRepository(accountOwner))
             }
         } catch {
-            authState.errorMessage = "本机数据迁移失败，尚未上传，请稍后重试"
+            guard offer.matches(userId, authState), isCurrent(userId: userId, operation: operation, authState: authState) else { return }
+            statusOwnerKey = accountOwner
+            syncStatus = .message(.syncMigrationFailed)
+            if offer.trigger == .syncNow { authState.accountNotice = .migrationFailed }
             return
         }
-        offeredMigrationUserId = nil
-        guard isCurrent(userId: userId, operation: operation, authState: authState) else { return }
+        guard offer.matches(userId, authState), isCurrent(userId: userId, operation: operation, authState: authState) else { return }
         NotificationCenter.default.post(name: .didRestoreAccountData, object: accountOwner)
         await pushThenPull(userId: userId, mode: .full,
-                           operation: operation, authState: authState)
+                           operation: operation, authState: authState, trigger: offer.trigger)
     }
 
     /// 用户拒绝合并时仍同步账号数据；guest 数据和 guest 队列均保持原样。
     func declineGuestMigration(userId: String, authState: AuthState) async {
-        guard authState.cloudSyncEnabled, offeredMigrationUserId == userId,
+        guard authState.cloudSyncEnabled, let offer = migrationOffer, offer.matches(userId, authState),
               isAuthenticated(userId: userId, authState: authState) else { return }
         let operation = beginOperation()
-        offeredMigrationUserId = nil
         await pushThenPull(userId: userId, mode: .full,
-                           operation: operation, authState: authState)
+                           operation: operation, authState: authState, trigger: offer.trigger)
     }
 
     func syncActiveAccount(mode: SyncRestoreService.Mode, authState: AuthState) async {
@@ -195,27 +242,27 @@ final class AccountDataCoordinator: ObservableObject {
         guard !isSameSync(userId: userId, authState: authState) else { return }
         let operation = beginOperation()
         await pushThenPull(userId: userId, mode: mode,
-                           operation: operation, authState: authState)
+                           operation: operation, authState: authState, trigger: .automatic)
     }
 
     private func pushThenPull(userId: String,
                               mode: SyncRestoreService.Mode,
                               operation: UInt,
-                              authState: AuthState) async {
+                              authState: AuthState,
+                              trigger: SyncTrigger) async {
         guard isCurrent(userId: userId, operation: operation, authState: authState) else { return }
         let ownerKey = OwnerKey.account(userId)
         syncingOwnerKey = ownerKey
         syncingSessionGeneration = authState.sessionGeneration
         syncingChoiceRevision = authState.syncChoiceRevision
         statusOwnerKey = ownerKey
-        statusMessage = "正在同步训练数据和自定义球形…"
-        authState.errorMessage = nil
+        syncStatus = .message(.syncInProgress)
         defer {
             if generation == operation {
                 syncingOwnerKey = nil
                 if !authState.cloudSyncEnabled || authState.sessionGeneration != syncingSessionGeneration ||
                     authState.syncChoiceRevision != syncingChoiceRevision {
-                    statusMessage = "同步已停止，本机记录已保留。"
+                    syncStatus = .message(.syncStopped)
                     needsAnotherSync = false
                 }
                 if needsAnotherSync {
@@ -227,7 +274,7 @@ final class AccountDataCoordinator: ObservableObject {
         #if DEBUG
         // Identity-only UI fixtures have no server credential. Exercise the controls offline.
         if ProcessInfo.processInfo.arguments.contains("-v53.authenticatedProfileFixture") {
-            statusMessage = "测试账号未连接云端"
+            syncStatus = .message(.syncTestAccount)
             return
         }
         #endif
@@ -236,6 +283,12 @@ final class AccountDataCoordinator: ObservableObject {
         let isCurrentSync: @MainActor @Sendable () -> Bool = {
             authState.sessionGeneration == session && authState.syncChoiceRevision == choiceRevision &&
                 authState.cloudSyncEnabled && self.isCurrent(userId: userId, operation: operation, authState: authState)
+        }
+        func reportFailure() {
+            syncStatus = .message(.syncIncomplete)
+            if trigger == .syncNow { authState.accountNotice = .syncIncomplete }
+            scheduleRetry(authState: authState, seconds: retryDelay)
+            retryDelay = min(retryDelay * 2, 300)
         }
         await APIClient.$syncIsCurrent.withValue(isCurrentSync) {
             let upload = await SyncQueueManager.shared.processQueue(authState: authState, shouldContinue: isCurrentSync)
@@ -247,10 +300,7 @@ final class AccountDataCoordinator: ObservableObject {
                 shouldContinue: isCurrentSync)
             guard isCurrentSync() else { return }
             if upload.failedItems > 0 || restore.hasFailures || formations.failed {
-                statusMessage = "同步未完成，请重试。本机记录已保留。"
-                authState.errorMessage = statusMessage
-                scheduleRetry(authState: authState, seconds: retryDelay)
-                retryDelay = min(retryDelay * 2, 300)
+                reportFailure()
             } else {
                 do {
                     // Edits may commit while upload or download is suspended.
@@ -258,18 +308,15 @@ final class AccountDataCoordinator: ObservableObject {
                     let pending = try SyncQueueManager.shared.durablePendingCount(ownerKey: ownerKey)
                     retryDelay = 5
                     if pending > 0 {
-                        statusMessage = "本机有新记录待上传，正在继续同步…"
+                        syncStatus = .message(.syncContinuing)
                         needsAnotherSync = true
                     } else if restore.insertedSessions == 0 && restore.insertedAngleTests == 0 {
-                        statusMessage = "同步完成，本次没有新增训练记录或成绩，自定义球形已同步。"
+                        syncStatus = .message(.syncUpToDate)
                     } else {
-                        statusMessage = "同步完成，本次新增 \(restore.insertedSessions) 条训练记录、\(restore.insertedAngleTests) 条成绩，自定义球形已同步。"
+                        syncStatus = .added(sessions: restore.insertedSessions, scores: restore.insertedAngleTests)
                     }
                 } catch {
-                    statusMessage = "同步未完成，请重试。本机记录已保留。"
-                    authState.errorMessage = statusMessage
-                    scheduleRetry(authState: authState, seconds: retryDelay)
-                    retryDelay = min(retryDelay * 2, 300)
+                    reportFailure()
                 }
             }
         }
@@ -300,9 +347,10 @@ final class AccountDataCoordinator: ObservableObject {
     }
 
     private func beginOperation() -> UInt {
+        migrationOffer = nil
         retryTask?.cancel(); retryTask = nil
         needsAnotherSync = false
-        statusMessage = nil; statusOwnerKey = nil
+        syncStatus = nil; statusOwnerKey = nil
         SyncRestoreService.shared.cancelActiveRestores()
         generation &+= 1
         syncingOwnerKey = nil

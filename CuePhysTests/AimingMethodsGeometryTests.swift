@@ -130,3 +130,53 @@ final class AimingMethodsGeometryTests: XCTestCase {
             AngleSceneCalculator.namedBallThickness(cutAngleDegrees: 45, tolerance: 2.5))
     }
 }
+
+#if DEBUG
+extension AimingMethodsGeometryTests {
+    func testAimChartLanguagesPreserveThicknessAndOffsetUnits() {
+        let cuts = AngleSceneCalculator.namedBallThicknesses
+        XCTAssertEqual(cuts.map(\.cutAngleDegrees), [0, 14.5, 30, 48.6, 90])
+        for lang in CueLanguage.allCases {
+            for cut in cuts {
+                XCTAssertEqual(lang.dynamicThickness(cut.name), cut.displayName(in: lang))
+                let short = lang.dynamicThickness(cut.name, compact: true)
+                XCTAssertEqual(lang.aimChartTick(cut.name),
+                               lang == .english ? short : short.replacingOccurrences(of: " ", with: ""))
+                XCTAssertEqual(AimingMethodsGeometry.classicDOverR(cutAngleDegrees: cut.cutAngleDegrees),
+                               cut.dOverR, accuracy: 0.001)
+                XCTAssertEqual(cut.dOverR / 2 + cut.overlap, 1, accuracy: 0.000001)
+            }
+            for token in ["d/R", "30°", "50%", "100%"] {
+                XCTAssertTrue(lang.text(.chartDiameter).contains(token))
+            }
+            XCTAssertTrue(lang.text(.aimVariableR).contains("28.575 mm"))
+            XCTAssertTrue(lang.text(.aimContactFormula).contains("R × sin(θ)"))
+        }
+        XCTAssertEqual(CueLanguage.english.aimChartTick("半球"), "1/2 ball")
+        XCTAssertEqual(CueLanguage.traditional.aimChartTick("半球"), "半顆球")
+    }
+}
+#endif
+
+#if DEBUG
+extension AimingMethodsGeometryTests {
+    func testMethodLanguagesKeepPipeContactAndExtremeFullMissDistinct() {
+        let radius = AimingMethodsGeometry.ballRadius
+        let scene = AimingMethodsGeometry.scene(cutAngleDeg: 30, pocket: CGPoint(x: 1.1, y: -0.6))
+        for (trial, expected) in [(5.0, CueLanguage.Key.methodTooFull), (28, .methodThickOverlap),
+                                  (30, .methodTangent), (40, .methodThin)] {
+            let actual = AimingMethodsGeometry.pipeVerdict(scene: scene, trialAngleDeg: CGFloat(trial))
+            for lang in CueLanguage.allCases {
+                let note = lang.methodVerdict(actual.verdict, distance: actual.distance, diameter: 2 * radius)
+                XCTAssertEqual(note, lang.text(expected))
+                let distance = lang.methodDistance(actual.distance, diameter: 2 * radius)
+                XCTAssertTrue(distance.contains(String(format: "%.1f mm", actual.distance * 1000)))
+                XCTAssertTrue(distance.contains(String(format: "%.1f mm", radius * 2000)))
+                XCTAssertTrue(lang.text(.methodContactNote).contains("Pc"))
+                XCTAssertTrue(lang.text(.methodContactNote).contains("Pt"))
+                XCTAssertTrue(lang.text(.methodVariantNote).contains("δ"))
+            }
+        }
+    }
+}
+#endif

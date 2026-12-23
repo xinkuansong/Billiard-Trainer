@@ -927,23 +927,40 @@ final class V52DailyClearanceUITests: XCTestCase {
         snap(app, "manual-nine-ball-ready")
     }
 
+    private func assertDailyPalette(_ app: XCUIApplication, count: Int, remaining: Set<Int>? = nil) {
+        for number in 1...count {
+            let ball = app.buttons["paletteBall__\(number)"]
+            XCTAssertTrue(ball.waitForExistence(timeout: 5))
+            let value = ball.value as? String
+            XCTAssertNotNil(value)
+            if let remaining {
+                XCTAssertEqual(value == "已进袋", !remaining.contains(number), "Ball \(number), \(value ?? "nil")")
+            } else {
+                XCTAssertEqual(value, "开球准备，不可选", "Ball \(number)")
+                XCTAssertFalse(ball.isEnabled)
+            }
+        }
+    }
+
     func testRerackCancelAndConfirmKeepStageFrameStable() {
         let app = launch(["-dailyClearance.fixture=progress"])
-        let stage = app.descendants(matching: .any)["freeplay.stage"]
-        XCTAssertTrue(stage.waitForExistence(timeout: 12))
+        let stage = app.descendants(matching: .any)["freeplay.stage"].firstMatch
+        XCTAssertTrue(stage.waitForExistence(timeout: 20))
+        assertDailyPalette(app, count: 15, remaining: [1, 8])
         let playingFrame = stage.frame
-
-        let rerack = app.descendants(matching: .any)["break.entry"]
-        XCTAssertTrue(rerack.waitForExistence(timeout: 5))
+        let rerack = app.buttons["break.entry"]
+        let confirm = app.buttons["dailyClearance.rerackAfterBreak"]
         rerack.tap()
-        XCTAssertTrue(app.buttons["放弃并重新开球"].waitForExistence(timeout: 4))
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.85)).tap()
-        XCTAssertTrue(app.descendants(matching: .any)["dailyClearance.hud"].waitForExistence(timeout: 4))
-
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        app.buttons["dailyClearance.confirmBreak"].tap()
+        XCTAssertTrue(confirm.waitForNonExistence(timeout: 5))
+        assertDailyPalette(app, count: 15, remaining: [1, 8])
+        snap(app, "palette-cancel-keeps-one-eight")
         rerack.tap()
-        XCTAssertTrue(app.buttons["放弃并重新开球"].waitForExistence(timeout: 4))
-        app.buttons["放弃并重新开球"].tap()
-        XCTAssertTrue(app.descendants(matching: .any)["dailyClearance.breakStatus"].waitForExistence(timeout: 6))
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        confirm.tap()
+        XCTAssertTrue(confirm.waitForNonExistence(timeout: 5))
+        assertDailyPalette(app, count: 15)
         XCTAssertEqual(stage.frame.width, playingFrame.width, accuracy: 0.5)
         XCTAssertEqual(stage.frame.height, playingFrame.height, accuracy: 0.5)
         snap(app, "v52-daily-manual-rack")
@@ -1444,25 +1461,36 @@ final class V52DailyClearanceUITests: XCTestCase {
 
     func testFinalNineBallPhysicallyCompletesAndReplays() {
         let app = launch(["-dailyClearance.fixture=lastBall"], game: "nineBall")
+        let menu = app.buttons["freeplay.moreMenu"]
+        XCTAssertTrue(menu.waitForExistence(timeout: 20))
+        menu.tap()
         let camera = app.buttons["freeplay.cameraMode"]
-        XCTAssertTrue(camera.waitForExistence(timeout: 12))
-        camera.tap()
-        let strike = app.buttons["击球"]
-        XCTAssertEqual(XCTWaiter.wait(for: [expectation(for: NSPredicate(format: "enabled == true"),
+        XCTAssertTrue(camera.waitForExistence(timeout: 5))
+        if camera.value as? String != "3D" { camera.tap() }
+        app.buttons["关闭菜单"].tap()
+        let strike = app.buttons["dailyClearance.strike"]
+        let hud = app.descendants(matching: .any)["dailyClearance.landscape"].firstMatch
+        func waitForVisits(_ count: Int) {
+            XCTAssertEqual(XCTWaiter.wait(for: [expectation(for: NSPredicate { _, _ in
+                (hud.value as? String ?? "").components(separatedBy: "，").contains("\(count)杆")
+            }, evaluatedWith: nil)], timeout: 20), .completed)
+        }
+        XCTAssertEqual(XCTWaiter.wait(for: [expectation(for: NSPredicate(format: "enabled == true AND hittable == true"),
                                                       evaluatedWith: strike)], timeout: 30), .completed)
+        assertDailyPalette(app, count: 9, remaining: [9])
         snap(app, "v63-daily-last-ball-ready")
         strike.tap()
         let replay = app.buttons["dailyClearance.replay"]
         XCTAssertTrue(replay.waitForExistence(timeout: 60), "The simulated final ball must reach completion")
-        XCTAssertFalse(strike.exists)
-        XCTAssertTrue(app.descendants(matching: .any)["dailyClearance.hud"].label.contains("1 杆"))
+        XCTAssertFalse(strike.exists && strike.isEnabled && strike.isHittable)
+        waitForVisits(1)
         snap(app, "v63-daily-last-ball-completed")
+        assertDailyPalette(app, count: 9, remaining: [])
         replay.tap()
-        let hud = app.descendants(matching: .any)["dailyClearance.hud"]
-        XCTAssertEqual(XCTWaiter.wait(for: [expectation(for: NSPredicate(format: "label CONTAINS %@", "0 杆"),
-                                                      evaluatedWith: hud)], timeout: 90), .completed)
+        waitForVisits(0)
         XCTAssertFalse(replay.exists)
-        XCTAssertEqual(camera.value as? String, "3D")
+        assertDailyPalette(app, count: 9)
+        XCTAssertTrue((hud.value as? String ?? "").hasPrefix("3D"))
         snap(app, "v63-daily-new-rack-after-completion")
     }
 

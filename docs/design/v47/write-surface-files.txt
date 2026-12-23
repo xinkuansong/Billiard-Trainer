@@ -93,7 +93,6 @@ CuePhysTests/V21W2BakeTests.swift
 CuePhysTests/V21W3BakeTests.swift
 CuePhysTests/V21W4BakeTests.swift
 CuePhysTests/V24DrillGridCardAspectTests.swift
-CuePhysTests/V29W6HistoryStatisticsKindTests.swift
 CuePhysTests/V29W6StoreSeedRunnerTests.swift
 CuePhysTests/V30X1TutorialEmptyContentRenderTests.swift
 CuePhysTests/V53OwnerIsolationTests.swift

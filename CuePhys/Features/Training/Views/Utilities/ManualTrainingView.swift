@@ -6,49 +6,68 @@ struct ManualTrainingView: View {
     var existing: TrainingSession? = nil
     var presentsAsSheet = false
     var onSaved: (() -> Void)? = nil
+    @Environment(\.cueLanguage) private var language
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @FocusState private var noteFocused: Bool
     @State private var recordID = UUID()
     @State private var date = Date()
+    @State private var lastSelectableDate = Self.dayLimit(now: Date(), calendar: .current)
     @State private var minutes = ""
     @State private var ballType = "chinese8"
     @State private var content = ""
     @State private var note = ""
-    @State private var error: String?
+    @State private var error: CueLanguage.Key?
     @State private var saving = false
     @State private var confirmOldDate = false
     @EnvironmentObject private var subscription: SubscriptionManager
+
+    // Manual records use local noon. A moving maximum of Date() would put
+    // today's saved selection outside the picker range every morning.
+    static func dayLimit(now: Date, calendar: Calendar) -> Date {
+        guard let day = calendar.dateInterval(of: .day, for: now) else { return now }
+        return day.end.addingTimeInterval(-1)
+    }
 
     var body: some View {
         ScrollViewReader { proxy in
         Form {
             Section {
-                DatePicker("训练日期", selection: $date, in: ...Date(), displayedComponents: .date)
+                DatePicker(language.text(.manualDate), selection: $date, in: ...lastSelectableDate, displayedComponents: .date)
+                    .environment(\.locale, language.historyLocale)
+                    .accessibilityIdentifier("manualTraining.date")
                 HStack {
-                    Text("训练用时")
-                    TextField("分钟", text: $minutes).keyboardType(.numberPad).multilineTextAlignment(.trailing)
+                    Text(language.text(.manualDuration))
+                    TextField(language.text(.manualDuration), text: $minutes, prompt: Text(verbatim: ""))
+                        .keyboardType(.numberPad).multilineTextAlignment(.trailing)
+                        .accessibilityLabel(language.text(.manualDuration))
                         .accessibilityIdentifier("manualTraining.minutes")
-                    Text("分钟").foregroundStyle(.btTextSecondary)
+                    Text(language.text(.summaryMinute)).foregroundStyle(.btTextAnnotation)
                 }
-                Picker("球种", selection: $ballType) {
-                    Text("中式八球").tag("chinese8")
-                    Text("美式九球").tag("nineBall")
-                    Text("斯诺克").tag("snooker")
+                Picker(language.text(.libraryGame), selection: $ballType) {
+                    Text(language.text(.historyChineseEight)).tag("chinese8")
+                    Text(language.text(.historyNineBall)).tag("nineBall")
+                    Text(language.text(.historySnooker)).tag("snooker")
                 }
+                .accessibilityIdentifier("manualTraining.game")
             }
             Section {
-                TextField("例如：直线球、定杆和走位练习", text: $content, axis: .vertical)
+                TextField(language.text(.manualContentExample), text: $content, axis: .vertical)
                     .lineLimit(2...4).accessibilityIdentifier("manualTraining.content")
-            } header: { Text("训练内容") } footer: { Text("简要记录练了什么，最多 100 字。") }
-            Section("训练心得（选填）") {
-                TextField("这次有什么收获？下次想注意什么？", text: $note, axis: .vertical)
+            } header: {
+                Text(language.text(.manualContentTitle))
+            } footer: {
+                Text(language.text(.manualContentHint)).fixedSize(horizontal: false, vertical: true)
+            }
+            Section(language.text(.manualNotesOptional)) {
+                TextField(language.text(.manualNotesPrompt), text: $note, axis: .vertical)
                     .lineLimit(4...10).focused($noteFocused).id("manualTraining.note")
                     .accessibilityIdentifier("manualTraining.note")
             }
             Section {
-                Text("补记计入训练天数和用时，不影响计划进度与成功率。")
-                    .font(.btFootnote).foregroundStyle(.btTextSecondary)
+                Text(language.text(.manualEffect))
+                    .font(.btFootnote).foregroundStyle(.btTextAnnotation)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .font(.btBody).tint(.btPrimary)
@@ -60,7 +79,7 @@ struct ManualTrainingView: View {
             if noteFocused { withAnimation(BTMotion.easeInOutFast) { proxy.scrollTo("manualTraining.note", anchor: .center) } }
         }
         }
-        .navigationTitle(existing == nil ? "补记训练" : "编辑补记")
+        .navigationTitle(language.text(existing == nil ? .historyManual : .historyEditManual))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {
@@ -69,38 +88,42 @@ struct ManualTrainingView: View {
                     noteFocused = false
                     UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
                 } label: { Image(systemName: BTKeyboardDismissMetrics.symbolName) }
-                .accessibilityLabel("收起键盘").accessibilityIdentifier("manualTraining.dismissKeyboard")
+                .accessibilityLabel(language.text(.summaryHideKeyboard)).accessibilityIdentifier("manualTraining.dismissKeyboard")
             }
             if presentsAsSheet {
-                ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button(language.text(.summaryCancel)) { dismiss() } }
             }
             ToolbarItem(placement: .confirmationAction) {
-                Button("保存") {
+                Button(language.text(.summarySave)) {
                     if !subscription.isPremium && date < HistoryAccessController.cutoffDate() { confirmOldDate = true }
                     else { save() }
-                }.disabled(saving || content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || Int(minutes) == nil)
+                }.disabled(saving || content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || TrainingIntegerInput.parse(minutes) == nil)
                     .accessibilityIdentifier("manualTraining.save")
             }
         }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
+            lastSelectableDate = Self.dayLimit(now: Date(), calendar: .current)
+        }
         .onAppear {
+            lastSelectableDate = Self.dayLimit(now: Date(), calendar: .current)
             if let existing {
                 date = existing.reportingDate; minutes = String(existing.totalDurationMinutes)
                 ballType = existing.ballType; content = existing.sourceTitleSnapshot ?? ""; note = existing.note
             }
         }
-        .confirmationDialog("这条记录已超出免费历史范围", isPresented: $confirmOldDate, titleVisibility: .visible) {
-            Button("仍然保存") { save() }
-            Button("取消", role: .cancel) {}
-        } message: { Text("保存后需开通 Pro 才能查看或编辑这条记录及心得。") }
-        .alert("未能保存", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
-            Button("知道了", role: .cancel) {}
-        } message: { Text(error ?? "") }
+        .confirmationDialog(language.text(.manualOldDate), isPresented: $confirmOldDate, titleVisibility: .visible) {
+            Button(language.text(.manualSaveAnyway)) { save() }
+            Button(language.text(.summaryCancel), role: .cancel) {}
+        } message: { Text(language.text(.manualOldDateMessage)) }
+        .alert(language.text(.summaryNotSaved), isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
+            Button(language.text(.summaryDismiss), role: .cancel) {}
+        } message: { if let error { Text(language.text(error)) } }
     }
 
     private func save() {
-        guard !saving else { return }
+        guard !saving, let savedMinutes = TrainingIntegerInput.parse(minutes) else { return }
         saving = true
-        let savedDate = date, savedMinutes = Int(minutes) ?? 0, savedBallType = ballType
+        let savedDate = date, savedBallType = ballType
         let savedContent = content, savedNote = note
         Task { @MainActor in
             defer { saving = false }
@@ -110,7 +133,17 @@ struct ManualTrainingView: View {
                     note: savedNote, isPremium: subscription.isPremium, recordID: recordID)
                 onSaved?(); dismiss()
             } catch is CancellationError { }
-            catch { self.error = (error as? TrainingUtilityStore.Failure)?.errorDescription ?? "保存失败，请稍后再试。已保留你的填写内容。" }
+            catch { self.error = Self.messageKey(for: error) }
+        }
+    }
+
+    private static func messageKey(for error: Error) -> CueLanguage.Key {
+        switch error as? TrainingUtilityStore.Failure {
+        case .invalid: .manualInvalid
+        case .ownerChanged: .manualOwnerChanged
+        case .historyLocked: .summaryLocked
+        case .recordUnavailable: .manualUnavailable
+        case nil: .summarySaveRetry
         }
     }
 }

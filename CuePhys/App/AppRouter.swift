@@ -1,6 +1,17 @@
 import SwiftUI
 import Observation
 
+extension ProContentAccess.Failure {
+    var messageKey: CueLanguage.Key {
+        switch self {
+        case .unavailable: .planDetailUnavailable
+        case .loginRequired: .planDetailLogin
+        case .checking: .planDetailChecking
+        case .proRequired: .planDetailPro
+        }
+    }
+}
+
 enum AppTab: Int, CaseIterable {
     case training = 0
     case drillLibrary
@@ -51,6 +62,29 @@ final class AppRouter {
     var historyPath = NavigationPath()
     var profilePath = NavigationPath()
 
+    // On phones the table already has a portrait-to-landscape transition.
+    // Skip only the preceding push. Back navigation and the table turn
+    // run in their own transactions with their original animations.
+    private func pushTable(_ push: () -> Void) {
+        guard UIDevice.current.userInterfaceIdiom == .phone else { return push() }
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction, push)
+    }
+
+    func openDailyClearance() {
+        pushTable { trainingPath.append(TrainingRoute.dailyClearance) }
+    }
+
+    func openPractice(_ route: AngleRoute) {
+        switch route {
+        case .positionPlayComposer, .shotSimulation:
+            pushTable { anglePath.append(route) }
+        default:
+            anglePath.append(route)
+        }
+    }
+
     #if DEBUG && targetEnvironment(simulator)
     @ObservationIgnored private var didConsumeLiveReviewLaunch = false
 
@@ -83,11 +117,14 @@ final class AppRouter {
     var activeTrainingVM: ActiveTrainingViewModel?
 
     var isTrainingMinimized: Bool { minimizedTrainingVM != nil }
-    var trainingAccessError: String?
+    var trainingAccessError: CueLanguage.Key?
 
     func startTraining(mode: TrainingMode) {
         do { try ProContentAccess.live.require(mode) }
-        catch { trainingAccessError = error.localizedDescription; return }
+        catch {
+            trainingAccessError = (error as? ProContentAccess.Failure)?.messageKey ?? .planDetailUnavailable
+            return
+        }
         let vm = ActiveTrainingViewModel(mode: mode)
         activeTrainingVM = vm
         activeTrainingMode = mode
@@ -96,7 +133,7 @@ final class AppRouter {
     func resumeMinimizedTraining() {
         guard let vm = minimizedTrainingVM else { return }
         guard vm.hasCurrentOwner else {
-            trainingAccessError = "账号已切换，请重新开始训练"
+            trainingAccessError = .trainingOwnerRestart
             return
         }
         vm.expandRestOverlay()
@@ -109,8 +146,18 @@ final class AppRouter {
         minimizedTrainingVM = vm
     }
 
+    struct SavedHistoryRequest: Equatable {
+        let ownerKey: String
+        let sessionDate: Date?
+    }
+    var savedHistoryRequest: SavedHistoryRequest?
+
     func onTrainingDismissed() {
-        activeTrainingVM = nil
+        defer { activeTrainingVM = nil }
+        guard let vm = activeTrainingVM, vm.opensHistoryOnDismiss,
+              vm.didSaveSuccessfully, vm.hasCurrentOwner else { return }
+        savedHistoryRequest = .init(ownerKey: vm.ownerKey, sessionDate: vm.savedSessionDate)
+        switchTab(.history)
     }
 
     func switchTab(_ tab: AppTab) {

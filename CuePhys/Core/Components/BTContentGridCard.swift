@@ -7,7 +7,8 @@ import SwiftUI
 struct BTContentGridCard<Cover: View, Meta: View>: View {
     let title: String
     var coverAspectRatio: CGFloat = 4.0 / 3.0
-    var titleLineLimit: Int = 2
+    /// Pass nil for titles that must wrap to their full height.
+    var titleLineLimit: Int? = 2
     var reservesTitleSpace: Bool = false
     var titleMinHeight: CGFloat? = nil
     var titleColor: Color = .btText
@@ -15,6 +16,16 @@ struct BTContentGridCard<Cover: View, Meta: View>: View {
     @ViewBuilder var meta: () -> Meta
 
     @Environment(\.colorScheme) private var colorScheme
+
+    @ViewBuilder private var headline: some View {
+        let label = Text(title).font(.btHeadline).foregroundStyle(titleColor)
+        if let titleLineLimit {
+            label.lineLimit(titleLineLimit, reservesSpace: reservesTitleSpace)
+                .truncationMode(.tail)
+        } else {
+            label.lineLimit(nil).fixedSize(horizontal: false, vertical: true)
+        }
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -24,11 +35,7 @@ struct BTContentGridCard<Cover: View, Meta: View>: View {
                 .clipped()
 
             VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text(title)
-                    .font(.btHeadline)
-                    .foregroundStyle(titleColor)
-                    .lineLimit(titleLineLimit, reservesSpace: reservesTitleSpace)
-                    .truncationMode(.tail)
+                headline
                     .frame(
                         maxWidth: .infinity,
                         minHeight: titleMinHeight,
@@ -58,7 +65,7 @@ extension BTContentGridCard where Meta == EmptyView {
     init(
         title: String,
         coverAspectRatio: CGFloat = 4.0 / 3.0,
-        titleLineLimit: Int = 2,
+        titleLineLimit: Int? = 2,
         reservesTitleSpace: Bool = false,
         titleMinHeight: CGFloat? = nil,
         titleColor: Color = .btText,
@@ -81,7 +88,7 @@ extension BTContentGridCard where Meta == BTContentGridCardCaption {
         title: String,
         subtitle: String,
         coverAspectRatio: CGFloat = 4.0 / 3.0,
-        titleLineLimit: Int = 2,
+        titleLineLimit: Int? = 2,
         reservesTitleSpace: Bool = false,
         titleMinHeight: CGFloat? = nil,
         titleColor: Color = .btText,

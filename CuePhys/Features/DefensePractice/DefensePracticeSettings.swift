@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct DefensePracticeSettings: View {
+    @Environment(\.cueLanguage) private var language
     @State private var draft: DefenseConfiguration
     let restarting: Bool
     let recoveryIssue: PracticeRecoveryIssue?
@@ -12,7 +13,7 @@ struct DefensePracticeSettings: View {
     @ObservedObject private var limiter = AngleUsageLimiter.defenseTraining
     @State private var generation: Task<Void, Never>?
     @State private var preparing = false
-    @State private var error: String?
+    @State private var error: CueLanguage.Key?
     @State private var showSubscription = false
     @State private var pendingFree = false
     @StateObject private var notices = BTRuleNoticeCenter()
@@ -34,46 +35,44 @@ struct DefensePracticeSettings: View {
     var body: some View {
         Form {
             PracticeRecoverySection(issue: recoveryIssue, onRetry: onRetryRecovery)
-            Section("练习方式") {
-                Picker("模式", selection: $draft.mode) {
-                    ForEach(DefenseMode.allCases, id: \.self) { Text($0.title).tag($0) }
+            Section(language.text(.contactMode)) {
+                Picker(language.text(.defenseMode), selection: $draft.mode) {
+                    ForEach(DefenseMode.allCases, id: \.self) { Text(language.text($0 == .trajectory ? .defensePathMode : .defenseFreeMode)).tag($0) }
                 }.pickerStyle(.segmented).accessibilityIdentifier("defense.mode")
-                BTTrainingSettingsNote(draft.mode == .trajectory
-                    ? "观察目标路线，自行调整方向、打点和力度。亮青虚线表示母球目标路线，玫红虚线表示目标球目标路线；实际母球碰前为白色实线、碰后为白色虚线，目标球实际路线使用球号色。击球后分别查看轨迹得分和防守效果。"
-                    : "不提供参考轨迹，自行决定防守方式。按实际终局评估对方的进攻机会。")
+                BTTrainingSettingsNote(language.text(draft.mode == .trajectory ? .defensePathNote : .defenseFreeNote))
             }
-            Section("训练题数") {
+            Section(language.text(.defenseQuestions)) {
                 BTTrainingModePicker(project: .defense, isPremium: subscription.isPremium, remainingToday: limiter.remainingToday,
                     freePractice: Binding(get: { draft.freePractice }, set: { requested in
                         if requested && !subscription.isPremium { pendingFree = true; showSubscription = true }
                         else { draft.freePractice = requested }
                     }))
             }
-            Section("球形") {
-                selectionRow("综合", selected: draft.kind == nil, identifier: "defense.kind.all") { draft.kind = nil }
+            Section(language.text(.historyLayoutColumn)) {
+                selectionRow(language.text(.practiceAny), selected: draft.kind == nil, identifier: "defense.kind.all") { draft.kind = nil }
                 ForEach(DefenseKind.allCases, id: \.self) { kind in
-                    selectionRow(kind.title, selected: draft.kind == kind, identifier: "defense.kind." + kind.rawValue) { draft.kind = kind }
+                    selectionRow(language.defenseKind(kind), selected: draft.kind == kind, identifier: "defense.kind." + kind.rawValue) { draft.kind = kind }
                 }
             }
-            Section("演示") { Toggle("击球过程", isOn: $draft.playsStroke).accessibilityIdentifier("defense.playsStroke") }
-            if let error { Section { BTTrainingSettingsNote(error).foregroundStyle(.btDestructive) } }
-            if preparing { ProgressView("正在选题…") }
+            Section(language.text(.practiceDemo)) { Toggle(language.text(.practicePlayStroke), isOn: $draft.playsStroke).accessibilityIdentifier("defense.playsStroke") }
+            if let error { Section { BTTrainingSettingsNote(language.text(error)).foregroundStyle(.btDestructive) } }
+            if preparing { ProgressView(language.text(.contactPreparing)) }
             BTTrainingSettingsResetSection {
                 draft = .init(); error = nil
-                notices.show("已恢复默认设置", tone: .success, priority: .mode)
+                notices.show(language.text(.practiceDefaultsRestored), tone: .success, priority: .mode)
             }
         }
         .disabled(preparing)
-        .navigationTitle("训练设置").navigationBarTitleDisplayMode(.inline)
+        .navigationTitle(language.text(.templateSettings)).navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden().toolbar(.hidden, for: .tabBar)
         .toolbar {
-            ToolbarItem(placement: .principal) { Text("训练设置").font(.btHeadline).accessibilityAddTraits(.isHeader) }
+            ToolbarItem(placement: .principal) { Text(language.text(.templateSettings)).font(.btHeadline).accessibilityAddTraits(.isHeader) }
             ToolbarItem(placement: .topBarLeading) {
-                Button(restarting ? "取消" : "返回") { generation?.cancel(); onCancel() }
+                Button(language.text(restarting ? .layoutCancel : .back)) { generation?.cancel(); onCancel() }
                     .accessibilityIdentifier("training.settingsCancel")
             }
             ToolbarItem(placement: .topBarTrailing) {
-                Button(restarting ? "重新开始" : "开始训练", action: prepare)
+                Button(language.text(restarting ? .layoutRestart : .startTraining), action: prepare)
                     .disabled(preparing || recoveryIssue?.permitsNewPractice == false).accessibilityIdentifier("defense.start")
             }
         }
@@ -93,14 +92,14 @@ struct DefensePracticeSettings: View {
     private func selectionRow(_ title: String, selected: Bool, identifier: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack {
-                Text(title).foregroundStyle(.btText)
+                Text(title).foregroundStyle(.btText).fixedSize(horizontal: false, vertical: true)
                 Spacer()
                 BTSelectionIndicator(isSelected: selected)
             }.contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier(identifier)
-        .accessibilityValue(selected ? "已选" : "未选")
+        .accessibilityValue(language.text(selected ? .selected : .notSelected))
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
     private func prepare() {
@@ -122,8 +121,19 @@ struct DefensePracticeSettings: View {
                 guard !Task.isCancelled else { return }
                 preparing = false
                 PracticeRecoveryDiagnostics.record(error, stage: "defense.prepare")
-                self.error = "暂时无法准备练习，请重试。"
+                self.error = .contactPrepareFailed
             }
+        }
+    }
+}
+
+extension CueLanguage {
+    func defenseKind(_ kind: DefenseKind) -> String {
+        switch kind {
+        case .one: text(.defenseOne)
+        case .two_black: text(.defenseTwoBlack)
+        case .two_own: text(.defenseTwoOwn)
+        case .three: text(.defenseThree)
         }
     }
 }

@@ -60,6 +60,10 @@ struct P01CameraMotion {
                 && abs(eye.x) <= roomHalfExtents.x && abs(eye.z) <= roomHalfExtents.y
                 && eye.y >= surfaceY + P01CameraMotion.firstPersonEyeGap && eye.y <= ceilingY - 0.2
         }
+
+        func orbitClearance(around point: SIMD2<Float>) -> Float {
+            min(roomHalfExtents.x - abs(point.x), roomHalfExtents.y - abs(point.y)) - 0.001
+        }
     }
     struct Pose: Codable, Equatable {
         var eye: SIMD3<Float>
@@ -137,6 +141,158 @@ struct P01CameraMotion {
         }
 
     }
+
+    /// A disposable presentation camera. Never replace the live shot, cloth reference,
+    /// gesture owner or replay clock with the object ball.
+    struct PocketPreview {
+        private var camera: P01CameraMotion
+        private let home: Pose
+        private let homeAnchor: SIMD3<Float>
+        private let destination: Pose
+        private let target: SIMD3<Float>
+        private(set) var held = true
+        var pose: Pose { camera.pose }
+        var moving: Bool { camera.hasPendingMotion }
+        var finished: Bool { !held && !moving }
+
+        init?(from source: P01CameraMotion, target: SIMD3<Float>, pocket: SIMD3<Float>, animated: Bool) {
+            let layout = source.layout
+            guard source.state.view != .overview, source.state.watchingBreak != true,
+                  source.state.anchoredTransitions == true,
+                  [target.x, target.y, target.z, pocket.x, pocket.y, pocket.z].allSatisfy(\.isFinite) else { return nil }
+            let delta = SIMD2(target.x - pocket.x, target.z - pocket.z)
+            guard simd_length(delta) > 0.0001 else { return nil }
+            let back = simd_normalize(delta)
+            let origin = source.pose
+            let point = SIMD2(target.x, target.z)
+            guard abs(point.x) < layout.tableHalfExtents.x, abs(point.y) < layout.tableHalfExtents.y,
+                  let gaps = ClothObservation.limits(layout) else { return nil }
+            // Continue the pot line beyond the ball to the standing track used
+            // for cloth observation. Its rounded corners keep the rail gap stable.
+            let track = RailTrack(half: layout.tableHalfExtents, gap: min(ClothObservation.defaultGap, gaps.upperBound))
+            let yaw = atan2(back.y, back.x)
+            let station = track.intersection(point, yaw: yaw)
+            let wallX = back.x == 0 ? Float.infinity :
+                (layout.roomHalfExtents.x - (back.x > 0 ? target.x : -target.x)) / abs(back.x)
+            let wallZ = back.y == 0 ? Float.infinity :
+                (layout.roomHalfExtents.y - (back.y > 0 ? target.z : -target.z)) / abs(back.y)
+            let limit = min(wallX, wallZ) - 0.0001
+            let stationRadius = min(simd_distance(point, station), limit)
+            guard stationRadius > 0.001 else { return nil }
+            let tangent = tan(origin.verticalFOV * .pi / 360)
+            let length = simd_length(delta)
+            let top = atan((1 - 2 * layout.insets.y / layout.viewport.y) * tangent)
+            let bottom = atan((1 - 2 * layout.insets.w / layout.viewport.y) * tangent)
+            // Keep the actual eye height, including any cue elevation lift.
+            // A ball hanging over the pocket may naturally hide the entry point.
+            let height = origin.eye.y
+            // Adjust pitch first. Only increase setback if no pitch can show both.
+            func pitchBounds(_ r: Float) -> (minimum: Float, maximum: Float) {
+                let ball = atan2(target.y - height, r)
+                let halfBall = asin(min(1, layout.ballRadius / hypot(height - target.y, r)))
+                let mouth = atan2(pocket.y - height, r + length)
+                return (mouth + atan2(layout.ballRadius, r + length) - top, ball - halfBall + bottom)
+            }
+            func fittedRadius(_ start: Float) -> Float {
+                let initial = pitchBounds(start)
+                guard initial.minimum > initial.maximum else { return start }
+                var low = start, high = limit
+                for _ in 0..<16 {
+                    let mid = (low + high) / 2
+                    let bounds = pitchBounds(mid)
+                    if bounds.minimum > bounds.maximum { low = mid } else { high = mid }
+                }
+                return high
+            }
+            let radius = fittedRadius(stationRadius)
+            let eye = SIMD3(target.x + back.x * radius, height, target.z + back.y * radius)
+            guard layout.legalEye(eye) else { return nil }
+            let standard = atan2(target.y - height, radius) + atan(0.34 * tangent)
+            let bounds = pitchBounds(radius)
+            let pitch = min(bounds.maximum, max(bounds.minimum, standard))
+            destination = .looking(eye: eye, yaw: yaw, pitch: pitch, verticalFOV: origin.verticalFOV)
+            // Orbit the visible object ball itself. When looking away, bring it
+            // into frame from the current focus rather than projecting behind us.
+            let visible = origin.project(target, layout: layout).map {
+                (0...1).contains($0.x) && (0...1).contains($0.y)
+            } ?? false
+            let anchor = visible ? target : source.presentedAnchor
+            self.target = target
+            home = origin
+            homeAnchor = anchor
+            camera = source
+            // Start from the presented frame, never inherit the live camera's motion.
+            camera.transition = nil
+            move(from: anchor, to: target, pose: destination, animated: animated)
+        }
+
+        private mutating func move(from start: SIMD3<Float>, to end: SIMD3<Float>, pose: Pose, animated: Bool) {
+            if animated, glide(from: start, to: end, pose: pose) { return }
+            camera.transition = nil
+            // A straight pot may require a long radial move with almost no turn.
+            let a = camera.pose.eye - start, b = pose.eye - end
+            let radial = abs(hypot(a.x, a.z) - hypot(b.x, b.z))
+            let turn = abs(P01CameraMotion.angleDelta(camera.pose.yaw, pose.yaw))
+            let pace = TurnPace.selection120
+            let travel = hypot(radial, a.y - b.y)
+            let duration = max(Double(travel) / 3, Double(turn) / pace.radiansPerSecond) + pace.rampSeconds
+            _ = camera.accept(camera.state, animated: animated, duration: duration, targetOverride: pose,
+                              framing: .init(start: start, end: end), turnPace: .selection120)
+        }
+
+        // Use the stance clock on the existing level orbit. The visible anchor can
+        // move when the object ball was initially out of view.
+        private mutating func glide(from start: SIMD3<Float>, to end: SIMD3<Float>, pose: Pose) -> Bool {
+            let brake = camera.transition?.braking(at: camera.time, layout: camera.layout)
+            let lead = brake?.seconds ?? 0
+            let origin = brake?.pose(after: lead, layout: camera.layout) ?? camera.pose
+            let anchor = brake.map { $0.framing.point(at: $0.blend(after: lead)) } ?? start
+            let path = FramingPath(start: anchor, end: end)
+            guard let times = P01CameraMotion.channelTimes(from: origin, to: pose,
+                        framing: path, layout: camera.layout), let cost = times.last else { return false }
+            if lead == 0 && cost < 0.00001 {
+                camera.transition = nil
+                camera.pose = pose
+                return true
+            }
+            // 60 degrees at the existing 120 degrees/s limit is the reference trip.
+            // For longer trips keep a cruise instead of raising the peak speed.
+            let base = Stance.referenceDuration(entering: held)
+            let eased = max(0.16, base * sqrt(cost / 0.5))
+            // Both asymmetric curves peak below 1.90 times the mean speed.
+            let cruise = 1.90 * cost > eased + 0.00001
+            // A partial press should visibly recover within the first moments
+            // after release, even after the short brake on the incoming path.
+            let quickReturn = !held && brake != nil
+            let easedLeg = quickReturn ? max(0.16, 1.90 * cost, 0.8 * eased) : eased
+            let seconds = cruise ? max(eased, cost + (held ? 0.35 : 0.30)) : easedLeg
+            let ramp = cruise ? min(seconds / 2, seconds - cost) : nil
+            camera.transition = Transition(origin: origin, start: camera.time, duration: lead + seconds,
+                lift: 0, targetYaw: pose.yaw, previousTargetYaw: pose.yaw, fixedTarget: pose,
+                framing: path, rampSeconds: ramp, channelTimes: times,
+                stance: Stance(down: held, bend: 0, brake: brake))
+            return true
+        }
+
+        mutating func setHeld(_ value: Bool, animated: Bool) {
+            guard held != value else { return }
+            let current = camera.transition.flatMap { $0.framing?.point(at: $0.blend(at: camera.time)) }
+            held = value
+            move(from: current ?? (value ? homeAnchor : target), to: value ? target : homeAnchor,
+                 pose: value ? destination : home, animated: animated)
+        }
+
+        mutating func advance(_ delta: Float) {
+            camera.advance(to: camera.time + Double(max(0, delta)))
+        }
+    }
+
+    private var presentedAnchor: SIMD3<Float> {
+        if let move = transition, let path = move.framing { return path.point(at: move.blend(at: time)) }
+        if let cloth = state.cloth { return .init(cloth.point.x, layout.surfaceY + layout.ballRadius, cloth.point.y) }
+        return state.focusPoint ?? shot.cue
+    }
+
     struct Snapshot: Codable {
         var schema = 1
         var context: UUID
@@ -177,6 +333,10 @@ struct P01CameraMotion {
         var preservePinchPitch: Bool? = nil
         var pacedTargetTurn: Bool? = nil // Earlier recordings used the original 180°/s pace.
         var turnPace: TurnPace? = nil
+        // Absent from recordings that followed the table perimeter during a drag.
+        var fixedClothOrbit: Bool? = true
+        // Older recordings omit this field and retain their original view clock.
+        var naturalStance: Bool? = nil
     }
     struct Recording: Codable {
         var schema = 1
@@ -195,6 +355,37 @@ struct P01CameraMotion {
         var target: Pose
         var resetThirdPerson: Bool?
     }
+    // A reversal brakes on the previous legal path. Keep a single segment even
+    // under rapid taps so snapshots never retain a chain of older transitions.
+    struct StanceBrake: Codable {
+        let origin: Pose
+        let target: Pose
+        let framing: FramingPath
+        let bend: Float
+        let startBlend: Double
+        let speed: Double
+        let seconds: Double
+
+        func blend(after elapsed: Double) -> Float {
+            let u = min(1, max(0, elapsed / seconds))
+            let distance = (u + sin(.pi * u) / .pi) * 0.5 * seconds
+            return Float(startBlend + speed * distance)
+        }
+
+        func pose(after elapsed: Double, layout: Layout) -> Pose? {
+            P01CameraMotion.framedPose(from: origin, to: target, along: framing,
+                at: blend(after: elapsed), layout: layout, bend: bend)
+        }
+    }
+
+    struct Stance: Codable {
+        static func referenceDuration(entering: Bool) -> Double { entering ? 1.025 : 0.95 }
+
+        let down: Bool
+        let bend: Float
+        let brake: StanceBrake?
+    }
+
     struct Transition: Codable {
         var origin: Pose
         var start: Double
@@ -211,6 +402,30 @@ struct P01CameraMotion {
         // snapshots so restoration and replay never depend on render cadence.
         var channelTimes: [Double]? = nil
         var destination: Destination? = nil
+        var stance: Stance? = nil
+
+        func braking(at time: Double, layout: Layout) -> StanceBrake? {
+            guard let stance, let framing else { return nil }
+            let target: Pose
+            if let fixedTarget {
+                target = fixedTarget
+            } else {
+                guard framing.start == framing.end, let destination, destination.layout == layout else { return nil }
+                target = destination.target
+            }
+            if let brake = stance.brake, time - start < brake.seconds {
+                let u = max(0, (time - start) / brake.seconds)
+                return StanceBrake(origin: brake.origin, target: brake.target, framing: brake.framing,
+                    bend: brake.bend, startBlend: brake.startBlend + brake.speed * brake.seconds
+                        * (u + sin(.pi * u) / .pi) * 0.5,
+                    speed: brake.speed * (1 + cos(.pi * u)) * 0.5, seconds: brake.seconds * (1 - u))
+            }
+            let p = Double(blend(at: time))
+            let speed = (Double(blend(at: time + 0.001)) - Double(blend(at: time - 0.001))) / 0.002
+            guard p > 0, p < 1, speed > 0.001 else { return nil }
+            return StanceBrake(origin: origin, target: target, framing: framing,
+                bend: stance.bend, startBlend: p, speed: speed, seconds: min(fixedTarget == nil ? 0.075 : 0.016, (1 - p) / speed))
+        }
 
         func blend(at time: Double) -> Float {
             let distance = timeBlend(at: time)
@@ -227,8 +442,16 @@ struct P01CameraMotion {
             return Float((Double(low) + local) / Double(times.count - 1))
         }
         func timeBlend(at time: Double) -> Float {
-            if let ramp = rampSeconds, ramp > 0, duration >= 2 * ramp {
-                let elapsed = min(duration, max(0, time - start))
+            let lead = stance?.brake?.seconds ?? 0
+            let travelTime = duration - lead
+            let elapsed = min(travelTime, max(0, time - start - lead))
+            if let stance, rampSeconds == nil {
+                let u = elapsed / travelTime
+                let s = u * u * u * (10 + u * (-15 + 6 * u))
+                return Float(s + (stance.down ? 0.16 : -0.12) * s * (1 - s))
+            }
+            if let ramp = rampSeconds, ramp > 0, travelTime >= 2 * ramp {
+                let duration = travelTime
                 // Integrate a half-cosine velocity ramp on each end of the cruise.
                 func rampDistance(_ t: Double) -> Double {
                     (t - ramp / .pi * sin(.pi * t / ramp)) * 0.5 / (duration - ramp)
@@ -435,8 +658,7 @@ struct P01CameraMotion {
             if state.observationHorizontalFOV == nil {
                 // Limit the whole orbit once, independently of yaw. At the wall a horizontal
                 // drag should never push the camera towards and away from the ball.
-                let clearance = min(layout.roomHalfExtents.x - abs(shot.cue.x),
-                                    layout.roomHalfExtents.y - abs(shot.cue.z)) - 0.001
+                let clearance = layout.orbitClearance(around: .init(shot.cue.x, shot.cue.z))
                 guard clearance > abs(offset.y) else { return nil }
                 depthLimit = sqrt(clearance * clearance - offset.y * offset.y)
             }
@@ -574,6 +796,9 @@ struct P01CameraMotion {
                 return
             }
             observation.gap = min(observation.gap, limits.upperBound)
+            if let radius = observation.orbitRadius {
+                observation.orbitRadius = min(radius, value.orbitClearance(around: observation.point))
+            }
             guard let target = observation.camera(value) else {
                 layout = previous
                 diagnostic = "cloth-layout-unavailable"
@@ -665,7 +890,7 @@ struct P01CameraMotion {
     }
 
     mutating func select(_ view: View, animated: Bool = true, shot newShot: Shot? = nil, turnPace: TurnPace? = nil, resetThirdPerson: Bool = false,
-                         clear: ((SIMD3<Float>, [SIMD3<Float>]) -> Bool)? = nil) -> Bool {
+                         naturalStance: Bool = true, clear: ((SIMD3<Float>, [SIMD3<Float>]) -> Bool)? = nil) -> Bool {
         let oldShot=shot
         if let newShot, !newShot.valid { diagnostic="invalid-shot";return false }
         let usesFraming = state.anchoredTransitions == true
@@ -704,7 +929,11 @@ struct P01CameraMotion {
         shot = newShot ?? shot
         let oldTransition = transition
         if !animated { transition=nil }
-        let result=accept(next,animated:animated,clear:clear,framing: framing, turnPace: turnPace, resetThirdPerson: resetThirdPerson)
+        let crosses = (state.view == .firstPerson && view == .thirdPerson)
+            || (state.view == .thirdPerson && view == .firstPerson)
+        let changesStance = naturalStance && crosses && state.cloth == nil && state.watchingBreak != true
+        let result=accept(next,animated:animated,clear:clear,framing: framing, turnPace: turnPace,
+                          resetThirdPerson: resetThirdPerson, changesStance: changesStance)
         if result { headBase=nil } else { transition=usesFraming ? oldTransition : nil;shot=oldShot }
         return result
     }
@@ -923,7 +1152,7 @@ struct P01CameraMotion {
     private mutating func accept(_ next: State, animated: Bool, duration: Double? = nil, restart: Bool = true,
                                  clear: ((SIMD3<Float>, [SIMD3<Float>]) -> Bool)? = nil, targetOverride: Pose? = nil,
                                  evaluatedTarget: Pose? = nil, framing: FramingPath? = nil, turnPace: TurnPace? = nil,
-                                 resetThirdPerson: Bool? = nil, generalTimingAllowed: Bool = true) -> Bool {
+                                 resetThirdPerson: Bool? = nil, generalTimingAllowed: Bool = true, changesStance: Bool = false) -> Bool {
         // A prepared target belongs only to this synchronous evaluation; unlike
         // targetOverride it must not freeze the target of a later transition.
         guard let target=targetOverride ?? evaluatedTarget ?? Self.evaluate(state:next,shot:shot,layout:layout,clear:clear) else { diagnostic="no-legal-pose"; return false }
@@ -968,11 +1197,45 @@ struct P01CameraMotion {
                 } else if let framedPath {
                     seconds = max(seconds, Self.framedDuration(from: pose, to: target, along: framedPath, layout: layout))
                 }
-                transition = .init(origin:pose,start:time,duration:max(duration ?? seconds,seconds),lift:lift,
+                var origin = pose
+                var stance: Stance?
+                var ramp = turnPace?.rampSeconds ?? (channelTimes == nil ? nil : 0.16)
+                if changesStance, usesGeneral, turnPace == nil, let path = framedPath, channelTimes != nil {
+                    let down = next.view == .firstPerson
+                    let brake = path.start == path.end && transition?.framing?.end == path.start
+                        ? transition?.braking(at: time, layout: layout) : nil
+                    let from = brake?.pose(after: brake?.seconds ?? 0, layout: layout) ?? pose
+                    let bend = Self.stanceBend(from: from, to: target, path: path, down: down,
+                                               elevation: shot.elevation, lift: state.firstPersonClearanceLift)
+                    if let times = Self.channelTimes(from: from, to: target, framing: path, layout: layout, bend: bend),
+                       let cost = times.last {
+                        origin = from
+                        stance = Stance(down: down, bend: bend, brake: brake)
+                        channelTimes = times
+                        // Speed bounds follow the sampled path, including pitch and lens.
+                        // Short strokes ease throughout. Long orbits keep their cruise.
+                        let base = down ? 0.66 : 0.61
+                        let nominal = (0.65 - Double(layout.ballRadius) - Double(Self.firstPersonEyeGap)) / 1.8
+                        let eased = max(0.16, base * sqrt(cost / nominal), 1.92 * cost)
+                        if eased <= 0.95 {
+                            seconds = eased
+                            ramp = nil
+                        } else {
+                            let edge = down ? 0.30 : 0.26
+                            seconds = max(0.95, cost + edge)
+                            ramp = edge
+                        }
+                        // Scale the chosen profile as a whole. The brake runs in real time.
+                        let scale = Stance.referenceDuration(entering: down) / base
+                        seconds = seconds * scale + (brake?.seconds ?? 0)
+                        ramp = ramp.map { $0 * scale }
+                    }
+                }
+                transition = .init(origin:origin,start:time,duration:max(duration ?? seconds,seconds),lift:lift,
                                    targetYaw:pose.yaw+Self.angleDelta(pose.yaw,target.yaw),previousTargetYaw:target.yaw,
                                    fixedTarget:targetOverride,framing:framedPath,
-                                   rampSeconds: turnPace?.rampSeconds ?? (channelTimes == nil ? nil : 0.16),
-                                   channelTimes: channelTimes, destination: usesGeneral ? destination : nil)
+                                   rampSeconds: ramp, channelTimes: channelTimes,
+                                   destination: usesGeneral ? destination : nil, stance: stance)
             }
         } else if transition == nil { pose=target }
         if var move=transition {
@@ -1019,8 +1282,20 @@ struct P01CameraMotion {
             toRadius = hypot(to.x, to.z)
         }
     }
+    private static func stanceBend(from origin: Pose, to target: Pose, path: FramingPath,
+                                   down: Bool, elevation: Float, lift: Float) -> Float {
+        let a = origin.eye - path.start, b = target.eye - path.end
+        let delta = (hypot(a.x, a.z) - hypot(b.x, b.z)) * (down ? 1 : -1)
+        let rise = (a.y - b.y) * (down ? 1 : -1)
+        guard delta > 0, rise > 0 else { return 0 }
+        // The peak of p²(1-p) is 4/27. Fade the lean for steep or obstructed shots.
+        let strength = min(1, rise / 0.50) * max(0, min(1, (0.25 - abs(elevation)) / 0.13))
+            * max(0, 1 - lift / 0.10)
+        return min(0.65, 0.016 * 27 / (4 * delta)) * strength * (down ? 1 : -1)
+    }
+
     private static func framedPose(from origin: Pose, to target: Pose, along framing: FramingPath,
-                                   at blend: Float, layout: Layout, prepared: PreparedFraming? = nil) -> Pose? {
+                                   at blend: Float, layout: Layout, prepared: PreparedFraming? = nil, bend: Float = 0) -> Pose? {
         if blend <= 0 { return layout.legalEye(origin.eye) ? origin : nil }
         if blend >= 1 { return layout.legalEye(target.eye) ? target : nil }
         guard let prepared = prepared ?? PreparedFraming(from: origin, to: target, along: framing, layout: layout) else { return nil }
@@ -1033,7 +1308,9 @@ struct P01CameraMotion {
         let bearing = fromYaw + angleDelta(fromYaw, toYaw) * blend
         let back = SIMD2<Float>(cos(bearing), sin(bearing))
         let fromRadius = prepared.fromRadius, toRadius = prepared.toRadius
-        let preferredRadius = fromRadius + (toRadius - fromRadius) * blend
+        let lean = bend >= 0 ? blend : 1 - blend
+        let radialBlend = blend + abs(bend) * blend * (1 - blend) * lean * (bend >= 0 ? 1 : -1)
+        let preferredRadius = fromRadius + (toRadius - fromRadius) * radialBlend
         let wallX = abs(back.x) > 0.00001
             ? (layout.roomHalfExtents.x - (back.x > 0 ? point.x : -point.x)) / abs(back.x) : Float.infinity
         let wallZ = abs(back.y) > 0.00001
@@ -1063,7 +1340,7 @@ struct P01CameraMotion {
     /// Independent channels preserve the accepted orbit speed. In particular,
     /// tangential eye travel is not subjected to the old 1.8 m/s chord limit.
     private static func channelTimes(from origin: Pose, to target: Pose, framing: FramingPath?,
-                                     layout: Layout) -> [Double]? {
+                                     layout: Layout, bend: Float = 0) -> [Double]? {
         let steps = 96
         let prepared: PreparedFraming?
         if let framing {
@@ -1079,7 +1356,7 @@ struct P01CameraMotion {
             let current: Pose
             var travel: Double
             if let framing {
-                guard let p = framedPose(from: origin, to: target, along: framing, at: u, layout: layout, prepared: prepared) else { return nil }
+                guard let p = framedPose(from: origin, to: target, along: framing, at: u, layout: layout, prepared: prepared, bend: bend) else { return nil }
                 current = p
                 let a = previous.eye - framing.point(at: Float(step - 1) / Float(steps))
                 let b = current.eye - framing.point(at: u)
@@ -1133,6 +1410,11 @@ struct P01CameraMotion {
         let sightlines = state.anchoredTransitions == true && state.view == .firstPerson ? nil : clear
         guard let move=transition, let target=move.fixedTarget ?? Self.evaluate(state:state,shot:shot,layout:layout,clear:sightlines) else { return }
         let u=Float(min(1,max(0,(now-move.start)/move.duration)))
+        if let brake = move.stance?.brake, now - move.start < brake.seconds,
+           let braking = brake.pose(after: now - move.start, layout: layout) {
+            pose = braking
+            return
+        }
         let t=move.blend(at: now)
         if let walk = move.walk {
             let xz = walk.eye(from: .init(move.origin.eye.x, move.origin.eye.z), blend: t)
@@ -1145,7 +1427,7 @@ struct P01CameraMotion {
             return
         }
         if let framing = move.framing,
-           let framed = Self.framedPose(from: move.origin, to: target, along: framing, at: t, layout: layout) {
+           let framed = Self.framedPose(from: move.origin, to: target, along: framing, at: t, layout: layout, bend: move.stance?.bend ?? 0) {
             pose = framed
             if u >= 1 { transition = nil }
             return
@@ -1181,11 +1463,18 @@ struct P01CameraMotion {
                          turnPace: input.turnPace ?? (input.pacedTargetTurn == true ? .original180 : nil))
         }
         case .watchBreak: watchBreak(animated: input.animated, duration: input.breakPullbackSeconds)
-        case .observeCloth: if let point = input.point { observeCloth(point, animated: input.animated) }
+        case .observeCloth:
+            if let point = input.point {
+                observeCloth(point, animated: input.animated, fixedOrbit: input.fixedClothOrbit == true)
+            }
         case .beginObservation: beginObservation()
         case .pan: pan(input.delta)
         case .pinch: pinch(input.scale, preservingPitch: input.preservePinchPitch == true, clear: clear)
-        case .view: if let view=input.view { _=select(view,animated:input.animated,shot:input.shot,turnPace:input.turnPace,resetThirdPerson:input.resetThirdPerson == true) }
+        case .view:
+            if let view = input.view {
+                _ = select(view, animated: input.animated, shot: input.shot, turnPace: input.turnPace,
+                           resetThirdPerson: input.resetThirdPerson == true, naturalStance: input.naturalStance == true)
+            }
         case .aim: if let shot=input.shot { updateShot(shot,manuallyAimed:true) }
         case .shot: if let shot=input.shot { updateShot(shot,manuallyAimed:false) }
         case .release: release()
@@ -1211,6 +1500,9 @@ extension P01CameraMotion {
         var turnSign: Float
         // A gesture can take ownership before the new point has reached its framing.
         var handoff: SIMD4<Float> = .zero // eye XZ residual, yaw and pitch residual
+        // Gap chooses the tap destination. Once there, orbit the virtual cue just like
+        // the real one. A nil radius preserves the geometry of v83 recordings.
+        var orbitRadius: Float? = nil
 
         static let defaultGap: Float = 0.8
         static func limits(_ layout: Layout) -> ClosedRange<Float>? {
@@ -1223,8 +1515,14 @@ extension P01CameraMotion {
             guard let limits = Self.limits(layout), limits.contains(gap),
                   abs(point.x) < layout.tableHalfExtents.x, abs(point.y) < layout.tableHalfExtents.y,
                   yaw.isFinite, height.isFinite, fov > 1, fov < 170, handoff.allFinite else { return nil }
-            let track = RailTrack(half: layout.tableHalfExtents, gap: gap)
-            let eyeXZ = track.intersection(point, yaw: yaw) + SIMD2(handoff.x, handoff.y)
+            let base: SIMD2<Float>
+            if let orbitRadius {
+                guard orbitRadius.isFinite, orbitRadius > 0 else { return nil }
+                base = point + SIMD2(cos(yaw), sin(yaw)) * orbitRadius
+            } else {
+                base = RailTrack(half: layout.tableHalfExtents, gap: gap).intersection(point, yaw: yaw)
+            }
+            let eyeXZ = base + SIMD2(handoff.x, handoff.y)
             let eye = SIMD3(eyeXZ.x, layout.surfaceY + height, eyeXZ.y)
             guard layout.legalEye(eye) else { return nil }
             let pitch = atan2(layout.ballRadius - height, simd_distance(point, eyeXZ))
@@ -1282,6 +1580,7 @@ extension P01CameraMotion {
         // Optional so snapshots of pre-v83.4 walks finish on their original path.
         var destination: SIMD2<Float>?
         var entrySpan: Float?
+        var pacedEntry: Bool?
 
         init(track: RailTrack, from origin: SIMD2<Float>, to end: SIMD2<Float>, turnSign: Float) {
             self.track = track
@@ -1310,8 +1609,18 @@ extension P01CameraMotion {
         func eye(from origin: SIMD2<Float>, blend: Float) -> SIMD2<Float> {
             if let destination { return origin + (destination - origin) * blend }
             if let entrySpan {
-                let rail = track.eye(at: start + travel * blend)
-                let remaining = max(0, 1 - abs(travel) * blend / entrySpan)
+                let along: Float
+                if pacedEntry == true {
+                    // Spread a long approach over a matching fraction of the time lookup.
+                    // The path stays identical even for a very short arc near a rail.
+                    let position = (abs(travel) + approach) * blend
+                    let join = entrySpan + approach
+                    along = position < join ? position * entrySpan / join : position - approach
+                } else {
+                    along = abs(travel) * blend
+                }
+                let rail = track.eye(at: start + (travel < 0 ? -along : along))
+                let remaining = max(0, 1 - along / entrySpan)
                 guard remaining > 0 else { return rail }
                 // From beyond the rail, stay in the convex hull of the current
                 // eye and the legal rail point, even when starting at a wall.
@@ -1328,7 +1637,7 @@ extension P01CameraMotion {
         func pacing(from origin: SIMD2<Float>) -> (metres: Float, distances: [Double]?) {
             if let destination { return (simd_distance(origin, destination), nil) }
             guard approach > 0.00001 else { return (abs(travel), nil) }
-            let count = max(64, Int(ceil(abs(travel) / 0.01)))
+            let count = max(64, Int(ceil((abs(travel) + (pacedEntry == true ? approach : 0)) / 0.01)))
             var previous = origin, distances = [0.0]
             distances.reserveCapacity(count + 1)
             var total = 0.0
@@ -1343,7 +1652,7 @@ extension P01CameraMotion {
     }
 
     @discardableResult
-    mutating func observeCloth(_ p: SIMD3<Float>, animated: Bool) -> Bool {
+    mutating func observeCloth(_ p: SIMD3<Float>, animated: Bool, fixedOrbit: Bool = true) -> Bool {
         guard state.view != .firstPerson, state.watchingBreak != true,
               abs(p.y - layout.surfaceY) < 0.002, let limits = ClothObservation.limits(layout) else { return false }
         let point = SIMD2(p.x, p.z)
@@ -1353,10 +1662,21 @@ extension P01CameraMotion {
         // A tap changes the anchor, keeping the visible heading even during an unfinished walk.
         var observation = ClothObservation(point: point, gap: gap, yaw: pose.yaw,
             height: pose.eye.y - layout.surfaceY, fov: pose.verticalFOV, turnSign: old?.turnSign ?? 1)
-        guard let target = observation.camera(layout) else { return false }
         let track = RailTrack(half: layout.tableHalfExtents, gap: gap)
+        if fixedOrbit {
+            let station = track.intersection(point, yaw: observation.yaw)
+            observation.orbitRadius = min(simd_distance(point, station), layout.orbitClearance(around: point))
+        }
+        guard let target = observation.camera(layout) else { return false }
         let from = SIMD2(pose.eye.x, pose.eye.z), to = SIMD2(target.eye.x, target.eye.z)
-        let walk = Walk(track: track, from: from, to: to, turnSign: observation.turnSign)
+        // A room-limited endpoint may sit inside the requested rail contour.
+        // Use its actual contour for the walk, or a straight approach above the table.
+        let clearance = track.distance(to)
+        let approach = fixedOrbit && clearance > 0.0001 && clearance < gap - 0.00001
+            ? RailTrack(half: track.half, gap: clearance) : track
+        var walk = Walk(track: approach, from: from, to: to, turnSign: observation.turnSign)
+        if fixedOrbit && (clearance <= 0.0001 || track.distance(from) == 0) { walk.destination = to }
+        if fixedOrbit && walk.entrySpan != nil { walk.pacedEntry = true }
         if abs(walk.travel) > 0.0001 { observation.turnSign = walk.travel < 0 ? -1 : 1 }
         state.view = .thirdPerson
         state.lastAimView = .thirdPerson
@@ -1380,8 +1700,16 @@ extension P01CameraMotion {
         let eye = SIMD2(pose.eye.x, pose.eye.z)
         let delta = eye - observation.point
         observation.yaw = atan2(delta.y, delta.x)
-        let track = RailTrack(half: layout.tableHalfExtents, gap: observation.gap)
-        let shift = eye - track.intersection(observation.point, yaw: observation.yaw)
+        let shift: SIMD2<Float>
+        if let targetRadius = observation.orbitRadius {
+            let visibleRadius = simd_length(delta)
+            let radius = visibleRadius > 0.0001 ? min(visibleRadius, layout.orbitClearance(around: observation.point)) : targetRadius
+            observation.orbitRadius = radius
+            shift = delta - SIMD2(cos(observation.yaw), sin(observation.yaw)) * radius
+        } else {
+            let track = RailTrack(half: layout.tableHalfExtents, gap: observation.gap)
+            shift = eye - track.intersection(observation.point, yaw: observation.yaw)
+        }
         observation.handoff = .init(shift.x, shift.y, Self.angleDelta(observation.yaw, pose.yaw), 0)
         if let base = observation.camera(layout) {
             observation.handoff.w = pose.pitch - base.pitch
@@ -1397,7 +1725,17 @@ extension P01CameraMotion {
         if yawChange != 0 { observation.turnSign = yawChange > 0 ? 1 : -1 }
         observation.height = Self.adjusted(observation.height + delta.y * 0.67 / layout.viewport.y,
             from: observation.height, within: 0.18...min(1.8, layout.ceilingY - layout.surfaceY - 0.2))
-        observation.gap = min(limits.upperBound, max(limits.lowerBound, observation.gap / scale))
+        let gap = min(limits.upperBound, max(limits.lowerBound, observation.gap / scale))
+        if let radius = observation.orbitRadius, scale != 1 {
+            // Carry the zoom preference across taps, without resampling the rail
+            // at the new heading or accumulating input beyond the room wall.
+            let limit = layout.orbitClearance(around: observation.point)
+            let next = min(limit, max(min(radius, limits.lowerBound), radius + (gap - observation.gap)))
+            observation.gap = min(limits.upperBound, max(limits.lowerBound, observation.gap + (next - radius)))
+            observation.orbitRadius = next
+        } else {
+            observation.gap = gap
+        }
         // As the framing offset settles, only horizontal input may change the visible yaw.
         let heading = observation.yaw + observation.handoff.z + yawChange
         observation.handoff *= exp(-simd_length(delta) / 65 - abs(log(scale)) * 4)

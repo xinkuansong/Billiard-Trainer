@@ -400,10 +400,14 @@ enum TrainingReadCommit {
             guard let stored, let session, answer == nil,
                   stored.summaryVersion == TrainingRecordSummary.formatVersion,
                   let data = stored.summary,
-                  let simulation = simulations[.init(ownerKey: owner, id: id)] else {
+                  var simulation = simulations[.init(ownerKey: owner, id: id)] else {
                 throw Failure.maintenanceChangedSummary
             }
             let previous = try JSONDecoder().decode(TrainingRecordSummary.self, from: data)
+            // Replay compaction may not backfill optional fields into an older summary.
+            // A summary which already has measurements must still match them exactly.
+            if previous.simulation?.facts == nil { simulation.facts = nil }
+            if previous.simulation?.scoredCount == nil { simulation.scoredCount = nil }
             let candidate = TrainingSummaryBuilder.build(.init(session: session, revision: stored.sourceRevision), simulation: simulation)
             guard previous == candidate else { throw Failure.maintenanceChangedSummary }
             // Leave the durable summary, indices and their revision byte-for-byte

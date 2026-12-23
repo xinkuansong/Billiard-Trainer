@@ -1367,3 +1367,84 @@ final class AutomaticRecommendationPreferenceTests: XCTestCase {
         XCTAssertEqual(vm.selectedPocketIndex, -1)
     }
 }
+
+#if DEBUG
+extension BoardMemoryTests {
+    func testBoardIssueLanguagesPreserveUnreadableOriginalAndActions() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let model = Model()
+        var blockPreservation = true
+        let memory = BoardMemory(page: "angle", root: root, preserve: { source, destination in
+            if blockPreservation { throw CocoaError(.fileWriteOutOfSpace) }
+            try FileManager.default.copyItem(at: source, to: destination)
+        })
+        func begin() {
+            memory.begin(owner: "test-board-language", changes: model.objectWillChange,
+                         capture: { Value(number: model.number) }, restore: { model.number = $0.number })
+        }
+        begin()
+        memory.end()
+        let owner = try XCTUnwrap(FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil).first)
+        let file = owner.appendingPathComponent("angle.json")
+        let original = Data("not-a-board".utf8)
+        try original.write(to: file)
+        begin()
+        defer { memory.end() }
+        let cn = CueLanguage.simplified, tw = CueLanguage.traditional, en = CueLanguage.english
+        XCTAssertEqual(memory.issue, .readFailed)
+        XCTAssertEqual(cn.boardIssueMessage(memory.issue), memory.message)
+        XCTAssertEqual(en.boardIssueMessage(memory.issue), "Can’t load your last layout. Try again or restore the default layout.")
+        XCTAssertEqual(tw.boardIssueMessage(memory.issue), "無法載入上次的球形，請重試或還原預設球形。")
+        memory.retry()
+        XCTAssertEqual(memory.issue, .readFailed)
+        var resets = 0
+        memory.reset { resets += 1 }
+        XCTAssertEqual(memory.issue, .backupFailed)
+        XCTAssertEqual(cn.boardIssueMessage(memory.issue), memory.message)
+        XCTAssertEqual(en.boardIssueMessage(memory.issue), "Can’t back up the original layout. Nothing was reset. Try again.")
+        XCTAssertEqual(tw.boardIssueMessage(memory.issue), tw.text(.boardBackupFailed))
+        XCTAssertEqual(resets, 0)
+        XCTAssertEqual(try Data(contentsOf: file), original)
+        blockPreservation = false
+        memory.reset { resets += 1 }
+        XCTAssertEqual(resets, 1)
+        for language in CueLanguage.allCases { XCTAssertNil(language.boardIssueMessage(memory.issue)) }
+        let copies = try FileManager.default.contentsOfDirectory(at: owner, includingPropertiesForKeys: nil)
+            .filter { $0.lastPathComponent.hasPrefix("angle.json.preserved-") }
+        XCTAssertEqual(copies.count, 1)
+        XCTAssertEqual(try Data(contentsOf: XCTUnwrap(copies.first)), original)
+        XCTAssertNotEqual(try Data(contentsOf: file), original)
+    }
+
+    func testBoardIssueLanguagesKeepUnsavedLayoutUntilRetry() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let model = Model()
+        model.number = 32
+        try Data("blocked".utf8).write(to: root)
+        let memory = BoardMemory(page: "composer", root: root)
+        func begin() {
+            memory.begin(owner: "test-board-language", changes: model.objectWillChange,
+                         capture: { Value(number: model.number) }, restore: { model.number = $0.number })
+        }
+        begin()
+        defer { memory.end() }
+        XCTAssertEqual(memory.issue, .saveFailed)
+        XCTAssertEqual(CueLanguage.simplified.boardIssueMessage(memory.issue), memory.message)
+        XCTAssertEqual(CueLanguage.traditional.boardIssueMessage(memory.issue), "無法儲存目前的球形，請再試一次。")
+        XCTAssertEqual(CueLanguage.english.boardIssueMessage(memory.issue), "Can’t save this layout. Try again.")
+        XCTAssertEqual(CueLanguage.english.text(.boardExitPrompt), "This layout hasn’t been saved. Go back anyway?")
+        XCTAssertEqual(model.number, 32)
+        XCTAssertEqual(try Data(contentsOf: root), Data("blocked".utf8))
+        try FileManager.default.removeItem(at: root)
+        memory.retry()
+        XCTAssertNil(memory.issue)
+        memory.end()
+        model.number = 0
+        begin()
+        XCTAssertEqual(model.number, 32)
+        XCTAssertNil(memory.issue)
+    }
+}
+#endif

@@ -2,6 +2,7 @@ import SwiftUI
 import SceneKit
 
 struct CustomFormationPracticeView: View {
+    @Environment(\.cueLanguage) private var language
     @EnvironmentObject private var authState: AuthState
     @StateObject private var library: CustomFormationLibrary
     @State private var active: CustomFormationSession?
@@ -30,14 +31,14 @@ struct CustomFormationPracticeView: View {
     // destination. An extra isPresented push here loops during iOS 17 layout.
     private var selectionBody: some View {
         List {
-            Section("内置球形") {
+            Section(language.text(.formationBuiltIn)) {
                 ForEach(BuiltInCustomFormations.templates) { template in
                     HStack {
                         Button { library.select(template.id) } label: {
                             HStack {
                                 VStack(alignment: .leading, spacing: Spacing.xs) {
-                                    Text(template.name).foregroundStyle(.primary)
-                                    Text("\(template.ballKeys.count)颗目标球").font(.footnote).foregroundStyle(.secondary)
+                                    Text(language.formationName(template.id, raw: template.name)).foregroundStyle(.primary)
+                                    Text(language.objectBallCount(template.ballKeys.count)).font(.footnote).foregroundStyle(.secondary)
                                 }
                                 Spacer()
                                 BTSelectionIndicator(isSelected: library.selectedID == template.id)
@@ -45,34 +46,34 @@ struct CustomFormationPracticeView: View {
                         }
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("formation.builtin.\(template.id)")
-                        .accessibilityValue(library.selectedID == template.id ? "已选" : "未选")
+                        .accessibilityValue(library.selectedID == template.id ? language.text(.selected) : language.text(.notSelected))
                         Menu {
-                            Button("复制到我的球形", systemImage: "doc.on.doc") { library.duplicate(template) }
+                            Button(language.text(.formationCopyMine), systemImage: "doc.on.doc") { library.save(template.copiedForMenu(in: language)) }
                                 .disabled(library.failedToLoad)
                         } label: {
                             Image(systemName: "ellipsis.circle").frame(width: 44, height: 44)
                         }
                         .buttonStyle(.plain)
                         .foregroundStyle(.tint)
-                        .accessibilityLabel("\(template.name)，模板操作")
+                        .accessibilityLabel(language.text(.formationActions).replacingOccurrences(of: "{name}", with: language.formationName(template.id, raw: template.name)))
                         .accessibilityIdentifier("formation.templateMenu.\(template.id)")
                     }
                 }
             }
-            Section("练习模板") {
+            Section(language.text(.formationTemplates)) {
                 if library.failedToLoad {
-                    Button("重新读取模板") { library.reload() }
+                    Button(language.text(.formationReload)) { library.reload() }
                 } else if library.templates.isEmpty {
-                    Text("还没有球形模板").foregroundStyle(.secondary)
+                    Text(language.text(.formationEmpty)).foregroundStyle(.secondary)
                 }
                 ForEach(library.templates) { template in
                     HStack {
                         Button { library.select(template.id) } label: {
                             HStack {
                                 VStack(alignment: .leading, spacing: Spacing.xs) {
-                                    Text(template.name).foregroundStyle(.primary)
-                                    Text(template.practiceIssue.map { "\($0)，请编辑后再练习" } ?? "\(template.ballKeys.count)颗目标球").font(.footnote).foregroundStyle(.secondary)
-                                    Text(library.syncLabel(for: template.id, enabled: authState.cloudSyncEnabled))
+                                    Text(language.formationName(template.id, raw: template.name)).foregroundStyle(.primary)
+                                    Text(template.practiceIssue.map { language.text(.formationEditFirst).replacingOccurrences(of: "{issue}", with: language.formationNotice($0)) } ?? language.objectBallCount(template.ballKeys.count)).font(.footnote).foregroundStyle(.secondary)
+                                    Text(language.formationNotice(library.syncLabel(for: template.id, enabled: authState.cloudSyncEnabled)))
                                         .font(.btCaption).foregroundStyle(.btTextSecondary)
                                         .accessibilityIdentifier("formation.sync.\(template.id)")
                                 }
@@ -82,74 +83,77 @@ struct CustomFormationPracticeView: View {
                         }
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("formation.template.\(template.id)")
-                        .accessibilityValue(library.selectedID == template.id ? "已选" : "未选")
+                        .accessibilityValue(library.selectedID == template.id ? language.text(.selected) : language.text(.notSelected))
                         BTCompactMenu {
-                            BTCompactMenuAction("编辑", systemImage: "pencil") { openEditor(template) }
-                            BTCompactMenuAction("复制", systemImage: "doc.on.doc") { library.duplicate(template) }
-                            BTCompactMenuAction("重命名", systemImage: "character.cursor.ibeam") { renameText = template.name; renaming = template }
-                            BTCompactMenuAction("删除", systemImage: "trash", role: .destructive) { deleting = template }
+                            BTCompactMenuAction(language.text(.summaryEdit), systemImage: "pencil") { openEditor(template) }
+                            BTCompactMenuAction(language.text(.formationDuplicate), systemImage: "doc.on.doc") { library.save(template.copiedForMenu(in: language)) }
+                            BTCompactMenuAction(language.text(.formationRename), systemImage: "character.cursor.ibeam") { renameText = template.name; renaming = template }
+                            BTCompactMenuAction(language.text(.layoutDelete), systemImage: "trash", role: .destructive) { deleting = template }
                         } label: {
                             Image(systemName: "ellipsis.circle").frame(width: 44, height: 44)
                         }
                         .buttonStyle(.plain)
                         .foregroundStyle(.tint)
-                        .accessibilityLabel("\(template.name)，模板操作")
+                        .accessibilityLabel(language.text(.formationActions).replacingOccurrences(of: "{name}", with: language.formationName(template.id, raw: template.name)))
                         .accessibilityIdentifier("formation.templateMenu.\(template.id)")
                     }
                 }
             }
             if let notice = library.archive.notice {
-                Section { BTTrainingSettingsNote(notice).font(.btFootnote).foregroundStyle(.btTextSecondary) }
+                Section { BTTrainingSettingsNote(language.formationNotice(notice)).font(.btFootnote).foregroundStyle(.btTextSecondary) }
             }
-            Section("模板管理") {
-                Button("新建模板", systemImage: "plus") { openEditor(nil) }
+            Section(language.text(.formationManage)) {
+                Button(language.text(.formationCreate), systemImage: "plus") { openEditor(nil) }
                     .disabled(library.failedToLoad).accessibilityIdentifier("formation.new")
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: .formationStoreChanged)) { _ in library.reload() }
         .onAppear { library.reload() }
-        .navigationTitle("选择球形")
+        .navigationTitle(language.text(.libraryLayout))
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
         .toolbar(.hidden, for: .tabBar)
         .toolbar {
             ToolbarItem(placement: .principal) {
-                Text("选择球形").font(.btHeadline).foregroundStyle(.btPrimary)
+                Text(language.text(.libraryLayout)).font(.btHeadline).foregroundStyle(.btPrimary)
                     .accessibilityAddTraits(.isHeader)
             }
-            ToolbarItem(placement: .topBarLeading) { Button("返回") { dismiss() } }
+            ToolbarItem(placement: .topBarLeading) { Button(language.text(.back)) { dismiss() } }
             ToolbarItem(placement: .topBarTrailing) {
-                Button("开始练习") {
+                Button(language.text(.practiceStart)) {
                     if let template = library.selected, template.practiceIssue == nil { active = library.practiceSession(for: template) }
                 }
                 .fontWeight(.semibold).disabled(library.selected == nil || library.selected?.practiceIssue != nil)
                 .accessibilityIdentifier("formation.start")
             }
         }
-        .alert("重命名模板", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
-            TextField("模板名称", text: $renameText)
-            Button("保存") { if let renaming { library.rename(renaming, name: renameText) }; renaming = nil }
+        .alert(language.text(.formationRenameTitle), isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
+            TextField(language.text(.layoutName), text: $renameText)
+            Button(language.text(.layoutSave)) { if let renaming { library.rename(renaming, name: renameText) }; renaming = nil }
                 .disabled(renameText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-            Button("取消", role: .cancel) { renaming = nil }
+            Button(language.text(.layoutCancel), role: .cancel) { renaming = nil }
         }
-        .alert("删除这个模板？", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), presenting: deleting) { template in
-            Button("删除模板", role: .destructive) { library.delete(template.id); deleting = nil }
-            Button("取消", role: .cancel) { deleting = nil }
+        .alert(language.text(.layoutDeleteQuestion), isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), presenting: deleting) { template in
+            Button(language.text(.formationDelete), role: .destructive) { library.delete(template.id); deleting = nil }
+            Button(language.text(.layoutCancel), role: .cancel) { deleting = nil }
         } message: { template in
-            Text("将删除“\(template.name)”及其练习进度。")
+            Text(language.text(.formationDeleteBody).replacingOccurrences(of: "{name}", with: template.name))
         }
-        .alert("操作未完成", isPresented: Binding(get: { library.error != nil }, set: { if !$0 { library.error = nil } })) {
-            Button("知道了", role: .cancel) { library.error = nil }
-        } message: { Text(library.error ?? "") }
+        .alert(language.text(.formationIncomplete), isPresented: Binding(get: { library.error != nil }, set: { if !$0 { library.error = nil } })) {
+            Button(language.text(.summaryDismiss), role: .cancel) { library.error = nil }
+        } message: { Text(language.formationNotice(library.error ?? "")) }
     }
     private func openEditor(_ template: CustomFormationTemplate?) {
         // The placement action opens the same editable top-down surface as the composer.
         TablePreferencesStore.shared.apply(.view3D, value: 0, to: .customFormationEditor)
-        active = .init(template: template, editing: true)
+        let editor = CustomFormationSession(template: template, editing: true)
+        if template == nil { editor.name = language.text(.formationUntitled) }
+        active = editor
     }
 }
 
 private struct CustomFormationTableView: View {
+    @Environment(\.cueLanguage) private var language
     @Environment(\.scenePhase) private var scenePhase
     @ObservedObject var session: CustomFormationSession
     @ObservedObject var library: CustomFormationLibrary
@@ -161,7 +165,7 @@ private struct CustomFormationTableView: View {
 
     var body: some View {
         FreePlayView(editorModel: session.vm, editor: .init(
-            title: session.name, isTryout: false,
+            title: language.formationName(session.startTemplateID, raw: session.name), isTryout: false,
             loadsDefaultLayout: false, setup: session.setup, onInteraction: {}, onRearrange: session.reset,
             menuItems: menuItems, overlay: AnyView(CustomFormationNotice(session: session)),
             formation: session, onBack: requestBack,
@@ -171,44 +175,44 @@ private struct CustomFormationTableView: View {
         .overlay {
             if let error=session.progressSaveError {
                 BTDecisionPanel {
-                    Text(error).accessibilityIdentifier("formation.progressSaveIssue")
-                    Button("重试保存") { session.saveProgress() }
+                    Text(language.formationNotice(error)).accessibilityIdentifier("formation.progressSaveIssue")
+                    Button(language.text(.layoutRetrySave)) { session.saveProgress() }
                         .buttonStyle(BTDecisionActionStyle(isPrimary:true))
-                    Button("返回") { confirmsProgressExit=true }.buttonStyle(BTDecisionActionStyle())
+                    Button(language.text(.back)) { confirmsProgressExit=true }.buttonStyle(BTDecisionActionStyle())
                         .accessibilityIdentifier("formation.progressExit")
                 }
             }
         }
-        .confirmationDialog("练习进度尚未保存，仍要返回？",isPresented:$confirmsProgressExit,titleVisibility:.visible) {
-            Button("返回",role:.destructive) { onDismiss() }
-            Button("继续处理",role:.cancel) {}
+        .confirmationDialog(language.text(.formationLeaveUnsaved),isPresented:$confirmsProgressExit,titleVisibility:.visible) {
+            Button(language.text(.back),role:.destructive) { onDismiss() }
+            Button(language.text(.multiHandleIssue),role:.cancel) {}
         }
-        .alert("保存模板", isPresented: $session.showSave) {
-            TextField("模板名称", text: $session.name).accessibilityIdentifier("formation.name")
-            Button("保存") { save() }.disabled(session.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        .alert(language.text(.layoutSaveTemplate), isPresented: $session.showSave) {
+            TextField(language.text(.layoutName), text: $session.name).accessibilityIdentifier("formation.name")
+            Button(language.text(.layoutSave)) { save() }.disabled(session.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 .accessibilityIdentifier("formation.save.confirm")
-            Button("取消", role: .cancel) {}
+            Button(language.text(.layoutCancel), role: .cancel) {}
         }
-        .alert("未能保存", isPresented: Binding(get: { saveError != nil }, set: { if !$0 { saveError = nil } })) {
-            Button("知道了", role: .cancel) { saveError = nil }
-        } message: { Text(saveError ?? "") }
-        .confirmationDialog("球形尚未保存", isPresented: $session.showExit, titleVisibility: .visible) {
-            Button("保存并返回") { session.showSave = true }.disabled(!session.canSave)
-            Button("放弃修改", role: .destructive) { onDismiss() }
-            Button("继续编辑", role: .cancel) {}
+        .alert(language.text(.summaryNotSaved), isPresented: Binding(get: { saveError != nil }, set: { if !$0 { saveError = nil } })) {
+            Button(language.text(.summaryDismiss), role: .cancel) { saveError = nil }
+        } message: { Text(language.formationNotice(saveError ?? "")) }
+        .confirmationDialog(language.text(.formationNotSaved), isPresented: $session.showExit, titleVisibility: .visible) {
+            Button(language.text(.formationSaveBack)) { session.showSave = true }.disabled(!session.canSave)
+            Button(language.text(.formationDiscard), role: .destructive) { onDismiss() }
+            Button(language.text(.formationKeepEditing), role: .cancel) {}
         }
-        .confirmationDialog("清空所有目标球？", isPresented: $session.showClear, titleVisibility: .visible) {
-            Button("清空目标球", role: .destructive) { session.clearTargets() }
-            Button("取消", role: .cancel) {}
+        .confirmationDialog(language.text(.formationClearAll), isPresented: $session.showClear, titleVisibility: .visible) {
+            Button(language.text(.hudClearObjects), role: .destructive) { session.clearTargets() }
+            Button(language.text(.layoutCancel), role: .cancel) {}
         }
         .overlay {
             if session.showRestart {
                 GeometryReader { geometry in
                     ZStack {
                         Color.black.opacity(0.2).contentShape(Rectangle()).onTapGesture {}
-                        DailyConfirmationCard(title: "恢复初始球形并重新开始？",
+                        DailyConfirmationCard(title: language.text(.formationResetQuestion),
                             availableHeight: geometry.size.height - 32, availableWidth: geometry.size.width - 32,
-                            firstTitle: "重新开始", secondTitle: "取消", firstID: "formation.restart.confirm", secondID: "formation.restart.cancel",
+                            firstTitle: language.text(.layoutRestart), secondTitle: language.text(.layoutCancel), firstID: "formation.restart.confirm", secondID: "formation.restart.cancel",
                             first: { session.reset(); session.showRestart = false }, second: { session.showRestart = false })
                     }
                 }
@@ -237,53 +241,54 @@ private struct CustomFormationTableView: View {
     private var menuItems: [DailyHUDMenuItem] {
         if !session.isTemplateEditor {
             return [
-                .init(id: "formation.practice", title: "练习"),
-                .init(id: "formation.playback", group: .practice, title: "回放", disabled: session.busy || !session.vm.canPlayback || session.vm.temporaryTopDownActive,
+                .init(id: "formation.practice", title: language.text(.practice)),
+                .init(id: "formation.playback", group: .practice, title: language.text(.replay), disabled: session.busy || !session.vm.canPlayback || session.vm.temporaryTopDownActive,
                     action: { session.vm.cancelPowerRelease(); session.vm.replayLastShot() }),
-                .init(id: "formation.save", group: .formation, title: "将当前球形另存为模板", disabled: !session.canSave,
+                .init(id: "formation.save", group: .formation, title: language.text(.formationSaveBoard), disabled: !session.canSave,
                     action: { session.saveAsNew = true; session.showSave = true })
             ]
         }
-        var items: [DailyHUDMenuItem] = [.init(id: "formation.heading", title: session.isTemplateEditor ? "模板" : "练习")]
+        var items: [DailyHUDMenuItem] = [.init(id: "formation.heading", title: session.isTemplateEditor ? language.text(.formationTemplate) : language.text(.practice))]
         if session.trialBoard != nil {
             items += [
-                .init(id: "formation.returnDraft", group: .formation, title: "返回摆球", disabled: session.busy, action: { session.resumeArrangement() }),
-                .init(id: "formation.adoptTrial", group: .formation, title: "采用当前球形继续编辑", disabled: session.busy, action: { session.resumeArrangement(adoptTrial: true) })]
+                .init(id: "formation.returnDraft", group: .formation, title: language.text(.formationBackToSetup), disabled: session.busy, action: { session.resumeArrangement() }),
+                .init(id: "formation.adoptTrial", group: .formation, title: language.text(.formationAdopt), disabled: session.busy, action: { session.resumeArrangement(adoptTrial: true) })]
         } else {
-            items.append(.init(id: "formation.save", group: .formation, title: session.isTemplateEditor ? "保存模板" : "将当前球形另存为模板",
+            items.append(.init(id: "formation.save", group: .formation, title: session.isTemplateEditor ? language.text(.layoutSaveTemplate) : language.text(.formationSaveBoard),
                 disabled: !session.canSave, action: { session.saveAsNew = !session.isTemplateEditor; session.showSave = true }))
             if session.isTemplateEditor && session.original != nil {
-                items.append(.init(id: "formation.saveCopy", group: .formation, title: "另存为新模板", disabled: !session.canSave,
+                items.append(.init(id: "formation.saveCopy", group: .formation, title: language.text(.formationSaveCopy), disabled: !session.canSave,
                     action: { session.saveAsNew = true; session.showSave = true }))
             }
         }
         items += [
-            .init(id: "formation.arrange", group: .formation, title: session.toolsActive ? "完成摆球" : "摆球工具", disabled: session.busy,
+            .init(id: "formation.arrange", group: .formation, title: session.toolsActive ? language.text(.formationFinish) : language.text(.formationTools), disabled: session.busy,
                   action: { if session.toolsActive { session.clearTools(); session.toolsActive = false } else { session.resumeArrangement() } }),
-            .init(id: "formation.line", group: .formation, title: session.guide.phase == .off ? "直线工具" : "清除辅助线", disabled: session.busy,
+            .init(id: "formation.line", group: .formation, title: session.guide.phase == .off ? language.text(.formationLineTool) : language.text(.formationClearGuide), disabled: session.busy,
                   action: { if session.guide.phase == .off { session.startLine() } else { session.guide.clear(scene: session.vm.scene) } }),
-            .init(id: "formation.cue", group: .formation, title: "放回母球", disabled: session.busy, action: { session.place(PositionPlayBall.cueKey, world: nil) }),
-            .init(id: "formation.clear", group: .formation, title: "清空目标球", disabled: session.busy, action: { session.showClear = true })]
+            .init(id: "formation.cue", group: .formation, title: language.text(.layoutReturnCueBall), disabled: session.busy, action: { session.place(PositionPlayBall.cueKey, world: nil) }),
+            .init(id: "formation.clear", group: .formation, title: language.text(.hudClearObjects), disabled: session.busy, action: { session.showClear = true })]
         if !session.isTemplateEditor {
-            items.append(.init(id: "formation.settings", group: .practice, title: "训练设置", disclosure: true, disabled: session.busy, action: { onDismiss() }))
+            items.append(.init(id: "formation.settings", group: .practice, title: language.text(.templateSettings), disclosure: true, disabled: session.busy, action: { onDismiss() }))
         }
         return items
     }
 }
 
 struct CustomFormationNotice: View {
+    @Environment(\.cueLanguage) private var language
     @ObservedObject var session: CustomFormationSession
     var body: some View {
         VStack(spacing: Spacing.xs) {
             if let text = session.isTemplateEditor ? session.editHint : (session.guide.hint ?? (session.swapMode ? "点选目标球，与母球交换位置" : session.notice)) {
-                BTNoticeContent(message: .init(text, tone: .info), compact: true, textOnly: true)
+                BTNoticeContent(message: .init(language.formationNotice(text), tone: .info), compact: true, textOnly: true)
                     .accessibilityIdentifier("formation.notice")
             }
             if !session.isTemplateEditor && session.guide.isPicking {
                 HStack(spacing: Spacing.sm) {
-                    Button("确认") { session.confirmLine() }.disabled(!session.guide.hasCurrentPoint)
+                    Button(language.text(.formationConfirm)) { session.confirmLine() }.disabled(!session.guide.hasCurrentPoint)
                         .accessibilityIdentifier("formation.line.confirm")
-                    Button("取消") { session.guide.clear(scene: session.vm.scene) }
+                    Button(language.text(.layoutCancel)) { session.guide.clear(scene: session.vm.scene) }
                         .accessibilityIdentifier("formation.line.cancel")
                 }.buttonStyle(BTAdaptiveToolActionStyle())
             }
@@ -292,14 +297,15 @@ struct CustomFormationNotice: View {
 }
 
 struct CustomFormationToolEntry: View {
+    @Environment(\.cueLanguage) private var language
     @ObservedObject var session: CustomFormationSession
     let diameter: CGFloat
     var body: some View {
-        Button { session.showRestart = true } label: { label("arrow.clockwise", title: "重新开始") }
+        Button { session.showRestart = true } label: { label("arrow.clockwise", title: language.text(.layoutRestart)) }
             .buttonStyle(BTHUDPressStyle())
             .disabled(session.busy)
             .accessibilityIdentifier("formation.restart")
-            .freeControlItem("formation.restart", name: "重新开始")
+            .freeControlItem("formation.restart", key: .layoutRestart)
     }
     private func label(_ symbol: String, title: String) -> some View {
         VStack(spacing: 2) {
@@ -312,19 +318,22 @@ struct CustomFormationToolEntry: View {
 }
 
 struct FormationEditorLeft: View {
+    @Environment(\.cueLanguage) private var language
     @ObservedObject var session: CustomFormationSession
     var body: some View {
         VStack(spacing: Spacing.xs) {
             ForEach(FormationEditTool.allCases, id: \.self) { tool in
-                BTHUDCompactAction(title: tool.rawValue,
+                BTHUDCompactAction(title: language.text(tool == .line ? .formationShortLine : (tool == .distance ? .formationShortDistance : .formationShortAngle)),
                     symbol: tool == .line ? "line.diagonal" : tool == .distance ? "ruler" : "angle",
                     selected: session.editTool == tool) { session.beginTool(tool) }
+                    .accessibilityLabel(language.text(tool == .line ? .layoutDrawLine : (tool == .distance ? .layoutMeasureDistance : .layoutMeasureAngle)))
                     .accessibilityIdentifier("formation.tool.\(tool)")
-                    .freeControlItem("formation.tool.\(tool)", name: tool.rawValue)
+                    .freeControlItem("formation.tool.\(tool)",
+                                     key: tool == .line ? .layoutDrawLine : (tool == .distance ? .layoutMeasureDistance : .layoutMeasureAngle))
             }
             Spacer(minLength: Spacing.xs)
-            action("撤销", icon: "arrow.uturn.backward", id: "undo", disabled: session.undoStack.isEmpty, run: session.undoEdit)
-            action("重做", icon: "arrow.uturn.forward", id: "redo", disabled: session.redoStack.isEmpty, run: session.redoEdit)
+            action(language.text(.layoutUndo), icon: "arrow.uturn.backward", id: "undo", disabled: session.undoStack.isEmpty, run: session.undoEdit)
+            action(language.text(.layoutRedo), icon: "arrow.uturn.forward", id: "redo", disabled: session.redoStack.isEmpty, run: session.redoEdit)
         }
         .padding(.vertical, Spacing.xs)
         .accessibilityElement(children: .contain)
@@ -333,47 +342,48 @@ struct FormationEditorLeft: View {
     private func action(_ title: String, icon: String, id: String, disabled: Bool, run: @escaping () -> Void) -> some View {
         BTHUDCompactAction(title: title, symbol: icon, action: run)
             .disabled(disabled).accessibilityIdentifier("formation.edit.\(id)")
-            .freeControlItem("formation.edit.\(id)", name: title)
+            .freeControlItem("formation.edit.\(id)", key: id == "undo" ? .layoutUndo : .layoutRedo)
     }
 }
 
 struct FormationEditorRight: View {
+    @Environment(\.cueLanguage) private var language
     @ObservedObject var session: CustomFormationSession
     var projector: TableProjector? = nil
     var body: some View {
         VStack(spacing: Spacing.xs) {
             if session.editTool == .distance || session.editTool == .angle {
-                readout(session.editTool == .distance ? "距离 cm" : "角度 °", value: number(session.measurementValue), id: "measurement")
+                readout(session.editTool == .distance ? language.text(.formationDistanceCM) : language.text(.formationAngleDeg), value: number(session.measurementValue), id: "measurement")
             } else if session.selectedLine != nil {
-                readout("球数", value: String(session.lineBallCount), id: "count")
-                readout("球距 cm", value: number(session.lineSpacingCM), id: "spacing")
-                readout("线长 cm", value: number(session.lineLengthCM), id: "length")
+                readout(language.text(.formationBallCount), value: String(session.lineBallCount), id: "count")
+                readout(language.text(.formationGapCM), value: number(session.lineSpacingCM), id: "spacing")
+                readout(language.text(.formationLengthCM), value: number(session.lineLengthCM), id: "length")
             }
             Spacer(minLength: Spacing.xs)
             if session.editTool == .distance || session.editTool == .angle {
-                operation("清除", id: "clearMeasure", enabled: !session.measurement.isEmpty, run: session.clearMeasurement)
-                operation("完成", id: "finish", run: session.cancelTool)
+                operation(language.text(.formationClear), key: .layoutClearMeasurement, id: "clearMeasure", enabled: !session.measurement.isEmpty, run: session.clearMeasurement)
+                operation(language.text(.layoutFinish), key: .layoutFinish, id: "finish", run: session.cancelTool)
             } else if session.editTool == .line {
-                operation("完成", id: "finish", run: session.cancelTool)
+                operation(language.text(.layoutFinish), key: .layoutFinish, id: "finish", run: session.cancelTool)
             } else {
                 if session.selectedLine != nil {
-                    operation(session.lineSortTitle, id: "sort", enabled: session.lineBallCount > 1) {
+                    operation(shortSortTitle, key: sortName, id: "sort", enabled: session.lineBallCount > 1) {
                         guard let line = session.selectedLine,
                               let a = session.drawing.vertex(line.start,y:session.vm.scene.surfaceY + BallPhysics.radius),
                               let b = session.drawing.vertex(line.end,y:session.vm.scene.surfaceY + BallPhysics.radius),
                               let start = projector?.project?(a), let end = projector?.project?(b) else { return }
                         session.sortSelectedLine(startPrecedesEnd:FormationGeometry.startPrecedesEnd(start,end))
                     }
-                    .accessibilityLabel("球号排序")
-                    .accessibilityValue(session.lineSortTitle == "排序" ? "原始顺序" : session.lineSortTitle)
-                    .accessibilityHint("依次切换左到右、右到左、原始顺序；竖线从上到下")
+                    .accessibilityLabel(language.text(.formationSortTitle))
+                    .accessibilityValue(language.text(sortName == .layoutSort ? .formationOriginal : sortName))
+                    .accessibilityHint(language.text(.formationSortHint))
                 }
                 if let key = session.focusKey, !PositionPlayBall.isCue(key) {
-                    operation("删球", id: "delete") { session.remove(key, permanently: true) }
+                    operation(language.text(.formationDeleteBall), key: .layoutDeleteBall, id: "delete") { session.remove(key, permanently: true) }
                 } else if session.selectedLine != nil {
-                    operation("删线", id: "deleteLine", run: session.deleteSelectedLine)
+                    operation(language.text(.formationDeleteLine), key: .layoutDeleteLine, id: "deleteLine", run: session.deleteSelectedLine)
                 }
-                operation("保存", id: "save", enabled: session.canSave) { session.showSave = true }
+                operation(language.text(.layoutSave), key: .layoutSave, id: "save", enabled: session.canSave) { session.showSave = true }
             }
         }
         .padding(.vertical, Spacing.xs)
@@ -392,12 +402,25 @@ struct FormationEditorRight: View {
             .accessibilityLabel(title).accessibilityValue(value)
             .accessibilityIdentifier("formation.parameter." + id)
     }
-    private func operation(_ title: String, id: String, enabled: Bool = true, run: @escaping () -> Void) -> some View {
+    private var shortSortTitle: String {
+        switch sortName {
+        case .layoutSortLeftRight: language.text(.formationLeftRight)
+        case .layoutSortRightLeft: language.text(.formationRightLeft)
+        default: language.text(.layoutSort)
+        }
+    }
+    private var sortName: CueLanguage.Key {
+        guard let id = session.selectedLineID, let sort = session.lineSorts[id] else { return .layoutSort }
+        return sort.reversed ? .layoutSortRightLeft : .layoutSortLeftRight
+    }
+
+    private func operation(_ title: String, key: CueLanguage.Key, id: String, enabled: Bool = true, run: @escaping () -> Void) -> some View {
         BTTextActionButton(title: title, role: id == "delete" || id == "deleteLine" ? .destructive : (id == "save" ? .primary : .plain),
                            isDisabled: !enabled, height: 44, action: run)
             .fixedSize().frame(width: 56, height: 44)
+            .accessibilityLabel(language.text(key))
             .accessibilityIdentifier("formation.edit." + id)
-            .freeControlItem("formation.edit." + id, name: title)
+            .freeControlItem("formation.edit." + id, key: key)
     }
 }
 #Preview("Editor Light") { FormationEditorLeft(session: .init(template: nil, editing: true)).frame(width: 60, height: 300) }
@@ -446,5 +469,98 @@ struct FormationMeasurementOverlay: View {
         let marginX = labelSize.width/2 + Spacing.xs, marginY = labelSize.height/2 + Spacing.xs
         return CGPoint(x:min(max(centre.x,marginX),max(marginX,size.width-marginX)),
                        y:min(max(centre.y,marginY),max(marginY,size.height-marginY)))
+    }
+}
+
+extension CustomFormationTemplate {
+    /// A new name is generated only for the two explicit copy commands. Existing copies
+    /// and sync conflicts keep their saved names even when the display language changes.
+    func copiedForMenu(in language: CueLanguage) -> Self {
+        var copy = copied()
+        guard language != .simplified else { return copy }
+        let isBuiltIn = BuiltInCustomFormations.templates.contains { $0.id == id && $0.name == name }
+        let base = isBuiltIn ? language.formationName(id, raw: name) : name
+        // The original three-scalar suffix fits through 117. Never shorten a user's name
+        // or allow an over-limit copy that the original command would reject.
+        if language == .english, (116...117).contains(base.unicodeScalars.count) {
+            copy.name = base + " ⧉"
+        } else {
+            copy.name = language.text(.formationCopyName).replacingOccurrences(of: "{name}", with: base)
+        }
+        return copy
+    }
+}
+
+extension CueLanguage {
+    func formationName(_ id: UUID?, raw: String) -> String {
+        if id == BuiltInCustomFormations.fourFourFourThreeID { return text(.formationFour) }
+        if id == BuiltInCustomFormations.lShapeID { return text(.formationL) }
+        return raw
+    }
+
+    func objectBallCount(_ count: Int) -> String {
+        countText(count == 1 ? .formationOne : .formationMany, count)
+    }
+
+    /// Only app-authored validation and sync labels. Never feed template names through this map.
+    func formationNotice(_ raw: String) -> String {
+        switch raw {
+        case "最多15颗目标球（母球另计）": return text(.formationLimit)
+        case "目标球只能使用1至15号球": return text(.formationRange)
+        case "每个球号只能有一颗": return text(.formationUnique)
+        case "练习进度无法读取，原文件已保留": return text(.formationProgressRead)
+        case "练习进度与球形不符": return text(.formationProgressMismatch)
+        case "模板版本暂不支持，原文件已保留": return text(.formationUnsupportedVersion)
+        case "模板数据重复或游标无效，原文件已保留": return text(.formationInvalidArchive)
+        case "模板同步记录缺失，原文件已保留": return text(.formationMissingSync)
+        case "模板同步记录无效，原文件已保留": return text(.formationInvalidSync)
+        case "待同步操作无效，原文件已保留": return text(.formationInvalidPending)
+        case "其他设备也修改或删除了此球形，已将当前修改保留为副本": return text(.formationChangedElsewhere)
+        case "原球形已删除，当前修改已保存为副本": return text(.formationDeletedElsewhere)
+        case "其他设备也修改了此球形，已保留两个版本": return text(.formationBothVersions)
+        case "其他设备已更新此球形，如需删除请再次操作": return text(.formationRetryDelete)
+        case "模板名称最多120字": return text(.formationNameLimit)
+        case "同步球形超过旧版25颗目标球上限": return text(.formationLegacyLimit)
+        case "最多256条辅助线和512个端点": return text(.formationGuideLimit)
+        case "球形数据超过256KB": return text(.formationDataLimit)
+        case "请填写模板名称": return text(.formationNeedName)
+        case "模板需要一颗母球和至少一颗目标球": return text(.formationNeedBalls)
+        case "球位超出台面，请重新摆放": return text(.formationOutside)
+        case "辅助线数据无效，原模板已保留": return text(.formationInvalidLines)
+        case "请检查目标球的球号": return text(.formationCheckNumbers)
+        case "未能读取球形模板，请重试。": return text(.formationRead)
+        case "请先重新读取模板，避免覆盖原文件": return text(.formationReloadFirst)
+        case "未能保存球形模板，请重试。": return text(.formationWrite)
+        case "请先复制内置球形再修改": return text(.formationCopyFirst)
+        case "未能打开这个球形，请重试。": return text(.formationOpen)
+        case "已保存到本机": return text(.formationLocal)
+        case "同步未完成，本机模板已保留": return text(.formationSyncFailed)
+        case "已保存到本机，待同步": return text(.formationPending)
+        case "已同步": return text(.formationSynced)
+        case "练习进度未能保存，请重试。": return text(.spatialProgressFailed)
+        case "已另存为模板": return text(.formationSavedCopy)
+        case "未能保存模板，请检查球形后重试。": return text(.formationCheckLayout)
+        case "点选目标球，与母球交换位置": return text(.formationSwap)
+        case "此处放不下，请移到台内空位": return text(.formationPlaceInside)
+        case "线上空间不足或与其他球重叠，请调整端点": return text(.formationLineOverlap)
+        case "点起点，可连接已有端点": return text(.formationLineStart)
+        case "点终点": return text(.formationLineEnd)
+        case "点第一点": return text(.formationPointOne)
+        case "点第二点": return text(.formationPointTwo)
+        case "点角顶点": return text(.formationVertex)
+        case "点第三点": return text(.formationPointThree)
+        case "这两个端点已有连线": return text(.formationConnected)
+        case "台面没有可用空位": return text(.formationFull)
+        case "线段空间不足，请调整端点": return text(.formationShortSegment)
+        case "球位重叠，请调整端点或放球位置": return text(.formationOverlapLine)
+        case "球位重叠，请调整位置": return text(.formationOverlap)
+        case "球位重叠或线段过短，请调整端点": return text(.formationTooClose)
+        case "移除后球位重叠，请先调整辅助线": return text(.formationRemoveOverlap)
+        case "点按球桌选起点": return text(.formationGuideStart)
+        case "可拖动微调起点": return text(.formationGuideDrag)
+        case "点按球桌选终点": return text(.formationGuideEnd)
+        case "±10° 自动吸附水平/垂直": return text(.formationGuideSnap)
+        default: return raw
+        }
     }
 }

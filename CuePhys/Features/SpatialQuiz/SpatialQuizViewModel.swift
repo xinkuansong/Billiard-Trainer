@@ -74,7 +74,14 @@ final class SpatialQuizViewModel: ObservableObject, TeachingTableHost {
     var selectedTargetKey: String? { record?.current.source.board.targetName }
     var targetNode: SCNNode? { selectedTargetKey.flatMap { scene.allBallNodes[$0] } }
     var selectedPocketIndex: Int { -1 }
-    var onTableKeys: [String] { record.map { [$0.current.source.board.targetName,"_8"] } ?? [] }
+    var paletteKeys: [String] { record.map { [$0.current.source.board.targetName, "_8"] } ?? [] }
+    var onTableKeys: [String] {
+        let board = captureBoard()
+        return paletteKeys.filter { key in
+            guard let pose = board[key] else { return false }
+            return pose.disposition != "pocket" && pose.disposition != "escaped"
+        }
+    }
     var draggableBalls: [SCNNode] { [] }
     var selectableBalls: [SCNNode] { [] }
     var isDragging: Bool { false }
@@ -83,14 +90,15 @@ final class SpatialQuizViewModel: ObservableObject, TeachingTableHost {
     var canDemonstrate: Bool { !writes.isWaiting && session?.canDemonstrate == true && !layoutEditing && !temporaryTopDownActive }
     var showsDemonstration: Bool { record?.phase == .result && record?.demonstrationProgress.unlocked == true }
     var canStop: Bool { [.calculating,.playing,.replaying,.demonstrating].contains(session?.activity ?? .idle) }
-    var primaryTitle: String {
-        if canStop { return "停止" }
-        if session?.activity == .saveFailed { return "重试保存" }
-        if session?.activity == .unconfirmed { return "重试计算" }
+    var primaryTitle: String { primaryKind.legacyTitle }
+    var primaryKind: TeachingPrimaryAction {
+        if canStop { return .stop }
+        if session?.activity == .saveFailed { return .retrySave }
+        if session?.activity == .unconfirmed { return .retryCalculation }
         if record?.phase == .result {
-            return record?.status != .active || limiter.isLimitReached || (record?.configuration.freePractice == false && record?.cursor == 14) ? "查看总结" : "下一题"
+            return record?.status != .active || limiter.isLimitReached || (record?.configuration.freePractice == false && record?.cursor == 14) ? .viewSummary : .nextQuestion
         }
-        return "击球"
+        return .shoot
     }
     var primaryEnabled: Bool {
         guard !layoutEditing, !cameraTransitionBusy, !temporaryTopDownActive else { return false }
@@ -389,7 +397,14 @@ final class SpatialQuizViewModel: ObservableObject, TeachingTableHost {
         if let repository = session?.repository, !repository.hasTrainingWriteAccess {
             submitWrite { [weak self] in guard let self else { return }; self.retrySave() }; return
         }
-        if session?.retrySave() == true { deliverSavedResult() }
+        guard let session else { return }
+        if session.retrySave() {
+            message = nil
+            deliverSavedResult()
+        } else if session.activity == .saveFailed {
+            // The alert's dismissal clears the view model, not the pending result.
+            message = session.message
+        }
     }
     private func deliverSavedResult() {
         guard let shot=record?.latestShot else { return }

@@ -157,7 +157,15 @@ final class GeometricReferenceTool: ObservableObject {
     #endif
 }
 
+extension CueLanguage {
+    func railCountLabel(_ count: Int) -> String {
+        text(count == 1 ? .tableOneRail : .tableManyRails)
+            .replacingOccurrences(of: "{count}", with: String(count))
+    }
+}
+
 struct BTGeometricReferenceButton: View {
+    @Environment(\.cueLanguage) private var language
     @ObservedObject var tool: GeometricReferenceTool
     var enabled: Bool
     var size: CGFloat
@@ -169,9 +177,15 @@ struct BTGeometricReferenceButton: View {
     var body: some View {
         Button { showsChoices.toggle() } label: {
             VStack(spacing: 0) {
-                Text("测量").font(.btCaption)
+                ViewThatFits(in: .horizontal) {
+                    Text(language.text(.layoutMeasure)).fixedSize()
+                    Image(systemName: "ruler")
+                }.font(.btCaption)
                 if tool.draft.reflections > 0 {
-                    Text(tool.needsFirstPoint ? "拖动选点" : "\(tool.draft.reflections)库").font(.btCaption2)
+                    ViewThatFits(in: .horizontal) {
+                        Text(tool.needsFirstPoint ? language.text(.tableDragToPick) : language.railCountLabel(tool.draft.reflections)).fixedSize()
+                        Text(tool.needsFirstPoint ? language.text(.tableDragShort) : String(tool.draft.reflections))
+                    }.font(.btCaption2)
                 }
             }
             .foregroundStyle(HUDStyle.valueMeasured)
@@ -182,8 +196,9 @@ struct BTGeometricReferenceButton: View {
         .buttonStyle(.plain)
         .overlay(alignment: .topTrailing) { TeachingMenuIndicator().allowsHitTesting(false) }
         .disabled(!enabled).opacity(enabled ? 1 : 0.4)
-        .accessibilityLabel("测量").accessibilityValue(tool.draft.reflections == 0 ? "关闭" : "\(tool.draft.reflections)库")
-        .accessibilityHint(tool.needsFirstPoint ? "请拖动假想球选择第一库吃库点" : "拖动第一库假想球调整参考线路")
+        .accessibilityLabel(language.text(.layoutMeasure))
+        .accessibilityValue(tool.draft.reflections == 0 ? language.text(.tableOffState) : language.railCountLabel(tool.draft.reflections))
+        .accessibilityHint(tool.needsFirstPoint ? language.text(.tablePickFirstRail) : language.text(.tableMoveFirstRail))
         .accessibilityIdentifier(identifier)
         .popover(isPresented: $showsChoices, attachmentAnchor: .rect(.bounds), arrowEdge: .leading) {
             VStack(spacing: 0) {
@@ -193,7 +208,8 @@ struct BTGeometricReferenceButton: View {
                     } label: {
                         HStack(spacing: Spacing.sm) {
                             BTSelectionIndicator(isSelected: tool.draft.reflections == count)
-                            Text(count == 0 ? "关闭" : "\(count)库").foregroundStyle(.btText)
+                            Text(count == 0 ? language.text(.tableOffState) : language.railCountLabel(count))
+                                .fixedSize(horizontal: false, vertical: true).foregroundStyle(.btText)
                             Spacer(minLength: 0)
                         }
                         .font(.btBody)
@@ -202,7 +218,7 @@ struct BTGeometricReferenceButton: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("\(identifier).\(count)")
-                    .accessibilityValue(tool.draft.reflections == count ? "已选" : "未选")
+                    .accessibilityValue(tool.draft.reflections == count ? language.text(.selected) : language.text(.notSelected))
                     .accessibilityAddTraits(tool.draft.reflections == count ? .isSelected : [])
                 }
             }
@@ -217,12 +233,13 @@ struct BTGeometricReferenceButton: View {
 
 /// Native menu labels retain their symbol; choices remain mutually exclusive.
 struct BTChoiceMenuItem: View {
+    @Environment(\.cueLanguage) private var language
     let title: String
     let selected: Bool
     let action: () -> Void
     var body: some View {
         Button(action: action) { Label(title, systemImage: selected ? BTIcon.checkmarkSquare : BTIcon.square) }
-            .accessibilityValue(selected ? "已选" : "未选")
+            .accessibilityValue(selected ? language.text(.selected) : language.text(.notSelected))
             .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }

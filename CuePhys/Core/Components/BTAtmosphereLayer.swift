@@ -148,7 +148,9 @@ struct BTAtmosphereLayer: View {
     private var cropAlignment: Alignment {
         switch crop {
         case .list: return .center
-        case .hero: return .top
+        case .hero:
+            // 横版海报将球组留在中心安全区，宽屏裁去上下边缘。
+            return AtmosphereCatalog.planHeroImageNames.contains(imageName) ? .center : .top
         }
     }
 }

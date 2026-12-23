@@ -1,5 +1,14 @@
 import SwiftUI
 
+extension AuthState {
+    /// A past choice to keep guest data local can outlast the sign-in restriction.
+    var guestSyncRestriction: CueLanguage.Key? {
+        guard isAnonymous else { return nil }
+        if localTrainingOnly { return .loginAgeLocal }
+        return canImportGuestData ? nil : .syncGuestLocalOnly
+    }
+}
+
 struct SettingsView: View {
     enum Page: String {
         case general = "通用设置"
@@ -22,7 +31,7 @@ struct SettingsView: View {
     @State private var wechat: WeChatLoginAvailability = .unconfigured
     @Environment(\.scenePhase) private var scenePhase
     @State private var bindingTask: Task<Void, Never>?
-    @State private var bindingError: String?
+    @State private var bindingError: MobileAccountNotice?
     @EnvironmentObject private var authState: AuthState
     @EnvironmentObject private var subscriptionManager: SubscriptionManager
     @EnvironmentObject private var ownerContext: CurrentOwnerContext
@@ -32,9 +41,8 @@ struct SettingsView: View {
     @State private var showDeleteConfirmation = false
     @State private var isDeletingAccount = false
     @State private var showDeleteErrorAlert = false
-    @State private var deleteErrorMessage: String?
     @State private var showClearCacheConfirmation = false
-    @State private var cacheSize: String = "计算中…"
+    @State private var cacheSize: String?
 
     var body: some View {
         ZStack {
@@ -68,7 +76,7 @@ struct SettingsView: View {
                 .padding(.bottom, Spacing.xxxl)
             }
             .accessibilityIdentifier(page == .general ? "settings.content" : page == .data ? "settings.data.content" : "settings.account.content")
-            .accessibilityValue(colorScheme == .dark ? "dark" : "light")
+            .accessibilityValue(language.text(colorScheme == .dark ? .dark : .light))
         }
         .navigationTitle(pageTitle)
         .navigationBarTitleDisplayMode(.inline)
@@ -84,9 +92,9 @@ struct SettingsView: View {
             if page == .general {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
-                        Section("统一应用到相关页面") {
+                        Section(language.text(.settingsApplySection)) {
                             ForEach(TablePreferenceField.allCases, id: \.self) { field in
-                                Button(field.title + " · " + preferenceLabel(field)) {
+                                Button(language.text(field.settingKey) + " · " + preferenceLabel(field)) {
                                     applyPreference(field, tablePreferences.general[field])
                                 }
                             }
@@ -94,7 +102,7 @@ struct SettingsView: View {
                     } label: {
                         Image(systemName: "ellipsis")
                     }
-                    .accessibilityLabel("统一应用设置")
+                    .accessibilityLabel(language.text(.settingsApply))
                     .accessibilityIdentifier("settings.reapply")
                 }
             }
@@ -102,14 +110,14 @@ struct SettingsView: View {
         // F-OV-02: destructive clear/delete → confirmationDialog (cancel first).
         .onDisappear { bindingTask?.cancel() }
         .confirmationDialog(
-            "清除缓存",
+            language.text(.syncClearCache),
             isPresented: $showClearCacheConfirmation,
             titleVisibility: .visible
         ) {
-            Button("取消", role: .cancel) {}
-            Button("确认清除", role: .destructive) { clearCache() }
+            Button(language.text(.accountCancel), role: .cancel) {}
+            Button(language.text(.syncClearConfirm), role: .destructive) { clearCache() }
         } message: {
-            Text("将清除所有缓存数据（\(cacheSize)），不会影响训练记录。")
+            Text(language.text(.syncClearWarning).replacingOccurrences(of: "{size}", with: cacheDetail))
         }
         .confirmationDialog(
             language.text(.accountDelete),
@@ -128,7 +136,7 @@ struct SettingsView: View {
             Button(language.text(.accountRetry)) { deleteAccount() }
             Button(language.text(.accountCancel), role: .cancel) { dismissDeleteError() }
         } message: {
-            Text(deleteErrorMessage ?? language.text(.accountDeleteRetry))
+            Text(language.text(.accountDeleteRetry))
         }
         .overlay {
             if isDeletingAccount {
@@ -150,11 +158,13 @@ struct SettingsView: View {
         }
     }
 
+    private var cacheDetail: String { cacheSize ?? language.text(.syncCacheCalculating) }
+
     private var pageTitle: String {
         switch page {
         case .general: language.text(.general)
         case .account: language.text(.accountSecurity)
-        case .data: page.rawValue
+        case .data: language.text(.syncDataManagement)
         }
     }
 
@@ -200,7 +210,10 @@ struct SettingsView: View {
                 VStack(alignment: .leading, spacing: Spacing.md) {
                     Text(language.text(.frameRate)).font(.btBody).foregroundStyle(.btText)
                     BTTogglePillGroup(options: RenderFrameRate.allCases,
-                                      selected: $prefs.renderFrameRate) { language.frameRate($0.rawValue) }
+                                      selected: $prefs.renderFrameRate,
+                                      disabledOptions: Set(RenderFrameRate.allCases.filter { !$0.isSelectable })) {
+                        language.frameRate($0.rawValue)
+                    }
                         .accessibilityIdentifier("settings.frameRate")
                     Text(language.text(.frameHelp))
                         .font(.btFootnote)
@@ -216,7 +229,7 @@ struct SettingsView: View {
 
     private func sectionHeading(_ title: String) -> some View {
         Text(title)
-            .font(.btSubheadlineMedium)
+            .font(.btSettingsSection)
             .foregroundStyle(.btTextSecondary)
             .padding(.leading, Spacing.xs)
             .accessibilityAddTraits(.isHeader)
@@ -224,22 +237,25 @@ struct SettingsView: View {
 
     private var equipmentSection: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
-            sectionHeading("球房与装备")
+            sectionHeading(language.text(.styleEquipment))
             VStack(spacing: 0) {
-                equipmentLink("球房风格", value: prefs.roomStyle.displayName,
+                equipmentLink(language.text(.styleRoom), value: prefs.roomStyle.displayName(in: language),
                               identifier: "settings.roomStyle") { RoomStyleSelectionView() }
                 equipmentDivider
-                equipmentLink("球桌风格", value: prefs.tableStyle.displayName,
+                equipmentLink(language.text(.styleTable), value: prefs.tableStyle.displayName(in: language),
                               identifier: "settings.tableStyle") { TableStyleSelectionView() }
                 equipmentDivider
-                equipmentLink("台呢颜色", value: prefs.clothColor.displayName,
+                equipmentLink(language.text(.styleCloth), value: prefs.clothColor.displayName(in: language),
                               identifier: "settings.clothColor") { ClothColorSelectionView() }
                 equipmentDivider
-                equipmentLink("球贴纸", value: prefs.ballStickerStyle.displayName,
+                equipmentLink(language.text(.styleBall), value: prefs.ballStickerStyle.displayName(in: language),
                               identifier: "settings.ballSticker.open") { BallStickerSettingsView() }
                 equipmentDivider
-                equipmentLink("球杆外观", value: prefs.cueStyle.displayName,
+                equipmentLink(language.text(.styleCue), value: prefs.cueStyle.displayName(in: language),
                               identifier: "settings.cueStyle.open") { CueStyleSettingsView() }
+                equipmentDivider
+                equipmentLink(language.text(.styleBreakCue), value: prefs.breakCueStyle.displayName(in: language),
+                              identifier: "settings.breakCueStyle.open") { BreakCueStyleSettingsView() }
             }
             .background(Color.btBGSecondary, in: RoundedRectangle(cornerRadius: BTRadius.md))
         }
@@ -254,16 +270,16 @@ struct SettingsView: View {
             HStack(spacing: Spacing.md) {
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: Spacing.md) {
-                        Text(title).font(.btBody).foregroundStyle(.btText).fixedSize()
+                        Text(title).font(.btSettingsTitle).foregroundStyle(.btText).fixedSize()
                         Spacer(minLength: Spacing.sm)
-                        Text(value).font(.btSubheadline).foregroundStyle(.btTextSecondary).fixedSize()
+                        Text(value).font(.btSettingsValue).foregroundStyle(.btTextSecondary).fixedSize()
                     }
                     VStack(alignment: .leading, spacing: Spacing.xs) {
-                        Text(title).font(.btBody).foregroundStyle(.btText)
-                        Text(value).font(.btSubheadline).foregroundStyle(.btTextSecondary)
+                        Text(title).font(.btSettingsTitle).foregroundStyle(.btText)
+                        Text(value).font(.btSettingsValue).foregroundStyle(.btTextSecondary)
                     }.frame(maxWidth: .infinity, alignment: .leading)
                 }
-                Image(systemName: "chevron.right").font(.btFootnote).foregroundStyle(.btTextSecondary)
+                Image(systemName: "chevron.right").font(.btSettingsFootnote).foregroundStyle(.btTextSecondary)
                     .accessibilityHidden(true)
             }
             .padding(Spacing.lg).frame(minHeight: 56)
@@ -277,19 +293,20 @@ struct SettingsView: View {
 
     private var soundSection: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
-            Text("声音")
-                .font(.btSubheadlineMedium)
+            Text(language.text(.settingsSound))
+                .accessibilityIdentifier("settings.sound")
+                .font(.btSettingsSection)
                 .foregroundStyle(.btTextSecondary)
                 .padding(.leading, Spacing.xs)
 
             VStack(spacing: 0) {
                 Toggle(isOn: $prefs.backgroundMusicEnabled) {
                     VStack(alignment: .leading, spacing: Spacing.xs) {
-                        Text("背景音乐")
-                            .font(.btBody)
+                        Text(language.text(.settingsMusic))
+                            .font(.btSettingsTitle)
                             .foregroundStyle(.btText)
-                        Text("在练习页播放")
-                            .font(.btFootnote)
+                        Text(language.text(.settingsMusicHint))
+                            .font(.btSettingsFootnote)
                             .foregroundStyle(.btTextSecondary)
                     }
                 }
@@ -301,8 +318,8 @@ struct SettingsView: View {
                 Divider().padding(.leading, Spacing.lg)
 
                 Toggle(isOn: $prefs.soundEffectsEnabled) {
-                    Text("击球音效")
-                        .font(.btBody)
+                    Text(language.text(.settingsShotSound))
+                        .font(.btSettingsTitle)
                         .foregroundStyle(.btText)
                 }
                 .tint(.btPrimary)
@@ -319,36 +336,26 @@ struct SettingsView: View {
 
     private var dailyClearanceSection: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
-            Text("每日清台")
-                .font(.btSubheadlineMedium)
+            Text(language.text(.homeRunout))
+                .font(.btSettingsSection)
                 .foregroundStyle(.btTextSecondary)
                 .padding(.leading, Spacing.xs)
 
             VStack(alignment: .leading, spacing: Spacing.sm) {
-                HStack(spacing: Spacing.md) {
-                    Label("默认玩法", systemImage: "circle.grid.3x3.fill")
-                        .font(.btBody)
-                        .foregroundStyle(.btText)
-
-                    Spacer(minLength: Spacing.sm)
-
-                    Picker("默认玩法", selection: Binding(
-                        get: { prefs.dailyClearanceGame },
-                        set: { prefs.selectDailyClearanceGame($0) }
-                    )) {
-                        ForEach(DailyClearanceGame.allCases) { game in
-                            Text(game.displayName).tag(game)
-                        }
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: Spacing.sm) {
+                        gameTitle.fixedSize()
+                        Spacer(minLength: 0)
+                        gamePicker.fixedSize()
                     }
-                    .pickerStyle(.menu)
-                    .tint(.btPrimary)
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
-                    .accessibilityIdentifier("settings.dailyClearanceGame")
+                    VStack(alignment: .leading, spacing: Spacing.xs) {
+                        gameTitle
+                        gamePicker
+                    }
                 }
 
-                Text("只影响下一个新局；正在进行的清台会保留原玩法。")
-                    .font(.btCaption)
+                Text(language.text(.settingsGameHint))
+                    .font(.btSettingsDetail)
                     .foregroundStyle(.btTextTertiary)
             }
             .padding(.horizontal, Spacing.lg)
@@ -356,6 +363,28 @@ struct SettingsView: View {
             .background(Color.btBGSecondary)
             .clipShape(RoundedRectangle(cornerRadius: BTRadius.md))
         }
+    }
+
+    private var gameTitle: some View {
+        Label(language.text(.settingsGame), systemImage: "circle.grid.3x3.fill")
+            .font(.btSettingsTitle)
+            .foregroundStyle(.btText)
+    }
+
+    private var gamePicker: some View {
+        Picker(language.text(.settingsGame), selection: Binding(
+            get: { prefs.dailyClearanceGame },
+            set: { prefs.selectDailyClearanceGame($0) }
+        )) {
+            ForEach(DailyClearanceGame.allCases) { game in
+                Text(game.displayName(in: language)).tag(game)
+            }
+        }
+        .pickerStyle(.menu)
+        .tint(.btPrimary)
+        .frame(minHeight: 44)
+        .contentShape(Rectangle())
+        .accessibilityIdentifier("settings.dailyClearanceGame")
     }
 
     private func applyPreference(_ field: TablePreferenceField, _ value: Double) {
@@ -372,59 +401,60 @@ struct SettingsView: View {
         switch field {
         case .view3D: return values.enabled(field) ? "3D" : "2D"
         case .transparency: return "\(Int((values[field] * 100).rounded()))%"
-        case .trajectory: return values.trajectoryDetail.label
-        default: return values.enabled(field) ? "开启" : "关闭"
+        case .trajectory: return language.text(values.trajectoryDetail.settingKey)
+        default: return language.text(values.enabled(field) ? .settingsOn : .settingsOff)
         }
     }
 
     private var practiceDisplaySection: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
-            sectionHeading("练习显示")
+            sectionHeading(language.text(.settingsDisplay))
             VStack(alignment: .leading, spacing: Spacing.md) {
                 HStack {
-                    Text("默认视图").font(.btBody)
+                    Text(language.text(.settingsView)).font(.btSettingsTitle)
                     Spacer()
                     BTTogglePillGroup(options: [false, true], selected: generalToggle(.view3D)) { $0 ? "3D" : "2D" }
                 }
                 .accessibilityIdentifier("settings.defaultView")
                 Divider()
-                Toggle("台面网格 4×8", isOn: generalToggle(.grid)).accessibilityIdentifier("settings.grid")
+                Toggle(language.text(.settingsGrid), isOn: generalToggle(.grid)).accessibilityIdentifier("settings.grid")
                 Divider()
-                Toggle("瞄准特写", isOn: generalToggle(.closeup)).accessibilityIdentifier("settings.closeup")
+                Toggle(language.text(.settingsCloseup), isOn: generalToggle(.closeup)).accessibilityIdentifier("settings.closeup")
                 Divider()
                 HStack {
-                    Text("打点盘透明度")
+                    Text(language.text(.settingsOpacity))
                     Spacer()
                     Text("\(Int((transparencyDraft * 100).rounded()))%").monospacedDigit()
                 }
                 Slider(value: $transparencyDraft, in: 0...1, onEditingChanged: { editing in
                     editingTransparency = editing
                     if !editing { applyPreference(.transparency, transparencyDraft) }
-                }).accessibilityLabel("打点盘透明度").accessibilityIdentifier("settings.transparency")
+                }).accessibilityLabel(language.text(.settingsOpacity)).accessibilityIdentifier("settings.transparency")
                 Divider()
                 Menu {
                     ForEach(TrajectoryDetail.allCases, id: \.rawValue) { detail in
                         Button { applyPreference(.trajectory, Double(detail.rawValue)) } label: {
-                            Label(detail.label, systemImage: detail == tablePreferences.general.trajectoryDetail
+                            Label(language.text(detail.settingKey), systemImage: detail == tablePreferences.general.trajectoryDetail
                                 ? BTIcon.checkmarkSquare : BTIcon.square)
                         }
                     }
                 } label: {
                     HStack {
-                        Text("轨迹档位").foregroundStyle(.btText)
-                        Spacer()
-                        Text(tablePreferences.general.trajectoryDetail.label)
+                        SettingsLabelPair(
+                            title: language.text(.settingsPaths),
+                            detail: language.text(tablePreferences.general.trajectoryDetail.settingKey)
+                        )
                         Image(systemName: "chevron.up.chevron.down")
                     }.frame(minHeight: 44).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain).accessibilityIdentifier("settings.trajectory")
                 Divider()
-                Toggle("3D 显示轨迹", isOn: generalToggle(.shows3DTrajectory)).accessibilityIdentifier("settings.trajectory3D")
+                Toggle(language.text(.settings3DPaths), isOn: generalToggle(.shows3DTrajectory)).accessibilityIdentifier("settings.trajectory3D")
                 Divider()
-                Toggle("显示颗星参考点", isOn: $prefs.showsTableSights)
+                Toggle(language.text(.styleShowSights), isOn: $prefs.showsTableSights)
                     .accessibilityIdentifier("settings.tableSights")
             }
-            .font(.btBody).foregroundStyle(.btText).tint(.btPrimary)
+            .font(.btSettingsTitle).foregroundStyle(.btText).tint(.btPrimary)
             .padding(Spacing.lg).background(Color.btBGSecondary)
             .clipShape(RoundedRectangle(cornerRadius: BTRadius.md))
         }
@@ -432,28 +462,28 @@ struct SettingsView: View {
 
     private var trainingAidSection: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
-            sectionHeading("击球辅助")
+            sectionHeading(language.text(.settingsAids))
             VStack(alignment: .leading, spacing: 0) {
                 VStack(alignment: .leading, spacing: Spacing.xs) {
-                    Toggle("显示 90° 分离角辅助线", isOn: generalToggle(.separation))
-                    Text("在支持的练习页显示分离角参考线，不改变教学图谱本身的轨迹。")
-                        .font(.btCaption)
+                    Toggle(language.text(.settingsShowSeparation), isOn: generalToggle(.separation))
+                    Text(language.text(.settingsSeparationHint))
+                        .font(.btSettingsDetail)
                         .foregroundStyle(.btTextSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(Spacing.lg)
                 equipmentDivider
                 VStack(alignment: .leading, spacing: Spacing.xs) {
-                    Toggle("运杆演示", isOn: generalToggle(.rehearsal))
+                    Toggle(language.text(.settingsRehearsal), isOn: generalToggle(.rehearsal))
                         .accessibilityIdentifier("settings.cueRehearsal")
-                    Text("击球前试运一次，展示完整准备节奏。")
-                        .font(.btCaption)
+                    Text(language.text(.settingsRehearsalHint))
+                        .font(.btSettingsDetail)
                         .foregroundStyle(.btTextSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(Spacing.lg)
             }
-            .font(.btBody).foregroundStyle(.btText).tint(.btPrimary)
+            .font(.btSettingsTitle).foregroundStyle(.btText).tint(.btPrimary)
             .background(Color.btBGSecondary, in: RoundedRectangle(cornerRadius: BTRadius.md))
         }
     }
@@ -461,21 +491,21 @@ struct SettingsView: View {
     #if DEBUG && targetEnvironment(simulator)
     private var simulatorDebugSection: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
-            Text("开发者（模拟器）")
-                .font(.btSubheadlineMedium)
+            Text(language.text(.settingsDeveloper))
+                .font(.btSettingsSection)
                 .foregroundStyle(.btTextSecondary)
                 .padding(.leading, Spacing.xs)
 
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Toggle(isOn: debugPremiumBinding) {
-                    Text("解锁 Pro")
-                        .font(.btBody)
+                    Text(language.text(.settingsUnlock))
+                        .font(.btSettingsTitle)
                         .foregroundStyle(.btText)
                 }
                 .tint(.btPrimary)
                 .accessibilityIdentifier("simulatorUnlockProToggle")
-                Text("make run / 点图标不会注入商店。打开后本机保持 Pro，UI 测试启动会重置。")
-                    .font(.btCaption)
+                Text(language.text(.settingsSimHint))
+                    .font(.btSettingsDetail)
                     .foregroundStyle(.btTextTertiary)
             }
             .padding(.horizontal, Spacing.lg)
@@ -497,35 +527,36 @@ struct SettingsView: View {
 
     private var dataSection: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
-            Text("数据管理")
-                .font(.btSubheadlineMedium)
+            Text(language.text(.syncDataManagement))
+                .font(.btSettingsSection)
                 .foregroundStyle(.btTextSecondary)
                 .padding(.leading, Spacing.xs)
 
             VStack(spacing: 0) {
                 if authState.isLoggedIn {
                     VStack(alignment: .leading, spacing: Spacing.xs) {
-                        Toggle("训练数据云同步", isOn: Binding(
+                        Toggle(language.text(.syncCloudToggle), isOn: Binding(
                             get: { authState.cloudSyncEnabled },
                             set: { authState.setCloudSyncEnabled($0) }
                         ))
                         .font(.btBody)
                         .tint(.btPrimary)
                         .accessibilityIdentifier("settings.cloudSync")
-                        Text("关闭后不再上传或下载训练数据，已保存在本机和云端的记录会保留。")
+                        Text(language.text(.syncOffDetails))
                             .font(.btCaption)
                             .foregroundStyle(.btTextSecondary)
-                        Text("同步训练记录、角度与瞄准成绩，以及自定义球形。收藏、计划和训练安排目前仅保存在本机。")
+                        Text(language.text(.syncScope))
                             .font(.btCaption)
                             .foregroundStyle(.btTextSecondary)
                         if authState.cloudSyncEnabled {
                             Button {
                                 guard let userId = authState.currentUser?.id else { return }
                                 Task {
-                                    await dataCoordinator.handleCompletedLogin(userId: userId, authState: authState)
+                                    await dataCoordinator.handleCompletedLogin(userId: userId, authState: authState,
+                                                                               trigger: .syncNow)
                                 }
                             } label: {
-                                Text(dataCoordinator.syncingOwnerKey == ownerContext.ownerKey ? "正在同步…" : "立即同步")
+                                Text(language.text(dataCoordinator.syncingOwnerKey == ownerContext.ownerKey ? .syncBusy : .syncNow))
                                     .font(.btCallout)
                                     .foregroundStyle(.btPrimary)
                                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
@@ -535,8 +566,8 @@ struct SettingsView: View {
                             .disabled(dataCoordinator.syncingOwnerKey == ownerContext.ownerKey)
                             .accessibilityIdentifier("settings.syncNow")
                             if dataCoordinator.statusOwnerKey == ownerContext.ownerKey,
-                               let message = dataCoordinator.statusMessage {
-                                Text(message)
+                               let status = dataCoordinator.syncStatus {
+                                Text(status.text(in: language))
                                     .font(.btCaption)
                                     .foregroundStyle(.btTextSecondary)
                                     .accessibilityIdentifier("settings.syncStatus")
@@ -545,15 +576,24 @@ struct SettingsView: View {
                     }
                     .padding(Spacing.lg)
                     Divider().padding(.leading, Spacing.lg)
+                } else if authState.isAnonymous || authState.hasLocalAccount {
+                    Text(language.text(authState.guestSyncRestriction ?? (authState.isAnonymous ? .syncGuestHelp : .accountOffline)))
+                        .font(.btBody)
+                        .foregroundStyle(.btText)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(Spacing.lg)
+                        .accessibilityIdentifier("settings.syncGuidance")
+                    Divider().padding(.leading, Spacing.lg)
                 }
                 Button { showClearCacheConfirmation = true } label: {
-                    settingsRow(title: "清除缓存", detail: cacheSize)
+                    settingsRow(title: language.text(.syncClearCache), detail: cacheDetail)
                 }
                 .buttonStyle(.plain)
 
                 Divider().padding(.leading, Spacing.lg)
 
-                settingsRow(title: "数据导出", detail: "即将推出", detailColor: .btTextTertiary)
+                settingsRow(title: language.text(.syncDataExport), detail: language.text(.syncExportSoon), detailColor: .btTextTertiary)
                     .opacity(0.5)
             }
             .background(Color.btBGSecondary)
@@ -566,7 +606,7 @@ struct SettingsView: View {
     private var accountSection: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
             Text(language.text(.accountSecurity))
-                .font(.btSubheadlineMedium)
+                .font(.btSettingsSection)
                 .foregroundStyle(.btTextSecondary)
                 .padding(.leading, Spacing.xs)
 
@@ -594,13 +634,20 @@ struct SettingsView: View {
                     Divider()
                 }
                 if bindingMethod == .wechat {
-                    Button(language.text(.loginCancelAuthorization)) { bindingTask?.cancel() }
-                        .buttonStyle(.plain)
-                        .foregroundStyle(.tint)
+                    Button { bindingTask?.cancel() } label: {
+                        Text(language.text(.loginCancelAuthorization))
+                            .font(.btSettingsTitle)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.horizontal, Spacing.lg)
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(.tint)
                 }
                 if let bindingError {
-                    Text(bindingError)
-                        .font(.btFootnote)
+                    Text(bindingError.text(in: language))
+                        .font(.btSettingsDetail)
                         .foregroundStyle(.btDestructive)
                         .padding(Spacing.md)
                 }
@@ -644,7 +691,7 @@ struct SettingsView: View {
             defer { bindingMethod = nil; bindingTask = nil }
             do { try await AuthService.shared.bind(method, state: authState) }
             catch is CancellationError { return }
-            catch { bindingError = error.localizedDescription }
+            catch { bindingError = MobileAccountNotice(error, operation: .link) }
         }
     }
 
@@ -657,24 +704,15 @@ struct SettingsView: View {
         titleColor: Color = .btText
     ) -> some View {
         HStack {
-            Text(title)
-                .font(.btBody)
-                .foregroundStyle(titleColor)
-
-            Spacer()
-
-            if let detail {
-                Text(detail)
-                    .font(.btCaption)
-                    .foregroundStyle(detailColor)
-            }
-
+            SettingsLabelPair(title: title, detail: detail, titleColor: titleColor, detailColor: detailColor)
             Image(systemName: "chevron.right")
                 .font(.btCaption).fontWeight(.medium)
                 .foregroundStyle(.btTextTertiary)
+                .accessibilityHidden(true)
         }
         .padding(.horizontal, Spacing.lg)
         .padding(.vertical, Spacing.md)
+        .frame(minHeight: 44)
         .contentShape(Rectangle())
     }
 
@@ -701,7 +739,6 @@ struct SettingsView: View {
         guard !isDeletingAccount else { return }
         guard let userId = authState.currentUser?.id, authState.isLoggedIn else { return }
         isDeletingAccount = true
-        deleteErrorMessage = nil
         showDeleteErrorAlert = false
         Task {
             do {
@@ -720,21 +757,13 @@ struct SettingsView: View {
                 let clearedAvatarCache = avatarStore.removeCachedAccountData(userId: userId)
                 isDeletingAccount = false
                 authState.finishAccountDeletion()
-                var notices: [String] = []
-                if result.appleRevocation == "pending" {
-                    notices.append("云端训练数据已删除。服务器会自动重试撤销 Apple 登录授权。")
-                } else if result.appleRevocation == "manual" ||
-                            (wasAppleUser && (result.appleRevocation == nil || result.appleRevocation == "alreadyDeleted")) {
-                    notices.append("CuePhys 账号已删除。请在 iPhone 设置中点你的姓名，打开「通过 Apple 登录」，若仍列有此 App，点进去停止使用。")
+                if let notice = AccountNotice.deletion(
+                    appleRevocation: result.appleRevocation, wasAppleUser: wasAppleUser,
+                    localDataPreserved: localDataPreserved, clearedAvatarCache: clearedAvatarCache
+                ) {
+                    authState.accountNotice = notice
                 }
-                if !localDataPreserved {
-                    notices.append("本机训练数据将在下次启动时自动恢复为游客数据。")
-                } else if !clearedAvatarCache {
-                    notices.append("部分本机头像缓存清理失败，请重新打开 App 后清除缓存。")
-                }
-                if !notices.isEmpty { authState.errorMessage = notices.joined(separator: "\n") }
             } catch {
-                deleteErrorMessage = language.text(.accountDeleteRetry)
                 isDeletingAccount = false
                 showDeleteErrorAlert = true
             }
@@ -743,7 +772,6 @@ struct SettingsView: View {
 
     private func dismissDeleteError() {
         showDeleteErrorAlert = false
-        deleteErrorMessage = nil
     }
 }
 
@@ -849,6 +877,9 @@ private struct CueLanguageSettingsView: View {
                 }
             } footer: {
                 Text(language.text(.preview))
+                    .lineLimit(nil)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("language.preview.notice")
             }
         }
         .navigationTitle(language.text(.language))
@@ -880,3 +911,75 @@ private struct CueLanguageSettingsView: View {
     }
 }
 #endif
+
+/// Measure both strings without wrapping before choosing the inline layout.
+struct SettingsLabelPair: View {
+    let title: String
+    let detail: String?
+    var titleColor: Color = .btText
+    var detailColor: Color = .btTextSecondary
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: Spacing.sm) {
+                heading.fixedSize()
+                if let detail {
+                    Spacer(minLength: 0)
+                    status(detail).fixedSize()
+                }
+            }
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                heading
+                if let detail { status(detail) }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .multilineTextAlignment(.leading)
+    }
+
+    private var heading: some View {
+        Text(verbatim: title).font(.btSettingsTitle).foregroundStyle(titleColor)
+    }
+
+    private func status(_ value: String) -> some View {
+        Text(verbatim: value).font(.btSettingsDetail).foregroundStyle(detailColor)
+    }
+}
+
+private extension TablePreferenceField {
+    var settingKey: CueLanguage.Key {
+        switch self {
+        case .view3D: .settingsView
+        case .grid: .settingsGrid
+        case .closeup: .settingsCloseup
+        case .transparency: .settingsOpacity
+        case .trajectory: .settingsPaths
+        case .shows3DTrajectory: .settings3DPaths
+        case .separation: .settingsSeparation
+        case .rehearsal: .settingsRehearsal
+        }
+    }
+}
+
+private extension TrajectoryDetail {
+    var settingKey: CueLanguage.Key {
+        switch self {
+        case .full: .settingsAllPaths
+        case .core: .settingsBothPaths
+        case .minimal: .settingsAimLine
+        }
+    }
+}
+
+extension DailyClearanceGame {
+    func displayName(in language: CueLanguage) -> String {
+        switch self {
+        case .chineseEightBall: language.text(.homeRunoutEight)
+        case .nineBall: language.text(.homeRunoutNine)
+        case .sixBall: language.countText(.homeRunoutDrill, 6)
+        case .fiveBall: language.countText(.homeRunoutDrill, 5)
+        case .fourBall: language.countText(.homeRunoutDrill, 4)
+        }
+    }
+}

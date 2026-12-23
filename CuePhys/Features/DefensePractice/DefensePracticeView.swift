@@ -3,6 +3,8 @@ import SwiftData
 import SceneKit
 
 struct DefensePracticeView: View {
+    @Environment(\.cueLanguage) private var language
+    @State private var pocketOrientation: PocketDisplay.Orientation = .landscape
     @StateObject private var vm: DefensePracticeViewModel
     @ObservedObject private var tablePreferences = TablePreferencesStore.shared
     @ObservedObject private var owner = CurrentOwnerContext.shared
@@ -26,7 +28,7 @@ struct DefensePracticeView: View {
         Group {
             switch vm.phase {
             case .loading:
-                ProgressView("正在读取练习…")
+                ProgressView(language.text(.positionLoading))
             case .settings:
                 DefensePracticeSettings(configuration: vm.record?.configuration ?? .init(), restarting: vm.record != nil,
                     recoveryIssue: vm.recoveryIssue, onRetryRecovery: vm.retryRecovery,
@@ -38,7 +40,7 @@ struct DefensePracticeView: View {
                     if vm.phase == .summary {
                     Button { vm.reviewLastQuestion() } label: {
                         Color.black.opacity(0.45).ignoresSafeArea()
-                    }.buttonStyle(.plain).accessibilityLabel("返回最后一题")
+                    }.buttonStyle(.plain).accessibilityLabel(language.text(.positionReviewLast))
                         .accessibilityIdentifier("defense.reviewLast")
                     if let record = vm.record {
                         TrainingFinishContent(metrics: record.finishMetrics,
@@ -61,7 +63,8 @@ struct DefensePracticeView: View {
         }
         .onChange(of: vm.notice) { _, event in
             guard let event else { operationNotices.clear(); return }
-            operationNotices.show(event.text, tone: .info, priority: .ruling)
+            operationNotices.show(event.text, tone: .info, priority: .ruling,
+                                  localize: language.defenseMessage)
         }
         .onDisappear { questionNotices.clear(); resultNotices.clear(); operationNotices.clear() }
         .overlay(alignment: .topLeading) {
@@ -74,12 +77,13 @@ struct DefensePracticeView: View {
             #endif
         }
         .sheet(isPresented: $vm.needsSubscription, onDismiss: { vm.subscriptionDismissed() }) { SubscriptionView() }
-        .alert("练习提示", isPresented: Binding(get: { vm.message != nil }, set: { if !$0 { vm.message = nil } })) {
-            Button("知道了") { vm.message = nil }
-        } message: { Text(vm.message ?? "") }
+        .alert(language.text(.positionPracticeAlert), isPresented: Binding(get: { vm.message != nil }, set: { if !$0 { vm.message = nil } })) {
+            Button(language.text(.summaryDismiss)) { vm.message = nil }
+        } message: { Text(language.defenseMessage(vm.message ?? "")) }
     }
     private var questionPrompt: String {
-        vm.record?.current?.requirementText ?? ""
+        guard let q = vm.record?.current else { return "" }
+        return language.defensePrompt(own: q.ballNumber, other: q.source.opponentBallNumber)
     }
     private var resultNoticeID: String? {
         guard (vm.phase == .result || vm.phase == .aiming || vm.phase == .saveFailed),
@@ -88,12 +92,12 @@ struct DefensePracticeView: View {
     }
     private var resultNoticeText: String {
         guard let shot = vm.record?.latestShot else { return "" }
-        return (vm.record?.showingResult == false ? "上杆：" : "本杆：") + shot.resultText
+        return language.defenseResult(shot.effect, previous: vm.record?.showingResult == false)
     }
     private var information: [BTTeachingInformation] {
         var result: [BTTeachingInformation] = []
         if let notice = operationNotices.message {
-            return [.init(text: notice.text, kind: .notice, symbol: "info.circle", identifier: "defense.notice")]
+            return [.init(text: language.defenseMessage(notice.text), kind: .notice, symbol: "info.circle", identifier: "defense.notice")]
         }
         if questionNotices.message != nil {
             result.append(.init(text: questionPrompt, kind: .notice, symbol: "info.circle", identifier: "defense.question"))
@@ -112,7 +116,7 @@ struct DefensePracticeView: View {
             assessmentMode: true, allowsAssessmentAimCloseup: true, allowsAssessmentSpinEditing: true,
             defersStrikeAccessUntilSubmission: false,
             locksSceneInteraction: vm.isBusy, isAnimating: vm.isBusy, allowsObservationWhileAnimating: vm.isTeachingShotRolling, paletteEnabled: false,
-            allowsPocketSelection: false, primaryTitle: vm.primaryTitle,
+            allowsPocketSelection: false, primaryKind: vm.primaryKind,
             primaryEnabled: (vm.isReplaying || !vm.isBusy || vm.phase == .saveFailed)
                 && !vm.cameraTransitionBusy && !vm.temporaryTopDownActive,
             onPrimary: {
@@ -122,10 +126,10 @@ struct DefensePracticeView: View {
                 else { vm.strike() }
             }, onPaletteTap: { _ in },
             menuItems: [
-                .init(id: "defense.trainingSettings", group: .practice, title: "训练设置", disclosure: true, disabled: vm.isBusy,
+                .init(id: "defense.trainingSettings", group: .practice, title: language.text(.templateSettings), disclosure: true, disabled: vm.isBusy,
                       action: { vm.openSettings() })
             ] + (vm.canReplayReference && (vm.record?.current?.source.references.count ?? 0) > 1 ? [
-                .init(id: "defense.moreRoutes", group: .practice, title: "本题其他防守线路", disclosure: true,
+                .init(id: "defense.moreRoutes", group: .practice, title: language.text(.defenseMore), disclosure: true,
                       action: { choosingDemonstration = true })
             ] : []), refreshTrajectory: {}, onLayoutEditingChanged: vm.layoutEditingChanged,
             layoutEditingBlocked: !vm.canAdjust, onAimNudged: { vm.nudgeAim($0) },
@@ -138,43 +142,42 @@ struct DefensePracticeView: View {
             paletteKeys: vm.record?.current?.source.keys ?? [], maximumPaletteCount: 3, paletteRoles: vm.paletteRoles,
             showsPaletteRoleNumbers: false, paletteRoleDescription: { key in
                 guard let q = vm.record?.current else { return nil }
-                if q.source.ownBallNumber == q.source.opponentBallNumber { return "双方目标球" }
-                if key == "_\(q.source.ownBallNumber)" { return "我方目标球" }
-                return key == "_\(q.source.opponentBallNumber)" ? "对方目标球" : "8号球"
+                if q.source.ownBallNumber == q.source.opponentBallNumber { return language.text(.defenseSharedBall) }
+                if key == "_\(q.source.ownBallNumber)" { return language.text(.defenseOwnBall) }
+                return key == "_\(q.source.opponentBallNumber)" ? language.text(.defenseOpponentBall) : language.text(.tableNumberedBall).replacingOccurrences(of: "{number}", with: "8")
             })
 
     }
     private var tablePage: some View {
-        BTTeachingTablePage(vm: vm, titleLabel: vm.title, identifier: "defense", preferencePage: vm.preferencePage,
-            insufficientSpaceMessage: "扩大窗口后继续防守练习",
+        BTTeachingTablePage(vm: vm, titleLabel: language.text(.sceneDefense), identifier: "defense", preferencePage: vm.preferencePage,
+            insufficientSpaceMessage: language.text(.defenseWindow),
             onTrainingViewChange: { vm.switchTrainingView(to: $0) }, velocity: Binding(get: { Double(vm.instrumentInput.velocity) }, set: { vm.velocity = $0 }),
-            planning: controls, information: information, usesStandardTitle: true, fitsLongTitle: true, showsPalette: true,
+            planning: controls, information: information, avoidsNoticeBallOverlap: true,
+            usesStandardTitle: true, fitsLongTitle: true, showsPalette: true,
+            onPocketOrientationChange: { pocketOrientation = $0 },
             pairedLeftContent: { layout in
                 AnyView(VStack(spacing: layout.groupSpacing) {
                     VStack(spacing: 0) {
-                        Text("题目").foregroundStyle(HUDStyle.labelColor)
+                        Text(language.text(.positionQuestion)).foregroundStyle(HUDStyle.labelColor)
                         Text((vm.record?.configuration.freePractice == true || !subscriptionManager.isPremium)
                             ? "\(vm.record?.questionNumber ?? 1)" : "\(vm.record?.questionNumber ?? 1)/15")
-                        Text("防守均分").foregroundStyle(HUDStyle.labelColor)
+                        Text(language.text(.defenseAvg)).foregroundStyle(HUDStyle.labelColor)
+                            .accessibilityLabel(language.text(.practiceSafetyAverage))
                         Text(hidesPendingScore ? "—" : vm.record?.average ?? "—")
                     }.font(.btCaption2).monospacedDigit().foregroundStyle(.white)
+                        .lineLimit(1).minimumScaleFactor(0.8)
                         .frame(height: layout.topDiameter + 14)
                         .accessibilityElement(children: .combine).accessibilityIdentifier("defense.questionInfo")
                     if vm.phase == .result || vm.phase == .summary {
                         VStack(spacing: layout.groupSpacing) {
                             ScrollView(.vertical) {
                                 VStack(spacing: layout.groupSpacing) {
-                                    HStack(spacing: Spacing.xs) {
-                                        Text("防守").foregroundStyle(HUDStyle.labelColor)
-                                        Text(vm.record?.latestShot?.effect.scoreText ?? "—").foregroundStyle(.white)
-                                    }.accessibilityElement(children: .combine)
-                                        .accessibilityLabel("本杆防守 \(vm.record?.latestShot?.effect.scoreText ?? "—")")
-                                        .accessibilityHint(vm.record?.latestShot?.effect.unavailableReason ?? "")
+                                    scoreRow(.defenseSafety, value: vm.record?.latestShot.map { language.defenseScore($0.effect) } ?? "—",
+                                             label: .defenseSafetyAX)
+                                        .accessibilityHint(language.defenseMessage(vm.record?.latestShot?.effect.unavailableReason ?? ""))
                                     if vm.record?.configuration.mode == .trajectory {
-                                        HStack(spacing: Spacing.xs) {
-                                            Text("轨迹").foregroundStyle(HUDStyle.labelColor)
-                                            Text(vm.record?.latestShot?.trajectoryScore.map { String(format: "%.1f", $0) } ?? "—").foregroundStyle(.white)
-                                        }.accessibilityElement(children: .combine)
+                                        scoreRow(.defensePath, value: vm.record?.latestShot?.trajectoryScore.map { String(format: "%.1f", $0) } ?? "—",
+                                                 label: .defensePathAX)
                                         routeLegends
                                     }
                                 }.frame(maxWidth: .infinity)
@@ -192,35 +195,35 @@ struct DefensePracticeView: View {
                         ? AnyLayout(HStackLayout(spacing: layout.groupSpacing))
                         : AnyLayout(VStackLayout(spacing: layout.groupSpacing))
                     actions {
-                        BTHUDCompactAction(title: vm.playsStroke ? "重打" : "重试", symbol: "arrow.uturn.backward", size: layout.auxiliarySize) { vm.retry() }
+                        BTHUDCompactAction(title: language.text(vm.playsStroke ? .tableRetryShort : .positionRetryShort), symbol: "arrow.uturn.backward", size: layout.auxiliarySize) { vm.retry() }
                             .disabled(!vm.canRetry)
                             .accessibilityIdentifier("defense.retry")
-                            .freeControlItem("shot.undo", name: vm.playsStroke ? "重打" : "重试")
+                            .freeControlItem("shot.undo", key: vm.playsStroke ? .layoutRetryShot : .layoutRetry)
                         if vm.canReplayReference || vm.demonstrationInput != nil {
                             BTPracticeDemonstrationButton(enabled: vm.canReplayReference, size: layout.auxiliarySize,
                                 identifier: "defense.referenceReplay", action: vm.replayReference)
-                                .accessibilityHint("播放本题目标线路；可在更多菜单查看其他防守线路")
-                                .confirmationDialog("选择防守线路", isPresented: $choosingDemonstration, titleVisibility: .visible) {
+                                .accessibilityHint(language.text((vm.record?.current?.source.references.count ?? 0) > 1 ? .defenseReferenceHint : .defenseSingleHint))
+                                .confirmationDialog(language.text(.defenseChoose), isPresented: $choosingDemonstration, titleVisibility: .visible) {
                                     if let question = vm.record?.current {
                                         ForEach(question.source.references.indices, id: \.self) { i in
-                                            Button(question.demoTitle(at: i)) { vm.replayReference(at: i) }
+                                            Button(language.defenseDemo(question, at: i, orientation: pocketOrientation)) { vm.replayReference(at: i) }
                                         }
                                     }
-                                    Button("取消", role: .cancel) {}
+                                    Button(language.text(.layoutCancel), role: .cancel) {}
                                 }
                         } else if vm.phase == .result, vm.record?.configuration.mode == .free {
-                            BTHUDCompactAction(title: "回放", symbol: "play.fill", size: layout.auxiliarySize) { vm.replayLastShot() }
+                            BTHUDCompactAction(title: language.text(.layoutReplay), symbol: "play.fill", size: layout.auxiliarySize) { vm.replayLastShot() }
                                 .disabled(!vm.canPlayback).accessibilityIdentifier("defense.replay")
-                                .freeControlItem("shot.replay", name: "回放")
+                                .freeControlItem("shot.replay", key: .layoutReplay)
                         } else {
                             BTGeometricReferenceButton(tool: vm.geometryReference, enabled: vm.canAdjust && !vm.cameraTransitionBusy,
                                 size: layout.auxiliarySize, identifier: "defense.geometry", prepare: { vm.prepareGeometryReference() })
-                                .freeControlItem("shot.replay", name: "测量")
+                                .freeControlItem("shot.replay", key: .layoutMeasure)
                         }
                     }
                 }.frame(width: layout.columnWidth))
             },
-            title: { Text(vm.title) }, leftContent: { _ in EmptyView() }, status: { EmptyView() })
+            title: { Text(language.text(.sceneDefense)) }, leftContent: { _ in EmptyView() }, status: { EmptyView() })
             .task(id: vm.record?.current?.id) {
                 // Start the notice lifetime after the table mounts, not during settings/loading.
                 await Task.yield()
@@ -230,6 +233,17 @@ struct DefensePracticeView: View {
             .onDisappear { questionNotices.clear() }
     }
 
+    private func scoreRow(_ key: CueLanguage.Key, value: String, label: CueLanguage.Key) -> some View {
+        let name = Text(language.text(key)).foregroundStyle(HUDStyle.labelColor)
+        let score = Text(value).foregroundStyle(.white)
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: Spacing.xs) { name; score }.fixedSize()
+            VStack(spacing: 2) { name; score }.multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(language.text(label).replacingOccurrences(of: "{score}", with: value))
+    }
+
     private func routeSample(_ color: UIColor) -> some View {
         Path { path in path.move(to: .init(x: 0, y: 1)); path.addLine(to: .init(x: 14, y: 1)) }
             .stroke(Color(color), style: StrokeStyle(lineWidth: 1.5, dash: SeparationRouteStyle.legendDash))
@@ -237,16 +251,22 @@ struct DefensePracticeView: View {
     }
     private func routeLegend(_ key: String, target: Bool) -> some View {
         let cue = key == ShotInput.cueBallName
-        let role = target ? "目标" : "实际"
-        let ball = cue ? "母球" : "\(PositionPlayBall.number(for: key) ?? 0)号球"
+        let number = cue ? "" : String(PositionPlayBall.number(for: key) ?? 0)
+        let short: CueLanguage.Key = cue ? (target ? .defenseRefCue : .defenseShotCue) : (target ? .defenseRefBall : .defenseShotBall)
+        let full: CueLanguage.Key = cue ? (target ? .defenseRefCueAX : .defenseShotCueAX) : (target ? .defenseRefBallAX : .defenseShotBallAX)
         let color = target ? DefenseRouteStyle.target(for: key)
             : cue ? TrajectoryStyle.aimColor : TrajectoryStyle.potColor(for: key)
-        return HStack(spacing: Spacing.xs) {
-            routeSample(target ? color : vm.actualRoutePresentation.color(color))
-            Text(role + (cue ? "母" : "\(PositionPlayBall.number(for: key) ?? 0)"))
+        let sample = routeSample(target ? color : vm.actualRoutePresentation.color(color))
+        let name = Text(language.text(short).replacingOccurrences(of: "{number}", with: number))
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: Spacing.xs) { sample; name }.fixedSize()
+            VStack(spacing: 2) {
+                sample
+                name.multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+            }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(role + ball + "路线")
+        .accessibilityLabel(language.text(full).replacingOccurrences(of: "{number}", with: number))
     }
     private var routeLegends: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
@@ -263,5 +283,101 @@ struct DefensePracticeView: View {
     private var cueDistance: Float {
         guard let board = vm.record?.current?.board else { return 1 }
         return hypot(board.cue.x-board.target.x, board.cue.z-board.target.z)
+    }
+}
+
+// Keep the archived shot, error strings and attribution intact. Only map known app text.
+extension CueLanguage {
+    private func defenseLanguage(_ keys: [Key]) -> CueLanguage {
+        #if DEBUG
+        return presentationLanguage(requiring: keys)
+        #else
+        return .simplified
+        #endif
+    }
+
+    func defensePrompt(own: Int, other: Int) -> String {
+        text(.defensePrompt)
+            .replacingOccurrences(of: "{own}", with: String(own))
+            .replacingOccurrences(of: "{other}", with: String(other))
+    }
+
+    private func defenseReason(_ raw: String) -> Key? {
+        switch raw {
+        case "母球落袋": .multiScratch
+        case "8号球进袋，本次防守结束": .defenseEightDown
+        case "我方球进袋，未完成纯防守任务": .defenseOwnDown
+        case "未先碰我方目标球": .defenseWrongFirst
+        case "碰球后没有球碰库或进袋": .defenseNoRail
+        case "未找到可靠的进袋路线；不计均分": .defenseNoRoute
+        case "评估信息不足；不计均分": .defenseInsufficient
+        default: nil
+        }
+    }
+
+    func defenseMessage(_ raw: String) -> String {
+        switch raw {
+        case "本杆轨迹暂时无法显示，请重试。": return text(.defensePathFailed)
+        case "本题参考杆缺少击球方向": return text(.defenseMissingAim)
+        default:
+            if let key = defenseReason(raw) { return text(key) }
+            return positionMessage(raw)
+        }
+    }
+
+    func defenseScore(_ effect: DefenseEffect) -> String {
+        effect.score == nil ? text(.defenseNoScore) : effect.scoreText
+    }
+
+    func defenseResult(_ effect: DefenseEffect, previous: Bool) -> String {
+        let shot: Key = previous ? .positionPrevious : .positionCurrent
+        let base = [shot, Key.defenseResult]
+        let language: CueLanguage
+        let result: String
+        if let failure = effect.failure {
+            if let key = defenseReason(failure) {
+                language = defenseLanguage(base + [key])
+                result = language.text(key)
+            } else {
+                language = .simplified
+                result = failure
+            }
+        } else if effect.score != nil {
+            language = defenseLanguage(base + [.defenseScored])
+            result = language.text(.defenseScored).replacingOccurrences(of: "{score}", with: effect.scoreText)
+        } else {
+            let reason = effect.unavailableReason ?? CueLanguage.simplified.text(.defenseInsufficient)
+            if let key = defenseReason(reason) {
+                language = defenseLanguage(base + [.defenseUnscored, key])
+                result = language.text(.defenseUnscored).replacingOccurrences(of: "{reason}", with: language.text(key))
+            } else {
+                language = .simplified
+                result = effect.resultText
+            }
+        }
+        return language.text(.defenseResult)
+            .replacingOccurrences(of: "{shot}", with: language.text(shot))
+            .replacingOccurrences(of: "{result}", with: result)
+    }
+
+    // Same fixed 2D orientation as PocketDisplay and BankRailDisplay, including during 3D playback.
+    func defenseDemo(_ question: DefenseQuestion, at index: Int, orientation: PocketDisplay.Orientation) -> String {
+        let rails: [Key] = orientation == .landscape
+            ? [.defenseBottomLeft, .defenseBottomRight, .defenseTopLeft, .defenseTopRight, .defenseLeft, .defenseRight]
+            : [.defenseRightLow, .defenseRightHigh, .defenseLeftLow, .defenseLeftHigh, .defenseBottom, .defenseTop]
+        let events = question.source.references[index].expected.events
+        func sequence(_ number: Int) -> [Key] {
+            let hits = events.filter { $0.kind == "cushion" && $0.ballNumbers == [number] }
+                .compactMap(\.railIndex).compactMap { rails.indices.contains($0) ? rails[$0] : nil }
+            return hits.isEmpty ? [.defenseNoRailHit] : hits
+        }
+        let cue = sequence(0), object = sequence(question.ballNumber)
+        let title: Key = index == question.referenceIndex ? .defenseRef : .defenseRoute
+        let language = defenseLanguage([.defenseDemo, title] + cue + object)
+        return language.text(.defenseDemo)
+            .replacingOccurrences(of: "{route}", with: language.countText(title, index + 1))
+            .replacingOccurrences(of: "{cue}", with: cue.map { language.text($0) }.joined(separator: "→"))
+            .replacingOccurrences(of: "{number}", with: String(question.ballNumber))
+            .replacingOccurrences(of: "{object}", with: object.map { language.text($0) }.joined(separator: "→"))
     }
 }

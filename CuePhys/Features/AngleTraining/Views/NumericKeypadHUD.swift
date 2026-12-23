@@ -1,9 +1,49 @@
 import SwiftUI
 
+/// The 2D table renderer and its stage use the same local point coordinates.
+/// Keep the trailing edge stable when there is room, even if the grid narrows.
+struct AngleKeypadPlacement: Equatable {
+    let width: CGFloat
+    let trailingInset: CGFloat
+
+    static func resolve(stageWidth: CGFloat, ballFrames: [CGRect], customized: Bool,
+                        pocket: CGRect? = nil) -> Self {
+        let original = Self(width: min(280, stageWidth), trailingInset: 0)
+        guard !customized, stageWidth >= 220, ballFrames.count >= 2,
+              ballFrames.allSatisfy({ !$0.isEmpty && $0.minX.isFinite && $0.maxX.isFinite }) else { return original }
+        if let pocket, let fit = fit(stageWidth, avoiding: ballFrames + [pocket]) { return fit }
+        return fit(stageWidth, avoiding: ballFrames) ?? original
+    }
+
+    private static func fit(_ stageWidth: CGFloat, avoiding obstacles: [CGRect]) -> Self? {
+        guard let rightEdge = obstacles.map(\.maxX).max(),
+              let leftEdge = obstacles.map(\.minX).min() else { return nil }
+        // Three keys, the localized submit label and a three-digit readout must all fit.
+        let trailing = floor(stageWidth - rightEdge - 4)
+        if trailing >= 220 { return Self(width: min(280, trailing), trailingInset: 0) }
+        let leading = floor(leftEdge - 4)
+        if leading >= 220 {
+            let width = min(280, leading)
+            return Self(width: width, trailingInset: stageWidth - width)
+        }
+        // Two balls on opposite ends can leave a full grid between them.
+        let ordered = obstacles.sorted { $0.minX < $1.minX }
+        var occupiedUntil: CGFloat = 0
+        for (left, right) in zip(ordered, ordered.dropFirst()) {
+            occupiedUntil = max(occupiedUntil, ceil(left.maxX + 4))
+            let end = min(stageWidth, floor(right.minX - 4))
+            let gap = end - occupiedUntil
+            if gap >= 220 { return Self(width: min(280, gap), trailingInset: stageWidth - end) }
+        }
+        return nil
+    }
+}
+
 /// In-app numeric keypad that replaces the system keyboard for angle entry.
 /// Compact 3×4 grid with backspace and submit. Total height ≈ 250pt vs
 /// system keyboard's ~290pt PLUS our wrapper, freeing ~50% of screen for the table.
 struct NumericKeypadHUD: View {
+    @Environment(\.cueLanguage) private var layoutLanguage
     @Binding var input: String
     let title: String
     let subtitle: String?
@@ -16,7 +56,14 @@ struct NumericKeypadHUD: View {
     let onSubmit: () -> Void
     let onCancel: () -> Void
 
-    private let maxLength = 3 // angles 0-90 (or 0-100 just in case)
+    private let maxLength = 3 // Keep an out-of-range draft editable, including its last digit.
+
+    nonisolated static func accepts(_ input: String) -> Bool {
+        guard let angle = Double(input) else { return false }
+        return (0...90).contains(angle)
+    }
+
+    private var canSubmit: Bool { Self.accepts(input) }
 
     private var keyHeight: CGFloat { usesSceneStyle || compact ? 44 : 48 }
     private var displayFontSize: CGFloat { compact ? 24 : 38 }
@@ -34,7 +81,7 @@ struct NumericKeypadHUD: View {
     private var keypadContent: some View {
         VStack(spacing: Spacing.sm) {
             // Header — title + subtitle + cancel button
-            HStack {
+            HStack(spacing: usesSceneStyle ? 0 : nil) {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(title)
                         .font(.btFootnote.weight(.semibold))
@@ -43,23 +90,28 @@ struct NumericKeypadHUD: View {
                         Text(subtitle)
                             .font(.btCaption)
                             .foregroundStyle(.btTextSecondary)
+                    } else if usesSceneStyle && !input.isEmpty && !canSubmit {
+                        Text(verbatim: "0°–90°")
+                            .font(.btCaption)
+                            .accessibilityLabel(layoutLanguage.text(.quizRange))
                     }
                 }
-                Spacer()
+                Spacer(minLength: usesSceneStyle ? 4 : nil)
                 if usesSceneStyle {
                     angleReadout
-                    Spacer()
+                        .fixedSize()
+                    Spacer(minLength: 4)
                 }
                 Button(action: onCancel) {
-                    Text("取消")
+                    Text(layoutLanguage.text(.layoutCancel))
                         .font(.btCaption)
                         .foregroundStyle(.btTextSecondary)
-                        .frame(minWidth: usesSceneStyle ? 44 : nil, minHeight: usesSceneStyle ? 44 : nil)
+                        .frame(minWidth: 44, minHeight: 44)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("angleKeypad.cancel")
-                .freeControlItem("angle.cancel", name: "取消输入")
+                .freeControlItem("angle.cancel", key: .layoutCancelInput)
             }
             .padding(.horizontal, Spacing.lg)
             .padding(.top, Spacing.sm)
@@ -77,17 +129,18 @@ struct NumericKeypadHUD: View {
                 keyRow(["7", "8", "9"])
                 HStack(spacing: Spacing.xs) {
                     keyButton(label: nil, icon: "delete.left", role: .erase) { backspace() }
-                        .accessibilityLabel("退格")
+                        .accessibilityLabel(layoutLanguage.text(.layoutBackspace))
                         .accessibilityIdentifier("angleKeypad.erase")
-                        .freeControlItem("angle.erase", name: "退格")
+                        .freeControlItem("angle.erase", key: .layoutBackspace)
                     digitButton("0")
-                    keyButton(label: "提交", icon: nil, role: .submit) {
-                        guard !input.isEmpty else { return }
+                    keyButton(label: layoutLanguage.text(.layoutSubmit), icon: nil, role: .submit) {
+                        guard canSubmit else { return }
                         onSubmit()
                     }
-                    .disabled(input.isEmpty)
+                    .disabled(!canSubmit)
+                    .accessibilityHint(layoutLanguage.text(.quizRange))
                     .accessibilityIdentifier("angleKeypad.submit")
-                    .freeControlItem("angle.submit", name: "提交答案")
+                    .freeControlItem("angle.submit", key: .layoutSubmitAnswer)
                 }
             }
             .padding(.horizontal, Spacing.md)
@@ -96,7 +149,19 @@ struct NumericKeypadHUD: View {
 
     }
 
-    private var angleReadout: some View {
+    @ViewBuilder private var angleReadout: some View {
+        if input.isEmpty {
+            // A visible placeholder is not an entered zero or a degree-only answer.
+            angleDigits.accessibilityHidden(true)
+        } else {
+            angleDigits
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(verbatim: input + "°"))
+                .accessibilityIdentifier("angleKeypad.readout")
+        }
+    }
+
+    private var angleDigits: some View {
         HStack(alignment: .lastTextBaseline, spacing: Spacing.xs) {
             Text(input.isEmpty ? "0" : input)
                 .font(.system(size: displayFontSize, weight: .bold, design: .rounded))
@@ -119,7 +184,7 @@ struct NumericKeypadHUD: View {
     private func digitButton(_ d: String) -> some View {
         keyButton(label: d, icon: nil, role: .digit) { append(d) }
             .accessibilityIdentifier("angleKeypad.digit." + d)
-            .freeControlItem("angle.digit." + d, name: "数字 " + d)
+            .freeControlItem("angle.digit." + d, name: layoutLanguage.text(.layoutDigit).replacingOccurrences(of: "{digit}", with: d))
     }
 
     private enum KeyRole { case digit, erase, submit }
